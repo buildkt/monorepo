@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml:2:13-83
+INJECTED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml:2:13-83
+	package
+		INJECTED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml
+	xmlns:android
+		ADDED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml:2:23-81
+uses-sdk
+INJECTED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml reason: use-sdk injection requested
+INJECTED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml
+INJECTED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml
+	android:targetSdkVersion
+		INJECTED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml
+	android:minSdkVersion
+		INJECTED from /Users/matiasb@backbase.com/repositories/personal/template-project/libraries/design-system/build/intermediates/tmp/ProcessLibraryManifest/debug/tempAndroidManifest10024428511651190159.xml
