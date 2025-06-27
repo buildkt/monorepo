@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-    namespace = "com.matiasdelbel.mvi"
+    namespace = "com.fabrik.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.matiasdelbel.mvi"
+        applicationId = "com.fabrik.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -59,13 +59,15 @@ roborazzi {
     generateComposePreviewRobolectricTests {
         enable = true
         includePrivatePreviews = false
-        packages = listOf("com.matiasdelbel.multistepform.ui")
+        packages = listOf("com.fabrik.app")
     }
 
     outputDir.set(file("screenshots"))
 }
 
 dependencies {
+    implementation(projects.forms.creditCard)
+
     implementation(projects.libraries.designSystem)
     implementation(projects.libraries.diHilt)
     implementation(projects.libraries.mvi)

@@ -23,7 +23,7 @@ roborazzi {
     generateComposePreviewRobolectricTests {
         enable = true
         includePrivatePreviews = false
-        packages = listOf("com.matiasdelbel.design")
+        packages = listOf("com.fabrik.design")
     }
 
     outputDir.set(file("screenshots"))
@@ -32,14 +32,13 @@ roborazzi {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.activity.compose)
 
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
+    api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.material3)
+    api(libs.androidx.ui)
+    api(libs.androidx.ui.graphics)
+    api(libs.androidx.ui.tooling.preview)
+    api(libs.androidx.material3)
 
     debugImplementation(libs.androidx.ui.tooling)
 

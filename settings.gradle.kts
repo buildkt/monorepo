@@ -21,6 +21,8 @@ dependencyResolutionManagement {
 
 include(":app")
 
+include(":forms:credit-card")
+
 include(":libraries:design-system")
 include(":libraries:di-hilt")
 include(":libraries:mvi")
