@@ -3,6 +3,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.roborazzi)
 }
 
@@ -40,6 +41,9 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
 
     debugImplementation(libs.androidx.ui.tooling)
+
+    ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.preview.scanner.compose)

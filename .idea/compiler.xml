@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <bytecodeTargetLevel>
+      <module name="build-logic.convention" target="21" />
+      <module name="build-logic.convention.main" target="21" />
+      <module name="build-logic.convention.test" target="21" />
+      <module name="template-project.app" target="21" />
+      <module name="template-project.app-scaffold" target="21" />
+      <module name="template-project.design-system" target="21" />
+      <module name="template-project.di-hilt" target="21" />
+      <module name="template-project.forms.credit-card" target="21" />
+      <module name="template-project.libraries.design-system" target="21" />
+      <module name="template-project.libraries.di-hilt" target="21" />
+      <module name="template-project.libraries.mvi" target="21" />
+      <module name="template-project.mvi" target="21" />
+    </bytecodeTargetLevel>
+  </component>
+</project>

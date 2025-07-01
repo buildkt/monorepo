@@ -16,7 +16,6 @@ abstract class ViewModel<State: Any, ParentIntent: Any>(
     private val _state = MutableStateFlow(value = initialUiState)
     val state: StateFlow<State> = _state.asStateFlow()
 
-    @Suppress("UNCHECKED_CAST")
     fun process(intent: ParentIntent) {
         val intentScope = object: IntentScope<State, ParentIntent> {
 

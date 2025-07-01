@@ -14,6 +14,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.fabrik.design.theme.Theme
 import com.fabrik.form.card.ui.pane.CardFormRoute
+import com.fabrik.form.address.ADDRESS_ROUTE
+import com.fabrik.form.address.addressRoute
 import com.fabrik.form.card.ui.pane.cardForm
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -33,11 +35,12 @@ private fun MainScreen(modifier: Modifier = Modifier) {
     val insets = WindowInsets.systemBars.asPaddingValues()
     val navController = rememberNavController()
 
-        NavHost(
-            navController = navController,
-            modifier = modifier.padding(insets),
-            startDestination = CardFormRoute.CreditCardGraph
-        ) {
-            cardForm(navController)
-        }
+    NavHost(
+        navController = navController,
+        modifier = modifier.padding(insets),
+        startDestination =  ADDRESS_ROUTE// CardFormRoute.CreditCardGraph //
+    ) {
+        addressRoute(navController) { message ->  }
+        cardForm(navController)
+    }
 }
