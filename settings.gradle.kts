@@ -22,6 +22,7 @@ dependencyResolutionManagement {
 include(":app")
 
 include(":forms:address")
+include(":forms:billing-info")
 include(":forms:credit-card")
 
 include(":libraries:design-system")

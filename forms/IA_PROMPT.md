@@ -104,6 +104,8 @@ val DefaultSpacers = Spacers(
 
 ### Components
 ```
+package com.fabrik.design.component
+
 fun DecoratedTextField(
     label: @Composable () -> Unit,
     textField: @Composable () -> Unit,
@@ -112,10 +114,31 @@ fun DecoratedTextField(
     helperText: (@Composable () -> Unit)? = null,
     error: (@Composable () -> Unit)? = null,
 ) 
+
+fun TextFieldError(
+    text: String,
+    modifier: Modifier = Modifier,
+)
+
+fun TextFieldHelperText(
+    text: String,
+    modifier: Modifier = Modifier,
+)
+
+fun TextFieldHint(
+    text: String,
+    modifier: Modifier = Modifier,
+)
+
+fun TextFieldLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+)
+
 ```
 
 ## Feature to generate
-Create a fully implemented feature screen for a generic address form, including all validation logic, 
+Create a fully implemented feature screen for set the billing info, including all validation logic, 
 reducer state updates, middleware side effects (validation, saving, error handling), navigation behavior, 
 and UI with error messages. The code should be complete, idiomatic, and production-ready — not just placeholder files.
 
@@ -130,6 +153,7 @@ The result should be a working Android module, ready to be plugged into a Compos
   - If an error occurs during save, show the error in UI.
 - Repository can be mocked, no real networking required.
 - Show snackbar and navigation behavior clearly in Navigation file.
+- Use material3 theme components, or components from the design system.
 
 ## Deliverables
 Generate an android module using idiomatic Kotlin, Compose Material (or M3), and match production-quality standards.
@@ -143,7 +167,7 @@ feature/
               ├── <generated files>
 ```
 
-`build.gradle.kts` template:
+The `build.gradle.kts` should be based on the following code snippet :
 ```
 plugins {
     alias(libs.plugins.convention.android.library)

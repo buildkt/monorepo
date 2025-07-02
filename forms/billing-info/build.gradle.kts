@@ -1,0 +1,30 @@
+plugins {
+    alias(libs.plugins.convention.android.library)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+}
+
+android {
+    namespace = "com.fabrik.form.billinginfo"
+}
+
+dependencies {
+    implementation(projects.libraries.designSystem)
+    implementation(projects.libraries.mvi)
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.hilt.android)
+    implementation(libs.hilt.navigation.compose)
+
+    debugImplementation(libs.androidx.ui.tooling)
+
+    ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.preview.scanner.compose)
+    testImplementation(libs.preview.scanner.roborazzi)
+    testImplementation(libs.robolectric)
+}

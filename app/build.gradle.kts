@@ -67,6 +67,7 @@ roborazzi {
 
 dependencies {
     implementation(projects.forms.address)
+    implementation(projects.forms.billingInfo)
     implementation(projects.forms.creditCard)
 
     implementation(projects.libraries.designSystem)

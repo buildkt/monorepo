@@ -14,6 +14,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.fabrik.design.theme.Theme
 import com.fabrik.form.card.ui.pane.CardFormRoute
+import com.fabrik.form.billinginfo.BillingInfoRoute
+import com.fabrik.form.billinginfo.billingInfoScreen
 import com.fabrik.form.address.ADDRESS_ROUTE
 import com.fabrik.form.address.addressRoute
 import com.fabrik.form.card.ui.pane.cardForm
@@ -38,9 +40,10 @@ private fun MainScreen(modifier: Modifier = Modifier) {
     NavHost(
         navController = navController,
         modifier = modifier.padding(insets),
-        startDestination =  ADDRESS_ROUTE// CardFormRoute.CreditCardGraph //
+        startDestination =  BillingInfoRoute // ADDRESS_ROUTE// CardFormRoute.CreditCardGraph //
     ) {
         addressRoute(navController) { message ->  }
+        billingInfoScreen { }
         cardForm(navController)
     }
 }
