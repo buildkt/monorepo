@@ -69,6 +69,8 @@ dependencies {
     implementation(projects.forms.address)
     implementation(projects.forms.billingInfo)
     implementation(projects.forms.creditCard)
+    implementation(projects.forms.review)
+    implementation(projects.forms.reviewMvvmHilt)
 
     implementation(projects.libraries.designSystem)
     implementation(projects.libraries.diHilt)

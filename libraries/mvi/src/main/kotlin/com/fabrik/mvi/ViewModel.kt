@@ -19,7 +19,7 @@ abstract class ViewModel<State: Any, ParentIntent: Any>(
     fun process(intent: ParentIntent) {
         val intentScope = object: IntentScope<State, ParentIntent> {
 
-            override val state = _state.value
+            override val state get() = _state.value
 
             override fun dispatch(intent: ParentIntent) { process(intent) }
         }
@@ -28,7 +28,8 @@ abstract class ViewModel<State: Any, ParentIntent: Any>(
             middlewares
                 .filter { it.intentClass == intent::class.java }
                 .onEach { middleware -> middleware.process(intent = intent, scope = intentScope) }
-                .ifEmpty { _state.value = reducer(_state.value, intent) }
         }
+
+        _state.value = reducer(_state.value, intent)
     }
 }

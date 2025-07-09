@@ -10,15 +10,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.fabrik.design.theme.Theme
-import com.fabrik.form.card.ui.pane.CardFormRoute
-import com.fabrik.form.billinginfo.BillingInfoRoute
 import com.fabrik.form.billinginfo.billingInfoScreen
-import com.fabrik.form.address.ADDRESS_ROUTE
 import com.fabrik.form.address.addressRoute
 import com.fabrik.form.card.ui.pane.cardForm
+import com.fabrik.form.review.ReviewRoute
+import com.fabrik.form.review.integration.ReviewViewModel
+import com.fabrik.form.review.review
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -40,10 +41,11 @@ private fun MainScreen(modifier: Modifier = Modifier) {
     NavHost(
         navController = navController,
         modifier = modifier.padding(insets),
-        startDestination =  BillingInfoRoute // ADDRESS_ROUTE// CardFormRoute.CreditCardGraph //
+        startDestination =  ReviewRoute
     ) {
         addressRoute(navController) { message ->  }
         billingInfoScreen { }
         cardForm(navController)
+        review(navController) { parentEntry -> hiltViewModel<ReviewViewModel>(parentEntry) }
     }
 }
