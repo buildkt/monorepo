@@ -8,7 +8,7 @@ interface Middleware<State : Any, ParentIntent : Any, Intent : Any> {
 }
 
 @Suppress("UNCHECKED_CAST")
-internal suspend fun <State : Any, ParentIntent : Any, Intent : Any> Middleware<State, ParentIntent, Intent>.process(
+internal suspend fun <State : Any, ParentIntent : Any, Intent : Any> Middleware<State, ParentIntent, Intent>.onEvent(
     intent: ParentIntent,
     scope: IntentScope<State, ParentIntent>
 ) {

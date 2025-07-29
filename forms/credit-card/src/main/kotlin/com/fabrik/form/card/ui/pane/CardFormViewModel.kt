@@ -11,7 +11,7 @@ class CardFormViewModel @Inject constructor(
     reducer: Reducer<CardFormState, CardFormIntent>,
     @CardFormMiddleware middlewares: Set<@JvmSuppressWildcards Middleware<CardFormState, CardFormIntent, *>>
 ) : ViewModel<CardFormState, CardFormIntent>(
-    initialUiState = CardFormState(),
+    initialState = CardFormState(),
     reducer = reducer,
     middlewares = middlewares
 )

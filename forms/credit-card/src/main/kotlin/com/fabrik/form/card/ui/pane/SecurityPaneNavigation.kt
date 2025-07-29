@@ -17,7 +17,7 @@ fun NavGraphBuilder.cardSecurityPane(navController: NavHostController) {
         SecurityPane(
             securityCode = cardFormState.cardSecurityCode,
             securityCodeLength = cardFormState.cardType.ccvLength,
-            onSecurityCodeChanged = { cardViewModel.process(intent = CardFormIntent.CardSecurityCodeChanged(it)) },
+            onSecurityCodeChanged = { cardViewModel.onEvent(event = CardFormIntent.CardSecurityCodeChanged(it)) },
             onNext = { navController.navigate(route = CardFormRoute.Review.route) },
             onBack = { navController.popBackStack() },
         )

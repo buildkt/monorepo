@@ -18,7 +18,7 @@ import com.fabrik.form.billinginfo.billingInfoScreen
 import com.fabrik.form.address.addressRoute
 import com.fabrik.form.card.ui.pane.cardForm
 import com.fabrik.form.review.ReviewRoute
-import com.fabrik.form.review.integration.ReviewViewModel
+import com.fabrik.form.review.mvvm.ReviewViewModel
 import com.fabrik.form.review.review
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -46,6 +46,8 @@ private fun MainScreen(modifier: Modifier = Modifier) {
         addressRoute(navController) { message ->  }
         billingInfoScreen { }
         cardForm(navController)
+
+        // import com.fabrik.form.review.mvi.ReviewViewModel to use the MVI review
         review(navController) { parentEntry -> hiltViewModel<ReviewViewModel>(parentEntry) }
     }
 }

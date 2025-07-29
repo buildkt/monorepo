@@ -22,12 +22,12 @@ fun NavGraphBuilder.addressRoute(navController: NavController, showSnackbar: (St
 
         AddressPane(
             state = state,
-            onNameChanged = { viewModel.process(NameChanged(it)) },
-            onStreetChanged = { viewModel.process(StreetChanged(it)) },
-            onCityChanged = { viewModel.process(CityChanged(it)) },
-            onZipChanged = { viewModel.process(ZipChanged(it)) },
-            onCountryChanged = { viewModel.process(CountryChanged(it)) },
-            onSubmit = { viewModel.process(SubmitClicked) }
+            onNameChanged = { viewModel.onEvent(NameChanged(it)) },
+            onStreetChanged = { viewModel.onEvent(StreetChanged(it)) },
+            onCityChanged = { viewModel.onEvent(CityChanged(it)) },
+            onZipChanged = { viewModel.onEvent(ZipChanged(it)) },
+            onCountryChanged = { viewModel.onEvent(CountryChanged(it)) },
+            onSubmit = { viewModel.onEvent(SubmitClicked) }
         )
     }
 }

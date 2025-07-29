@@ -19,7 +19,7 @@ fun NavGraphBuilder.cardReviewPane(navController: NavHostController) {
             expiryDate = cardFormState.maskedExpiry,
             securityCode = cardFormState.cardSecurityCode.value,
             onFinish = {
-                cardViewModel.process(intent = CardFormIntent.ResetForm)
+                cardViewModel.onEvent(event = CardFormIntent.ResetForm)
 
                 navController.popBackStack(CardFormRoute.CardNumber.route, false)
             },

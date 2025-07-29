@@ -16,7 +16,7 @@ fun NavGraphBuilder.cardExpiryPane(navController: NavHostController) {
 
         CardExpiryPane(
             expiry = cardFormState.cardExpiry,
-            onExpiryChanged = { cardViewModel.process(intent = CardFormIntent.ExpiryDateChanged(it)) },
+            onExpiryChanged = { cardViewModel.onEvent(event = CardFormIntent.ExpiryDateChanged(it)) },
             onNext = { navController.navigate(route = CardFormRoute.SecurityCode.route) },
             onBack = { navController.popBackStack() }
         )

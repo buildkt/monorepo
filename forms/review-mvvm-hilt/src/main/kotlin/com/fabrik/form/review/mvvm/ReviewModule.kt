@@ -1,4 +1,4 @@
-package com.fabrik.form.review.integration
+package com.fabrik.form.review.mvvm
 
 import com.fabrik.form.review.ReviewValidator
 import dagger.Module
@@ -14,7 +14,5 @@ internal object ReviewModule {
     fun provideReviewRatingValidator() = ReviewValidator()
 
     @Provides
-    fun provideSubmitReviewUseCase() = defaultSubmitReviewUseCase
+    fun provideSubmitReviewUseCase() = object : SubmitReviewUseCase {}
 }
-
-private val defaultSubmitReviewUseCase = object : SubmitReviewUseCase {}

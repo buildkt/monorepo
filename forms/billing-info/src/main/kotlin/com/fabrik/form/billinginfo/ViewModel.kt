@@ -11,7 +11,7 @@ class BillingInfoViewModel @Inject constructor(
     reducer: Reducer<BillingInfoUiState, BillingInfoIntent>,
     @BillingInfoMiddleware middlewares: Set<@JvmSuppressWildcards Middleware<BillingInfoUiState, BillingInfoIntent, *>>
 ) : ViewModel<BillingInfoUiState, BillingInfoIntent>(
-    initialUiState = BillingInfoUiState(),
+    initialState = BillingInfoUiState(),
     reducer = reducer,
     middlewares = middlewares
 )

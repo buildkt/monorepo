@@ -7,4 +7,6 @@ sealed interface ReviewEvent {
     data class DescriptionChanged(val description: String) : ReviewEvent
 
     object SubmitReview : ReviewEvent
+
+    object ReviewSubmitted : ReviewEvent // TODO
 }

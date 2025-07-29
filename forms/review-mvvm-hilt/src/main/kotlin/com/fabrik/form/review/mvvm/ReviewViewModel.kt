@@ -1,14 +1,18 @@
-package com.fabrik.form.review.integration
+package com.fabrik.form.review.mvvm
 
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fabrik.form.review.ReviewEvent
 import com.fabrik.form.review.ReviewItemUiState
 import com.fabrik.form.review.ReviewRatingUiState
 import com.fabrik.form.review.ReviewUiState
 import com.fabrik.form.review.ReviewValidator
-import com.fabrik.udf.ViewModel
+import com.fabrik.udf.StateHolder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -16,42 +20,43 @@ import javax.inject.Inject
 class ReviewViewModel @Inject constructor(
     private val reviewValidator: ReviewValidator,
     private val submitReviewUseCase: SubmitReviewUseCase,
-) : ViewModel<ReviewUiState<String>, ReviewEvent>(initialState = ReviewUiState(item = EmptyItemUiState)) {
+) : ViewModel(), StateHolder<ReviewUiState<String>, ReviewEvent> {
+
+    private val _state = MutableStateFlow(value = ReviewUiState(item = EmptyItemUiState))
+    override val state: StateFlow<ReviewUiState<String>> = _state.asStateFlow()
 
     override fun onEvent(event: ReviewEvent) {
         when (event) {
             is ReviewEvent.RatingSelected -> onRatingSelected(event.rating)
             is ReviewEvent.DescriptionChanged -> onDescriptionChanged(event.description)
             ReviewEvent.SubmitReview -> submitReview()
+            ReviewEvent.ReviewSubmitted -> { /* no-op */ }
         }
     }
 
     private fun onRatingSelected(rating: Int) {
         val newReview = state.value.review?.copy(rating = rating) ?: ReviewRatingUiState(rating = rating)
-        setState(
-            newState = state.value.copy(
-                errors = reviewValidator.validate(review = newReview),
-                review = newReview
-            )
+        _state.value = state.value.copy(
+            errors = reviewValidator.validate(review = newReview),
+            review = newReview
         )
     }
 
     private fun onDescriptionChanged(description: String) {
         val newReview = state.value.review?.copy(description = description) ?: ReviewRatingUiState(description = description)
-        setState(
-            newState = state.value.copy(
-                errors = reviewValidator.validate(review = newReview),
-                review = newReview
-            )
+        _state.value = state.value.copy(
+            errors = reviewValidator.validate(review = newReview),
+            review = newReview
         )
     }
 
     private fun submitReview() {
         viewModelScope.launch(Dispatchers.IO) {
             val newReview = state.value.review?.copy(synchronizing = true) ?: ReviewRatingUiState(synchronizing = true)
-            setState(newState = state.value.copy(review = newReview))
+            _state.value = state.value.copy(review = newReview)
+
             submitReviewUseCase()
-            setState(newState = state.value.copy(review = newReview.copy(synchronizing = false))) // TODO error handling
+            _state.value = state.value.copy(review = newReview.copy(synchronizing = false)) // TODO error handling
         }
     }
 }

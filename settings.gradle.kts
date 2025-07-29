@@ -25,10 +25,13 @@ include(":forms:address")
 include(":forms:billing-info")
 include(":forms:credit-card")
 
-include(":forms:review")
+include(":forms:review-core")
+include(":forms:review-mvi-hilt")
 include(":forms:review-mvvm-hilt")
 
 include(":libraries:design-system")
+
 include(":libraries:di-hilt")
+
 include(":libraries:mvi")
 include(":libraries:udf")

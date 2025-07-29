@@ -12,7 +12,7 @@ class AddressViewModel @Inject constructor(
     reducer: Reducer<AddressUiState, AddressIntent>,
     @AddressFormMiddleware middlewares: Set<@JvmSuppressWildcards Middleware<AddressUiState, AddressIntent, *>>
 ) : ViewModel<AddressUiState, AddressIntent>(
-    initialUiState = AddressUiState(),
+    initialState = AddressUiState(),
     reducer = reducer,
     middlewares = middlewares
 )

@@ -1,4 +1,4 @@
-package com.fabrik.form.review.integration
+package com.fabrik.form.review.mvvm
 
 import kotlinx.coroutines.delay
 

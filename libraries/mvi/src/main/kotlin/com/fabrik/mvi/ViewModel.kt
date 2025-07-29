@@ -2,34 +2,35 @@ package com.fabrik.mvi
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fabrik.udf.StateHolder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 abstract class ViewModel<State: Any, ParentIntent: Any>(
-    initialUiState: State,
+    initialState: State,
     private val reducer: Reducer<State, ParentIntent>,
     private val middlewares: Set<@JvmSuppressWildcards Middleware<State, ParentIntent, *>>
-) : ViewModel() {
+) : ViewModel(), StateHolder<State, ParentIntent> {
 
-    private val _state = MutableStateFlow(value = initialUiState)
-    val state: StateFlow<State> = _state.asStateFlow()
+    private val _state = MutableStateFlow(value = initialState)
+    override val state: StateFlow<State> = _state.asStateFlow()
 
-    fun process(intent: ParentIntent) {
+    override fun onEvent(event: ParentIntent) {
         val intentScope = object: IntentScope<State, ParentIntent> {
 
             override val state get() = _state.value
 
-            override fun dispatch(intent: ParentIntent) { process(intent) }
+            override fun dispatch(intent: ParentIntent) { onEvent(intent) }
         }
 
         viewModelScope.launch {
             middlewares
-                .filter { it.intentClass == intent::class.java }
-                .onEach { middleware -> middleware.process(intent = intent, scope = intentScope) }
+                .filter { it.intentClass == event::class.java }
+                .onEach { middleware -> middleware.onEvent(intent = event, scope = intentScope) }
         }
 
-        _state.value = reducer(_state.value, intent)
+        _state.value = reducer(_state.value, event)
     }
 }

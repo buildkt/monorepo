@@ -4,11 +4,12 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.form.review.integration"
+    namespace = "com.fabrik.form.review.mvvm"
 }
 
 dependencies {
-    implementation(projects.forms.review)
+    implementation(projects.forms.reviewCore)
+    implementation(projects.libraries.udf)
 
     implementation(libs.hilt.android)
 
