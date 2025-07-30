@@ -70,8 +70,8 @@ dependencies {
     implementation(projects.forms.billingInfo)
     implementation(projects.forms.creditCard)
     implementation(projects.forms.reviewCore)
-    implementation(projects.forms.reviewMviHilt)
-    implementation(projects.forms.reviewMvvmHilt)
+    implementation(projects.forms.reviewMvi)
+    implementation(projects.forms.reviewMvvm)
 
     implementation(projects.libraries.designSystem)
     implementation(projects.libraries.diHilt)

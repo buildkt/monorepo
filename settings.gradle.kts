@@ -26,8 +26,8 @@ include(":forms:billing-info")
 include(":forms:credit-card")
 
 include(":forms:review-core")
-include(":forms:review-mvi-hilt")
-include(":forms:review-mvvm-hilt")
+include(":forms:review-mvi")
+include(":forms:review-mvvm")
 
 include(":libraries:design-system")
 
