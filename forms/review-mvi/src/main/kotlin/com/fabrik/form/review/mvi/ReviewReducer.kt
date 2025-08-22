@@ -2,13 +2,14 @@ package com.fabrik.form.review.mvi
 
 import com.fabrik.form.review.ReviewEvent
 import com.fabrik.form.review.ReviewRatingUiState
+import com.fabrik.form.review.ReviewSideEffect
 import com.fabrik.form.review.ReviewUiState
 import com.fabrik.form.review.ReviewValidator
 import com.fabrik.mvi.Reducer
 
-class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<ReviewUiState<String>, ReviewEvent> {
+class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<ReviewUiState<String>, ReviewEvent, ReviewSideEffect> {
 
-    override fun invoke(state: ReviewUiState<String>, intent: ReviewEvent) = when (intent) {
+    override fun reduce(state: ReviewUiState<String>, intent: ReviewEvent, throwSideEffect: (ReviewSideEffect) -> Unit): ReviewUiState<String> = when (intent) {
         is ReviewEvent.RatingSelected -> {
             val newReview = state
                 .review

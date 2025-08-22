@@ -28,7 +28,7 @@ import com.fabrik.form.review.ReviewRatingUiState
 import com.fabrik.design.component.StarIcon
 
 @Composable
-internal fun ReviewSummaryPane(
+fun ReviewSummaryPane(
     state: ReviewRatingUiState,
     onSubmitReview: () -> Unit,
     onChangeReview: () -> Unit,

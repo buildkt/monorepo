@@ -2,7 +2,7 @@ package com.fabrik.form.address
 
 import com.fabrik.mvi.Reducer
 
-val addressReducer = Reducer<AddressUiState, AddressIntent> { state, intent ->
+val addressReducer = Reducer<AddressUiState, AddressIntent, AddressSideEffect> { state, intent, throwSideEffect ->
     when (intent) {
         is AddressIntent.NameChanged -> state.copy(name = intent.value, nameError = null)
         is AddressIntent.StreetChanged -> state.copy(street = intent.value, streetError = null)

@@ -8,12 +8,12 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.fabrik.form.address.AddressIntent.*
 
-const val ADDRESS_ROUTE = "address"
+const val AddressRoute = "address"
 
 fun NavGraphBuilder.addressRoute(navController: NavController, showSnackbar: (String) -> Unit) {
-    composable(ADDRESS_ROUTE) {
+    composable(AddressRoute) {
         val viewModel = hiltViewModel<AddressViewModel>()
-        val state = viewModel.state.collectAsState().value
+        val state = viewModel.uiState.collectAsState().value
 
         if (state.saveSuccess) {
             showSnackbar("Address saved!")
@@ -22,12 +22,12 @@ fun NavGraphBuilder.addressRoute(navController: NavController, showSnackbar: (St
 
         AddressPane(
             state = state,
-            onNameChanged = { viewModel.onEvent(NameChanged(it)) },
-            onStreetChanged = { viewModel.onEvent(StreetChanged(it)) },
-            onCityChanged = { viewModel.onEvent(CityChanged(it)) },
-            onZipChanged = { viewModel.onEvent(ZipChanged(it)) },
-            onCountryChanged = { viewModel.onEvent(CountryChanged(it)) },
-            onSubmit = { viewModel.onEvent(SubmitClicked) }
+            onNameChanged = { viewModel.handleIntent(NameChanged(it)) },
+            onStreetChanged = { viewModel.handleIntent(StreetChanged(it)) },
+            onCityChanged = { viewModel.handleIntent(CityChanged(it)) },
+            onZipChanged = { viewModel.handleIntent(ZipChanged(it)) },
+            onCountryChanged = { viewModel.handleIntent(CountryChanged(it)) },
+            onSubmit = { viewModel.handleIntent(SubmitClicked) }
         )
     }
 }

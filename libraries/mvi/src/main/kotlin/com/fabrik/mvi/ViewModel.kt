@@ -1,36 +1,50 @@
 package com.fabrik.mvi
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.fabrik.udf.StateHolder
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 
-abstract class ViewModel<State: Any, ParentIntent: Any>(
-    initialState: State,
-    private val reducer: Reducer<State, ParentIntent>,
-    private val middlewares: Set<@JvmSuppressWildcards Middleware<State, ParentIntent, *>>
-) : ViewModel(), StateHolder<State, ParentIntent> {
+abstract class ViewModel<S, I : Any, E : Any>(
+    initialState: S,
+    private val reducer: Reducer<S, I, E>,
+    private val sideEffectHandler: SideEffectHandler<S, I, E>,
+) : androidx.lifecycle.ViewModel() {
 
-    private val _state = MutableStateFlow(value = initialState)
-    override val state: StateFlow<State> = _state.asStateFlow()
+    /**
+     * The reactive stream representing the current UI state.
+     */
+    private val _uiState = MutableStateFlow(value = initialState)
 
-    override fun onEvent(event: ParentIntent) {
-        val intentScope = object: IntentScope<State, ParentIntent> {
+    /**
+     * Public [StateFlow] exposing the current UI state for observation (e.g., in Compose).
+     */
+    val uiState: StateFlow<S> = _uiState
 
-            override val state get() = _state.value
+    /**
+     * Internal flow for emitting one-time effects.
+     */
+    private val _effects = MutableSharedFlow<E>(replay = 0, extraBufferCapacity = 1)
 
-            override fun dispatch(intent: ParentIntent) { onEvent(intent) }
+    /**
+     * Public [SharedFlow] exposing emitted effects for one-time handling in the UI.
+     */
+    val effects: SharedFlow<E> = _effects.asSharedFlow()
+
+    fun handleIntent(intent: I) {
+        _uiState.value = reducer.reduce(state = uiState.value, intent) { sideEffect ->
+            handleSideEffect(sideEffect)
         }
+    }
 
+    private fun handleSideEffect(sideEffect: E) {
         viewModelScope.launch {
-            middlewares
-                .filter { it.intentClass == event::class.java }
-                .onEach { middleware -> middleware.onEvent(intent = event, scope = intentScope) }
+            sideEffectHandler.handle(state = _uiState.value, sideEffect) { newIntent ->
+                handleIntent(newIntent)
+            }
         }
-
-        _state.value = reducer(_state.value, event)
     }
 }

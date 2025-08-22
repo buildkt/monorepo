@@ -1,7 +1,6 @@
 package com.fabrik.mvi
 
-fun interface Reducer<State : Any, Intent : Any> {
+fun interface Reducer<S, I, E> {
 
-    operator fun invoke(state: State, intent: Intent): State
-
+    fun reduce(state: S, intent: I, throwSideEffect: (E) -> Unit): S
 }

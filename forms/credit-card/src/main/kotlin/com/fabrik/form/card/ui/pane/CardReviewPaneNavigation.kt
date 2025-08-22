@@ -12,14 +12,14 @@ fun NavGraphBuilder.cardReviewPane(navController: NavHostController) {
     composable(CardFormRoute.Review.route) { entry ->
         val parentEntry = remember(entry) { navController.getBackStackEntry(route = CardFormRoute.CreditCardGraph) }
         val cardViewModel = hiltViewModel<CardFormViewModel>(parentEntry)
-        val cardFormState by cardViewModel.state.collectAsState()
+        val cardFormState by cardViewModel.uiState.collectAsState()
 
         CardReviewPane(
             cardNumber = cardFormState.maskedCardNumber,
             expiryDate = cardFormState.maskedExpiry,
             securityCode = cardFormState.cardSecurityCode.value,
             onFinish = {
-                cardViewModel.onEvent(event = CardFormIntent.ResetForm)
+                cardViewModel.handleIntent(intent = CardFormIntent.ResetForm)
 
                 navController.popBackStack(CardFormRoute.CardNumber.route, false)
             },

@@ -26,7 +26,7 @@ import com.fabrik.form.review.ReviewRatingUiState
 import com.fabrik.design.component.StarButton
 
 @Composable
-internal fun ReviewRatingPane(
+fun ReviewRatingPane(
     state: ReviewRatingUiState,
     onRatingSelected: (rating: Int) -> Unit,
     onDescriptionChanged: (description: String) -> Unit,

@@ -23,7 +23,7 @@ import com.fabrik.form.review.R
 import com.fabrik.form.review.ReviewItemUiState
 
 @Composable
-internal fun ReviewLandingPane(
+fun ReviewLandingPane(
     state: ReviewItemUiState<*>,
     onStartReview: () -> Unit,
     modifier: Modifier = Modifier,
@@ -50,7 +50,7 @@ internal fun ReviewLandingPane(
             Column {
                 Text(
                     text = state.itemName,
-                    style = MaterialTheme.typography.headlineSmall
+                    style = MaterialTheme.typography.titleMedium
                 )
 
                 Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.sm))
@@ -84,13 +84,15 @@ private fun ReviewLandingPanePreview() {
     CompositionLocalProvider(LocalAsyncImagePreviewHandler provides imagePreviewHandler) {
         ReviewLandingPane(
             modifier = Modifier.padding(all = MaterialTheme.spacers.md),
-            state = ReviewItemUiState(
-                itemId = "",
-                itemName = "Brand new California blue t-shirt",
-                shortDescription = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-                imageUrl = "www.fabrik.com"
-            ),
+            state = MockReviewItemUiState,
             onStartReview = { }
         )
     }
 }
+
+val MockReviewItemUiState = ReviewItemUiState(
+    itemId = "",
+    itemName = "Brand new California blue t-shirt",
+    shortDescription = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    imageUrl = "https://www.fietsenplaats.nl/cdn/shop/files/Cortego-damesfiets-zwart-plus-1.jpg",
+)

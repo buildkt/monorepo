@@ -2,7 +2,7 @@ package com.fabrik.form.billinginfo
 
 import com.fabrik.mvi.Reducer
 
-val billingInfoReducer = Reducer<BillingInfoUiState, BillingInfoIntent> { state, intent ->
+val billingInfoReducer = Reducer<BillingInfoUiState, BillingInfoIntent, BillingInfoSideEffect> { state, intent, throwSideEffect ->
     when (intent) {
         is BillingInfoIntent.FirstNameChanged -> state.copy(firstName = intent.value, firstNameError = null)
         is BillingInfoIntent.LastNameChanged -> state.copy(lastName = intent.value, lastNameError = null)

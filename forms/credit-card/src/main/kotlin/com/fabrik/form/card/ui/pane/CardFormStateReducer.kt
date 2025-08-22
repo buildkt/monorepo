@@ -2,7 +2,7 @@ package com.fabrik.form.card.ui.pane
 
 import com.fabrik.mvi.Reducer
 
-val CardFormStateReducer = Reducer<CardFormState, CardFormIntent> { state, intent ->
+val CardFormStateReducer = Reducer<CardFormState, CardFormIntent, CardSideEffect> { state, intent, onSideEffect ->
     when (intent) {
         is CardFormIntent.CardNumberChanged -> state.copy(
             cardNumber = state.cardNumber.copy(value = intent.newNumber, error = null)

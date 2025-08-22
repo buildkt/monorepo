@@ -12,7 +12,7 @@ const val BillingInfoRoute = "billingInfo"
 fun NavGraphBuilder.billingInfoScreen(onSaved: () -> Unit) {
     composable(BillingInfoRoute) {
         val viewModel: BillingInfoViewModel = hiltViewModel()
-        BillingInfoPane(state = viewModel.state.collectAsState().value, onIntent = viewModel::onEvent, onSaved = onSaved)
+        BillingInfoPane(state = viewModel.uiState.collectAsState().value, onIntent = viewModel::handleIntent, onSaved = onSaved)
     }
 }
 

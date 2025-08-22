@@ -14,3 +14,10 @@ data class BillingInfoUiState(
     val cityError: String? = null,
     val zipError: String? = null
 )
+
+sealed interface  BillingInfoSideEffect {
+
+    object ValidateBillingInfo: BillingInfoSideEffect
+
+    object SubmitBillingInfo : BillingInfoSideEffect
+}
