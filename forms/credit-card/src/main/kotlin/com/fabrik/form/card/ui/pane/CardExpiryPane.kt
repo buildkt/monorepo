@@ -37,7 +37,7 @@ fun CardExpiryPane(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.padding(all = MaterialTheme.spacers.md)) {
+    Column(modifier.padding(all = MaterialTheme.spacers.medium)) {
         DecoratedTextField(
             isError = !expiry.isValid,
             label = { TextFieldLabel(text = stringResource(R.string.expiry_date)) },
@@ -67,7 +67,7 @@ fun CardExpiryPane(
                 TextFieldError(text = errorText)
             },
         )
-        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.sm))
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
         NavButtons(
             back = {
                 TextButton(

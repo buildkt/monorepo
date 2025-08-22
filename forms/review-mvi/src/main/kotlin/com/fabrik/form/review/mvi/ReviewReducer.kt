@@ -2,14 +2,14 @@ package com.fabrik.form.review.mvi
 
 import com.fabrik.form.review.ReviewEvent
 import com.fabrik.form.review.ReviewRatingUiState
-import com.fabrik.form.review.ReviewSideEffect
 import com.fabrik.form.review.ReviewUiState
 import com.fabrik.form.review.ReviewValidator
 import com.fabrik.mvi.Reducer
+import com.fabrik.mvi.toReducerResult
 
-class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<ReviewUiState<String>, ReviewEvent, ReviewSideEffect> {
+fun ReviewReducer(reviewValidator: ReviewValidator) = Reducer<ReviewUiState<String>, ReviewEvent> { state, intent->
 
-    override fun reduce(state: ReviewUiState<String>, intent: ReviewEvent, throwSideEffect: (ReviewSideEffect) -> Unit): ReviewUiState<String> = when (intent) {
+    when (intent) {
         is ReviewEvent.RatingSelected -> {
             val newReview = state
                 .review
@@ -19,7 +19,7 @@ class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<Revi
             state.copy(
                 errors = reviewValidator.validate(review = newReview),
                 review = newReview
-            )
+            ).toReducerResult()
         }
 
         is ReviewEvent.DescriptionChanged -> {
@@ -31,7 +31,7 @@ class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<Revi
             state.copy(
                 errors = reviewValidator.validate(review = newReview),
                 review = newReview
-            )
+            ).toReducerResult()
         }
 
         ReviewEvent.SubmitReview -> {
@@ -40,7 +40,7 @@ class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<Revi
                 ?.copy(synchronizing = true)
                 ?: ReviewRatingUiState(synchronizing = true)
 
-            state.copy(review = newReview)
+            state.copy(review = newReview).toReducerResult(sideEffect = SubmitReview)
         }
 
         ReviewEvent.ReviewSubmitted -> {
@@ -49,7 +49,7 @@ class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<Revi
                 ?.copy(synchronizing = false)
                 ?: ReviewRatingUiState(synchronizing = false)
 
-            state.copy(review = newReview)
+            state.copy(review = newReview).toReducerResult()
         }
     }
 }

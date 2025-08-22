@@ -12,11 +12,11 @@ fun NavGraphBuilder.cardExpiryPane(navController: NavHostController) {
     composable(route = CardFormRoute.CardExpiry.route) { entry ->
         val parentEntry = remember(entry) { navController.getBackStackEntry(route = CardFormRoute.Companion.CreditCardGraph) }
         val cardViewModel = hiltViewModel<CardFormViewModel>(parentEntry)
-        val cardFormState by cardViewModel.uiState.collectAsState()
+        val cardFormState by cardViewModel.state.collectAsState()
 
         CardExpiryPane(
             expiry = cardFormState.cardExpiry,
-            onExpiryChanged = { cardViewModel.handleIntent(intent = CardFormIntent.ExpiryDateChanged(it)) },
+            onExpiryChanged = { cardViewModel.onEvent(CardFormIntent.ExpiryDateChanged(it)) },
             onNext = { navController.navigate(route = CardFormRoute.SecurityCode.route) },
             onBack = { navController.popBackStack() }
         )

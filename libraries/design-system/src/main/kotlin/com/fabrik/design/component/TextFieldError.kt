@@ -18,7 +18,7 @@ fun TextFieldError(
         text = text,
         color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.labelSmall,
-        modifier = modifier.padding(top = MaterialTheme.spacers.xs)
+        modifier = modifier.padding(top = MaterialTheme.spacers.extraSmall)
     )
 }
 

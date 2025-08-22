@@ -33,7 +33,7 @@ fun CreditCard(
     Column(
         modifier = modifier
             .aspectRatio(1.585f)
-            .clip(shape = RoundedCornerShape(size = MaterialTheme.spacers.md))
+            .clip(shape = RoundedCornerShape(size = MaterialTheme.spacers.medium))
             .background(
                 Brush.linearGradient(
                     colors = listOf(
@@ -42,7 +42,7 @@ fun CreditCard(
                     )
                 )
             )
-            .padding(all = MaterialTheme.spacers.md),
+            .padding(all = MaterialTheme.spacers.medium),
         verticalArrangement = Arrangement.Bottom
     ) {
         Text(
@@ -55,7 +55,7 @@ fun CreditCard(
             style = MaterialTheme.typography.headlineSmall,
             letterSpacing = 2.sp
         )
-        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.md))
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.medium))
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier.fillMaxWidth()

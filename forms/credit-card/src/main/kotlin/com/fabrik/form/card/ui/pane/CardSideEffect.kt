@@ -1,14 +1,38 @@
 package com.fabrik.form.card.ui.pane
 
-sealed interface CardSideEffect {
+import com.fabrik.form.card.model.CardType
+import com.fabrik.form.card.model.validation.CardNumberValidator
+import com.fabrik.form.card.model.validation.ExpiryDateValidator
+import com.fabrik.form.card.model.validation.SecurityCodeValidator
+import com.fabrik.mvi.SideEffect
 
-    object ValidateCardNumber: CardSideEffect
-    object CardNumberChanged: CardSideEffect
-    object DetectCardType: CardSideEffect
+val DetectCardType = SideEffect<CardFormState, CardFormIntent> { state: CardFormState ->
+    val digits = state.cardNumber.value.filter { it.isDigit() }
+    val cardType = CardType.entries.firstOrNull { it.pattern.matches(digits) } ?: CardType.Unknown
 
-    object ExpiryChanged: CardSideEffect
-    object ValidateExpiryChanged: CardSideEffect
+    CardFormIntent.DetectedCardType(cardType)
+}
 
-    object SecurityCodeChanged: CardSideEffect
-    object ValidateSecurityCode: CardSideEffect
+fun ValidateCardNumber(
+    cardNumberValidator: CardNumberValidator = CardNumberValidator(),
+) = SideEffect<CardFormState, CardFormIntent> { state: CardFormState ->
+    val error = cardNumberValidator.validate(number = state.cardNumber.value)
+
+    CardFormIntent.CardNumberValidated(error)
+}
+
+fun ValidateExpiryChanged(
+    expiryDateValidator: ExpiryDateValidator = ExpiryDateValidator(),
+) = SideEffect<CardFormState, CardFormIntent> { state: CardFormState ->
+    val error = expiryDateValidator.validate(expiry = state.cardExpiry.value)
+
+    CardFormIntent.ExpiryDateValidated(error)
+}
+
+fun ValidateSecurityCode(
+    securityCodeValidator: SecurityCodeValidator = SecurityCodeValidator(),
+) = SideEffect<CardFormState, CardFormIntent> { state: CardFormState ->
+    val error = securityCodeValidator.validate(code = state.cardSecurityCode.value, expectedLength = 3)
+
+    CardFormIntent.CardSecurityCodeValidated(error)
 }

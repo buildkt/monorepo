@@ -12,12 +12,12 @@ fun NavGraphBuilder.cardSecurityPane(navController: NavHostController) {
     composable(CardFormRoute.SecurityCode.route) { entry ->
         val parentEntry = remember(entry) { navController.getBackStackEntry(route = CardFormRoute.CreditCardGraph) }
         val cardViewModel = hiltViewModel<CardFormViewModel>(parentEntry)
-        val cardFormState by cardViewModel.uiState.collectAsState()
+        val cardFormState by cardViewModel.state.collectAsState()
 
         SecurityPane(
             securityCode = cardFormState.cardSecurityCode,
             securityCodeLength = cardFormState.cardType.ccvLength,
-            onSecurityCodeChanged = { cardViewModel.handleIntent(intent = CardFormIntent.CardSecurityCodeChanged(it)) },
+            onSecurityCodeChanged = { cardViewModel.onEvent(CardFormIntent.CardSecurityCodeChanged(it)) },
             onNext = { navController.navigate(route = CardFormRoute.Review.route) },
             onBack = { navController.popBackStack() },
         )

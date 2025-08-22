@@ -2,20 +2,18 @@ package com.fabrik.form.review.mvi
 
 import com.fabrik.form.review.ReviewEvent
 import com.fabrik.form.review.ReviewItemUiState
-import com.fabrik.form.review.ReviewSideEffect
 import com.fabrik.form.review.ReviewUiState
+import com.fabrik.mvi.Reducer
 import com.fabrik.mvi.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class ReviewViewModel @Inject constructor(
-    reviewReducer: ReviewReducer,
-    reviewSideEffectHandler: ReviewSideEffectHandler
-) : ViewModel<ReviewUiState<String>, ReviewEvent, ReviewSideEffect>(
+    reviewReducer: Reducer<ReviewUiState<String>, ReviewEvent>,
+) : ViewModel<ReviewUiState<String>, ReviewEvent>(
     initialState = ReviewUiState(item = EmptyItemUiState),
     reducer = reviewReducer,
-    sideEffectHandler = reviewSideEffectHandler
 )
 
 private val EmptyItemUiState = ReviewItemUiState(

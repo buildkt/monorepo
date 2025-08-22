@@ -28,8 +28,8 @@ fun StarIcon(
             false -> stringResource(R.string.content_description_unselected_star)
         },
         tint = when (selected) {
-            true -> MaterialTheme.colorScheme.secondary
-            false -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f)
+            true -> MaterialTheme.colorScheme.onSurface
+            false -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
         }
     )
 }

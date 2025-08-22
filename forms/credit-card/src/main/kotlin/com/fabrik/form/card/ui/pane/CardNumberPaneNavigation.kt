@@ -12,12 +12,12 @@ fun NavGraphBuilder.cardNumberPane(navController: NavHostController) {
     composable(route = CardFormRoute.CardNumber.route) { entry ->
         val parentEntry = remember(entry) { navController.getBackStackEntry(route = CardFormRoute.CreditCardGraph) }
         val cardViewModel = hiltViewModel<CardFormViewModel>(parentEntry)
-        val cardFormState by cardViewModel.uiState.collectAsState()
+        val cardFormState by cardViewModel.state.collectAsState()
 
         CardNumberPane(
             number = cardFormState.cardNumber,
             mask = cardFormState.cardType.mask,
-            onCardNumberChange = { cardViewModel.handleIntent(intent = CardFormIntent.CardNumberChanged(it)) },
+            onCardNumberChange = { cardViewModel.onEvent(CardFormIntent.CardNumberChanged(it)) },
             onNext = { navController.navigate(route = CardFormRoute.CardExpiry.route) }
         )
     }

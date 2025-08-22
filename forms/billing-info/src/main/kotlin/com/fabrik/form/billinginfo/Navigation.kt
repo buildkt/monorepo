@@ -3,19 +3,18 @@ package com.fabrik.form.billinginfo
 
 import androidx.compose.runtime.collectAsState
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 
 const val BillingInfoRoute = "billingInfo"
 
-fun NavGraphBuilder.billingInfoScreen(onSaved: () -> Unit) {
+fun NavGraphBuilder.billingInfoScreen() {
     composable(BillingInfoRoute) {
         val viewModel: BillingInfoViewModel = hiltViewModel()
-        BillingInfoPane(state = viewModel.uiState.collectAsState().value, onIntent = viewModel::handleIntent, onSaved = onSaved)
+        BillingInfoPane(
+            state = viewModel.state.collectAsState().value,
+            onIntent = viewModel::onEvent,
+            onSaved = { /* TODO */ }
+        )
     }
-}
-
-fun NavController.navigateToBillingInfo() {
-    navigate(BillingInfoRoute)
 }

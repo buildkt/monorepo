@@ -1,8 +1,6 @@
 package com.fabrik.form.review
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -12,13 +10,12 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
-import com.fabrik.design.theme.spacers
 import com.fabrik.form.review.ui.ReviewLandingPane
 import com.fabrik.form.review.ui.ReviewRatingPane
 import com.fabrik.form.review.ui.ReviewSummaryPane
 import com.fabrik.udf.StateHolder
 
-fun NavGraphBuilder.review(navController: NavController, reviewStateHolderFactory: ReviewStateHolderFactory) {
+fun NavGraphBuilder.reviewForm(navController: NavController, reviewStateHolderFactory: ReviewStateHolderFactory) {
     navigation(
         route = ReviewRoute,
         startDestination = ReviewLandingRoute
@@ -42,12 +39,8 @@ internal fun NavGraphBuilder.reviewLanding(
 
         ReviewLandingPane(
             state = state.item,
-            onStartReview = {
-                navController.navigate(ReviewRatingRoute)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = MaterialTheme.spacers.md)
+            onStartReview = { navController.navigate(ReviewRatingRoute) },
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -73,9 +66,7 @@ internal fun NavGraphBuilder.reviewRating(
             onReviewFinished = {
                 navController.navigate(ReviewSummaryRoute)
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = MaterialTheme.spacers.md)
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -93,9 +84,7 @@ internal fun NavGraphBuilder.reviewSummary(
             state = state.review ?: ReviewRatingUiState(),
             onChangeReview = { navController.popBackStack() },
             onSubmitReview = { stateHolder.onEvent(event = ReviewEvent.SubmitReview) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(all = MaterialTheme.spacers.md)
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

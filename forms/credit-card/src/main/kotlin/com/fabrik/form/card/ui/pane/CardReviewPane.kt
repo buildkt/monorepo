@@ -26,13 +26,13 @@ fun CardReviewPane(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.padding(all = MaterialTheme.spacers.md)) {
+    Column(modifier = modifier.padding(all = MaterialTheme.spacers.medium)) {
         CreditCard(
             cardNumber = cardNumber,
             expiryDate = expiryDate,
             securityCode = securityCode,
         )
-        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.sm))
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
         NavButtons(
             back = {
                 TextButton(

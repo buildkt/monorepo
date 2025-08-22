@@ -18,7 +18,9 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
+import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.design.theme.spacers
+import com.fabrik.form.review.MockReviewItemUiState
 import com.fabrik.form.review.R
 import com.fabrik.form.review.ReviewItemUiState
 
@@ -28,45 +30,43 @@ fun ReviewLandingPane(
     onStartReview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
-        Text(
-            text = stringResource(R.string.item_to_review),
-            style = MaterialTheme.typography.titleMedium,
-        )
-
-        HorizontalDivider(Modifier.padding(vertical = MaterialTheme.spacers.sm))
-
-        Row {
-            AsyncImage(
-                model = ImageRequest.Builder(context = LocalContext.current)
-                    .data(state.imageUrl)
-                    .build(),
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(end = MaterialTheme.spacers.sm)
-                    .size(140.dp)
-            )
-
-            Column {
-                Text(
-                    text = state.itemName,
-                    style = MaterialTheme.typography.titleMedium
+    Scaffold(
+        topBar = { DynamicTopAppBar(title = stringResource(R.string.item_to_review)) },
+        modifier = modifier
+    ) { contentPadding ->
+        Box(Modifier.padding(paddingValues = contentPadding)) {
+            Row(modifier = Modifier.padding(all = MaterialTheme.spacers.medium)) {
+                AsyncImage(
+                    model = ImageRequest.Builder(context = LocalContext.current)
+                        .data(state.imageUrl)
+                        .build(),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(end = MaterialTheme.spacers.small)
+                        .size(140.dp)
                 )
 
-                Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.sm))
+                Column {
+                    Text(
+                        text = state.itemName,
+                        style = MaterialTheme.typography.titleMedium
+                    )
 
-                Text(
-                    text = state.shortDescription,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                    Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
 
-                Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.lg))
+                    Text(
+                        text = state.shortDescription,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
 
-                Button(
-                    onClick = onStartReview,
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Text(stringResource(R.string.start_review))
+                    Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.large))
+
+                    Button(
+                        onClick = onStartReview,
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text(stringResource(R.string.start_review))
+                    }
                 }
             }
         }
@@ -83,16 +83,8 @@ private fun ReviewLandingPanePreview() {
 
     CompositionLocalProvider(LocalAsyncImagePreviewHandler provides imagePreviewHandler) {
         ReviewLandingPane(
-            modifier = Modifier.padding(all = MaterialTheme.spacers.md),
             state = MockReviewItemUiState,
             onStartReview = { }
         )
     }
 }
-
-val MockReviewItemUiState = ReviewItemUiState(
-    itemId = "",
-    itemName = "Brand new California blue t-shirt",
-    shortDescription = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    imageUrl = "https://www.fietsenplaats.nl/cdn/shop/files/Cortego-damesfiets-zwart-plus-1.jpg",
-)

@@ -17,7 +17,7 @@ fun TextFieldHelperText(
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        modifier = modifier.padding(top = MaterialTheme.spacers.xs)
+        modifier = modifier.padding(top = MaterialTheme.spacers.extraSmall)
     )
 }
 

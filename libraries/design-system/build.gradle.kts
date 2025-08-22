@@ -1,4 +1,5 @@
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import org.gradle.kotlin.dsl.libs
 
 plugins {
     alias(libs.plugins.convention.android.library)
@@ -34,6 +35,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
     api(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.material3.icons.core)
+    implementation(libs.androidx.material3.icons.extended)
     api(libs.androidx.material3)
     api(libs.androidx.ui)
     api(libs.androidx.ui.graphics)

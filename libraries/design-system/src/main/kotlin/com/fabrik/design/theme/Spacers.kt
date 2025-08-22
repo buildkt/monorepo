@@ -10,11 +10,11 @@ import androidx.compose.ui.unit.dp
 @Immutable
 data class Spacers(
     val none: Dp,
-    val xs: Dp,
-    val sm: Dp,
-    val md: Dp,
-    val lg: Dp,
-    val xl: Dp,
+    val extraSmall: Dp,
+    val small: Dp,
+    val medium: Dp,
+    val large: Dp,
+    val extraLarge: Dp,
 )
 
 val MaterialTheme.spacers: Spacers
@@ -24,9 +24,9 @@ val LocalSpacers = staticCompositionLocalOf { DefaultSpacers }
 
 val DefaultSpacers = Spacers(
     none = 0.dp,
-    xs = 4.dp,
-    sm = 8.dp,
-    md = 16.dp,
-    lg = 32.dp,
-    xl = 48.dp,
+    extraSmall = 4.dp,
+    small = 8.dp,
+    medium = 16.dp,
+    large = 32.dp,
+    extraLarge = 48.dp,
 )

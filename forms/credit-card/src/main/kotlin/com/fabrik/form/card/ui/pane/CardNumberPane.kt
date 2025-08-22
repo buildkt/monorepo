@@ -37,7 +37,7 @@ fun CardNumberPane(
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.padding(all = MaterialTheme.spacers.md)) {
+    Column(modifier.padding(all = MaterialTheme.spacers.medium)) {
         DecoratedTextField(
             isError = !number.isValid,
             label = { TextFieldLabel(text = stringResource(R.string.card_number)) },
@@ -66,7 +66,7 @@ fun CardNumberPane(
                 TextFieldError(text = errorText)
             },
         )
-        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.sm))
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
         NavButtons(
             back = null,
             next = {

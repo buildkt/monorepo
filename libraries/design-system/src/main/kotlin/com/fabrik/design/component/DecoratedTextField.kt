@@ -14,16 +14,18 @@ import com.fabrik.design.theme.spacers
 
 @Composable
 fun DecoratedTextField(
-    label: @Composable () -> Unit,
     textField: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
+    label: (@Composable () -> Unit)? = null,
     helperText: (@Composable () -> Unit)? = null,
     error: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier) {
-        label()
-        Spacer(Modifier.height(height = MaterialTheme.spacers.sm))
+        label?.let { label ->
+            label()
+            Spacer(Modifier.height(height = MaterialTheme.spacers.small))
+        }
         textField()
         if (isError) {
             error?.let { it() }

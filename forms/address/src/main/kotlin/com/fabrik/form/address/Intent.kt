@@ -18,7 +18,7 @@ sealed interface AddressIntent {
         val countryError: String?
     ) : AddressIntent
 
-    object SaveStarted : AddressIntent
+    object ValidationSucceeded : AddressIntent
     object SaveSuccess : AddressIntent
     data class SaveError(val message: String) : AddressIntent
 }

@@ -24,7 +24,7 @@ fun NavButtons(
         modifier = modifier.fillMaxWidth(),
     ) {
         back?.let { it() }
-        Spacer(modifier = Modifier.width(width = MaterialTheme.spacers.sm))
+        Spacer(modifier = Modifier.width(width = MaterialTheme.spacers.small))
         next()
     }
 }

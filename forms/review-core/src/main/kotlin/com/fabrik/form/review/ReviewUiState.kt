@@ -19,3 +19,15 @@ data class ReviewRatingUiState(
     val maxRating: Int = 5,
     val synchronizing: Boolean = false,
 )
+
+val MockReviewItemUiState = ReviewItemUiState(
+    itemId = "",
+    itemName = "Brand new California blue t-shirt",
+    shortDescription = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    imageUrl = "https://www.fietsenplaats.nl/cdn/shop/files/Cortego-damesfiets-zwart-plus-1.jpg",
+)
+
+val MockReviewRatingUiState = ReviewRatingUiState(
+    rating = 3,
+    description = "Here goes a small review of the product that we have just bought: The product works as expected, and the customer service is very helpful."
+)

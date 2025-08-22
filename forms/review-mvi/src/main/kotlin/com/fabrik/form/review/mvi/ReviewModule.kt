@@ -12,7 +12,4 @@ internal object ReviewModule {
 
     @Provides
     fun provideReviewReducer() = ReviewReducer(reviewValidator = ReviewValidator())
-
-    @Provides
-    fun provideSideEffectHandler() = ReviewSideEffectHandler()
 }

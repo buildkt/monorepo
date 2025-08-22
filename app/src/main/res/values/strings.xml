@@ -1,3 +1,41 @@
 <resources>
     <string name="app_name">Fabrik</string>
+
+    <string name="address_preview_title">Address</string>
+    <string name="address_preview_description">A generic address form is a structured input layout that allows users to enter their location details. It typically includes fields such as street address, city, postal code, state/province, and country.</string>
+
+    <string name="billing_info_preview_title">Billing Info</string>
+    <string name="billing_info_preview_description">A generic billing info form is a structured input layout that allows users to enter their location details. It typically includes fields such as street address, city, postal code, state/province, and country.</string>
+
+    <string name="coming_soon">Coming soon</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_on_surface">On surface</string>
+    <string name="color_surface">Surface</string>
+    <string name="color_primary">Primary</string>
+    <string name="colors">Colors</string>
+    <string name="components">Components</string>
+    <string name="credit_card_preview_title">Credit Card</string>
+    <string name="credit_card_preview_description">A form for entering credit card information, such as card number, expiration date, and security code.</string>
+    <string name="colors_selection">Select a color</string>
+
+    <string name="expected_in_argb_format">Expected in ARGB format. Example: #FF0000</string>
+
+    <string name="invalid_length">Invalid length</string>
+
+    <string name="launch">Launch</string>
+
+    <string name="malformed_hex_color">Malformed hex color</string>
+
+    <string name="review_preview_title">Review</string>
+    <string name="review_preview_description">A review product flow is a user-driven process where customers are prompted to rate and provide feedback on a product or experience, typically after usage, to help improve quality and inform other users.</string>
+
+    <string name="save">Save</string>
+    <string name="select_how_the_bar_looks">Select how the bar looks</string>
+    <string name="select_the_color_scheme">Select the color scheme</string>
+    <string name="select_the_typography">Select the typography</string>
+    <string name="symbol_hash">#</string>
+
+    <string name="theme">Theme</string>
+    <string name="top_bar">Top Bar</string>
+    <string name="typographies">Typographies</string>
 </resources>

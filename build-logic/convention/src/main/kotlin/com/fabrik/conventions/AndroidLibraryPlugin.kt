@@ -15,7 +15,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
         project.plugins.apply("org.jetbrains.kotlin.android")
 
         project.extensions.configure<LibraryExtension> {
-            compileSdk = 35
+            compileSdk = 36
 
             buildTypes {
                 release { isMinifyEnabled = false }

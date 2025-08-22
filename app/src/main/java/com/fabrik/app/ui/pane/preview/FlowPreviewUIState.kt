@@ -1,0 +1,18 @@
+package com.fabrik.app.ui.pane.preview
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.lightColorScheme
+import com.fabrik.design.component.TopAppBar
+
+data class FlowPreviewUIState(
+    val review: PreviewUiState,
+    val creditCard: PreviewUiState,
+    val billingInfo: PreviewUiState,
+    val address: PreviewUiState,
+)
+
+data class PreviewUiState(
+    val appId: String,
+    val colorScheme: ColorScheme = lightColorScheme(),
+    val topAppBar: TopAppBar = TopAppBar.Primary,
+)
