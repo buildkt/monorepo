@@ -18,7 +18,9 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
+import com.fabrik.design.DynamicLayout
 import com.fabrik.design.component.DynamicTopAppBar
+import com.fabrik.design.component.Modal
 import com.fabrik.design.theme.spacers
 import com.fabrik.form.review.MockReviewItemUiState
 import com.fabrik.form.review.R
@@ -30,44 +32,75 @@ fun ReviewLandingPane(
     onStartReview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        topBar = { DynamicTopAppBar(title = stringResource(R.string.item_to_review)) },
-        modifier = modifier
-    ) { contentPadding ->
-        Box(Modifier.padding(paddingValues = contentPadding)) {
-            Row(modifier = Modifier.padding(all = MaterialTheme.spacers.medium)) {
-                AsyncImage(
-                    model = ImageRequest.Builder(context = LocalContext.current)
-                        .data(state.imageUrl)
-                        .build(),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(end = MaterialTheme.spacers.small)
-                        .size(140.dp)
-                )
-
-                Column {
-                    Text(
-                        text = state.itemName,
-                        style = MaterialTheme.typography.titleMedium
+    DynamicLayout(
+        screen = {
+            Scaffold(
+                modifier = modifier,
+                topBar = { DynamicTopAppBar(title = stringResource(R.string.item_to_review)) },
+                content = { contentPadding ->
+                    ReviewLandingContent(
+                        modifier = Modifier
+                            .padding(paddingValues = contentPadding)
+                            .padding(horizontal = MaterialTheme.spacers.medium),
+                        state = state,
+                        onStartReview = onStartReview
                     )
-
-                    Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
-
-                    Text(
-                        text = state.shortDescription,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-
-                    Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.large))
-
-                    Button(
-                        onClick = onStartReview,
-                        modifier = Modifier.align(Alignment.End)
-                    ) {
-                        Text(stringResource(R.string.start_review))
-                    }
                 }
+            )
+        },
+        modal = {
+            Modal(
+                modifier = modifier,
+                topAppBar = { DynamicTopAppBar(title = stringResource(R.string.item_to_review)) },
+                content = {
+                    ReviewLandingContent(
+                        modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
+                        state = state,
+                        onStartReview = onStartReview
+                    )
+                }
+            )
+        }
+    )
+}
+
+@Composable
+private fun ReviewLandingContent(
+    state: ReviewItemUiState<*>,
+    onStartReview: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier) {
+        AsyncImage(
+            model = ImageRequest.Builder(context = LocalContext.current)
+                .data(state.imageUrl)
+                .build(),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(end = MaterialTheme.spacers.small)
+                .size(140.dp)
+        )
+
+        Column {
+            Text(
+                text = state.itemName,
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
+
+            Text(
+                text = state.shortDescription,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.large))
+
+            Button(
+                onClick = onStartReview,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(stringResource(R.string.start_review))
             }
         }
     }

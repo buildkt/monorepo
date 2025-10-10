@@ -22,7 +22,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.fabrik.design.DynamicLayout
 import com.fabrik.design.component.DynamicTopAppBar
+import com.fabrik.design.component.Modal
 import com.fabrik.design.theme.spacers
 import com.fabrik.form.review.R
 import com.fabrik.form.review.ReviewRatingUiState
@@ -36,66 +38,99 @@ fun ReviewSummaryPane(
     onChangeReview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        topBar = { DynamicTopAppBar(title = stringResource(R.string.this_is_what_your_review_looks_like)) },
-        modifier = modifier
-    ) { contentPadding ->
-        Column(Modifier.padding(paddingValues = contentPadding)) {
-            Row(
-                modifier = Modifier
-                    .padding(horizontal = MaterialTheme.spacers.medium)
-                    .padding(top = MaterialTheme.spacers.medium)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.Absolute.SpaceEvenly
-            ) {
-                for (i in 1..state.maxRating) {
-                    StarIcon(
-                        selected = state.rating >= i,
-                        modifier = Modifier.padding(vertical = MaterialTheme.spacers.small)
+
+    DynamicLayout(
+        screen = {
+            Scaffold(
+                topBar = { DynamicTopAppBar(title = stringResource(R.string.this_is_what_your_review_looks_like)) },
+                modifier = modifier
+            ) { contentPadding ->
+                ReviewSummaryContent(
+                    modifier = Modifier
+                        .padding(paddingValues = contentPadding)
+                        .padding(horizontal = MaterialTheme.spacers.medium),
+                    state = state,
+                    onSubmitReview = onSubmitReview,
+                    onChangeReview = onChangeReview,
+                )
+            }
+        },
+        modal = {
+            Modal(
+                modifier = modifier,
+                topAppBar = { DynamicTopAppBar(title = stringResource(R.string.this_is_what_your_review_looks_like)) },
+                content = {
+                    ReviewSummaryContent(
+                        modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
+                        state = state,
+                        onSubmitReview = onSubmitReview,
+                        onChangeReview = onChangeReview,
                     )
                 }
+            )
+        }
+    )
+}
+
+@Composable
+private fun ReviewSummaryContent(
+    state: ReviewRatingUiState,
+    onSubmitReview: () -> Unit,
+    onChangeReview: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Absolute.SpaceEvenly
+        ) {
+            for (i in 1..state.maxRating) {
+                StarIcon(
+                    selected = state.rating >= i,
+                    modifier = Modifier.padding(vertical = MaterialTheme.spacers.small)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.medium))
+
+        Text(
+            text = "\"${state.description}\"",
+            fontStyle = FontStyle.Italic,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .padding(horizontal = MaterialTheme.spacers.medium)
+                .fillMaxWidth(),
+        )
+
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.large))
+
+        Row(
+            modifier = Modifier
+                .padding(horizontal = MaterialTheme.spacers.medium)
+                .align(Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = onChangeReview,
+                enabled = !state.synchronizing
+            ) {
+                Text(stringResource(R.string.change_review))
+            }
+            Button(
+                onClick = onSubmitReview,
+                enabled = !state.synchronizing
+            ) {
+                Text(stringResource(R.string.submit))
             }
 
-            Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.medium))
-
-            Text(
-                text = "\"${state.description}\"",
-                fontStyle = FontStyle.Italic,
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(horizontal = MaterialTheme.spacers.medium)
-                    .fillMaxWidth(),
-            )
-
-            Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.large))
-
-            Row(
-                modifier = Modifier
-                    .padding(horizontal = MaterialTheme.spacers.medium)
-                    .align(Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(
-                    onClick = onChangeReview,
-                    enabled = !state.synchronizing
-                ) {
-                    Text(stringResource(R.string.change_review))
-                }
-                Button(
-                    onClick = onSubmitReview,
-                    enabled = !state.synchronizing
-                ) {
-                    Text(stringResource(R.string.submit))
-                }
-
-                if (state.synchronizing) {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .padding(start = MaterialTheme.spacers.extraSmall)
-                            .size(28.dp)
-                    )
-                }
+            if (state.synchronizing) {
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .padding(start = MaterialTheme.spacers.extraSmall)
+                        .size(28.dp)
+                )
             }
         }
     }

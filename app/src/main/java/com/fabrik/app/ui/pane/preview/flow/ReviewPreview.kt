@@ -15,7 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
-import com.fabrik.design.component.DynamicComponents
+import com.fabrik.design.DynamicLayout
+import com.fabrik.design.ScreenLayout
 import com.fabrik.design.component.TopAppBar
 import com.fabrik.design.theme.Theme
 import com.fabrik.form.review.MockReviewItemUiState
@@ -41,7 +42,10 @@ fun ReviewPreview(
         modifier = modifier
     ) {
         Theme(colorScheme) {
-            DynamicComponents(topAppBar = topAppBar) {
+            DynamicLayout(
+                topAppBar = topAppBar,
+                screenLayout = ScreenLayout.Modal
+            ) {
                 var contentIndex by remember { mutableIntStateOf(value = 1) }
 
                 LaunchedEffect(Unit) {
