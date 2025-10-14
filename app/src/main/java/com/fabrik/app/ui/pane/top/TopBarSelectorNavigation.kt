@@ -10,7 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.fabrik.design.component.TopAppBar
 
-internal fun NavGraphBuilder.topAppBar(appId: String, navController: NavController) {
+internal fun NavGraphBuilder.topAppBar(navController: NavController) {
     composable(
         route = topAppBarSelectorRoute(),
         arguments = listOf(navArgument(TopBarSelectorAppNameParameter) { type = NavType.StringType })
@@ -25,11 +25,14 @@ internal fun NavGraphBuilder.topAppBar(appId: String, navController: NavControll
                 viewModel.onEvent(intent)
             },
             onSave = {
-                val intent = TopBarSelectorIntent.Save(
+                val intent = TopBarSelectorIntent.SaveTopBar(
                     topAppBar = if (uiState.isDefaultTopBarSelected) TopAppBar.Default else TopAppBar.Primary
                 )
                 viewModel.onEvent(intent)
             },
+            onSaved = {
+                navController.popBackStack()
+            }
         )
     }
 }

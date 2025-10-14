@@ -26,5 +26,6 @@ class FlowPreviewViewModel @Inject constructor(
 
     init {
         onEvent(FlowPreviewIntent.LoadColorSchemes)
+        onEvent(FlowPreviewIntent.LoadTopBars)
     }
 }

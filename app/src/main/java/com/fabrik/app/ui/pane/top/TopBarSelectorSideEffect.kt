@@ -7,5 +7,5 @@ import com.fabrik.mvi.SideEffect
 fun UpdateTopAppBar(repository: TopAppBarRepository, appId: String) = SideEffect<TopBarSelectorUiState, TopBarSelectorIntent> { state ->
     repository.update(appId, topAppBar = if (state.isPrimaryTopBarSelected) TopAppBar.Primary else TopAppBar.Default)
 
-    null
+    TopBarSelectorIntent.TopBarSaved
 }

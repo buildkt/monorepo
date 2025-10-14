@@ -1,6 +1,7 @@
 package com.fabrik.app.ui.pane.preview
 
 import com.fabrik.app.data.ColorSchemeRepository
+import com.fabrik.app.data.TopAppBarRepository
 import com.fabrik.mvi.Reducer
 import dagger.Module
 import dagger.Provides
@@ -12,6 +13,8 @@ import dagger.hilt.android.components.ViewModelComponent
 object FlowPreviewModule {
 
     @Provides
-    fun provideReducer(colorSchemeRepository: ColorSchemeRepository): Reducer<FlowPreviewUIState, FlowPreviewIntent> =
-        FlowPreviewReducer(repository = colorSchemeRepository)
+    fun provideReducer(
+        colorSchemeRepository: ColorSchemeRepository,
+        topAppBarRepository: TopAppBarRepository
+    ): Reducer<FlowPreviewUIState, FlowPreviewIntent> = FlowPreviewReducer(colorSchemeRepository, topAppBarRepository)
 }

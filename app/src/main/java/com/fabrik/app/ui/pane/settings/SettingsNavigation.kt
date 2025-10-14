@@ -11,7 +11,7 @@ import androidx.navigation.navArgument
 import com.fabrik.app.ui.pane.scheme.colorSchemeSelectorRoute
 import com.fabrik.app.ui.pane.top.topAppBarSelectorRoute
 
-internal fun NavGraphBuilder.settings(appId: String, navController: NavController) {
+internal fun NavGraphBuilder.settings(navController: NavController) {
     composable(
         route = settingsRoute(),
         arguments = listOf(navArgument(SettingsAppNameParameter) { type = NavType.StringType })
@@ -21,8 +21,8 @@ internal fun NavGraphBuilder.settings(appId: String, navController: NavControlle
 
         SettingsPane(
             state = uiState,
-            onColors = { navController.navigate(route = colorSchemeSelectorRoute(appId)) },
-            onTopbar = { navController.navigate(route = topAppBarSelectorRoute(appId)) },
+            onColors = { navController.navigate(route = colorSchemeSelectorRoute(appId = uiState.appId)) },
+            onTopbar = { navController.navigate(route = topAppBarSelectorRoute(appId = uiState.appId)) },
             onTypography = { },
         )
     }

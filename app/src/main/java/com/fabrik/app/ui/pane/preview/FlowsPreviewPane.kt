@@ -50,10 +50,10 @@ fun FlowsPreviewPane(
                 navController = bottomSheetNavController,
                 startDestination = settingsRoute(appId)
             ) {
-                settings(appId, bottomSheetNavController)
+                settings(bottomSheetNavController)
                 colorSchemeSelector(bottomSheetNavController)
                 colorSelector(bottomSheetNavController)
-                topAppBar(appId, bottomSheetNavController)
+                topAppBar(bottomSheetNavController)
             }
         }
     }

@@ -6,5 +6,7 @@ sealed interface TopBarSelectorIntent {
 
     class TopBarSelected(val topAppBar: TopAppBar) : TopBarSelectorIntent
 
-    data class Save(val topAppBar: TopAppBar) : TopBarSelectorIntent
+    data class SaveTopBar(val topAppBar: TopAppBar) : TopBarSelectorIntent
+
+    object TopBarSaved : TopBarSelectorIntent
 }
