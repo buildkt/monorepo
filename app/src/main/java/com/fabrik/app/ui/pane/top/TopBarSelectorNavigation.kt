@@ -8,7 +8,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.fabrik.app.ui.pane.scheme.colorSchemeSelectorRoute
+import com.fabrik.design.component.TopAppBar
 
 internal fun NavGraphBuilder.topAppBar(appId: String, navController: NavController) {
     composable(
@@ -20,7 +20,16 @@ internal fun NavGraphBuilder.topAppBar(appId: String, navController: NavControll
 
         TopBarSelectorPane(
             state = uiState,
-            onTopBar = { navController.navigate(route = colorSchemeSelectorRoute(appId)) },
+            onTopBarSelected = {
+                val intent = TopBarSelectorIntent.TopBarSelected(topAppBar = it)
+                viewModel.onEvent(intent)
+            },
+            onSave = {
+                val intent = TopBarSelectorIntent.Save(
+                    topAppBar = if (uiState.isDefaultTopBarSelected) TopAppBar.Default else TopAppBar.Primary
+                )
+                viewModel.onEvent(intent)
+            },
         )
     }
 }

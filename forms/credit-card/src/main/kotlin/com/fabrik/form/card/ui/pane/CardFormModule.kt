@@ -11,5 +11,5 @@ import dagger.hilt.android.components.ViewModelComponent
 object CardFormModule {
 
     @Provides
-    fun provideReducer(): Reducer<CardFormState, CardFormIntent> = CardFormStateReducer
+    fun provideReducer(): Reducer<CardFormState, CardFormIntent> = CardFormStateReducer()
 }

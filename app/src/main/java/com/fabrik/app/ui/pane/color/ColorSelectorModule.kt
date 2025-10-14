@@ -12,7 +12,7 @@ import dagger.hilt.android.components.ViewModelComponent
 object ColorSelectorModule {
 
     @Provides
-    fun provideReducer(colorSchemeRepository: ColorSchemeRepository): Reducer<ColorSelectorUIState, ColorSelectorIntent> = colorSelectorReducer(
-        colorSchemeRepository = colorSchemeRepository
+    fun provideReducer(colorSchemeRepository: ColorSchemeRepository): Reducer<ColorSelectorUIState, ColorSelectorIntent> = ColorSelectorReducer(
+        repository = colorSchemeRepository
     )
 }

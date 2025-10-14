@@ -12,5 +12,5 @@ import dagger.hilt.android.components.ViewModelComponent
 object AddressModule {
 
     @Provides
-    fun provideReducer(): Reducer<AddressUiState, AddressIntent> = AddressReducer
+    fun provideReducer(): Reducer<AddressUiState, AddressIntent> = AddressReducer()
 }

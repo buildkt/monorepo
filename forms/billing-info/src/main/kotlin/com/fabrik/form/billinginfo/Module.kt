@@ -12,5 +12,5 @@ import dagger.hilt.components.SingletonComponent
 object BillingInfoModule {
 
     @Provides
-    fun provideReducer(): Reducer<BillingInfoUiState, BillingInfoIntent> = BillingInfoReducer
+    fun provideReducer(): Reducer<BillingInfoUiState, BillingInfoIntent> = BillingInfoReducer()
 }

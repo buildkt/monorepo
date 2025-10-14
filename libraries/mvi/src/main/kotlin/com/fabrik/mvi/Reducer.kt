@@ -1,17 +1,23 @@
 package com.fabrik.mvi
 
-fun interface Reducer<S, I> {
+abstract class Reducer<S, I> {
 
-    fun reduce(state: S, intent: I): ReducerResult<S, I>
+    fun reduce(state: S, intent: I): ReducerResult<S, I> {
+        val result = state.reduce(intent)
+        val sideEffect = sideEffect(state, intent)
+
+        return ReducerResult(
+            state = result,
+            sideEffect = sideEffect
+        )
+    }
+
+    abstract fun S.reduce(intent: I): S
+
+    abstract fun sideEffect(state: S, intent: I): SideEffect<S, I>?
 }
 
 data class ReducerResult<S, I>(
-    var state: S,
-    var sideEffect: SideEffect<S, I>? = null,
-)
-
-
-fun<S, I>  S.toReducerResult(sideEffect: SideEffect<S, I>? = null): ReducerResult<S, I> = ReducerResult(
-    state = this,
-    sideEffect = sideEffect
+    internal var state: S,
+    internal var sideEffect: SideEffect<S, I>? = null,
 )

@@ -12,12 +12,9 @@ class TopBarSelectorViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
 ) : ViewModel<TopBarSelectorUiState, TopBarSelectorIntent>(
     initialState = TopBarSelectorUiState(
-        appId = checkNotNull(savedStateHandle[TopBarSelectorAppNameParameter])
+        appId = checkNotNull(savedStateHandle[TopBarSelectorAppNameParameter]),
+        isDefaultTopBarSelected = true,
+        isPrimaryTopBarSelected = false,
     ),
     reducer = reducer,
-) {
-
-    init {
-        onEvent(TopBarSelectorIntent.ObserveColorScheme(id = state.value.appId))
-    }
-}
+)

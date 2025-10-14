@@ -1,45 +1,50 @@
 package com.fabrik.form.billinginfo
 
 import com.fabrik.mvi.Reducer
-import com.fabrik.mvi.toReducerResult
+import com.fabrik.mvi.SideEffect
+import kotlin.error
 
-val BillingInfoReducer = Reducer<BillingInfoUiState, BillingInfoIntent> { state, intent ->
-    when (intent) {
-        is BillingInfoIntent.FirstNameChanged -> state.copy(
+class BillingInfoReducer: Reducer<BillingInfoUiState, BillingInfoIntent>() {
+
+    override fun BillingInfoUiState.reduce(intent: BillingInfoIntent) = when (intent) {
+        is BillingInfoIntent.FirstNameChanged -> copy(
             firstName = intent.value,
             firstNameError = null
-        ).toReducerResult(sideEffect = ValidateBillingInfo)
-
-        is BillingInfoIntent.LastNameChanged -> state.copy(
+        )
+        is BillingInfoIntent.LastNameChanged -> copy(
             lastName = intent.value,
             lastNameError = null
-        ).toReducerResult(sideEffect = ValidateBillingInfo)
-
-        is BillingInfoIntent.AddressChanged -> state.copy(
+        )
+        is BillingInfoIntent.AddressChanged -> copy(
             address = intent.value,
             addressError = null
-        ).toReducerResult(sideEffect = ValidateBillingInfo)
-
-        is BillingInfoIntent.CityChanged -> state.copy(
+        )
+        is BillingInfoIntent.CityChanged -> copy(
             city = intent.value,
             cityError = null
-        ).toReducerResult(sideEffect = ValidateBillingInfo)
-
-        is BillingInfoIntent.ZipChanged -> state.copy(
+        )
+        is BillingInfoIntent.ZipChanged -> copy(
             zip = intent.value,
             zipError = null
-        ).toReducerResult(sideEffect = ValidateBillingInfo)
-
-        BillingInfoIntent.Submit -> state.copy(
+        )
+        BillingInfoIntent.Submit -> copy(
             isLoading = true,
             error = null
-        ).toReducerResult(sideEffect = SubmitBillingInfo)
-
-        BillingInfoIntent.Saved -> BillingInfoUiState().toReducerResult()
-
-        is BillingInfoIntent.SaveFailed -> state.copy(
+        )
+        BillingInfoIntent.Saved -> BillingInfoUiState()
+        is BillingInfoIntent.SaveFailed -> copy(
             isLoading = false,
             error = intent.error
-        ).toReducerResult()
+        )
+    }
+
+    override fun sideEffect(state: BillingInfoUiState, intent: BillingInfoIntent) = when (intent) {
+        is BillingInfoIntent.FirstNameChanged -> ValidateBillingInfo
+        is BillingInfoIntent.LastNameChanged -> ValidateBillingInfo
+        is BillingInfoIntent.AddressChanged -> ValidateBillingInfo
+        is BillingInfoIntent.CityChanged -> ValidateBillingInfo
+        is BillingInfoIntent.ZipChanged -> ValidateBillingInfo
+        BillingInfoIntent.Submit -> SubmitBillingInfo
+        else -> null
     }
 }

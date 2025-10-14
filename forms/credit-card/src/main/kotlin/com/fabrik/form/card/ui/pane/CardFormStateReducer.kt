@@ -1,39 +1,28 @@
 package com.fabrik.form.card.ui.pane
 
 import com.fabrik.mvi.Reducer
-import com.fabrik.mvi.toReducerResult
 
-val CardFormStateReducer = Reducer<CardFormState, CardFormIntent> { state, intent ->
-    when (intent) {
-        is CardFormIntent.CardNumberChanged -> state
-            .copy(cardNumber = state.cardNumber.copy(value = intent.newNumber, error = null))
-            .toReducerResult(sideEffect = ValidateCardNumber())
+class CardFormStateReducer: Reducer<CardFormState, CardFormIntent>() {
 
-        is CardFormIntent.DetectedCardType -> state
-            .copy(cardType = intent.cardType)
-            .toReducerResult()
-
-        is CardFormIntent.CardNumberValidated -> state
-            .copy(cardNumber = state.cardNumber.copy(error = intent.error))
-            .toReducerResult(sideEffect = DetectCardType)
-
-        is CardFormIntent.ExpiryDateChanged -> state
-            .copy(cardExpiry = state.cardExpiry.copy(value = intent.newExpiry, error = null))
-            .toReducerResult()
-
-        is CardFormIntent.ExpiryDateValidated -> state
-            .copy(cardExpiry = state.cardExpiry.copy(error = intent.error))
-            .toReducerResult(sideEffect = ValidateExpiryChanged())
-
-        is CardFormIntent.CardSecurityCodeChanged -> state
-            .copy(cardSecurityCode = state.cardSecurityCode.copy(value = intent.newCode, error = null))
-            .toReducerResult(sideEffect = ValidateSecurityCode())
-
-        is CardFormIntent.CardSecurityCodeValidated -> state
-            .copy(cardSecurityCode = state.cardSecurityCode.copy(error = intent.error))
-            .toReducerResult()
-
+    override fun CardFormState.reduce(intent: CardFormIntent) = when (intent) {
+        is CardFormIntent.CardNumberChanged -> copy(cardNumber = cardNumber.copy(value = intent.newNumber, error = null))
+        is CardFormIntent.DetectedCardType -> copy(cardType = intent.cardType)
+        is CardFormIntent.CardNumberValidated -> copy(cardNumber = cardNumber.copy(error = intent.error))
+        is CardFormIntent.ExpiryDateChanged -> copy(cardExpiry = cardExpiry.copy(value = intent.newExpiry, error = null))
+        is CardFormIntent.ExpiryDateValidated -> copy(cardExpiry = cardExpiry.copy(error = intent.error))
+        is CardFormIntent.CardSecurityCodeChanged -> copy(cardSecurityCode = cardSecurityCode.copy(value = intent.newCode, error = null))
+        is CardFormIntent.CardSecurityCodeValidated -> copy(cardSecurityCode = cardSecurityCode.copy(error = intent.error))
         is CardFormIntent.ResetForm -> CardFormState()
-            .toReducerResult()
+    }
+
+    override fun sideEffect(state: CardFormState, intent: CardFormIntent) = when (intent) {
+        is CardFormIntent.CardNumberChanged -> ValidateCardNumber()
+        is CardFormIntent.DetectedCardType -> null
+        is CardFormIntent.CardNumberValidated -> DetectCardType
+        is CardFormIntent.ExpiryDateChanged -> null
+        is CardFormIntent.ExpiryDateValidated -> ValidateExpiryChanged()
+        is CardFormIntent.CardSecurityCodeChanged -> ValidateSecurityCode()
+        is CardFormIntent.CardSecurityCodeValidated -> null
+        is CardFormIntent.ResetForm -> null
     }
 }

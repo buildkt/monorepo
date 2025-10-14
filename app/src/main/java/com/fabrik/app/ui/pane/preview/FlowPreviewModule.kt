@@ -13,7 +13,5 @@ object FlowPreviewModule {
 
     @Provides
     fun provideReducer(colorSchemeRepository: ColorSchemeRepository): Reducer<FlowPreviewUIState, FlowPreviewIntent> =
-        flowPreviewReducer(
-            colorSchemeRepository = colorSchemeRepository
-        )
+        FlowPreviewReducer(repository = colorSchemeRepository)
 }

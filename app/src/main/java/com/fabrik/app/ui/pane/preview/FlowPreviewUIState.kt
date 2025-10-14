@@ -14,5 +14,5 @@ data class FlowPreviewUIState(
 data class PreviewUiState(
     val appId: String,
     val colorScheme: ColorScheme = lightColorScheme(),
-    val topAppBar: TopAppBar = TopAppBar.Primary,
+    val topAppBar: TopAppBar = TopAppBar.Default,
 )

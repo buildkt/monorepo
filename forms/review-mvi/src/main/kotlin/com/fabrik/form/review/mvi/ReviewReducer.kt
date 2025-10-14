@@ -5,51 +5,51 @@ import com.fabrik.form.review.ReviewRatingUiState
 import com.fabrik.form.review.ReviewUiState
 import com.fabrik.form.review.ReviewValidator
 import com.fabrik.mvi.Reducer
-import com.fabrik.mvi.toReducerResult
 
-fun ReviewReducer(reviewValidator: ReviewValidator) = Reducer<ReviewUiState<String>, ReviewEvent> { state, intent->
+class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<ReviewUiState<String>, ReviewEvent>() {
 
-    when (intent) {
-        is ReviewEvent.RatingSelected -> {
-            val newReview = state
-                .review
-                ?.copy(rating = intent.rating)
-                ?: ReviewRatingUiState(rating = intent.rating)
+    override fun ReviewUiState<String>.reduce(intent: ReviewEvent) = when (intent) {
+            is ReviewEvent.RatingSelected -> {
+                val newReview = review
+                    ?.copy(rating = intent.rating)
+                    ?: ReviewRatingUiState(rating = intent.rating)
 
-            state.copy(
-                errors = reviewValidator.validate(review = newReview),
-                review = newReview
-            ).toReducerResult()
+                copy(
+                    errors = reviewValidator.validate(review = newReview),
+                    review = newReview
+                )
+            }
+
+            is ReviewEvent.DescriptionChanged -> {
+                val newReview = review
+                    ?.copy(description = intent.description)
+                    ?: ReviewRatingUiState(description = intent.description)
+
+                copy(
+                    errors = reviewValidator.validate(review = newReview),
+                    review = newReview
+                )
+            }
+
+            ReviewEvent.SubmitReview -> {
+                val newReview = review
+                    ?.copy(synchronizing = true)
+                    ?: ReviewRatingUiState(synchronizing = true)
+
+                copy(review = newReview)
+            }
+
+            ReviewEvent.ReviewSubmitted -> {
+                val newReview = review
+                    ?.copy(synchronizing = false)
+                    ?: ReviewRatingUiState(synchronizing = false)
+
+                copy(review = newReview)
+            }
         }
 
-        is ReviewEvent.DescriptionChanged -> {
-            val newReview = state
-                .review
-                ?.copy(description = intent.description)
-                ?: ReviewRatingUiState(description = intent.description)
-
-            state.copy(
-                errors = reviewValidator.validate(review = newReview),
-                review = newReview
-            ).toReducerResult()
+        override fun sideEffect(state: ReviewUiState<String>, intent: ReviewEvent) = when (intent) {
+            ReviewEvent.SubmitReview -> SubmitReview
+            else -> null
         }
-
-        ReviewEvent.SubmitReview -> {
-            val newReview = state
-                .review
-                ?.copy(synchronizing = true)
-                ?: ReviewRatingUiState(synchronizing = true)
-
-            state.copy(review = newReview).toReducerResult(sideEffect = SubmitReview)
-        }
-
-        ReviewEvent.ReviewSubmitted -> {
-            val newReview = state
-                .review
-                ?.copy(synchronizing = false)
-                ?: ReviewRatingUiState(synchronizing = false)
-
-            state.copy(review = newReview).toReducerResult()
-        }
-    }
 }

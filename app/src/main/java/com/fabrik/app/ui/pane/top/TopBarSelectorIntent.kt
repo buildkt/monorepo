@@ -1,10 +1,10 @@
 package com.fabrik.app.ui.pane.top
 
-import androidx.compose.material3.ColorScheme
+import com.fabrik.design.component.TopAppBar
 
 sealed interface TopBarSelectorIntent {
 
-    data class ObserveColorScheme(val id: String) : TopBarSelectorIntent
+    class TopBarSelected(val topAppBar: TopAppBar) : TopBarSelectorIntent
 
-    data class ColorSchemeLoaded(val colorScheme: ColorScheme) : TopBarSelectorIntent
+    data class Save(val topAppBar: TopAppBar) : TopBarSelectorIntent
 }

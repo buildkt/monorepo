@@ -2,34 +2,26 @@ package com.fabrik.app.ui.pane.color
 
 import com.fabrik.app.data.ColorSchemeRepository
 import com.fabrik.mvi.Reducer
-import com.fabrik.mvi.toReducerResult
 
-fun colorSelectorReducer(
-    colorSchemeRepository: ColorSchemeRepository,
-) = Reducer<ColorSelectorUIState, ColorSelectorIntent> { state, intent ->
-    when (intent) {
-        is ColorSelectorIntent.ColorChanged -> state
-            .copy(draftColor = intent.colorHexValue,)
-            .toReducerResult(sideEffect = validateHexColor(hex = intent.colorHexValue.text))
+class ColorSelectorReducer(
+    private val repository: ColorSchemeRepository,
+): Reducer<ColorSelectorUIState, ColorSelectorIntent>() {
 
-        is ColorSelectorIntent.ValidationFailed -> state
-            .copy(error = intent.error,)
-            .toReducerResult()
+    override fun ColorSelectorUIState.reduce(intent: ColorSelectorIntent) = when (intent) {
+        is ColorSelectorIntent.ColorChanged -> copy(draftColor = intent.colorHexValue)
+        is ColorSelectorIntent.ValidationFailed -> copy(error = intent.error)
+        is ColorSelectorIntent.ValidationSucceeded -> copy(color = intent.newColor, error = null)
+        is ColorSelectorIntent.SaveColor -> copy(loading = true)
+        is ColorSelectorIntent.ColorSaved -> copy(loading = false, isSaved = true)
+        is ColorSelectorIntent.ColorSavedConsumed -> copy(isSaved = false)
+    }
 
-        is ColorSelectorIntent.ValidationSucceeded -> state
-            .copy(color = intent.newColor, error = null,)
-            .toReducerResult()
-
-        is ColorSelectorIntent.SaveColor -> state
-            .copy(loading = true,)
-            .toReducerResult(sideEffect = saveColor(colorSchemeRepository))
-
-        is ColorSelectorIntent.ColorSaved -> state
-            .copy(loading = false, isSaved = true)
-            .toReducerResult()
-
-        is ColorSelectorIntent.ColorSavedConsumed -> state
-            .copy(isSaved = false)
-            .toReducerResult()
+    override fun sideEffect(state: ColorSelectorUIState, intent: ColorSelectorIntent) = when (intent) {
+        is ColorSelectorIntent.ColorChanged -> validateHexColor(hex = intent.colorHexValue.text)
+        is ColorSelectorIntent.ValidationFailed -> null
+        is ColorSelectorIntent.ValidationSucceeded -> null
+        is ColorSelectorIntent.SaveColor -> saveColor(colorSchemeRepository = repository)
+        is ColorSelectorIntent.ColorSaved -> null
+        is ColorSelectorIntent.ColorSavedConsumed -> null
     }
 }

@@ -13,5 +13,5 @@ object SettingsModule {
 
     @Provides
     fun provideReducer(colorSchemeRepository: ColorSchemeRepository): Reducer<SettingsUIState, SettingsIntent> =
-        settingsReducer(colorSchemeRepository = colorSchemeRepository)
+        SettingsReducer(repository = colorSchemeRepository)
 }

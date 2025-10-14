@@ -13,7 +13,5 @@ object ColorSchemeSelectorModule {
 
     @Provides
     fun provideReducer(colorSchemeRepository: ColorSchemeRepository): Reducer<ColorSchemeSelectorUIState, ColorSchemeSelectorIntent> =
-        colorSchemeSelectorReducer(
-            colorSchemeRepository = colorSchemeRepository
-        )
+        ColorSchemeSelectorReducer(repository = colorSchemeRepository)
 }

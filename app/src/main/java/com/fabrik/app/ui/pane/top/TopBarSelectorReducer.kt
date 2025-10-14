@@ -1,23 +1,21 @@
 package com.fabrik.app.ui.pane.top
 
-import com.fabrik.app.data.ColorSchemeRepository
+import com.fabrik.app.data.TopAppBarRepository
+import com.fabrik.design.component.TopAppBar
 import com.fabrik.mvi.Reducer
-import com.fabrik.mvi.toReducerResult
 
-fun topBarSelectorReducer(
-    colorSchemeRepository: ColorSchemeRepository,
-) = Reducer<TopBarSelectorUiState, TopBarSelectorIntent> { state, intent ->
-    when (intent) {
+class TopBarSelectorReducer(private val repository: TopAppBarRepository) : Reducer<TopBarSelectorUiState, TopBarSelectorIntent>() {
 
-        is TopBarSelectorIntent.ObserveColorScheme -> state
-            .toReducerResult(sideEffect = ObserveColorScheme(colorSchemeRepository, appId = intent.id))
-
-        is TopBarSelectorIntent.ColorSchemeLoaded -> state
-            .copy(
-                firstColor = intent.colorScheme.primary,
-                secondColor = intent.colorScheme.onSurface,
-                thirdColor = intent.colorScheme.surface,
+    override fun TopBarSelectorUiState.reduce(intent: TopBarSelectorIntent) = when (intent) {
+            is TopBarSelectorIntent.TopBarSelected -> copy(
+                isDefaultTopBarSelected = intent.topAppBar == TopAppBar.Default,
+                isPrimaryTopBarSelected = intent.topAppBar == TopAppBar.Primary,
             )
-            .toReducerResult()
+            is TopBarSelectorIntent.Save -> this
+        }
+
+    override fun sideEffect(state: TopBarSelectorUiState, intent: TopBarSelectorIntent) = when (intent) {
+        is TopBarSelectorIntent.TopBarSelected -> null
+        is TopBarSelectorIntent.Save -> UpdateTopAppBar(repository, appId = state.appId)
     }
 }
