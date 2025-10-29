@@ -7,8 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
 import com.fabrik.design.theme.Theme
-import com.fabrik.form.address.AddressPane
-import com.fabrik.form.address.AddressUiState
+import com.fabrik.form.address.presentation.AddressPane
+import com.fabrik.form.address.presentation.AddressUiState
 
 @Composable
 fun AddressPreview(
@@ -27,12 +27,7 @@ fun AddressPreview(
         Theme(colorScheme) {
             AddressPane(
                 state = AddressUiState(),
-                onNameChanged = { },
-                onStreetChanged = { },
-                onCityChanged = { },
-                onZipChanged = { },
-                onCountryChanged = { },
-                onSubmit = { },
+                onIntent = { },
             )
         }
     }

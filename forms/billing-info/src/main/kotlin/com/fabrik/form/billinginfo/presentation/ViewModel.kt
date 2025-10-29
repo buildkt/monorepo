@@ -1,4 +1,4 @@
-package com.fabrik.form.billinginfo
+package com.fabrik.form.billinginfo.presentation
 
 import com.fabrik.mvi.ViewModel
 import com.fabrik.mvi.Reducer

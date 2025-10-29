@@ -59,7 +59,7 @@ fun ReviewRatingPane(
         modal = {
             Modal(
                 modifier = modifier,
-                topAppBar = { DynamicTopAppBar(title = stringResource(R.string.how_many_stars_would_you_give)) },
+                topBar = { DynamicTopAppBar(title = stringResource(R.string.how_many_stars_would_you_give)) },
                 content = {
                     ReviewRatingContent(
                         modifier = Modifier.padding(all = MaterialTheme.spacers.medium),

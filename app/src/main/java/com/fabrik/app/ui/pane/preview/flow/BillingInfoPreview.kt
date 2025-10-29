@@ -1,14 +1,31 @@
 package com.fabrik.app.ui.pane.preview.flow
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
+import com.fabrik.design.DynamicLayout
+import com.fabrik.design.ScreenLayout
+import com.fabrik.design.component.DynamicTopAppBar
+import com.fabrik.design.component.TopAppBar
 import com.fabrik.design.theme.Theme
-import com.fabrik.form.billinginfo.BillingInfoPane
-import com.fabrik.form.billinginfo.BillingInfoUiState
+import com.fabrik.form.address.presentation.AddressPane
+import com.fabrik.form.address.presentation.AddressUiState
+import com.fabrik.form.billinginfo.presentation.BillingInfoPane
+import com.fabrik.form.billinginfo.presentation.BillingInfoUiState
+import kotlinx.coroutines.delay
 
 @Composable
 fun BillingInfoPreview(
@@ -25,11 +42,41 @@ fun BillingInfoPreview(
         modifier = modifier.fillMaxSize(),
     ) {
         Theme(colorScheme) {
-            BillingInfoPane(
-                state = BillingInfoUiState(),
-                onIntent = { },
-                onSaved = { },
-            )
+            DynamicLayout(
+                topAppBar = TopAppBar.Default,
+                screenLayout = ScreenLayout.Modal
+            ) {
+                var contentIndex by remember { mutableIntStateOf(value = 1) }
+
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        delay(2000L) // Duration to show each composable
+                        contentIndex = contentIndex % 2 + 1
+                    }
+                }
+
+                AnimatedContent(
+                    targetState = contentIndex,
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(800)) togetherWith fadeOut(
+                            animationSpec = tween(800)
+                        )
+                    },
+                ) { index ->
+                    when (index) {
+                        1 -> BillingInfoPane(
+                            state = BillingInfoUiState(),
+                            onIntent = { },
+                        )
+
+                        2 -> AddressPane(
+                            state = AddressUiState(),
+                            topBar = { DynamicTopAppBar(title = "Billing Info") },
+                            onIntent = { }
+                        )
+                    }
+                }
+            }
         }
     }
 }

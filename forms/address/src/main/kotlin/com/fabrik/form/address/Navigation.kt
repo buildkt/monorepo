@@ -1,33 +1,51 @@
 
 package com.fabrik.form.address
 
+import android.app.Activity
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.fabrik.form.address.AddressIntent.*
+import com.fabrik.form.address.presentation.AddressPane
+import com.fabrik.form.address.presentation.AddressViewModel
+import com.fabrik.form.address.presentation.ViewModelFactoryProvider
+import com.fabrik.mvi.NavigationEvent
+import dagger.hilt.android.EntryPointAccessors
 
-const val AddressRoute = "address"
-
-fun NavGraphBuilder.addressScreen(navController: NavController, showSnackbar: (String) -> Unit) {
-    composable(AddressRoute) {
-        val viewModel = hiltViewModel<AddressViewModel>()
+fun NavGraphBuilder.addressScreen(
+    navController: NavController,
+    configuration: AddressConfiguration = AddressConfiguration(),
+) {
+    composable(route = configuration.presentation.route) {
+        val viewModel = viewModel<AddressViewModel>(
+            factory = AddressViewModel.provideFactory(
+                factory = EntryPointAccessors
+                    .fromActivity(
+                        activity = LocalContext.current as Activity,
+                        entryPoint = ViewModelFactoryProvider::class.java
+                    )
+                    .addressViewModelFactory(),
+                saveAddressUseCase = configuration.domain.saveAddressUseCase
+            )
+        )
         val state = viewModel.state.collectAsState().value
 
-        if (state.saveSuccess) {
-            showSnackbar("Address saved!")
-            navController.popBackStack()
+        LaunchedEffect(key1 = true) {
+            viewModel.navigationEvents.collect { navEvent ->
+                when (navEvent) {
+                    is NavigationEvent.Pop -> navController.popBackStack()
+                    is NavigationEvent.Route -> navController.navigate(route = navEvent.route)
+                }
+            }
         }
 
         AddressPane(
+            topBar = configuration.presentation.topAppBar,
             state = state,
-            onNameChanged = { viewModel.onEvent(NameChanged(it)) },
-            onStreetChanged = { viewModel.onEvent(StreetChanged(it)) },
-            onCityChanged = { viewModel.onEvent(CityChanged(it)) },
-            onZipChanged = { viewModel.onEvent(ZipChanged(it)) },
-            onCountryChanged = { viewModel.onEvent(CountryChanged(it)) },
-            onSubmit = { viewModel.onEvent(SubmitClicked) }
+            onIntent = viewModel::onEvent
         )
     }
 }

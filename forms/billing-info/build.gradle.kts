@@ -11,6 +11,7 @@ android {
 dependencies {
     implementation(projects.libraries.designSystem)
     implementation(projects.libraries.mvi)
+    implementation(projects.forms.address)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)

@@ -1,5 +1,4 @@
-
-package com.fabrik.form.billinginfo
+package com.fabrik.form.billinginfo.presentation
 
 import com.fabrik.mvi.Reducer
 import dagger.Module

@@ -51,7 +51,7 @@ fun ReviewLandingPane(
         modal = {
             Modal(
                 modifier = modifier,
-                topAppBar = { DynamicTopAppBar(title = stringResource(R.string.item_to_review)) },
+                topBar = { DynamicTopAppBar(title = stringResource(R.string.item_to_review)) },
                 content = {
                     ReviewLandingContent(
                         modifier = Modifier.padding(all = MaterialTheme.spacers.medium),

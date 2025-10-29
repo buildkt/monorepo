@@ -7,13 +7,13 @@ import androidx.compose.ui.Modifier
 @Composable
 fun Modal(
     modifier: Modifier = Modifier,
-    topAppBar: (@Composable () -> Unit)? = null,
+    topBar: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     Column(
         modifier = modifier
     ) {
-        topAppBar?.invoke()
+        topBar?.invoke()
         content()
     }
 }

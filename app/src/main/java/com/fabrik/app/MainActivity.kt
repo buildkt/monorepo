@@ -17,7 +17,7 @@ import com.fabrik.app.ui.pane.preview.FlowPreviewRoute
 import com.fabrik.app.ui.pane.preview.previewsScreen
 import com.fabrik.design.theme.Theme
 import com.fabrik.form.address.addressScreen
-import com.fabrik.form.billinginfo.billingInfoScreen
+import com.fabrik.form.billinginfo.billingInfoFlow
 import com.fabrik.form.card.ui.pane.cardForm
 import com.fabrik.form.review.mvi.ReviewViewModel
 import com.fabrik.form.review.reviewForm
@@ -44,8 +44,8 @@ private fun MainScreen(modifier: Modifier = Modifier) {
         modifier = modifier.padding(insets),
         startDestination = FlowPreviewRoute
     ) {
-        addressScreen(navController, showSnackbar = { /* TODO */})
-        billingInfoScreen()
+        addressScreen(navController)
+        billingInfoFlow (navController)
         cardForm(navController)
         previewsScreen(navController)
         reviewForm(navController) { parentEntry -> hiltViewModel<ReviewViewModel>(parentEntry) }

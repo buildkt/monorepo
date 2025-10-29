@@ -3,7 +3,10 @@ package com.fabrik.mvi
 import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.fabrik.udf.StateHolder
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -14,8 +17,13 @@ abstract class ViewModel<S, I : Any>(
     private val reducer: Reducer<S, I>,
 ) : androidx.lifecycle.ViewModel(), StateHolder<S, I> {
 
-    private val _uiState = MutableStateFlow(value = initialState)
+    private val _navigationEvents = MutableSharedFlow<NavigationEvent>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    val navigationEvents: SharedFlow<NavigationEvent> = _navigationEvents
 
+    private val _uiState = MutableStateFlow(value = initialState)
     override val state: StateFlow<S> = _uiState
 
     override fun onEvent(intent: I) {
@@ -28,16 +36,18 @@ abstract class ViewModel<S, I : Any>(
         if (sideEffect != null) {
             Log.i("ViewModel", "Executing side effect! Side effect is $sideEffect")
 
-            if (sideEffect.isObservable) {
-                sideEffect
+            when {
+                sideEffect.isNavigation() -> viewModelScope.launch {
+                    _navigationEvents.emit(value = sideEffect.navigationEvent)
+                }
+                sideEffect.isObservable -> sideEffect
                     .observe(state = _uiState.value)
                     .onEach { newIntent ->
                         Log.i("ViewModel", "Side effect executed. Collected intent is: $newIntent")
                         onEvent(newIntent)
                     }
                     .launchIn(viewModelScope)
-            } else {
-                viewModelScope.launch {
+                else -> viewModelScope.launch {
                     val newIntent = sideEffect(state = _uiState.value) ?: return@launch
 
                     Log.i("ViewModel", "Side effect executed. New intent is: $newIntent")

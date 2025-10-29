@@ -58,7 +58,7 @@ fun ReviewSummaryPane(
         modal = {
             Modal(
                 modifier = modifier,
-                topAppBar = { DynamicTopAppBar(title = stringResource(R.string.this_is_what_your_review_looks_like)) },
+                topBar = { DynamicTopAppBar(title = stringResource(R.string.this_is_what_your_review_looks_like)) },
                 content = {
                     ReviewSummaryContent(
                         modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
