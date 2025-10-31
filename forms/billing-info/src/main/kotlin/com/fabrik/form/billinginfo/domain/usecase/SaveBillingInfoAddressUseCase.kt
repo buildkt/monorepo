@@ -1,11 +1,11 @@
-package com.fabrik.form.billinginfo.domain
+package com.fabrik.form.billinginfo.domain.usecase
 
 import com.fabrik.form.address.domain.SaveAddressUseCase
 import kotlinx.coroutines.delay
 
 class SaveBillingInfoAddressUseCase : SaveAddressUseCase() {
 
-    // TODO
+    // TODO from here I should get the buyer info and save it with the address in a billing info!
     override suspend operator fun invoke(street: String, city: String, zip: String, country: String): Boolean {
         delay(timeMillis = 1500)
 

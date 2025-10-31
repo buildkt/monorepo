@@ -10,4 +10,5 @@ dependencies {
     api(projects.libraries.udf)
 
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.navigation.runtime.android)
 }

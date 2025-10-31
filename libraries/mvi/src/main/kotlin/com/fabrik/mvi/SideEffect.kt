@@ -54,7 +54,9 @@ sealed class SideEffect<S, I> {
 
 fun <S, I> NavigationSideEffect(route: String) = SideEffect.NavigationSideEffect<S,I>(route)
 
-fun <S, I> PopNavigationSideEffect() = SideEffect.NavigationSideEffect<S,I>(NavigationEvent.Pop)
+fun <S, I, R> PopNavigationSideEffect(key: String, result: R) = SideEffect.NavigationSideEffect<S,I>(
+    NavigationEvent.PopWithResult(key = key, result = result)
+)
 
 fun <S, I> SideEffect(block: suspend (S) -> I?) = object : SideEffect.OneShotSideEffect<S, I>() {
 

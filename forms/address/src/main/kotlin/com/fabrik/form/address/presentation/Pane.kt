@@ -18,7 +18,7 @@ import com.fabrik.design.theme.spacers
 import com.fabrik.form.address.presentation.AddressIntent.CityChanged
 import com.fabrik.form.address.presentation.AddressIntent.CountryChanged
 import com.fabrik.form.address.presentation.AddressIntent.StreetChanged
-import com.fabrik.form.address.presentation.AddressIntent.Submit
+import com.fabrik.form.address.presentation.AddressIntent.SaveAddress
 import com.fabrik.form.address.presentation.AddressIntent.ZipChanged
 
 @Composable
@@ -34,7 +34,7 @@ fun AddressPane(
                 topBar = topBar,
                 modifier = modifier
             ) { contentPadding ->
-                ContentAddressPane(
+                ContentAddress(
                     state = state,
                     onIntent = onIntent,
                     modifier = Modifier
@@ -48,7 +48,7 @@ fun AddressPane(
                 modifier = modifier,
                 topBar = topBar,
             ) {
-                ContentAddressPane(
+                ContentAddress(
                     state = state,
                     onIntent = onIntent,
                     modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
@@ -59,7 +59,7 @@ fun AddressPane(
 }
 
 @Composable
-private fun ContentAddressPane(
+private fun ContentAddress(
     state: AddressUiState,
     onIntent: (AddressIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -131,7 +131,7 @@ private fun ContentAddressPane(
         )
 
         Button(
-            onClick = { onIntent(Submit) },
+            onClick = { onIntent(SaveAddress) },
             enabled = state.isFormValid && !state.isLoading,
         ) {
             if (state.isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)

@@ -19,3 +19,6 @@ data class AddressDomain(
 )
 
 const val AddressRoute = "address"
+
+const val SavedAddressId = "address_id"
+

@@ -11,34 +11,34 @@ fun saveAddress(saveAddressUseCase: SaveAddressUseCase) = SideEffect<AddressUiSt
         country = state.country,
     )
 
-    if (saveAddressSucceeded) AddressIntent.Saved
-    else AddressIntent.SaveFailed(error = "Invalid ZIP")
+    if (saveAddressSucceeded) AddressIntent.AddressSaved
+    else AddressIntent.AddressSaveError(error = "Invalid ZIP")
 }
 
-val ValidateCity = SideEffect<AddressUiState, AddressIntent> { state ->
+val validateCity = SideEffect<AddressUiState, AddressIntent> { state ->
     val error = if (state.city.isBlank()) "Street is required" else null
 
     if (error == null) null
-    else AddressIntent.CityChangedValidationError(error = error)
+    else AddressIntent.CityValidationError(error = error)
 }
 
-val ValidateCounty = SideEffect<AddressUiState, AddressIntent> { state ->
+val validateCounty = SideEffect<AddressUiState, AddressIntent> { state ->
     val error = if (state.country.isBlank()) "Street is required" else null
 
     if (error == null) null
     else AddressIntent.CountryValidationError(error = error)
 }
 
-val ValidateStreet = SideEffect<AddressUiState, AddressIntent> { state ->
+val validateStreet = SideEffect<AddressUiState, AddressIntent> { state ->
     val error = if (state.street.isBlank()) "Street is required" else null
 
     if (error == null) null
-    else AddressIntent.StreetChangedValidationError(error = error)
+    else AddressIntent.StreetValidationError(error = error)
 }
 
-val ValidateZipCode = SideEffect<AddressUiState, AddressIntent> { state ->
+val validateZipCode = SideEffect<AddressUiState, AddressIntent> { state ->
     val error = if (state.zip.isBlank()) "Street is required" else null
 
     if (error == null) null
-    else AddressIntent.ZipChangedValidationError(error = error)
+    else AddressIntent.ZipValidationError(error = error)
 }

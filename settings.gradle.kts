@@ -34,4 +34,7 @@ include(":libraries:design-system")
 include(":libraries:di-hilt")
 
 include(":libraries:mvi")
+include(":libraries:mvi-annotations")
+include(":libraries:mvi-processor")
+
 include(":libraries:udf")

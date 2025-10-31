@@ -20,10 +20,6 @@ fun BillingInfoPane(
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Billing Information") }
 ) {
-    if (state.error != null) {
-        Snackbar { Text(state.error) }
-    }
-
     DynamicLayout(
         screen = {
             Scaffold(
@@ -31,11 +27,11 @@ fun BillingInfoPane(
                 modifier = modifier
             ) { contentPadding ->
                 ContentBillingInfo(
+                    state = state,
+                    onIntent = onIntent,
                     modifier = Modifier
                         .padding(paddingValues = contentPadding)
                         .padding(horizontal = MaterialTheme.spacers.medium),
-                    state = state,
-                    onIntent = onIntent,
                 )
             }
         },
@@ -45,9 +41,9 @@ fun BillingInfoPane(
                 topBar = topBar,
             ) {
                 ContentBillingInfo(
-                    modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
                     state = state,
                     onIntent = onIntent,
+                    modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
                 )
             }
         }
@@ -102,11 +98,8 @@ private fun ContentBillingInfo(
             onClick = { onIntent(BillingInfoIntent.CompleteAddressForm) },
             enabled = !state.isLoading,
         ) {
-            if (state.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                Text("Save Billing Info")
-            }
+            if (state.isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            else Text("Save")
         }
     }
 }
