@@ -6,9 +6,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.fabrik.design.component.DynamicTopAppBar
-import com.fabrik.form.address.AddressConfiguration
-import com.fabrik.form.address.AddressDomain
-import com.fabrik.form.address.AddressPresentation
 import com.fabrik.form.address.SavedAddressId
 import com.fabrik.form.address.addressScreen
 import com.fabrik.form.billinginfo.domain.usecase.SaveBillingInfoAddressUseCase
@@ -17,22 +14,18 @@ import com.fabrik.form.billinginfo.presentation.BillingInfoPane
 import com.fabrik.form.billinginfo.presentation.rememberBillingInfoViewModel
 import com.fabrik.mvi.collectNavEventsAndNavigate
 
-fun NavGraphBuilder.billingInfoFlow(
-    navController: NavController
-) {
+fun NavGraphBuilder.billingInfoFlow(navController: NavController) {
     billingInfoScreen(navController)
-    addressScreen(
-        navController = navController,
-        configuration = AddressConfiguration(
-            presentation = AddressPresentation(
-                route = BillingInfoAddressRoute,
-                topAppBar = { DynamicTopAppBar(title = "Billing Info") },
-            ),
-            domain = AddressDomain(
-                saveAddressUseCase = SaveBillingInfoAddressUseCase()
-            )
-        ),
-    )
+
+    addressScreen(navController) {
+        domain {
+            saveAddressUseCase = SaveBillingInfoAddressUseCase()
+        }
+        presentation {
+            route = BillingInfoAddressRoute
+            topAppBar = { DynamicTopAppBar(title = "Billing Information") }
+        }
+    }
 }
 
 private fun NavGraphBuilder.billingInfoScreen(
