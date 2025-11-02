@@ -9,6 +9,7 @@ data class FlowPreviewUIState(
     val creditCard: PreviewUiState,
     val billingInfo: PreviewUiState,
     val address: PreviewUiState,
+    val account: PreviewUiState,
 )
 
 data class PreviewUiState(

@@ -66,6 +66,10 @@ roborazzi {
 }
 
 dependencies {
+    implementation(projects.libraries.designSystem)
+    implementation(projects.libraries.diHilt)
+    implementation(projects.libraries.mvi)
+
     implementation(projects.forms.address)
     implementation(projects.forms.billingInfo)
     implementation(projects.forms.creditCard)
@@ -73,9 +77,7 @@ dependencies {
     implementation(projects.forms.reviewMvi)
     implementation(projects.forms.reviewMvvm)
 
-    implementation(projects.libraries.designSystem)
-    implementation(projects.libraries.diHilt)
-    implementation(projects.libraries.mvi)
+    implementation(projects.flows.account)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

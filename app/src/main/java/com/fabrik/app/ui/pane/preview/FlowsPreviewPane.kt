@@ -19,6 +19,7 @@ import com.fabrik.app.ui.pane.color.colorSelector
 import com.fabrik.app.ui.pane.preview.flow.AddressPreview
 import com.fabrik.app.ui.pane.preview.flow.BillingInfoPreview
 import com.fabrik.app.ui.pane.preview.flow.CreditCardPreview
+import com.fabrik.app.ui.pane.preview.flow.ProfilePreview
 import com.fabrik.app.ui.pane.preview.flow.ReviewPreview
 import com.fabrik.app.ui.pane.scheme.colorSchemeSelector
 import com.fabrik.app.ui.pane.settings.settings
@@ -32,13 +33,14 @@ fun FlowsPreviewPane(
     onLaunch: (route: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val pagerState = rememberPagerState(pageCount = { 4 })
+    val pagerState = rememberPagerState(pageCount = { 5 })
     var openBottomSheet by remember { mutableStateOf(value = false) }
     val appId = when (pagerState.currentPage) {
         0 -> state.review.appId
         1 -> state.creditCard.appId
         2 -> state.billingInfo.appId
         3 -> state.address.appId
+        4 -> state.account.appId
         else -> ""
     }
 
@@ -86,6 +88,12 @@ fun FlowsPreviewPane(
                 3 -> AddressPreview(
                     colorScheme = state.address.colorScheme,
                     onLaunch = { onLaunch(state.address.appId) },
+                    onTheme = { openBottomSheet = true }
+                )
+
+                4 -> ProfilePreview(
+                    colorScheme = state.account.colorScheme,
+                    onLaunch = { onLaunch(state.account.appId) },
                     onTheme = { openBottomSheet = true }
                 )
             }

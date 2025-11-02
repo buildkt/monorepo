@@ -14,8 +14,11 @@ import com.fabrik.form.billinginfo.presentation.BillingInfoPane
 import com.fabrik.form.billinginfo.presentation.rememberBillingInfoViewModel
 import com.fabrik.mvi.collectNavEventsAndNavigate
 
-fun NavGraphBuilder.billingInfoFlow(navController: NavController) {
-    billingInfoScreen(navController)
+fun NavGraphBuilder.billingInfoFlow(
+    navController: NavController,
+    billingInfoConfiguration: BillingInfoConfigurationBuilder.() -> Unit = defaultBillingInfoConfiguration,
+) {
+    billingInfoScreen(navController, billingInfoConfiguration)
 
     addressScreen(navController) {
         domain {
@@ -30,28 +33,32 @@ fun NavGraphBuilder.billingInfoFlow(navController: NavController) {
 
 private fun NavGraphBuilder.billingInfoScreen(
     navController: NavController,
-    configuration: BillingInfoConfiguration = BillingInfoConfiguration()
-) = composable(route = configuration.presentation.route) { backStackEntry ->
-    val viewModel = rememberBillingInfoViewModel(
-        saveBuyerInfoUseCase = configuration.domain.saveBuyerInfoUseCase,
-        saveBillingInfoUseCase = configuration.domain.saveBillingInfoUseCase
-    )
+    billingInfoConfiguration: BillingInfoConfigurationBuilder.() -> Unit = defaultBillingInfoConfiguration,
+) {
+    val configuration = BillingInfoConfigurationBuilder().apply(block = billingInfoConfiguration).build()
 
-    val savedAddressId = backStackEntry.savedStateHandle.get<String?>(SavedAddressId)
+    composable(route = configuration.presentation.route) { backStackEntry ->
+        val viewModel = rememberBillingInfoViewModel(
+            saveBuyerInfoUseCase = configuration.domain.saveBuyerInfoUseCase,
+            saveBillingInfoUseCase = configuration.domain.saveBillingInfoUseCase
+        )
 
-    LaunchedEffect(savedAddressId) {
-        if (savedAddressId != null) {
-            viewModel.onEvent(SaveBillingInfo(addressId = savedAddressId))
-            // Important: Clear the result from the state handle so this doesn't trigger again on configuration change
-            backStackEntry.savedStateHandle.remove<String>(key = SavedAddressId)
+        val savedAddressId = backStackEntry.savedStateHandle.get<String?>(SavedAddressId)
+
+        LaunchedEffect(savedAddressId) {
+            if (savedAddressId != null) {
+                viewModel.onEvent(SaveBillingInfo(addressId = savedAddressId))
+                // Important: Clear the result from the state handle so this doesn't trigger again on configuration change
+                backStackEntry.savedStateHandle.remove<String>(key = SavedAddressId)
+            }
         }
+
+        LaunchedEffect(key1 = true) { viewModel.collectNavEventsAndNavigate(navController) }
+
+        BillingInfoPane(
+            topBar = configuration.presentation.topAppBar,
+            state = viewModel.state.collectAsState().value,
+            onIntent = viewModel::onEvent
+        )
     }
-
-    LaunchedEffect(key1 = true) { viewModel.collectNavEventsAndNavigate(navController) }
-
-    BillingInfoPane(
-        topBar = configuration.presentation.topAppBar,
-        state = viewModel.state.collectAsState().value,
-        onIntent = viewModel::onEvent
-    )
 }

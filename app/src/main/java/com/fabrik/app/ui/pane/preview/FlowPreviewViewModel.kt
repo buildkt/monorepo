@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.fabrik.form.address.AddressRoute
 import com.fabrik.form.billinginfo.BillingInfoRoute
 import com.fabrik.form.card.ui.pane.CardFormRoute.Companion.CreditCardGraph
+import com.fabrik.flow.account.AccountRoute
 import com.fabrik.form.review.ReviewRoute
 import com.fabrik.mvi.Reducer
 import com.fabrik.mvi.ViewModel
@@ -20,6 +21,7 @@ class FlowPreviewViewModel @Inject constructor(
         creditCard = PreviewUiState(appId = CreditCardGraph),
         billingInfo = PreviewUiState(appId = BillingInfoRoute),
         address = PreviewUiState(appId = AddressRoute),
+        account = PreviewUiState(appId = AccountRoute),
     ),
     reducer = reducer,
 ) {

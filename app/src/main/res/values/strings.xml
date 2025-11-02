@@ -26,6 +26,9 @@
 
     <string name="malformed_hex_color">Malformed hex color</string>
 
+    <string name="profile_preview_title">Profile</string>
+    <string name="profile_preview_description">A generic profile screen It typically includes options such as update the user profile or information, update their address and more.</string>
+
     <string name="review_preview_title">Review</string>
     <string name="review_preview_description">A review product flow is a user-driven process where customers are prompted to rate and provide feedback on a product or experience, typically after usage, to help improve quality and inform other users.</string>
 
