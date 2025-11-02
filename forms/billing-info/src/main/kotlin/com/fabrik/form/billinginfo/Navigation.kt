@@ -1,5 +1,6 @@
 package com.fabrik.form.billinginfo
 
+import android.app.Activity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavController
@@ -8,21 +9,25 @@ import androidx.navigation.compose.composable
 import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.form.address.SavedAddressId
 import com.fabrik.form.address.addressScreen
-import com.fabrik.form.billinginfo.domain.usecase.SaveBillingInfoAddressUseCase
 import com.fabrik.form.billinginfo.presentation.BillingInfoIntent.SaveBillingInfo
 import com.fabrik.form.billinginfo.presentation.BillingInfoPane
 import com.fabrik.form.billinginfo.presentation.rememberBillingInfoViewModel
 import com.fabrik.mvi.collectNavEventsAndNavigate
+import dagger.hilt.android.EntryPointAccessors
 
 fun NavGraphBuilder.billingInfoFlow(
+    activity: Activity,
     navController: NavController,
     billingInfoConfiguration: BillingInfoConfigurationBuilder.() -> Unit = defaultBillingInfoConfiguration,
 ) {
     billingInfoScreen(navController, billingInfoConfiguration)
 
     addressScreen(navController) {
+        val entryPoint = EntryPointAccessors
+            .fromActivity(activity, entryPoint = BillingInfoEntryPoint::class.java)
+
         domain {
-            saveAddressUseCase = SaveBillingInfoAddressUseCase()
+            saveAddressUseCase = entryPoint.getSaveBillingInfoAddressUseCase()
         }
         presentation {
             route = BillingInfoAddressRoute

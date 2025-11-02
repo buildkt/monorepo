@@ -1,5 +1,6 @@
 package com.fabrik.flow.account
 
+import android.app.Activity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavController
@@ -14,7 +15,7 @@ import com.fabrik.form.billinginfo.billingInfoFlow
 import com.fabrik.flow.account.presentation.rememberAccountViewModel
 import com.fabrik.mvi.collectNavEventsAndNavigate
 
-fun NavGraphBuilder.accountFlow(navController: NavController) {
+fun NavGraphBuilder.accountFlow(activity: Activity, navController: NavController) {
     navigation(
         startDestination = AccountRoute,
         route = AccountFlowRoute
@@ -32,7 +33,7 @@ fun NavGraphBuilder.accountFlow(navController: NavController) {
         }
 
         // Edit Profile screen
-        billingInfoFlow(navController) {
+        billingInfoFlow(activity, navController) {
             presentation {
                 route = EditProfileRoute
                 topAppBar = { DynamicTopAppBar(title = "Edit Profile") }

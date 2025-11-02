@@ -1,7 +1,9 @@
 package com.fabrik.app
 
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
@@ -39,15 +41,17 @@ class MainActivity : ComponentActivity() {
 private fun MainScreen(modifier: Modifier = Modifier) {
     val insets = WindowInsets.systemBars.asPaddingValues()
     val navController = rememberNavController()
+    val activity = LocalActivity.current as Activity
 
     NavHost(
         navController = navController,
         modifier = modifier.padding(insets),
         startDestination = FlowPreviewRoute
     ) {
-        accountFlow(navController)
+
+        accountFlow(activity, navController)
         addressScreen(navController)
-        billingInfoFlow(navController)
+        billingInfoFlow(activity, navController)
         cardForm(navController)
         previewsScreen(navController)
         reviewForm(navController) { parentEntry -> hiltViewModel<ReviewViewModel>(parentEntry) }
