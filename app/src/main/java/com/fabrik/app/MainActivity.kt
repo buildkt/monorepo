@@ -22,6 +22,9 @@ import com.fabrik.form.address.addressScreen
 import com.fabrik.form.billinginfo.billingInfoFlow
 import com.fabrik.form.card.ui.pane.cardForm
 import com.fabrik.flow.account.accountFlow
+import com.fabrik.form.account.defaults.defaultAccountConfiguration
+import com.fabrik.form.address.defaults.defaultAddressConfiguration
+import com.fabrik.form.billinginfo.defaults.defaultBillingInfoConfiguration
 import com.fabrik.form.review.mvi.ReviewViewModel
 import com.fabrik.form.review.reviewForm
 import dagger.hilt.android.AndroidEntryPoint
@@ -48,10 +51,9 @@ private fun MainScreen(modifier: Modifier = Modifier) {
         modifier = modifier.padding(insets),
         startDestination = FlowPreviewRoute
     ) {
-
-        accountFlow(activity, navController)
-        addressScreen(navController)
-        billingInfoFlow(activity, navController)
+        accountFlow(navController, configuration = defaultAccountConfiguration(activity))
+        addressScreen(navController, configuration = defaultAddressConfiguration(activity))
+        billingInfoFlow(navController, configuration = defaultBillingInfoConfiguration(activity))
         cardForm(navController)
         previewsScreen(navController)
         reviewForm(navController) { parentEntry -> hiltViewModel<ReviewViewModel>(parentEntry) }

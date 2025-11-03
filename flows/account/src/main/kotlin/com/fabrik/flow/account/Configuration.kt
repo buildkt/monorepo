@@ -1,26 +1,32 @@
 package com.fabrik.flow.account
 
 import androidx.compose.runtime.Composable
+import com.fabrik.config.GenerateConfigurationDsl
 import com.fabrik.design.component.DynamicTopAppBar
+import com.fabrik.form.address.domain.SaveAddressUseCase
+import com.fabrik.form.billinginfo.domain.usecase.SaveBillingInfoUseCase
+import com.fabrik.form.billinginfo.domain.usecase.SaveBuyerInfoUseCase
 
-/**
- * Defines the complete, reusable configuration for the Profile screen.
- */
-data class AccountConfiguration(val presentation: AccountPresentation = AccountPresentation()
+@GenerateConfigurationDsl
+data class AccountConfiguration(
+    val domain: AccountDomain,
+    val presentation: AccountPresentation
 )
 
-/**
- * Defines the presentation-layer configuration for the Profile screen.
- *
- * @param route The navigation route for this screen.
- * @param topAppBar The composable lambda for rendering the top app bar.
- */
+data class AccountDomain(
+    val saveAddressUseCase: SaveAddressUseCase,
+
+    val saveBillingInfoAddressUseCase: SaveAddressUseCase,
+    val saveBillingInfoBuyerInfoUseCase: SaveBuyerInfoUseCase,
+    val saveBillingInfoUseCase: SaveBillingInfoUseCase,
+)
+
 data class AccountPresentation(
     val route: String = AccountRoute,
     val topAppBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Account") }
 )
 
-const val AccountFlowRoute = "acount_flow"
+const val AccountFlowRoute = "account_flow"
 const val AccountRoute = "account"
 
 const val EditProfileRoute = "profile/edit"

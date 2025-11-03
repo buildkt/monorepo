@@ -1,47 +1,44 @@
 package com.fabrik.form.billinginfo
 
-import android.app.Activity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.form.address.SavedAddressId
+import com.fabrik.form.address.addressConfiguration
 import com.fabrik.form.address.addressScreen
 import com.fabrik.form.billinginfo.presentation.BillingInfoIntent.SaveBillingInfo
 import com.fabrik.form.billinginfo.presentation.BillingInfoPane
 import com.fabrik.form.billinginfo.presentation.rememberBillingInfoViewModel
 import com.fabrik.mvi.collectNavEventsAndNavigate
-import dagger.hilt.android.EntryPointAccessors
 
 fun NavGraphBuilder.billingInfoFlow(
-    activity: Activity,
     navController: NavController,
-    billingInfoConfiguration: BillingInfoConfigurationBuilder.() -> Unit = defaultBillingInfoConfiguration,
+    configuration: BillingInfoConfiguration,
 ) {
-    billingInfoScreen(navController, billingInfoConfiguration)
+    billingInfoScreen(navController, configuration)
 
-    addressScreen(navController) {
-        val entryPoint = EntryPointAccessors
-            .fromActivity(activity, entryPoint = BillingInfoEntryPoint::class.java)
+    addressScreen(
+        navController = navController,
+        configuration = addressConfiguration {
 
-        domain {
-            saveAddressUseCase = entryPoint.getSaveBillingInfoAddressUseCase()
+            domain {
+                saveAddressUseCase = configuration.domain.saveAddressUseCase
+            }
+
+            presentation {
+                route = BillingInfoAddressRoute
+                topAppBar = configuration.presentation.topAppBar
+            }
         }
-        presentation {
-            route = BillingInfoAddressRoute
-            topAppBar = { DynamicTopAppBar(title = "Billing Information") }
-        }
-    }
+    )
 }
 
 private fun NavGraphBuilder.billingInfoScreen(
     navController: NavController,
-    billingInfoConfiguration: BillingInfoConfigurationBuilder.() -> Unit = defaultBillingInfoConfiguration,
+    configuration: BillingInfoConfiguration,
 ) {
-    val configuration = BillingInfoConfigurationBuilder().apply(block = billingInfoConfiguration).build()
-
     composable(route = configuration.presentation.route) { backStackEntry ->
         val viewModel = rememberBillingInfoViewModel(
             saveBuyerInfoUseCase = configuration.domain.saveBuyerInfoUseCase,

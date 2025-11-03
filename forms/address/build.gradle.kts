@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.libraries.configAnnotations)
     implementation(projects.libraries.designSystem)
     implementation(projects.libraries.mvi)
     implementation(projects.libraries.mviAnnotations)
@@ -21,6 +22,7 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
+    ksp(projects.libraries.configProcessor)
     ksp(projects.libraries.mviProcessor)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
