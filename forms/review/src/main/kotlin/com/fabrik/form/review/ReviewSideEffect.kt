@@ -1,7 +1,5 @@
-package com.fabrik.form.review.mvi
+package com.fabrik.form.review
 
-import com.fabrik.form.review.ReviewEvent
-import com.fabrik.form.review.ReviewUiState
 import com.fabrik.mvi.SideEffect
 import kotlinx.coroutines.delay
 

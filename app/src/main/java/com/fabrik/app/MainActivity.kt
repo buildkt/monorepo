@@ -25,7 +25,7 @@ import com.fabrik.flow.account.accountFlow
 import com.fabrik.form.account.defaults.defaultAccountConfiguration
 import com.fabrik.form.address.defaults.defaultAddressConfiguration
 import com.fabrik.form.billinginfo.defaults.defaultBillingInfoConfiguration
-import com.fabrik.form.review.mvi.ReviewViewModel
+import com.fabrik.form.review.ReviewViewModel
 import com.fabrik.form.review.reviewForm
 import dagger.hilt.android.AndroidEntryPoint
 

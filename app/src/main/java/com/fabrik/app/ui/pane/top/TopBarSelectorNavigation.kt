@@ -22,13 +22,13 @@ internal fun NavGraphBuilder.topAppBar(navController: NavController) {
             state = uiState,
             onTopBarSelected = {
                 val intent = TopBarSelectorIntent.TopBarSelected(topAppBar = it)
-                viewModel.onEvent(intent)
+                viewModel.onIntent(intent)
             },
             onSave = {
                 val intent = TopBarSelectorIntent.SaveTopBar(
                     topAppBar = if (uiState.isDefaultTopBarSelected) TopAppBar.Default else TopAppBar.Primary
                 )
-                viewModel.onEvent(intent)
+                viewModel.onIntent(intent)
             },
             onSaved = {
                 navController.popBackStack()

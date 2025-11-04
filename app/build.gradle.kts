@@ -74,9 +74,7 @@ dependencies {
     implementation(projects.forms.address)
     implementation(projects.forms.billingInfo)
     implementation(projects.forms.creditCard)
-    implementation(projects.forms.reviewCore)
-    implementation(projects.forms.reviewMvi)
-    implementation(projects.forms.reviewMvvm)
+    implementation(projects.forms.review)
 
     implementation(projects.flows.accountDefaults)
     implementation(projects.forms.addressDefaults)

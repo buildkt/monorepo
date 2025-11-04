@@ -49,7 +49,7 @@ private fun NavGraphBuilder.billingInfoScreen(
 
         LaunchedEffect(savedAddressId) {
             if (savedAddressId != null) {
-                viewModel.onEvent(SaveBillingInfo(addressId = savedAddressId))
+                viewModel.onIntent(SaveBillingInfo(addressId = savedAddressId))
                 // Important: Clear the result from the state handle so this doesn't trigger again on configuration change
                 backStackEntry.savedStateHandle.remove<String>(key = SavedAddressId)
             }
@@ -60,7 +60,7 @@ private fun NavGraphBuilder.billingInfoScreen(
         BillingInfoPane(
             topBar = configuration.presentation.topAppBar,
             state = viewModel.state.collectAsState().value,
-            onIntent = viewModel::onEvent
+            onIntent = viewModel::onIntent
         )
     }
 }

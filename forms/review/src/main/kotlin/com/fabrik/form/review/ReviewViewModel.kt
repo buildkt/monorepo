@@ -1,8 +1,5 @@
-package com.fabrik.form.review.mvi
+package com.fabrik.form.review
 
-import com.fabrik.form.review.ReviewEvent
-import com.fabrik.form.review.ReviewItemUiState
-import com.fabrik.form.review.ReviewUiState
 import com.fabrik.mvi.Reducer
 import com.fabrik.mvi.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel

@@ -2,7 +2,6 @@ package com.fabrik.mvi
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
-import com.fabrik.udf.StateHolder
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +14,7 @@ import kotlinx.coroutines.launch
 abstract class ViewModel<S, I : Any>(
     initialState: S,
     private val reducer: Reducer<S, I>,
-) : androidx.lifecycle.ViewModel(), StateHolder<S, I> {
+) : androidx.lifecycle.ViewModel() {
 
     private val _navigationEvents = MutableSharedFlow<NavigationEvent>(
         extraBufferCapacity = 1,
@@ -24,9 +23,9 @@ abstract class ViewModel<S, I : Any>(
     val navigationEvents: SharedFlow<NavigationEvent> = _navigationEvents
 
     private val _uiState = MutableStateFlow(value = initialState)
-    override val state: StateFlow<S> = _uiState
+    val state: StateFlow<S> = _uiState
 
-    override fun onEvent(intent: I) {
+    fun onIntent(intent: I) {
         Log.i("ViewModel", "onIntent called. Intent is $intent")
 
         val (newUiState, sideEffect) = reducer.reduce(state.value, intent)
@@ -44,14 +43,14 @@ abstract class ViewModel<S, I : Any>(
                     .observe(state = _uiState.value)
                     .onEach { newIntent ->
                         Log.i("ViewModel", "Side effect executed. Collected intent is: $newIntent")
-                        onEvent(newIntent)
+                        onIntent(newIntent)
                     }
                     .launchIn(viewModelScope)
                 else -> viewModelScope.launch {
                     val newIntent = sideEffect(state = _uiState.value) ?: return@launch
 
                     Log.i("ViewModel", "Side effect executed. New intent is: $newIntent")
-                    onEvent(newIntent)
+                    onIntent(newIntent)
                 }
             }
         }

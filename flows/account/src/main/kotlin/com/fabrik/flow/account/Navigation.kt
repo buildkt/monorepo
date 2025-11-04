@@ -82,7 +82,7 @@ private fun NavGraphBuilder.profileMenuScreen(navController: NavController) {
         AccountPane(
             topBar = { DynamicTopAppBar(title = "Profile") },
             state = viewModel.state.collectAsState().value,
-            onIntent = viewModel::onEvent
+            onIntent = viewModel::onIntent
         )
     }
 }

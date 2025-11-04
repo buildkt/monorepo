@@ -18,6 +18,6 @@ class SettingsViewModel @Inject constructor(
 ) {
 
     init {
-        onEvent(SettingsIntent.ObserveColorScheme(id = state.value.appId))
+        onIntent(SettingsIntent.ObserveColorScheme(id = state.value.appId))
     }
 }

@@ -13,7 +13,7 @@ import androidx.navigation.compose.navigation
 import com.fabrik.form.review.ui.ReviewLandingPane
 import com.fabrik.form.review.ui.ReviewRatingPane
 import com.fabrik.form.review.ui.ReviewSummaryPane
-import com.fabrik.udf.StateHolder
+import com.fabrik.mvi.ViewModel
 
 fun NavGraphBuilder.reviewForm(navController: NavController, reviewStateHolderFactory: ReviewStateHolderFactory) {
     navigation(
@@ -26,7 +26,7 @@ fun NavGraphBuilder.reviewForm(navController: NavController, reviewStateHolderFa
     }
 }
 
-typealias ReviewStateHolderFactory = @Composable (parentEntry: NavBackStackEntry) -> StateHolder<ReviewUiState<String>, ReviewEvent>
+typealias ReviewStateHolderFactory = @Composable (parentEntry: NavBackStackEntry) -> ViewModel<ReviewUiState<String>, ReviewEvent>
 
 internal fun NavGraphBuilder.reviewLanding(
     navController: NavController,
@@ -58,10 +58,10 @@ internal fun NavGraphBuilder.reviewRating(
             state = state.review ?: ReviewRatingUiState(),
             errors = state.errors,
             onRatingSelected = { rating ->
-                stateHolder.onEvent(event = ReviewEvent.RatingSelected(rating))
+                stateHolder.onIntent(intent = ReviewEvent.RatingSelected(rating))
             },
             onDescriptionChanged = { description ->
-                stateHolder.onEvent(event = ReviewEvent.DescriptionChanged(description))
+                stateHolder.onIntent(intent = ReviewEvent.DescriptionChanged(description))
             },
             onReviewFinished = {
                 navController.navigate(ReviewSummaryRoute)
@@ -83,7 +83,7 @@ internal fun NavGraphBuilder.reviewSummary(
         ReviewSummaryPane(
             state = state.review ?: ReviewRatingUiState(),
             onChangeReview = { navController.popBackStack() },
-            onSubmitReview = { stateHolder.onEvent(event = ReviewEvent.SubmitReview) },
+            onSubmitReview = { stateHolder.onIntent(intent = ReviewEvent.SubmitReview) },
             modifier = Modifier.fillMaxWidth()
         )
     }

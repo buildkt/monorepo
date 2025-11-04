@@ -1,9 +1,5 @@
-package com.fabrik.form.review.mvi
+package com.fabrik.form.review
 
-import com.fabrik.form.review.ReviewEvent
-import com.fabrik.form.review.ReviewRatingUiState
-import com.fabrik.form.review.ReviewUiState
-import com.fabrik.form.review.ReviewValidator
 import com.fabrik.mvi.Reducer
 
 class ReviewReducer(private val reviewValidator: ReviewValidator) : Reducer<ReviewUiState<String>, ReviewEvent>() {

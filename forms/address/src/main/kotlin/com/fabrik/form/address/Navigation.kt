@@ -20,7 +20,7 @@ fun NavGraphBuilder.addressScreen(navController: NavController, configuration: A
         AddressPane(
             topBar = configuration.presentation.topAppBar,
             state = viewModel.state.collectAsState().value,
-            onIntent = viewModel::onEvent
+            onIntent = viewModel::onIntent
         )
     }
 }

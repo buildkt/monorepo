@@ -32,9 +32,7 @@ include(":libraries:mvi-processor")
 include(":forms:address")
 include(":forms:billing-info")
 include(":forms:credit-card")
-include(":forms:review-core")
-include(":forms:review-mvi")
-include(":forms:review-mvvm")
+include(":forms:review")
 
 include(":forms:address-defaults")
 include(":forms:billing-info-defaults")
@@ -42,6 +40,3 @@ include(":forms:billing-info-defaults")
 include(":flows:account")
 
 include(":flows:account-defaults")
-
-// TODO remove
-include(":libraries:udf")

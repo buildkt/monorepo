@@ -17,7 +17,7 @@ fun NavGraphBuilder.cardNumberPane(navController: NavHostController) {
         CardNumberPane(
             number = cardFormState.cardNumber,
             mask = cardFormState.cardType.mask,
-            onCardNumberChange = { cardViewModel.onEvent(CardFormIntent.CardNumberChanged(it)) },
+            onCardNumberChange = { cardViewModel.onIntent(CardFormIntent.CardNumberChanged(it)) },
             onNext = { navController.navigate(route = CardFormRoute.CardExpiry.route) }
         )
     }

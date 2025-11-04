@@ -26,13 +26,13 @@ internal fun NavGraphBuilder.colorSelector(navController: NavController) {
                 navController.navigateUp()
             },
             onColorUpdated = {
-                viewModel.onEvent(ColorSelectorIntent.ColorChanged(colorHexValue = it))
+                viewModel.onIntent(ColorSelectorIntent.ColorChanged(colorHexValue = it))
             },
             onSave = {
-                viewModel.onEvent(ColorSelectorIntent.SaveColor(appId = uiState.appId, color = it))
+                viewModel.onIntent(ColorSelectorIntent.SaveColor(appId = uiState.appId, color = it))
             },
             onSaved = {
-                viewModel.onEvent(ColorSelectorIntent.ColorSavedConsumed)
+                viewModel.onIntent(ColorSelectorIntent.ColorSavedConsumed)
                 navController.navigateUp()
             },
         )

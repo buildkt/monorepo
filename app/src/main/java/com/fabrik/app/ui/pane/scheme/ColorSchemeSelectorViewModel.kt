@@ -18,6 +18,6 @@ class ColorSchemeSelectorViewModel @Inject constructor(
 ) {
 
     init {
-        onEvent(ColorSchemeSelectorIntent.ObserveColorScheme(id = state.value.appId))
+        onIntent(ColorSchemeSelectorIntent.ObserveColorScheme(id = state.value.appId))
     }
 }

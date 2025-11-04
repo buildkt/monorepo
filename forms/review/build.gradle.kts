@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -9,7 +10,9 @@ android {
 
 dependencies {
     implementation(projects.libraries.designSystem)
-    implementation(projects.libraries.udf)
+    implementation(projects.libraries.mvi)
+
+    implementation(libs.hilt.android)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.material3)
@@ -20,4 +23,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
 
     debugImplementation(libs.androidx.ui.tooling)
+
+    ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler)
 }
