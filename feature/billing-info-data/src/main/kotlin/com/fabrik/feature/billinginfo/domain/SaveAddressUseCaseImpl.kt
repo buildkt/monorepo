@@ -1,11 +1,11 @@
-package com.fabrik.form.billinginfo.defaults
+package com.fabrik.feature.billinginfo.domain
 
 import com.fabrik.feature.address.domain.Address
 import com.fabrik.feature.address.domain.SaveAddressUseCase
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
-class DefaultSaveAddressUseCase @Inject constructor(): SaveAddressUseCase {
+class SaveAddressUseCaseImpl @Inject constructor(): SaveAddressUseCase {
 
     override suspend operator fun invoke(address: Address) {
         delay(timeMillis = 1500)

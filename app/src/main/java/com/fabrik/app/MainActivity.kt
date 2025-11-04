@@ -24,7 +24,7 @@ import com.fabrik.form.card.ui.pane.cardForm
 import com.fabrik.flow.account.accountFlow
 import com.fabrik.form.account.defaults.defaultAccountConfiguration
 import com.fabrik.feature.address.defaultAddressConfiguration
-import com.fabrik.form.billinginfo.defaults.defaultBillingInfoConfiguration
+import com.fabrik.feature.billinginfo.defaultBillingInfoConfiguration
 import com.fabrik.form.review.ReviewViewModel
 import com.fabrik.form.review.reviewForm
 import dagger.hilt.android.AndroidEntryPoint

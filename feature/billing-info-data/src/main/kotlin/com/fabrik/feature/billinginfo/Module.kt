@@ -1,9 +1,12 @@
-package com.fabrik.form.billinginfo.defaults
+package com.fabrik.feature.billinginfo
 
 import com.fabrik.feature.address.domain.SaveAddressUseCase
 import com.fabrik.form.billinginfo.BillingInfoSaveAddressUseCase
 import com.fabrik.form.billinginfo.BillingInfoSaveBillingInfoUseCase
 import com.fabrik.form.billinginfo.BillingInfoSaveBuyerInfoUseCase
+import com.fabrik.feature.billinginfo.domain.SaveAddressUseCaseImpl
+import com.fabrik.feature.billinginfo.domain.SaveBillingInfoUseCaseImpl
+import com.fabrik.feature.billinginfo.domain.SaveBuyerInfoUseCaseImpl
 import com.fabrik.form.billinginfo.domain.usecase.SaveBillingInfoUseCase
 import com.fabrik.form.billinginfo.domain.usecase.SaveBuyerInfoUseCase
 import dagger.Binds
@@ -20,12 +23,12 @@ abstract class BillingInfoUseCaseModule {
 
     /**
      * Binds the SaveAddressUseCase interface to its default implementation.
-     * When Hilt needs a [SaveAddressUseCase], it will provide a [DefaultSaveAddressUseCase].
+     * When Hilt needs a [SaveAddressUseCase], it will provide a [SaveAddressUseCaseImpl].
      */
     @Binds
     @BillingInfoSaveAddressUseCase
     abstract fun bindSaveAddressUseCase(
-        saveAddressUseCaseImpl: DefaultSaveAddressUseCase
+        saveAddressUseCaseImpl: SaveAddressUseCaseImpl
     ): SaveAddressUseCase
 
     /**
@@ -34,7 +37,7 @@ abstract class BillingInfoUseCaseModule {
     @Binds
     @BillingInfoSaveBuyerInfoUseCase
     abstract fun bindSaveBuyerInfoUseCase(
-        saveBuyerInfoUseCaseImpl: DefaultSaveBuyerInfoUseCase
+        saveBuyerInfoUseCaseImpl: SaveBuyerInfoUseCaseImpl
     ): SaveBuyerInfoUseCase
 
     /**
@@ -43,6 +46,6 @@ abstract class BillingInfoUseCaseModule {
     @Binds
     @BillingInfoSaveBillingInfoUseCase
     abstract fun bindSaveBillingInfoUseCase(
-        saveBillingInfoUseCaseImpl: DefaultSaveBillingInfoUseCase
+        saveBillingInfoUseCaseImpl: SaveBillingInfoUseCaseImpl
     ): SaveBillingInfoUseCase
 }

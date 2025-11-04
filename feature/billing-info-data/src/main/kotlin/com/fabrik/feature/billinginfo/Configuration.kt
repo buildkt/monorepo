@@ -1,4 +1,4 @@
-package com.fabrik.form.billinginfo.defaults
+package com.fabrik.feature.billinginfo
 
 import android.app.Activity
 import com.fabrik.design.component.DynamicTopAppBar

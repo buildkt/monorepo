@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.form.billinginfo.defaults"
+    namespace = "com.fabrik.feature.billinginfo"
 }
 
 dependencies {

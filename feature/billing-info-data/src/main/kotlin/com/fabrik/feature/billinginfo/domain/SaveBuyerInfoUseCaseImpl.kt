@@ -1,11 +1,11 @@
-package com.fabrik.form.billinginfo.defaults
+package com.fabrik.feature.billinginfo.domain
 
 import com.fabrik.form.billinginfo.domain.BuyerInfo
 import com.fabrik.form.billinginfo.domain.usecase.SaveBuyerInfoUseCase
 import kotlinx.coroutines.delay
 import javax.inject.Inject
 
-class DefaultSaveBuyerInfoUseCase @Inject constructor() : SaveBuyerInfoUseCase {
+class SaveBuyerInfoUseCaseImpl @Inject constructor() : SaveBuyerInfoUseCase {
 
     // TODO in memory storage
     private var buyerInfo: BuyerInfo? = null
