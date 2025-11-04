@@ -1,6 +1,6 @@
 package com.fabrik.form.billinginfo.defaults
 
-import com.fabrik.form.address.domain.SaveAddressUseCase
+import com.fabrik.feature.address.domain.SaveAddressUseCase
 import com.fabrik.form.billinginfo.BillingInfoSaveAddressUseCase
 import com.fabrik.form.billinginfo.BillingInfoSaveBillingInfoUseCase
 import com.fabrik.form.billinginfo.BillingInfoSaveBuyerInfoUseCase

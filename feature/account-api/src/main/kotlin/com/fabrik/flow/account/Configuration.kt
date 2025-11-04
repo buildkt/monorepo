@@ -3,7 +3,7 @@ package com.fabrik.flow.account
 import androidx.compose.runtime.Composable
 import com.fabrik.config.GenerateConfigurationDsl
 import com.fabrik.design.component.DynamicTopAppBar
-import com.fabrik.form.address.domain.SaveAddressUseCase
+import com.fabrik.feature.address.domain.SaveAddressUseCase
 import com.fabrik.form.billinginfo.domain.usecase.SaveBillingInfoUseCase
 import com.fabrik.form.billinginfo.domain.usecase.SaveBuyerInfoUseCase
 

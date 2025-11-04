@@ -1,7 +1,7 @@
-package com.fabrik.form.address.presentation
+package com.fabrik.feature.address.presentation
 
-import com.fabrik.form.address.SavedAddressId
-import com.fabrik.form.address.domain.SaveAddressUseCase
+import com.fabrik.feature.address.SavedAddressId
+import com.fabrik.feature.address.domain.SaveAddressUseCase
 import com.fabrik.mvi.GenerateViewModel
 import com.fabrik.mvi.PopNavigationSideEffect
 import com.fabrik.mvi.Reducer

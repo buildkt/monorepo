@@ -1,8 +1,8 @@
-package com.fabrik.form.address
+package com.fabrik.feature.address
 
 import androidx.compose.runtime.Composable
 import com.fabrik.config.GenerateConfigurationDsl
-import com.fabrik.form.address.domain.SaveAddressUseCase
+import com.fabrik.feature.address.domain.SaveAddressUseCase
 
 @GenerateConfigurationDsl
 data class AddressConfiguration(
@@ -18,6 +18,3 @@ data class AddressPresentation(
 data class AddressDomain(
     val saveAddressUseCase: SaveAddressUseCase,
 )
-
-const val AddressRoute = "address"
-const val SavedAddressId = "address_id"

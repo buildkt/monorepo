@@ -8,9 +8,16 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.form.address"
+    namespace = "com.fabrik.feature.address"
 
-    testOptions.unitTests.isIncludeAndroidResources = true
+    android {
+        testOptions {
+            unitTests {
+                isIncludeAndroidResources = true
+                all { it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
+            }
+        }
+    }
 }
 
 dependencies {
@@ -20,10 +27,7 @@ dependencies {
     implementation(projects.library.designSystem)
     implementation(projects.library.mvi)
 
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
 
     debugImplementation(libs.androidx.ui.tooling)
@@ -31,7 +35,6 @@ dependencies {
     ksp(projects.compiler.configKsp)
     ksp(projects.compiler.mviKsp)
     ksp(libs.hilt.android.compiler)
-    ksp(libs.hilt.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.preview.scanner.compose)
@@ -43,7 +46,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.fabrik.form.address")
+        packages = listOf("com.fabrik.feature.address")
     }
     outputDir.set(file("screenshots"))
 }

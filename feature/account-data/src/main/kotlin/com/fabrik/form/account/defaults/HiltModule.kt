@@ -4,7 +4,7 @@ import com.fabrik.flow.account.AccountSaveAddressUseCase
 import com.fabrik.flow.account.AccountSaveBillingInfoAddressUseCase
 import com.fabrik.flow.account.AccountSaveBillingInfoBuyerInfoUseCase
 import com.fabrik.flow.account.AccountSaveBillingInfoUseCase
-import com.fabrik.form.address.domain.SaveAddressUseCase
+import com.fabrik.feature.address.domain.SaveAddressUseCase
 import com.fabrik.form.billinginfo.domain.usecase.SaveBillingInfoUseCase
 import com.fabrik.form.billinginfo.domain.usecase.SaveBuyerInfoUseCase
 import dagger.Binds

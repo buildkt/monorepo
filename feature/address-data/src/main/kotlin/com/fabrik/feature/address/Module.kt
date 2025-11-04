@@ -1,7 +1,7 @@
-package com.fabrik.form.address.defaults
+package com.fabrik.feature.address
 
-import com.fabrik.form.address.AddressSaveAddressUseCase
-import com.fabrik.form.address.domain.SaveAddressUseCase
+import com.fabrik.feature.address.domain.SaveAddressUseCaseImpl
+import com.fabrik.feature.address.domain.SaveAddressUseCase
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -17,6 +17,6 @@ abstract class AddressUseCaseModule {
     @Binds
     @AddressSaveAddressUseCase
     abstract fun bindAddressSaveAddressUseCase(
-        saveAddressUseCaseImpl: DefaultSaveAddressUseCase
+        saveAddressUseCaseImpl: SaveAddressUseCaseImpl
     ): SaveAddressUseCase
 }

@@ -7,8 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
 import com.fabrik.design.theme.Theme
-import com.fabrik.form.address.presentation.AddressPane
-import com.fabrik.form.address.presentation.AddressUiState
+import com.fabrik.feature.address.presentation.AddressPane
+import com.fabrik.feature.address.presentation.AddressUiState
 
 @Composable
 fun AddressPreview(

@@ -1,18 +1,20 @@
-package com.fabrik.form.address.presentation
+package com.fabrik.feature.address.presentation
 
-import com.fabrik.form.address.domain.SaveAddressUseCase
+import com.fabrik.feature.address.domain.Address
+import com.fabrik.feature.address.domain.SaveAddressUseCase
 import com.fabrik.mvi.SideEffect
 
 fun saveAddress(saveAddressUseCase: SaveAddressUseCase) = SideEffect<AddressUiState, AddressIntent> { state ->
-    val saveAddressSucceeded = saveAddressUseCase(
-        street = state.street,
-        city = state.city,
-        zip = state.zip,
-        country = state.country,
+    saveAddressUseCase(
+        address = Address(
+            street = state.street,
+            city = state.city,
+            zip = state.zip,
+            country = state.country
+        )
     )
 
-    if (saveAddressSucceeded) AddressIntent.AddressSaved
-    else AddressIntent.AddressSaveError(error = "Invalid ZIP")
+    AddressIntent.AddressSaved
 }
 
 val validateCity = SideEffect<AddressUiState, AddressIntent> { state ->

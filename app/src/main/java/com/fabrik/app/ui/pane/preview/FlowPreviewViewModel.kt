@@ -1,7 +1,7 @@
 package com.fabrik.app.ui.pane.preview
 
 import androidx.lifecycle.SavedStateHandle
-import com.fabrik.form.address.AddressRoute
+import com.fabrik.feature.address.AddressRoute
 import com.fabrik.form.billinginfo.BillingInfoRoute
 import com.fabrik.form.card.ui.pane.CardFormRoute.Companion.CreditCardGraph
 import com.fabrik.flow.account.AccountRoute

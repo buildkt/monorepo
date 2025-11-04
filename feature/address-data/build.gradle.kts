@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.form.address.defaults"
+    namespace = "com.fabrik.feature.address"
 }
 
 dependencies {

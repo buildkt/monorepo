@@ -9,10 +9,10 @@ import androidx.navigation.navigation
 import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.flow.account.presentation.AccountPane
 import com.fabrik.flow.account.presentation.AddressListPlaceholderPane
-import com.fabrik.form.address.addressScreen
+import com.fabrik.feature.address.addressScreen
 import com.fabrik.form.billinginfo.billingInfoFlow
 import com.fabrik.flow.account.presentation.rememberAccountViewModel
-import com.fabrik.form.address.addressConfiguration
+import com.fabrik.feature.address.addressConfiguration
 import com.fabrik.form.billinginfo.billingInfoConfiguration
 import com.fabrik.mvi.collectNavEventsAndNavigate
 

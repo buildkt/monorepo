@@ -1,4 +1,4 @@
-package com.fabrik.form.address.presentation
+package com.fabrik.feature.address.presentation
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -15,11 +15,11 @@ import com.fabrik.design.component.Modal
 import com.fabrik.design.component.TextFieldError
 import com.fabrik.design.component.TextFieldLabel
 import com.fabrik.design.theme.spacers
-import com.fabrik.form.address.presentation.AddressIntent.CityChanged
-import com.fabrik.form.address.presentation.AddressIntent.CountryChanged
-import com.fabrik.form.address.presentation.AddressIntent.StreetChanged
-import com.fabrik.form.address.presentation.AddressIntent.SaveAddress
-import com.fabrik.form.address.presentation.AddressIntent.ZipChanged
+import com.fabrik.feature.address.presentation.AddressIntent.CityChanged
+import com.fabrik.feature.address.presentation.AddressIntent.CountryChanged
+import com.fabrik.feature.address.presentation.AddressIntent.StreetChanged
+import com.fabrik.feature.address.presentation.AddressIntent.SaveAddress
+import com.fabrik.feature.address.presentation.AddressIntent.ZipChanged
 
 @Composable
 fun AddressPane(

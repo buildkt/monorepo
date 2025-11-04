@@ -5,9 +5,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.fabrik.form.address.SavedAddressId
-import com.fabrik.form.address.addressConfiguration
-import com.fabrik.form.address.addressScreen
+import com.fabrik.feature.address.SavedAddressId
+import com.fabrik.feature.address.addressConfiguration
+import com.fabrik.feature.address.addressScreen
 import com.fabrik.form.billinginfo.presentation.BillingInfoIntent.SaveBillingInfo
 import com.fabrik.form.billinginfo.presentation.BillingInfoPane
 import com.fabrik.form.billinginfo.presentation.rememberBillingInfoViewModel

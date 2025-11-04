@@ -1,4 +1,4 @@
-package com.fabrik.form.address.presentation
+package com.fabrik.feature.address.presentation
 
 sealed interface AddressIntent {
 

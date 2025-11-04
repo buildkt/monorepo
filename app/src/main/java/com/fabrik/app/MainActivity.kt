@@ -18,12 +18,12 @@ import androidx.navigation.compose.rememberNavController
 import com.fabrik.app.ui.pane.preview.FlowPreviewRoute
 import com.fabrik.app.ui.pane.preview.previewsScreen
 import com.fabrik.design.theme.Theme
-import com.fabrik.form.address.addressScreen
+import com.fabrik.feature.address.addressScreen
 import com.fabrik.form.billinginfo.billingInfoFlow
 import com.fabrik.form.card.ui.pane.cardForm
 import com.fabrik.flow.account.accountFlow
 import com.fabrik.form.account.defaults.defaultAccountConfiguration
-import com.fabrik.form.address.defaults.defaultAddressConfiguration
+import com.fabrik.feature.address.defaultAddressConfiguration
 import com.fabrik.form.billinginfo.defaults.defaultBillingInfoConfiguration
 import com.fabrik.form.review.ReviewViewModel
 import com.fabrik.form.review.reviewForm

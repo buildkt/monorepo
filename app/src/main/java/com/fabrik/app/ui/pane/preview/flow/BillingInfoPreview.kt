@@ -21,8 +21,8 @@ import com.fabrik.design.ScreenLayout
 import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.design.component.TopAppBar
 import com.fabrik.design.theme.Theme
-import com.fabrik.form.address.presentation.AddressPane
-import com.fabrik.form.address.presentation.AddressUiState
+import com.fabrik.feature.address.presentation.AddressPane
+import com.fabrik.feature.address.presentation.AddressUiState
 import com.fabrik.form.billinginfo.presentation.BillingInfoPane
 import com.fabrik.form.billinginfo.presentation.BillingInfoUiState
 import kotlinx.coroutines.delay
