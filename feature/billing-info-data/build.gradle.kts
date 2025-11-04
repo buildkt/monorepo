@@ -9,10 +9,10 @@ android {
 }
 
 dependencies {
-    implementation(projects.libraries.designSystem)
+    implementation(projects.library.designSystem)
 
-    implementation(projects.forms.address)
-    implementation(projects.forms.billingInfo)
+    implementation(projects.feature.addressApi)
+    implementation(projects.feature.billingInfoApi)
 
     implementation(libs.hilt.android)
 

@@ -17,9 +17,8 @@ kotlin {
 }
 
 dependencies {
-    implementation(projects.libraries.configAnnotations)
+    implementation(projects.annotation.mvi)
 
     implementation(libs.ksp.poet)
     implementation(libs.ksp.symbol.processing.api)
-    implementation(libs.javax.inject)
 }

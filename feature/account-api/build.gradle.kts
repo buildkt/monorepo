@@ -1,21 +1,24 @@
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.roborazzi)
 }
 
 android {
-    namespace = "com.fabrik.form.address"
+    namespace = "com.fabrik.flow.account"
+
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 dependencies {
-    implementation(projects.libraries.configAnnotations)
-    implementation(projects.libraries.designSystem)
-    implementation(projects.libraries.mvi)
-    implementation(projects.libraries.mviAnnotations)
+    implementation(projects.annotation.config)
+    implementation(projects.annotation.mvi)
+
+    implementation(projects.library.designSystem)
+    implementation(projects.library.mvi)
+
+    implementation(projects.feature.addressApi)
+    implementation(projects.feature.billingInfoApi)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
@@ -25,8 +28,8 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.libraries.configProcessor)
-    ksp(projects.libraries.mviProcessor)
+    ksp(projects.compiler.configKsp)
+    ksp(projects.compiler.mviKsp)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
 
@@ -34,13 +37,4 @@ dependencies {
     testImplementation(libs.preview.scanner.compose)
     testImplementation(libs.preview.scanner.roborazzi)
     testImplementation(libs.robolectric)
-}
-
-roborazzi {
-    @OptIn(ExperimentalRoborazziApi::class)
-    generateComposePreviewRobolectricTests {
-        enable = true
-        packages = listOf("com.fabrik.form.address")
-    }
-    outputDir.set(file("screenshots"))
 }

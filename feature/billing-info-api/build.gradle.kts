@@ -8,25 +8,29 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.form.review"
+    namespace = "com.fabrik.form.billinginfo"
+
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 dependencies {
-    implementation(projects.libraries.designSystem)
-    implementation(projects.libraries.mvi)
+    implementation(projects.annotation.config)
+    implementation(projects.annotation.mvi)
 
-    implementation(libs.hilt.android)
+    implementation(projects.library.designSystem)
+    implementation(projects.library.mvi)
 
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.material3)
+    implementation(projects.feature.addressApi)
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
+    implementation(libs.hilt.android)
 
     debugImplementation(libs.androidx.ui.tooling)
 
+    ksp(projects.compiler.configKsp)
+    ksp(projects.compiler.mviKsp)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
 
@@ -40,8 +44,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.fabrik.form.review")
+        packages = listOf("com.fabrik.form.billinginfo")
     }
-
     outputDir.set(file("screenshots"))
 }

@@ -21,22 +21,21 @@ dependencyResolutionManagement {
 
 include(":app")
 
-include(":libraries:config-annotations")
-include(":libraries:config-processor")
-include(":libraries:design-system")
-include(":libraries:di-hilt")
-include(":libraries:mvi")
-include(":libraries:mvi-annotations")
-include(":libraries:mvi-processor")
+include(":annotation:config")
+include(":annotation:mvi")
 
-include(":forms:address")
-include(":forms:billing-info")
-include(":forms:credit-card")
-include(":forms:review")
+include(":library:design-system")
+include(":library:di-hilt")
+include(":library:mvi")
 
-include(":forms:address-defaults")
-include(":forms:billing-info-defaults")
+include(":feature:account-api")
+include(":feature:account-data")
+include(":feature:address-api")
+include(":feature:address-data")
+include(":feature:billing-info-api")
+include(":feature:billing-info-data")
+include(":feature:credit-card-api")
+include(":feature:review-api")
 
-include(":flows:account")
-
-include(":flows:account-defaults")
+include(":compiler:mvi-ksp")
+include(":compiler:config-ksp")

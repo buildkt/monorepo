@@ -40,19 +40,18 @@ android {
 }
 
 dependencies {
-    implementation(projects.libraries.designSystem)
-    implementation(projects.libraries.diHilt)
-    implementation(projects.libraries.mvi)
+    implementation(projects.library.designSystem)
+    implementation(projects.library.diHilt)
+    implementation(projects.library.mvi)
 
-    implementation(projects.flows.account)
-    implementation(projects.forms.address)
-    implementation(projects.forms.billingInfo)
-    implementation(projects.forms.creditCard)
-    implementation(projects.forms.review)
-
-    implementation(projects.flows.accountDefaults)
-    implementation(projects.forms.addressDefaults)
-    implementation(projects.forms.billingInfoDefaults)
+    implementation(projects.feature.accountApi)
+    implementation(projects.feature.accountData)
+    implementation(projects.feature.addressApi)
+    implementation(projects.feature.addressData)
+    implementation(projects.feature.billingInfoApi)
+    implementation(projects.feature.billingInfoData)
+    implementation(projects.feature.creditCardApi)
+    implementation(projects.feature.reviewApi)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

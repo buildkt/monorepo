@@ -5,15 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.form.account.defaults"
+    namespace = "com.fabrik.form.address.defaults"
 }
 
 dependencies {
-    implementation(projects.libraries.designSystem)
+    implementation(projects.library.designSystem)
 
-    implementation(projects.forms.address)
-    implementation(projects.forms.billingInfo)
-    implementation(projects.flows.account)
+    implementation(projects.feature.addressApi)
 
     implementation(libs.hilt.android)
 
