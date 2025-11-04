@@ -1,6 +1,12 @@
 package com.fabrik.feature.billinginfo
 
+import android.content.Context
+import androidx.room.Room
 import com.fabrik.feature.address.domain.SaveAddressUseCase
+import com.fabrik.feature.billinginfo.data.BillingInfoRepository
+import com.fabrik.feature.billinginfo.data.local.AddressDao
+import com.fabrik.feature.billinginfo.data.local.BillingInfoDatabase
+import com.fabrik.feature.billinginfo.data.local.BuyerInfoDao
 import com.fabrik.form.billinginfo.BillingInfoSaveAddressUseCase
 import com.fabrik.form.billinginfo.BillingInfoSaveBillingInfoUseCase
 import com.fabrik.form.billinginfo.BillingInfoSaveBuyerInfoUseCase
@@ -11,41 +17,58 @@ import com.fabrik.form.billinginfo.domain.usecase.SaveBillingInfoUseCase
 import com.fabrik.form.billinginfo.domain.usecase.SaveBuyerInfoUseCase
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
-/**
- * Hilt module that provides the default concrete implementations for the use case interfaces.
- */
 @Module
 @InstallIn(ActivityComponent::class)
-abstract class BillingInfoUseCaseModule {
+class BillingInfoUseCaseModule {
 
-    /**
-     * Binds the SaveAddressUseCase interface to its default implementation.
-     * When Hilt needs a [SaveAddressUseCase], it will provide a [SaveAddressUseCaseImpl].
-     */
-    @Binds
+    @Provides
     @BillingInfoSaveAddressUseCase
-    abstract fun bindSaveAddressUseCase(
-        saveAddressUseCaseImpl: SaveAddressUseCaseImpl
-    ): SaveAddressUseCase
+    fun provideSaveAddressUseCase(billingInfoRepository: BillingInfoRepository): SaveAddressUseCase = SaveAddressUseCaseImpl(billingInfoRepository)
 
-    /**
-     * Binds the SaveBuyerInfoUseCase interface to its default implementation.
-     */
-    @Binds
+    @Provides
     @BillingInfoSaveBuyerInfoUseCase
-    abstract fun bindSaveBuyerInfoUseCase(
-        saveBuyerInfoUseCaseImpl: SaveBuyerInfoUseCaseImpl
-    ): SaveBuyerInfoUseCase
+    fun provideSaveBuyerInfoUseCase(billingInfoRepository: BillingInfoRepository): SaveBuyerInfoUseCase = SaveBuyerInfoUseCaseImpl(billingInfoRepository)
+}
 
-    /**
-     * Binds the SaveBillingInfoUseCase interface to its default implementation.
-     */
+@Module
+@InstallIn(ActivityComponent::class)
+abstract class BillingInfoUseCaseBindingModule {
+
     @Binds
     @BillingInfoSaveBillingInfoUseCase
-    abstract fun bindSaveBillingInfoUseCase(
-        saveBillingInfoUseCaseImpl: SaveBillingInfoUseCaseImpl
-    ): SaveBillingInfoUseCase
+    abstract fun bindSaveBillingInfoUseCase(saveBillingInfoUseCaseImpl: SaveBillingInfoUseCaseImpl): SaveBillingInfoUseCase
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object BillingInfoDataModule {
+
+    @Provides
+    @Singleton
+    fun provideBillingInfoDatabase(@ApplicationContext context: Context): BillingInfoDatabase = Room
+        .databaseBuilder(
+            context,
+            BillingInfoDatabase::class.java,
+            "billing_info_database"
+        )
+        .build()
+
+    @Provides
+    @Singleton
+    fun provideAddressDao(database: BillingInfoDatabase): AddressDao = database.addressDao()
+
+    @Provides
+    @Singleton
+    fun provideBuyerInfoDao(database: BillingInfoDatabase): BuyerInfoDao = database.buyerInfoDao()
+
+    @Provides
+    @Singleton
+    fun provideBuyerInfoRepository(addressDao: AddressDao, buyerInfoDao: BuyerInfoDao): BillingInfoRepository = BillingInfoRepository(addressDao, buyerInfoDao)
 }
