@@ -1,22 +1,48 @@
 package com.fabrik.feature.address
 
+import android.content.Context
+import androidx.room.Room
+import com.fabrik.feature.address.data.local.AddressDao
+import com.fabrik.feature.address.data.local.AddressDatabase
+import com.fabrik.feature.address.data.AddressRepository
 import com.fabrik.feature.address.domain.SaveAddressUseCaseImpl
 import com.fabrik.feature.address.domain.SaveAddressUseCase
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
-/**
- * Hilt module that provides the default concrete implementations for the use case interfaces.
- */
 @Module
 @InstallIn(ActivityComponent::class)
-abstract class AddressUseCaseModule {
+class AddressUseCaseModule {
 
-    @Binds
+    @Provides
     @AddressSaveAddressUseCase
-    abstract fun bindAddressSaveAddressUseCase(
-        saveAddressUseCaseImpl: SaveAddressUseCaseImpl
-    ): SaveAddressUseCase
+    fun provideAddressSaveAddressUseCase(addressRepository: AddressRepository): SaveAddressUseCase = SaveAddressUseCaseImpl(addressRepository)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AddressDataModule {
+
+    @Provides
+    @Singleton
+    fun provideAddressDatabase(@ApplicationContext context: Context): AddressDatabase = Room
+        .databaseBuilder(
+            context,
+            AddressDatabase::class.java,
+            "address_database"
+        )
+        .build()
+
+    @Provides
+    @Singleton
+    fun provideAddressDao(database: AddressDatabase): AddressDao = database.addressDao()
+
+    @Provides
+    @Singleton
+    fun provideAddressRepository(addressDao: AddressDao): AddressRepository = AddressRepository(addressDao)
 }

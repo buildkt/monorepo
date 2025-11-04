@@ -7,6 +7,7 @@ kotlin = "2.1.21"
 ksp = "2.1.21-2.0.2"
 
 roborazzi="1.50.0"
+room="2.8.3"
 
 [libraries]
 android-tools-build-gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -55,6 +56,10 @@ preview-scanner-compose = { module = "io.github.sergio-sastre.ComposablePreviewS
 preview-scanner-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
 
 robolectric = { module = "org.robolectric:robolectric", version = "4.16" }
+
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
