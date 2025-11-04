@@ -9,12 +9,7 @@ import com.fabrik.form.address.presentation.AddressPane
 import com.fabrik.form.address.presentation.rememberAddressViewModel
 import com.fabrik.mvi.collectNavEventsAndNavigate
 
-fun NavGraphBuilder.addressScreen(
-    navController: NavController,
-    addressConfiguration: AddressConfigurationBuilder.() -> Unit = defaultAddressConfiguration,
-) {
-    val configuration = AddressConfigurationBuilder().apply(block = addressConfiguration).build()
-
+fun NavGraphBuilder.addressScreen(navController: NavController, configuration: AddressConfiguration) {
     composable(route = configuration.presentation.route) {
         val viewModel = rememberAddressViewModel(
             saveAddressUseCase = configuration.domain.saveAddressUseCase

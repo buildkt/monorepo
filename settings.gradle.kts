@@ -21,6 +21,8 @@ dependencyResolutionManagement {
 
 include(":app")
 
+include(":libraries:config-annotations")
+include(":libraries:config-processor")
 include(":libraries:design-system")
 include(":libraries:di-hilt")
 include(":libraries:mvi")
@@ -34,7 +36,12 @@ include(":forms:review-core")
 include(":forms:review-mvi")
 include(":forms:review-mvvm")
 
+include(":forms:address-defaults")
+include(":forms:billing-info-defaults")
+
 include(":flows:account")
+
+include(":flows:account-defaults")
 
 // TODO remove
 include(":libraries:udf")

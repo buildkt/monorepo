@@ -1,7 +1,8 @@
 package com.fabrik.form.billinginfo
 
 import androidx.compose.runtime.Composable
-import com.fabrik.design.component.DynamicTopAppBar
+import com.fabrik.config.GenerateConfigurationDsl
+import com.fabrik.form.address.domain.SaveAddressUseCase
 import com.fabrik.form.billinginfo.domain.usecase.SaveBillingInfoUseCase
 import com.fabrik.form.billinginfo.domain.usecase.SaveBuyerInfoUseCase
 
@@ -12,6 +13,7 @@ import com.fabrik.form.billinginfo.domain.usecase.SaveBuyerInfoUseCase
  * @param presentation The configuration related to UI elements and navigation.
  * @param domain The configuration related to the business logic.
  */
+@GenerateConfigurationDsl
 data class BillingInfoConfiguration(
     val presentation: BillingInfoPresentation,
     val domain: BillingInfoDomain,
@@ -34,6 +36,7 @@ data class BillingInfoPresentation(
  * @param saveBillingInfoUseCase Use case to execute when saving billing information.
  */
 data class BillingInfoDomain(
+    val saveAddressUseCase: SaveAddressUseCase,
     val saveBuyerInfoUseCase: SaveBuyerInfoUseCase,
     val saveBillingInfoUseCase: SaveBillingInfoUseCase,
 )
@@ -55,47 +58,3 @@ const val BillingInfoAddressRoute = "billingInfo/address"
  * It can be overridden via [BillingInfoConfiguration].
  */
 const val SavedBillingInfoId = "billing_info_id"
-
-class BillingInfoConfigurationBuilder {
-    private var presentationBuilder = BillingInfoPresentationBuilder()
-    private var domainBuilder = BillingInfoDomainBuilder()
-
-    fun presentation(block: BillingInfoPresentationBuilder.() -> Unit) {
-        presentationBuilder.apply(block)
-    }
-
-    fun domain(block: BillingInfoDomainBuilder.() -> Unit) {
-        domainBuilder.apply(block)
-    }
-
-    fun build(): BillingInfoConfiguration = BillingInfoConfiguration(
-        presentation = presentationBuilder.build(),
-        domain = domainBuilder.build()
-    )
-}
-
-class BillingInfoPresentationBuilder {
-    var route: String = BillingInfoRoute
-    var topAppBar: @Composable () -> Unit = { DynamicTopAppBar(title = "BillingInfo") }
-
-    fun build(): BillingInfoPresentation = BillingInfoPresentation(route, topAppBar)
-}
-
-class BillingInfoDomainBuilder {
-    var saveBuyerInfoUseCase: SaveBuyerInfoUseCase = SaveBuyerInfoUseCase()
-    var saveBillingInfoUseCase: SaveBillingInfoUseCase = SaveBillingInfoUseCase()
-
-    fun build(): BillingInfoDomain = BillingInfoDomain(saveBuyerInfoUseCase, saveBillingInfoUseCase)
-}
-
-val defaultBillingInfoConfiguration: BillingInfoConfigurationBuilder.() -> Unit = {
-    domain {
-        saveBuyerInfoUseCase = SaveBuyerInfoUseCase()
-        saveBillingInfoUseCase = SaveBillingInfoUseCase()
-    }
-
-    presentation {
-        route = BillingInfoRoute
-        topAppBar = { DynamicTopAppBar(title = "Billing Info") }
-    }
-}

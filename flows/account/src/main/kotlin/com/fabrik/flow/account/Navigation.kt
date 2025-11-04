@@ -1,6 +1,5 @@
 package com.fabrik.flow.account
 
-import android.app.Activity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavController
@@ -13,32 +12,62 @@ import com.fabrik.flow.account.presentation.AddressListPlaceholderPane
 import com.fabrik.form.address.addressScreen
 import com.fabrik.form.billinginfo.billingInfoFlow
 import com.fabrik.flow.account.presentation.rememberAccountViewModel
+import com.fabrik.form.address.addressConfiguration
+import com.fabrik.form.billinginfo.billingInfoConfiguration
 import com.fabrik.mvi.collectNavEventsAndNavigate
 
-fun NavGraphBuilder.accountFlow(activity: Activity, navController: NavController) {
+fun NavGraphBuilder.accountFlow(navController: NavController, configuration: AccountConfiguration) {
     navigation(
         startDestination = AccountRoute,
-        route = AccountFlowRoute
+        route = configuration.presentation.route
     ) {
         // Main screen
         profileMenuScreen(navController)
 
         // Addresses screens
         addressListScreen(navController)
-        addressScreen(navController) {
-            presentation {
-                route = NewAddressRoute
-                topAppBar = { DynamicTopAppBar(title = "New Address") }
-            }
-        }
+        addressScreen(
+            navController = navController,
+            configuration = addressConfiguration {
+                domain {
+                    saveAddressUseCase = configuration.domain.saveAddressUseCase
+                }
+
+                presentation {
+                    route = AddressesRoute
+                    topAppBar = configuration.presentation.topAppBar
+                }
+            })
 
         // Edit Profile screen
-        billingInfoFlow(activity, navController) {
-            presentation {
-                route = EditProfileRoute
-                topAppBar = { DynamicTopAppBar(title = "Edit Profile") }
+        billingInfoFlow(
+            navController,
+            configuration = billingInfoConfiguration {
+                domain {
+                    saveAddressUseCase = configuration.domain.saveBillingInfoAddressUseCase
+                    saveBuyerInfoUseCase = configuration.domain.saveBillingInfoBuyerInfoUseCase
+                    saveBillingInfoUseCase = configuration.domain.saveBillingInfoUseCase
+                }
+
+                presentation {
+                    /*
+                     * TODO improve DSL
+                     *
+                     * userInformationScreen {
+                     *   route = UserInformationRoute
+                     *   topAppBar = { DynamicTopAppBar(title = "User Information") }
+                     * }
+                     *
+                     * addressScreen {
+                     *   route = "other path"
+                     *   topAppBar = { DynamicTopAppBar(title = "Address") }
+                     * }
+                     */
+                    route = EditProfileRoute
+                    topAppBar = configuration.presentation.topAppBar
+                }
             }
-        }
+        )
     }
 }
 
