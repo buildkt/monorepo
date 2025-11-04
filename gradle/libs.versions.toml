@@ -22,7 +22,7 @@ androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-view
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version = "2025.09.01" }
 
 androidx-material3 = { module = "androidx.compose.material3:material3" }
-androidx-material3-expressive = { module = "androidx.xr.compose.material3:material3", version = "1.0.0-alpha11" }
+androidx-material3-expressive = { module = "androidx.xr.compose.material3:material3", version = "1.0.0-alpha12" }
 androidx-material3-icons-core = { module = "androidx.compose.material:material-icons-core" }
 androidx-material3-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
 
