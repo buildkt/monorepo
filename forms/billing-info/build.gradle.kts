@@ -1,7 +1,10 @@
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -32,4 +35,13 @@ dependencies {
     testImplementation(libs.preview.scanner.compose)
     testImplementation(libs.preview.scanner.roborazzi)
     testImplementation(libs.robolectric)
+}
+
+roborazzi {
+    @OptIn(ExperimentalRoborazziApi::class)
+    generateComposePreviewRobolectricTests {
+        enable = true
+        packages = listOf("com.fabrik.form.billinginfo")
+    }
+    outputDir.set(file("screenshots"))
 }

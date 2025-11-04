@@ -19,17 +19,6 @@ android {
     }
 }
 
-roborazzi {
-    @OptIn(ExperimentalRoborazziApi::class)
-    generateComposePreviewRobolectricTests {
-        enable = true
-        includePrivatePreviews = false
-        packages = listOf("com.fabrik.form.card")
-    }
-
-    outputDir.set(file("screenshots"))
-}
-
 dependencies {
     implementation(projects.libraries.designSystem)
     implementation(projects.libraries.mvi)
@@ -49,4 +38,14 @@ dependencies {
     testImplementation(libs.preview.scanner.compose)
     testImplementation(libs.preview.scanner.roborazzi)
     testImplementation(libs.robolectric)
+}
+
+roborazzi {
+    @OptIn(ExperimentalRoborazziApi::class)
+    generateComposePreviewRobolectricTests {
+        enable = true
+        packages = listOf("com.fabrik.form.card")
+    }
+
+    outputDir.set(file("screenshots"))
 }
