@@ -19,25 +19,14 @@ android {
     }
 }
 
-roborazzi {
-    @OptIn(ExperimentalRoborazziApi::class)
-    generateComposePreviewRobolectricTests {
-        enable = true
-        includePrivatePreviews = false
-        packages = listOf("com.fabrik.design")
-    }
-
-    outputDir.set(file("screenshots"))
-}
-
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
     api(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
-    api(libs.androidx.material3)
     api(libs.androidx.ui)
     api(libs.androidx.ui.graphics)
     api(libs.androidx.ui.tooling.preview)
@@ -49,4 +38,13 @@ dependencies {
     testImplementation(libs.preview.scanner.compose)
     testImplementation(libs.preview.scanner.roborazzi)
     testImplementation(libs.robolectric)
+}
+
+roborazzi {
+    @OptIn(ExperimentalRoborazziApi::class)
+    generateComposePreviewRobolectricTests {
+        enable = true
+        packages = listOf("com.fabrik.design")
+    }
+    outputDir.set(file("screenshots"))
 }

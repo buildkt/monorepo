@@ -1,0 +1,57 @@
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+
+plugins {
+    alias(libs.plugins.convention.android.library)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.roborazzi)
+}
+
+android {
+    namespace = "com.fabrik.feature.review"
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all { it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
+        }
+    }
+}
+
+dependencies {
+    implementation(projects.annotation.config)
+    implementation(projects.annotation.mvi)
+
+    implementation(projects.library.designSystem)
+    implementation(projects.library.mvi)
+
+    implementation(projects.feature.review.domain)
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.hilt.android)
+
+    debugImplementation(libs.androidx.ui.tooling)
+
+    ksp(projects.compiler.configKsp)
+    ksp(projects.compiler.mviKsp)
+    ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.preview.scanner.compose)
+    testImplementation(libs.preview.scanner.roborazzi)
+    testImplementation(libs.robolectric)
+}
+
+roborazzi {
+    @OptIn(ExperimentalRoborazziApi::class)
+    generateComposePreviewRobolectricTests {
+        enable = true
+        packages = listOf("com.fabrik.feature.account")
+    }
+    outputDir.set(file("screenshots"))
+}

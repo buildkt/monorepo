@@ -1,0 +1,62 @@
+package com.fabrik.feature.card.review
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.spacers
+import com.fabrik.feature.card.component.Button
+import com.fabrik.feature.card.component.CreditCard
+import com.fabrik.feature.card.component.NavButtons
+import com.fabrik.feature.card.component.TextButton
+import com.fabrik.mvi.NavigablePane
+
+@Composable
+@NavigablePane(reducer = CardReviewReducer::class)
+fun CardReviewPane(
+    state: CardReviewUiState,
+    onIntent: (CardReviewIntent) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.padding(all = MaterialTheme.spacers.medium)) {
+        CreditCard(
+            cardNumber = state.cardNumber,
+            expiryDate = state.expiryDate,
+            securityCode = state.securityCode,
+        )
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
+        NavButtons(
+            back = {
+                TextButton(
+                    text = "Back",
+                    onClick = { onIntent(CardReviewIntent.ExitWithoutSaving) }
+                )
+            },
+            next = {
+                Button(
+                    text = "Next",
+                    onClick = { onIntent(CardReviewIntent.Exit) },
+                )
+            }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+internal fun CardReviewPanePreview() {
+    Theme {
+       // CardReviewPane(
+//            cardNumber = "**** **** **** 3443",
+//            expiryDate = "12/25",
+//            securityCode = "123",
+//            onFinish = {},
+//            onBack = {},
+      //  )
+    }
+}

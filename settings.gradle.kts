@@ -19,23 +19,50 @@ dependencyResolutionManagement {
     }
 }
 
-include(":app")
+/* region apps */
+include(":app:playground")
+include(":app:showcase")
+/* endregion apps */
 
+/* region annotations */
 include(":annotation:config")
 include(":annotation:mvi")
+/* endregion annotations */
 
+/* region libraries */
 include(":library:design-system")
 include(":library:di-hilt")
 include(":library:mvi")
+/* endregion libraries */
 
-include(":feature:account-api")
-include(":feature:account-data")
-include(":feature:address-api")
-include(":feature:address-data")
-include(":feature:billing-info-api")
-include(":feature:billing-info-data")
-include(":feature:credit-card-api")
-include(":feature:review-api")
+/* region feature */
+include(":feature:account:data")
+include(":feature:account:domain")
+include(":feature:account:presentation")
+include(":feature:account:template")
 
+include(":feature:address:data")
+include(":feature:address:domain")
+include(":feature:address:presentation")
+include(":feature:address:template")
+
+include(":feature:billing-info:data")
+include(":feature:billing-info:domain")
+include(":feature:billing-info:presentation")
+include(":feature:billing-info:template")
+
+include(":feature:credit-card:data")
+include(":feature:credit-card:domain")
+include(":feature:credit-card:presentation")
+include(":feature:credit-card:template")
+
+include(":feature:review:data")
+include(":feature:review:domain")
+include(":feature:review:presentation")
+include(":feature:review:template")
+/* endregion features */
+
+/* region compilers */
 include(":compiler:mvi-ksp")
 include(":compiler:config-ksp")
+/* endregion compilers */
