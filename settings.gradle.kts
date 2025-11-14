@@ -31,7 +31,6 @@ include(":annotation:mvi")
 
 /* region libraries */
 include(":library:design-system")
-include(":library:di-hilt")
 include(":library:mvi")
 /* endregion libraries */
 

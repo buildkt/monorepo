@@ -41,7 +41,6 @@ android {
 
 dependencies {
     implementation(projects.library.designSystem)
-    implementation(projects.library.diHilt)
     implementation(projects.library.mvi)
 
 //    implementation(projects.feature.accountApi)
