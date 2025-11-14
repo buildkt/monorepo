@@ -54,6 +54,8 @@ sealed class SideEffect<S, I> {
 
 fun <S, I> NavigationSideEffect(route: String) = SideEffect.NavigationSideEffect<S,I>(route)
 
+fun <S, I> PopBack() = SideEffect.NavigationSideEffect<S,I>(NavigationEvent.PopBack)
+
 fun <S, I, R> PopNavigationSideEffect(key: String, result: R) = SideEffect.NavigationSideEffect<S,I>(
     NavigationEvent.PopWithResult(key = key, result = result)
 )

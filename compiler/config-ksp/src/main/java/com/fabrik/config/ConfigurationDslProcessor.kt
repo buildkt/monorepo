@@ -1,6 +1,6 @@
 package com.fabrik.config
 
-import com.google.devtools.ksp.KspExperimental
+import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.*
 import com.google.devtools.ksp.symbol.*
 import com.google.devtools.ksp.validate
@@ -8,9 +8,7 @@ import com.squareup.kotlinpoet.*
 import com.squareup.kotlinpoet.ksp.toClassName
 import com.squareup.kotlinpoet.ksp.toTypeName
 import com.squareup.kotlinpoet.ksp.writeTo
-import javax.inject.Qualifier
 
-@OptIn(KspExperimental::class)
 class ConfigurationDslProcessor(
     private val codeGenerator: CodeGenerator,
     private val logger: KSPLogger,
@@ -29,7 +27,6 @@ class ConfigurationDslProcessor(
                     logger.error("Failed to process ${classDeclaration.simpleName.asString()}: ${e.stackTraceToString()}", classDeclaration)
                 }
             }
-
         return invalidSymbols
     }
 
@@ -46,146 +43,196 @@ class ConfigurationDslProcessor(
         val dslFileName = "${configClassName.simpleName}Generated"
         val fileBuilder = FileSpec.builder(packageName, dslFileName)
 
-        // Find the 'domain' property to generate qualifiers and hilt module from it
-        val domainProperty = configClass.primaryConstructor?.parameters?.find { it.name?.asString() == "domain" }
-        if (domainProperty != null) {
-            val domainClass = domainProperty.type.resolve().declaration as KSClassDeclaration
-            generateHiltModule(fileBuilder, configClassName, domainClass)
-        }
-
-        // 1. === Generate Top-Level DSL function ===
+        // Generate Top-Level DSL function
         fileBuilder.addFunction(
             FunSpec.builder(topLevelDslName)
+                .addParameter("route", String::class)
                 .addParameter("block", LambdaTypeName.get(receiver = ClassName(packageName, configBuilderName), returnType = UNIT))
                 .returns(configClassName)
-                .addStatement("return %T().apply(block).build()", ClassName(packageName, configBuilderName))
+                .addStatement("return %T(route).apply(block).build()", ClassName(packageName, configBuilderName))
                 .build()
         )
 
-        // 2. === Generate nested builders for each property ===
         val configProperties = configClass.primaryConstructor!!.parameters
-        configProperties.forEach { prop ->
-            val propType = prop.type.resolve().declaration as KSClassDeclaration
-            generateNestedBuilder(fileBuilder, propType)
-        }
-
-        // 3. === Generate the Main Configuration Builder ===
         val mainBuilderClass = TypeSpec.classBuilder(configBuilderName)
+            .primaryConstructor(FunSpec.constructorBuilder().addParameter("route", String::class).build())
+            .addProperty(PropertySpec.builder("route", String::class, KModifier.PRIVATE).initializer("route").build())
 
-        // Add properties for each nested builder
-        configProperties.forEach { prop ->
-            val propTypeName = prop.type.toTypeName() as ClassName
-            val nestedBuilderClassName = ClassName(packageName, "${propTypeName.simpleName}Builder")
-            mainBuilderClass.addProperty(
-                PropertySpec.builder(prop.name!!.asString(), nestedBuilderClassName, KModifier.PRIVATE)
-                    .initializer("%T()", nestedBuilderClassName)
-                    .build()
-            )
-            mainBuilderClass.addFunction(
-                FunSpec.builder(prop.name!!.asString())
-                    .addParameter("block", LambdaTypeName.get(receiver = nestedBuilderClassName, returnType = UNIT))
-                    .addStatement("%N.apply(block)", prop.name!!.asString())
-                    .build()
-            )
-        }
+        // --- NEW LOGIC: Differentiate between screen and flow configurations ---
+        configProperties
+            .filter { it.name?.asString() != "route" }
+            .forEach { prop ->
+                val propName = prop.name!!.asString()
+                val propType = prop.type.resolve()
+                val propDeclaration = propType.declaration
 
-        // Add the build() method
+                val isNestedFlowConfig = propDeclaration is KSClassDeclaration &&
+                        Modifier.DATA in propDeclaration.modifiers &&
+                        propDeclaration.primaryConstructor?.parameters?.any { it.name?.asString() == "route" } == true
+
+                if (isNestedFlowConfig) {
+                    // --- STRATEGY FOR FLOW BUILDER (e.g., BillingInfoConfiguration) ---
+                    val nestedConfigClassName = propType.toTypeName() as ClassName
+                    val nestedConfigBuilderName = "${nestedConfigClassName.simpleName}Builder"
+                    // START of the fix
+                    val nestedConfigDslName = nestedConfigClassName.simpleName.replaceFirstChar { it.lowercase() }
+                    val nestedConfigDslMember = MemberName(nestedConfigClassName.packageName, nestedConfigDslName)
+                    // END of the fix
+
+                    mainBuilderClass.addProperty(
+                        PropertySpec.builder(propName, nestedConfigClassName.copy(nullable = true))
+                            .mutable(true)
+                            .initializer("null")
+                            .build()
+                    )
+
+                    mainBuilderClass.addFunction(
+                        FunSpec.builder(propName)
+                            .addParameter("route", String::class)
+                            .addParameter("block", LambdaTypeName.get(receiver = ClassName(nestedConfigClassName.packageName, nestedConfigBuilderName), returnType = UNIT))
+                            // Use the MemberName to ensure the import is added
+                            .addStatement("this.%N = %M(route, block)", propName, nestedConfigDslMember)
+                            .build()
+                    )
+
+                } else if (propDeclaration is KSClassDeclaration && propDeclaration.classKind == ClassKind.CLASS && Modifier.DATA in propDeclaration.modifiers) {
+                    // --- STRATEGY FOR SCREEN BUILDER (e.g., BuyerInfoConfiguration) ---
+                    generateNestedBuilder(fileBuilder, prop, propDeclaration)
+
+                    val propTypeName = prop.type.toTypeName() as ClassName
+                    val nestedBuilderClassName = ClassName(propTypeName.packageName, "${propTypeName.simpleName}Builder")
+
+                    mainBuilderClass.addProperty(
+                        PropertySpec.builder(propName, nestedBuilderClassName, KModifier.PRIVATE)
+                            .initializer("%T()", nestedBuilderClassName)
+                            .build()
+                    )
+
+                    mainBuilderClass.addFunction(
+                        FunSpec.builder(propName)
+                            .addParameter("block", LambdaTypeName.get(receiver = nestedBuilderClassName, returnType = UNIT))
+                            .addStatement("%N.apply(block)", propName)
+                            .build()
+                    )
+                }
+            }
+
+        // --- Generate build() method ---
         val buildFun = FunSpec.builder("build").returns(configClassName)
-        val constructorArgs = configProperties.joinToString(",\n") { "    ${it.name!!.asString()} = ${it.name!!.asString()}.build()" }
+        val constructorArgs = configProperties.joinToString(",\n") { prop ->
+            val propName = prop.name!!.asString()
+            val propDeclaration = prop.type.resolve().declaration
+
+            val isNestedFlowConfig = propDeclaration is KSClassDeclaration &&
+                    propDeclaration.primaryConstructor?.parameters?.any { it.name?.asString() == "route" } == true
+
+            when {
+                propName == "route" -> "    $propName = this.$propName"
+                isNestedFlowConfig -> "    $propName = this.$propName!!"
+                propDeclaration is KSClassDeclaration && propDeclaration.classKind == ClassKind.CLASS -> "    $propName = this.$propName.build()"
+                else -> "    $propName = this.$propName"
+            }
+        }
         buildFun.addStatement("return %T(\n%L\n)", configClassName, constructorArgs)
         mainBuilderClass.addFunction(buildFun.build())
 
         fileBuilder.addType(mainBuilderClass.build())
 
-        // 4. === Write the file ===
-        fileBuilder.build().writeTo(codeGenerator, Dependencies(true, configClass.containingFile!!))
+        configClass.containingFile?.let {
+            fileBuilder.build().writeTo(codeGenerator, Dependencies(true, it))
+        }
     }
 
-    private fun generateHiltModule(
+    private fun generateNestedBuilder(
         fileBuilder: FileSpec.Builder,
-        configClassName: ClassName,
-        domainClass: KSClassDeclaration
+        parentProperty: KSValueParameter,
+        nestedClass: KSClassDeclaration
     ) {
-        val configPrefix = configClassName.simpleName.removeSuffix("Configuration")
-        val useCaseProperties = domainClass.primaryConstructor?.parameters ?: return
-
-        // --- 1. Generate Qualifiers ---
-        val qualifiers = useCaseProperties.map { prop ->
-            val useCaseName = prop.name!!.asString()
-            val qualifierName = "$configPrefix${useCaseName.replaceFirstChar { it.uppercase() }}"
-            val qualifierAnnotation = TypeSpec.annotationBuilder(qualifierName)
-                .addAnnotation(Qualifier::class)
-                .addAnnotation(
-                    AnnotationSpec.builder(Retention::class)
-                        .addMember("%T.BINARY", AnnotationRetention::class)
-                        .build()
-                )
-                .build()
-
-            fileBuilder.addType(qualifierAnnotation)
-            qualifierName to prop
-        }
-
-        // --- 2. Generate EntryPoint Interface ---
-        val entryPointName = "${configPrefix}EntryPoint"
-        val entryPointBuilder = TypeSpec.interfaceBuilder(entryPointName)
-            .addAnnotation(ClassName("dagger.hilt", "EntryPoint"))
-            .addAnnotation(
-                AnnotationSpec.builder(ClassName("dagger.hilt", "InstallIn"))
-                    .addMember("%T::class", ClassName("dagger.hilt.android.components", "ActivityComponent"))
-                    .build()
-            )
-
-        qualifiers.forEach { (qualifierName, useCaseProp) ->
-            val getterName = "get$qualifierName"
-            entryPointBuilder.addFunction(
-                FunSpec.builder(getterName)
-                    .addModifiers(KModifier.ABSTRACT)
-                    .addAnnotation(ClassName(configClassName.packageName, qualifierName))
-                    .returns(useCaseProp.type.toTypeName())
-                    .build()
-            )
-        }
-        fileBuilder.addType(entryPointBuilder.build())
-    }
-
-
-    private fun generateNestedBuilder(fileBuilder: FileSpec.Builder, nestedClass: KSClassDeclaration) {
-        val packageName = nestedClass.packageName.asString()
         val nestedClassName = nestedClass.toClassName()
         val nestedBuilderName = "${nestedClassName.simpleName}Builder"
 
-        // Avoid re-generating if already processed
         if (fileBuilder.members.any { it is TypeSpec && it.name == nestedBuilderName }) return
 
         val builderClass = TypeSpec.classBuilder(nestedBuilderName)
-        val properties = nestedClass.primaryConstructor!!.parameters
+        val properties = nestedClass.primaryConstructor?.parameters ?: emptyList()
 
-        // Add mutable properties to the builder
-        properties.forEach { prop ->
-            var propTypeName = prop.type.toTypeName()
-            prop.type.resolve().annotations.forEach { annotation ->
-                val annotationClassName = annotation.annotationType.resolve().toClassName()
-                if (annotationClassName.canonicalName == "androidx.compose.runtime.Composable") {
-                    val functionType = propTypeName as LambdaTypeName
-                    propTypeName = functionType.copy(annotations = listOf(AnnotationSpec.builder(annotationClassName).build()))
-                }
-            }
-            val propertySpec = PropertySpec
-                .builder(prop.name!!.asString(), propTypeName)
-                .mutable(true)
-                .addModifiers(KModifier.LATEINIT)
-                .build()
-
-            builderClass.addProperty(propertySpec)
+        if (properties.isEmpty()) {
+            builderClass.addFunction(FunSpec.builder("build").returns(nestedClassName).addStatement("return %T()", nestedClassName).build())
+            fileBuilder.addType(builderClass.build())
+            return
         }
 
-        // Add the build() method
+        val isSideEffectsBuilder = parentProperty.name?.asString() == "sideEffects"
+
+        if (isSideEffectsBuilder) {
+            // --- "Defaults Object" strategy for SideEffects ---
+            val hasDefaultConstructor = properties.all { it.hasDefault }
+            if (!hasDefaultConstructor) {
+                logger.error("The data class `${nestedClassName.simpleName}` must provide default values for all its properties to be used as sideEffects.", nestedClass)
+                builderClass.addFunction(
+                    FunSpec.builder("build").returns(nestedClassName)
+                        .addStatement("error(%S)", "Class `${nestedClassName.simpleName}` is missing default values.")
+                        .build()
+                )
+                fileBuilder.addType(builderClass.build())
+                return
+            }
+
+            properties.forEach { prop ->
+                val propName = prop.name!!.asString()
+                val propTypeName = prop.type.toTypeName()
+                builderClass.addProperty(
+                    PropertySpec.builder(propName, propTypeName.copy(nullable = true))
+                        .mutable(true)
+                        .initializer("null")
+                        .build()
+                )
+            }
+            val defaultsInstanceName = "defaults"
+            val initBlock = CodeBlock.builder()
+                .addStatement("val %N = %T()", defaultsInstanceName, nestedClassName)
+            properties.forEach { prop ->
+                val propName = prop.name!!.asString()
+                initBlock.addStatement("this.%N = %N.%N", propName, defaultsInstanceName, propName)
+            }
+            builderClass.addInitializerBlock(initBlock.build())
+
+        } else {
+            // --- "Lateinit" strategy for UI and other builders ---
+            properties.forEach { prop ->
+                val propName = prop.name!!.asString()
+                var propTypeName = prop.type.toTypeName()
+                val isComposable = prop.type.resolve().annotations.any { annotation ->
+                    annotation.annotationType.resolve().toClassName().canonicalName == "androidx.compose.runtime.Composable"
+                }
+
+                if (isComposable && propTypeName is LambdaTypeName) {
+                    propTypeName = propTypeName.copy(annotations = listOf(AnnotationSpec.builder(COMPOSE_RUNTIME).build()))
+                }
+
+                builderClass.addProperty(
+                    PropertySpec.builder(propName, propTypeName)
+                        .mutable(true)
+                        .addModifiers(KModifier.LATEINIT)
+                        .build()
+                )
+            }
+        }
+
+        // --- Build() method ---
         val buildFun = FunSpec.builder("build").returns(nestedClassName)
-        val constructorArgs = properties.joinToString(",\n") { "    ${it.name!!.asString()} = ${it.name!!.asString()}" }
-        buildFun.addStatement("return %T(\n%L\n)", nestedClassName, constructorArgs)
+        val buildArgs = properties.joinToString(",\n") { prop ->
+            val propName = prop.name!!.asString()
+            val accessor = if (isSideEffectsBuilder) "$propName!!" else propName
+            "    $propName = $accessor"
+        }
+        buildFun.addStatement("return %T(\n%L\n)", nestedClassName, buildArgs)
         builderClass.addFunction(buildFun.build())
 
         fileBuilder.addType(builderClass.build())
+    }
+
+    companion object {
+        val COMPOSE_RUNTIME = ClassName("androidx.compose.runtime", "Composable")
     }
 }
