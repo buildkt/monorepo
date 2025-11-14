@@ -36,6 +36,7 @@ dependencies {
     ksp(projects.compiler.configKsp)
     ksp(projects.compiler.mviKsp)
 
+    testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)
     testImplementation(libs.preview.scanner.compose)
     testImplementation(libs.preview.scanner.roborazzi)

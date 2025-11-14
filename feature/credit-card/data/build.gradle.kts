@@ -5,14 +5,6 @@ plugins {
 
 android {
     namespace = "com.fabrik.feature.card"
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-
-            all { test -> test.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
-        }
-    }
 }
 
 dependencies {

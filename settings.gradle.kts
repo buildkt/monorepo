@@ -46,6 +46,9 @@ include(":feature:address:domain")
 include(":feature:address:presentation")
 include(":feature:address:template")
 
+include(":feature:auth:presentation")
+include(":feature:auth:template")
+
 include(":feature:billing-info:data")
 include(":feature:billing-info:domain")
 include(":feature:billing-info:presentation")

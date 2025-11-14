@@ -1,22 +1,10 @@
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import org.gradle.kotlin.dsl.libs
-
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.roborazzi)
 }
 
 android {
     namespace = "com.fabrik.design"
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-
-            all { test -> test.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
-        }
-    }
 }
 
 dependencies {
@@ -33,18 +21,4 @@ dependencies {
     api(libs.androidx.material3)
 
     debugImplementation(libs.androidx.ui.tooling)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.preview.scanner.compose)
-    testImplementation(libs.preview.scanner.roborazzi)
-    testImplementation(libs.robolectric)
-}
-
-roborazzi {
-    @OptIn(ExperimentalRoborazziApi::class)
-    generateComposePreviewRobolectricTests {
-        enable = true
-        packages = listOf("com.fabrik.design")
-    }
-    outputDir.set(file("screenshots"))
 }

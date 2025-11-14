@@ -15,9 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.fabrik.design.theme.Theme
-import com.fabrik.feature.review.ReviewFormRoute
-import com.fabrik.feature.review.defaultReviewConfiguration
-import com.fabrik.feature.review.reviewForm
+import com.fabrik.feature.auth.presentation.SignUpRoute
+import com.fabrik.feature.auth.presentation.defaultSignUpConfiguration
+import com.fabrik.feature.signup.signupPane
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -40,8 +40,8 @@ private fun MainScreen(modifier: Modifier = Modifier) {
     NavHost(
         navController = navController,
         modifier = modifier.padding(insets),
-        startDestination = ReviewFormRoute
+        startDestination = SignUpRoute
     ) {
-        reviewForm(navController, configuration = defaultReviewConfiguration(activity))
+        signupPane(navController, configuration = defaultSignUpConfiguration())
     }
 }
