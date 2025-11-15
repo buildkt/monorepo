@@ -21,7 +21,7 @@ import com.fabrik.design.component.TextFieldError
 import com.fabrik.design.component.TextFieldHelperText
 import com.fabrik.design.component.TextFieldHint
 import com.fabrik.design.component.TextFieldLabel
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 import com.fabrik.feature.card.CardNumberError
 import com.fabrik.feature.card.component.Button
@@ -157,7 +157,7 @@ class CardNumberVisualTransformation(private val mask: String) : VisualTransform
 @Preview(showBackground = true)
 @Composable
 internal fun CardNumberPanePreview() {
-    Theme {
+    BlueprintTheme {
         Column {
 //            CardNumberPane(
 //                number = InputFieldValue(value = "4350 4034 2332 3443"),

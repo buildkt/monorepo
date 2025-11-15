@@ -6,7 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 
 @Composable
@@ -24,7 +24,7 @@ fun TextFieldHelperText(
 @Preview(showBackground = true)
 @Composable
 internal fun TextFieldHelperTextPreview() {
-    Theme {
+    BlueprintTheme {
         TextFieldHelperText(text = "TextField helper text")
     }
 }

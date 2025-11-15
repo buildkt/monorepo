@@ -11,13 +11,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-fun Theme(
+fun BlueprintTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true, // Dynamic color is available on Android 12+
     spacers: Spacers = DefaultSpacers,
     content: @Composable () -> Unit
 ) {
-    Theme(
+    BlueprintTheme(
         colorScheme = when {
             dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
                 val context = LocalContext.current
@@ -34,7 +34,7 @@ fun Theme(
 
 
 @Composable
-fun Theme(
+fun BlueprintTheme(
     colorScheme: ColorScheme,
     spacers: Spacers = DefaultSpacers,
     content: @Composable () -> Unit

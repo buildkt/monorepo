@@ -16,6 +16,7 @@ dependencies {
     api(projects.feature.creditCard.presentation)
     api(projects.feature.creditCard.data)
 
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.hilt.android)
     implementation(libs.room.runtime)
 

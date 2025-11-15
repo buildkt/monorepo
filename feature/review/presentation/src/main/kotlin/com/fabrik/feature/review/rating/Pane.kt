@@ -16,7 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.DynamicLayout
+import com.fabrik.design.component.AdaptivePane
 import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.design.component.Modal
 import com.fabrik.design.theme.spacers
@@ -35,8 +35,8 @@ fun ReviewRatingPane(
     modifier: Modifier = Modifier,
     errors: ReviewError? = null,
 ) {
-    DynamicLayout(
-        screen = {
+    AdaptivePane(
+        scaffoldContent = {
             Scaffold(
                 topBar = { DynamicTopAppBar(title = "How many starts would you give?") },
                 modifier = modifier
@@ -53,7 +53,7 @@ fun ReviewRatingPane(
                 )
             }
         },
-        modal = {
+        modalContent = {
             Modal(
                 modifier = modifier,
                 topBar = { DynamicTopAppBar(title = "How many starts would you give?") },

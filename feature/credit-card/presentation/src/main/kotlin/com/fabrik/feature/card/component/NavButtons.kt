@@ -10,7 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 
 @Composable
@@ -32,7 +32,7 @@ fun NavButtons(
 @Preview(showBackground = true)
 @Composable
 internal fun NavButtonsPreview() {
-    Theme {
+    BlueprintTheme {
         NavButtons(
             next = { Button(text = "Next", onClick = {}) },
             back = { TextButton(text = "Back", onClick = {}) }

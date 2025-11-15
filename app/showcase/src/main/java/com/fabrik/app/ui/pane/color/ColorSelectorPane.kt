@@ -36,7 +36,7 @@ import com.fabrik.design.component.DecoratedTextField
 import com.fabrik.design.component.TextFieldError
 import com.fabrik.design.component.TextFieldHelperText
 import com.fabrik.design.theme.Spacers
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -146,7 +146,7 @@ fun ColorInputPane(
 @Preview
 @Composable
 fun ColorInputPanePreview() {
-    Theme {
+    BlueprintTheme {
         Column {
             ColorInputPane(
                 state = ColorSelectorUIState(
