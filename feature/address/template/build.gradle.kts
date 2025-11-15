@@ -16,6 +16,7 @@ dependencies {
     api(projects.feature.address.domain)
     api(projects.feature.address.presentation)
 
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.hilt.android)
     implementation(libs.room.runtime)
 

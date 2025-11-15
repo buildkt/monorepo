@@ -27,6 +27,7 @@ dependencies {
     implementation(projects.library.designSystem)
     implementation(projects.library.mvi)
 
+    implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.hilt.navigation.compose)
 

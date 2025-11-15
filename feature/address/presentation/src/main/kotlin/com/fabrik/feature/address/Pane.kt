@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.fabrik.design.DynamicLayout
+import com.fabrik.design.component.AdaptivePane
 import com.fabrik.design.component.DecoratedTextField
 import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.design.component.Modal
@@ -25,12 +25,9 @@ fun AddressPane(
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Address") },
 ) {
-    DynamicLayout(
-        screen = {
-            Scaffold(
-                topBar = topBar,
-                modifier = modifier
-            ) { contentPadding ->
+    AdaptivePane(
+        scaffoldContent = {
+            Scaffold(topBar = topBar, modifier = modifier) { contentPadding ->
                 ContentAddress(
                     state = state,
                     onIntent = onIntent,
@@ -40,15 +37,13 @@ fun AddressPane(
                 )
             }
         },
-        modal = {
-            Modal(
-                modifier = modifier,
-                topBar = topBar,
-            ) {
+        modalContent = {
+            Modal(modifier = modifier, topBar = topBar) {
                 ContentAddress(
                     state = state,
                     onIntent = onIntent,
-                    modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
+                    modifier = Modifier
+                        .padding(all = MaterialTheme.spacers.medium),
                 )
             }
         }

@@ -15,10 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
-import com.fabrik.design.DynamicLayout
-import com.fabrik.design.ScreenLayout
+import com.fabrik.design.component.PaneAmbientProvider
+import com.fabrik.design.component.ScreenDisplay
 import com.fabrik.design.component.TopAppBar
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.form.review.MockReviewItemUiState
 import com.fabrik.form.review.MockReviewRatingUiState
 import com.fabrik.form.review.ui.ReviewLandingPane
@@ -41,10 +41,10 @@ fun ReviewPreview(
         onTheme = onTheme,
         modifier = modifier
     ) {
-        Theme(colorScheme) {
-            DynamicLayout(
+        BlueprintTheme(colorScheme) {
+            PaneAmbientProvider(
                 topAppBar = topAppBar,
-                screenLayout = ScreenLayout.Modal
+                display = ScreenDisplay.Modal
             ) {
                 var contentIndex by remember { mutableIntStateOf(value = 1) }
 

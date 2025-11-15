@@ -28,7 +28,9 @@ dependencies {
 
     implementation(projects.feature.creditCard.domain)
 
+    implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.ui)
     implementation(libs.hilt.navigation.compose)
 
     debugImplementation(libs.androidx.ui.tooling)

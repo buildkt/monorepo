@@ -21,7 +21,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fabrik.design.component.DecoratedTextField
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -195,7 +195,7 @@ fun SignupPane(
 @Preview(showBackground = true)
 @Composable
 private fun SignupPanePreview() {
-    Theme {
+    BlueprintTheme {
         SignupPane(state = SignupUiState(), onIntent = {})
     }
 }

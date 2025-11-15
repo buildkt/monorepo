@@ -26,7 +26,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.fabrik.design.component.TopAppBar
 import com.fabrik.design.component.TopAppBarPrimary
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,7 +121,7 @@ fun TopBarSelectorPane(
 @PreviewLightDark
 @Composable
 fun TopBarSelectorPanePreview() {
-    Theme {
+    BlueprintTheme {
         TopBarSelectorPane(
             state = TopBarSelectorUiState(
                 appId = "",

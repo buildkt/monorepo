@@ -19,6 +19,7 @@ dependencies {
     api(projects.feature.billingInfo.domain)
     api(projects.feature.billingInfo.presentation)
 
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.hilt.android)
     implementation(libs.room.runtime)
 

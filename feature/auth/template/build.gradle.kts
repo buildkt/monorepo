@@ -14,6 +14,7 @@ dependencies {
 
     api(projects.feature.auth.presentation)
 
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.hilt.android)
     implementation(libs.room.runtime)
 

@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.feature.address.AddressPane
 import com.fabrik.feature.address.AddressUiState
 
@@ -24,7 +24,7 @@ fun AddressPreview(
         onTheme = onTheme,
         modifier = modifier.fillMaxSize(),
     ) {
-        Theme(colorScheme) {
+        BlueprintTheme(colorScheme) {
             AddressPane(
                 state = AddressUiState(),
                 onIntent = { },

@@ -8,9 +8,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.R
 
 @Composable
 fun StarIcon(
@@ -24,8 +22,8 @@ fun StarIcon(
             false -> Icons.Outlined.Star
         },
         contentDescription = when (selected) {
-            true -> stringResource(R.string.content_description_selected_star)
-            false -> stringResource(R.string.content_description_unselected_star)
+            true -> "Selected star" // TODO handle content description
+            false -> "Unselected star" // TODO handle content description
         },
         tint = when (selected) {
             true -> MaterialTheme.colorScheme.onSurface

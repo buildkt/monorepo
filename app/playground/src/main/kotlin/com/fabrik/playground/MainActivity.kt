@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.feature.auth.presentation.SignUpRoute
 import com.fabrik.feature.auth.presentation.defaultSignUpConfiguration
 import com.fabrik.feature.signup.signupPane
@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
-        setContent { Theme { MainScreen() } }
+        setContent { BlueprintTheme { MainScreen() } }
     }
 }
 

@@ -8,9 +8,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.fabrik.design.DynamicLayout
+import com.fabrik.design.component.AdaptivePane
 import com.fabrik.design.component.*
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -22,8 +22,8 @@ fun BuyerInfoPane(
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Buyer Information") }
 ) {
-    DynamicLayout(
-        screen = {
+    AdaptivePane(
+        scaffoldContent = {
             Scaffold(
                 topBar = topBar,
                 modifier = modifier
@@ -37,7 +37,7 @@ fun BuyerInfoPane(
                 )
             }
         },
-        modal = {
+        modalContent = {
             Modal(
                 modifier = modifier,
                 topBar = topBar,
@@ -109,7 +109,7 @@ private fun ContentBuyerInfo(
 @Composable
 @PreviewLightDark
 private fun PreviewBuyerInfoPane() {
-    Theme {
+    BlueprintTheme {
         BuyerInfoPane(
             topBar = { DynamicTopAppBar(title = "Billing Information") },
             state = BuyerInfoUiState(),

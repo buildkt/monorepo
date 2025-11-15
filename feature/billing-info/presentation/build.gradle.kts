@@ -28,8 +28,10 @@ dependencies {
     implementation(projects.feature.address.presentation)
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.material3)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.ui)
     implementation(libs.hilt.android)
 
     debugImplementation(libs.androidx.ui.tooling)

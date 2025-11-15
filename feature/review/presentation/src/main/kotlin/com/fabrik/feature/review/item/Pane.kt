@@ -17,7 +17,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
-import com.fabrik.design.DynamicLayout
+import com.fabrik.design.component.AdaptivePane
 import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.design.component.Modal
 import com.fabrik.design.theme.spacers
@@ -31,8 +31,8 @@ fun ReviewItemPane(
     onIntent: (ReviewItemIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    DynamicLayout(
-        screen = {
+    AdaptivePane(
+        scaffoldContent = {
             Scaffold(
                 modifier = modifier,
                 topBar = { DynamicTopAppBar(title = "Item to review") },
@@ -47,7 +47,7 @@ fun ReviewItemPane(
                 }
             )
         },
-        modal = {
+        modalContent = {
             Modal(
                 modifier = modifier,
                 topBar = { DynamicTopAppBar(title = "Item to review") },

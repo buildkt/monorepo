@@ -13,7 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fabrik.design.theme.Spacers
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 
 @Composable
@@ -43,7 +43,7 @@ fun ColorBox(
 @Composable
 @Preview
 private fun ColorBoxPreview() {
-    Theme {
+    BlueprintTheme {
         ColorBox(color = MaterialTheme.colorScheme.primary)
     }
 }

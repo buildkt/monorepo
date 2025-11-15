@@ -5,7 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 
 @Composable
 fun TextFieldLabel(
@@ -22,7 +22,7 @@ fun TextFieldLabel(
 @Preview(showBackground = true)
 @Composable
 internal fun TextFieldPreview() {
-    Theme {
+    BlueprintTheme {
         TextFieldLabel(text = "TextField label")
     }
 }

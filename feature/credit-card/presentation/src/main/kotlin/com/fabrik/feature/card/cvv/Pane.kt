@@ -17,7 +17,7 @@ import com.fabrik.design.component.DecoratedTextField
 import com.fabrik.design.component.TextFieldError
 import com.fabrik.design.component.TextFieldHint
 import com.fabrik.design.component.TextFieldLabel
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
 import com.fabrik.feature.card.CvvError
 import com.fabrik.feature.card.component.Button
@@ -81,7 +81,7 @@ fun CardCvvPane(
 @Preview(showBackground = true)
 @Composable
 internal fun SecurityPanePreview() {
-    Theme {
+    BlueprintTheme {
         Column {
 //            SecurityPane(
 //                securityCode = InputFieldValue(value = "123"),

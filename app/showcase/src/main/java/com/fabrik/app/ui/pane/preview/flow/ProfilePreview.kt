@@ -16,11 +16,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
-import com.fabrik.design.DynamicLayout
-import com.fabrik.design.ScreenLayout
+import com.fabrik.design.component.PaneAmbientProvider
+import com.fabrik.design.component.ScreenDisplay
 import com.fabrik.design.component.DynamicTopAppBar
 import com.fabrik.design.component.TopAppBar
-import com.fabrik.design.theme.Theme
+import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.feature.address.AddressPane
 import com.fabrik.feature.address.AddressUiState
 import com.fabrik.form.billinginfo.presentation.BillingInfoPane
@@ -43,10 +43,10 @@ fun ProfilePreview(
         onTheme = onTheme,
         modifier = modifier.fillMaxSize(),
     ) {
-        Theme(colorScheme) {
-            DynamicLayout(
+        BlueprintTheme(colorScheme) {
+            PaneAmbientProvider(
                 topAppBar = TopAppBar.Default,
-                screenLayout = ScreenLayout.Modal
+                display = ScreenDisplay.Modal
             ) {
                 var contentIndex by remember { mutableIntStateOf(value = 1) }
 

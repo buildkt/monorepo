@@ -16,6 +16,7 @@ dependencies {
     api(projects.feature.review.presentation)
     api(projects.feature.review.data)
 
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.hilt.android)
     implementation(libs.room.runtime)
 
