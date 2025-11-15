@@ -29,12 +29,12 @@ fun ProfilePane(
                 headlineContent = { Text("My Profile") },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnProfileTapped) }
             )
-            Divider()
+            HorizontalDivider()
             ListItem(
                 headlineContent = { Text("My Addresses") },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnAddressesTapped) }
             )
-            Divider()
+            HorizontalDivider()
         }
     }
 }

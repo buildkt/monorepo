@@ -4,9 +4,8 @@ import com.android.build.gradle.LibraryExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.plugins.ExtensionAware
 import org.gradle.kotlin.dsl.configure
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmOptions
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 class AndroidLibraryPlugin : Plugin<Project> {
 
@@ -17,9 +16,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
         project.extensions.configure<LibraryExtension> {
             compileSdk = 36
 
-            buildTypes {
-                release { isMinifyEnabled = false }
-            }
+            buildTypes { release { isMinifyEnabled = false } }
 
             defaultConfig {
                 minSdk = 26
@@ -33,14 +30,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
                 targetCompatibility = JavaVersion.VERSION_17
             }
 
-            kotlinOptions {
-                jvmTarget = "17"
-            }
+            project.extensions.configure<KotlinAndroidProjectExtension> { jvmToolchain(jdkVersion = 17) }
         }
-    }
-
-    private fun LibraryExtension.kotlinOptions(configure: KotlinJvmOptions.() -> Unit) {
-        (this as ExtensionAware)
-            .extensions.configure("kotlinOptions", configure)
     }
 }
