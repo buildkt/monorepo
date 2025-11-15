@@ -62,6 +62,8 @@ include(":feature:review:data")
 include(":feature:review:domain")
 include(":feature:review:presentation")
 include(":feature:review:template")
+
+include(":feature:template:presentation")
 /* endregion features */
 
 /* region compilers */
