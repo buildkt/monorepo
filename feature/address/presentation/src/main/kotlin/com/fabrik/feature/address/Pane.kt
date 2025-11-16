@@ -23,11 +23,11 @@ fun AddressPane(
     state: AddressUiState,
     onIntent: (AddressIntent) -> Unit,
     modifier: Modifier = Modifier,
-    topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Address") },
+    //topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Address") },
 ) {
     AdaptivePane(
         scaffoldContent = {
-            Scaffold(topBar = topBar, modifier = modifier) { contentPadding ->
+            Scaffold(topBar = { DynamicTopAppBar(title = "Address") }, modifier = modifier) { contentPadding ->
                 ContentAddress(
                     state = state,
                     onIntent = onIntent,
@@ -38,7 +38,7 @@ fun AddressPane(
             }
         },
         modalContent = {
-            Modal(modifier = modifier, topBar = topBar) {
+            Modal(modifier = modifier, topBar = { DynamicTopAppBar(title = "Address") }) {
                 ContentAddress(
                     state = state,
                     onIntent = onIntent,
@@ -141,7 +141,7 @@ private fun ContentAddress(
 private fun PreviewAddressPane() {
     MaterialTheme {
         AddressPane(
-            topBar = { DynamicTopAppBar(title = "Address") },
+            // topBar = { DynamicTopAppBar(title = "Address") },
             state = AddressUiState(),
             onIntent = { },
         )

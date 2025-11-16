@@ -1,4 +1,20 @@
-[Your Goal - e.g., "Generate the MVI files for the 'My Profile' screen shown in the attached screenshot."]
+[Your Goal - "Generate the MVI files for the 'Restaurants detail' screen shown in the attached screenshot."]
+
+## Special Conditions
+- The group order is not needed.
+- UBer One button is not needed
+- the overflow button in the top bar is still no needed
+- the tabs on the top bar is also no needed.
+
+## Data Flow & State
+- The screen's state is simple and can be fully contained within the `UiState` data class (e.g., text fields, loading booleans).
+- The primary data is a paginated list of `Menues` objects.
+- Use the `androidx.paging` library.
+- The `UiState` should contain `val items: Flow<PagingData<MenuListItem>>`.
+- The data loading should be triggered by a `LoadRestaurantInfo` intent fired from a `LaunchedEffect` in the `Pane`.
+- The `Reducer` should handle `LoadRestaurantInfo` by creating a `Pager` and assigning its `flow` to the `UiState`.
+- The Restaurant information should be triggered by a `LoadRestaurantInfo` intent fired from a `LaunchedEffect` in the `Pane`.
+- The resturant id should be received as a paramter from the navigation (it is part of it route)
 
 ## Context: 
 I am building a multi-module Android application using Jetpack Compose and a custom MVI (Model-View-Intent) 

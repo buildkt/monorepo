@@ -15,9 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.feature.auth.presentation.SignUpRoute
-import com.fabrik.feature.auth.presentation.defaultSignUpConfiguration
-import com.fabrik.feature.signup.signupPane
+import com.fabrik.feature.restaurants.detail.restaurantDetailConfiguration
+import com.fabrik.feature.restaurants.detail.restaurantDetailPane
+import com.fabrik.feature.restaurants.restaurantsConfiguration
+import com.fabrik.feature.restaurants.restaurantsPane
+import com.fabrik.mvi.NavigationSideEffect
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -40,8 +42,16 @@ private fun MainScreen(modifier: Modifier = Modifier) {
     NavHost(
         navController = navController,
         modifier = modifier.padding(insets),
-        startDestination = SignUpRoute
+        startDestination = "restaurants"
     ) {
-        signupPane(navController, configuration = defaultSignUpConfiguration())
+        restaurantsPane(navController, configuration = restaurantsConfiguration(route = "restaurants") {
+            sideEffects {
+                onRestaurantClicked = NavigationSideEffect(route = "restaurant/1")
+            }
+        })
+
+        restaurantDetailPane(navController, configuration = restaurantDetailConfiguration(route = "restaurant/{restaurantId}") {
+
+        })
     }
 }

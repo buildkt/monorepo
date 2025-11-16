@@ -33,7 +33,7 @@ fun ReviewRatingPane(
     state: ReviewRatingUiState,
     onIntent: (intent: ReviewRatingIntent) -> Unit,
     modifier: Modifier = Modifier,
-    errors: ReviewError? = null,
+   // errors: ReviewError? = null,
 ) {
     AdaptivePane(
         scaffoldContent = {
@@ -49,7 +49,7 @@ fun ReviewRatingPane(
                     onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
                     onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
                     onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
-                    errors = errors,
+                    errors = null,
                 )
             }
         },
@@ -64,7 +64,7 @@ fun ReviewRatingPane(
                         onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
                         onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
                         onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
-                        errors = errors,
+                        errors = null,
                     )
                 }
             )
@@ -144,7 +144,7 @@ private fun ReviewRatingContent(
 internal fun ReviewRatingPanePreview() {
     ReviewRatingPane(
         state = MockReviewRatingUiState,
-        errors = NoReviewError,
+        //errors /=/ NoReviewError,
         onIntent = { }
     )
 }

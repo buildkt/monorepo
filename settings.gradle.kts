@@ -58,6 +58,8 @@ include(":feature:credit-card:domain")
 include(":feature:credit-card:presentation")
 include(":feature:credit-card:template")
 
+include(":feature:restaurants:presentation")
+
 include(":feature:review:data")
 include(":feature:review:domain")
 include(":feature:review:presentation")

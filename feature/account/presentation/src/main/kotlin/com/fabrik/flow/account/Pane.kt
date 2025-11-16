@@ -15,10 +15,10 @@ import com.fabrik.mvi.NavigablePane
 fun ProfilePane(
     state: ProfileUiState,
     onIntent: (ProfileIntent) -> Unit,
-    topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Account") }
+//    topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Account") }
 ) {
     Scaffold(
-        topBar = topBar,
+        topBar = { DynamicTopAppBar(title = "Account") },
     ) { padding ->
         Column(
             modifier = Modifier
