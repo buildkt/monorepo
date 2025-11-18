@@ -48,7 +48,6 @@ dependencies {
     implementation(projects.feature.auth.template)
     implementation(projects.feature.billingInfo.template)
     implementation(projects.feature.creditCard.template)
-    implementation(projects.feature.restaurants.presentation)
     implementation(projects.feature.review.template)
 
     implementation(libs.androidx.core.ktx)

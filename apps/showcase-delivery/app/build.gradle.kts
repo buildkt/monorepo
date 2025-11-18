@@ -43,13 +43,7 @@ dependencies {
     implementation(projects.library.designSystem)
     implementation(projects.library.mvi)
 
-    implementation(projects.feature.account.template)
-    implementation(projects.feature.address.template)
-    implementation(projects.feature.auth.template)
-    implementation(projects.feature.billingInfo.template)
-    implementation(projects.feature.creditCard.template)
-    implementation(projects.feature.restaurants.presentation)
-    implementation(projects.feature.review.template)
+    implementation(projects.apps.showcaseDelivery.restaurants)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

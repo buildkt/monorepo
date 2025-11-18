@@ -22,8 +22,12 @@ dependencyResolutionManagement {
 /* region apps */
 include(":apps:playground")
 include(":apps:showcase-catalog")
-include(":apps:showcase-delivery")
 /* endregion apps */
+
+/* region showcase-delivery app */
+include(":apps:showcase-delivery:app")
+include(":apps:showcase-delivery:restaurants")
+/* endregion showcase-delivery app */
 
 /* region annotations */
 include(":annotation:config")
@@ -58,8 +62,6 @@ include(":feature:credit-card:data")
 include(":feature:credit-card:domain")
 include(":feature:credit-card:presentation")
 include(":feature:credit-card:template")
-
-include(":feature:restaurants:presentation")
 
 include(":feature:review:data")
 include(":feature:review:domain")
