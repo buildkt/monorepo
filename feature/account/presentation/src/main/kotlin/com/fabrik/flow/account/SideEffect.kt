@@ -2,6 +2,6 @@ package com.fabrik.flow.account
 
 import com.fabrik.mvi.NavigationSideEffect
 
-val NavigationToAddressSideEffect = NavigationSideEffect<ProfileUiState, ProfileIntent>(route = AddressesRoute)
+val NavigationToAddressSideEffect = NavigationSideEffect<ProfileUiState, ProfileIntent> { _,_ -> AddressesRoute }
 
-val NavigationToEditProfileSideEffect = NavigationSideEffect<ProfileUiState, ProfileIntent>(route = EditProfileRoute)
+val NavigationToEditProfileSideEffect = NavigationSideEffect<ProfileUiState, ProfileIntent> { _,_ -> EditProfileRoute }

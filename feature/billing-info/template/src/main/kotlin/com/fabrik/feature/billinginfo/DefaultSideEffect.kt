@@ -3,9 +3,9 @@ package com.fabrik.feature.billinginfo
 import com.fabrik.feature.address.Address
 import com.fabrik.feature.address.AddressIntent
 import com.fabrik.feature.address.AddressUiState
-import com.fabrik.mvi.SideEffect
+import com.fabrik.mvi.OneShotSideEffect
 
-fun SaveBuyerInfo(repository: BillingInfoRepository) = SideEffect<BuyerInfoUiState, BuyerInfoIntent> { state ->
+fun SaveBuyerInfo(repository: BillingInfoRepository) = OneShotSideEffect<BuyerInfoUiState, BuyerInfoIntent> { state, _ ->
     val buyerInfo = BuyerInfo(name = state.firstName, lastName = state.lastName)
 
     repository.upsertBuyer(buyer = buyerInfo)
@@ -13,7 +13,7 @@ fun SaveBuyerInfo(repository: BillingInfoRepository) = SideEffect<BuyerInfoUiSta
     BuyerInfoIntent.BuyerInfoSaved
 }
 
-fun SaveAddress(repository: BillingInfoRepository) = SideEffect<AddressUiState, AddressIntent> { state ->
+fun SaveAddress(repository: BillingInfoRepository) = OneShotSideEffect<AddressUiState, AddressIntent> { state, _ ->
     val address = Address(
         street = state.street,
         city = state.city,

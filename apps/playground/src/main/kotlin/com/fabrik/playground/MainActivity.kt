@@ -49,7 +49,7 @@ private fun MainScreen(modifier: Modifier = Modifier) {
 fun NavGraphBuilder.restaurantAppNavigation(navController: NavController) {
     restaurantsPane(navController, configuration = restaurantsConfiguration(route = "restaurants") {
         sideEffects {
-            onRestaurantClicked = NavigationSideEffect(route = "restaurant/1")
+            onRestaurantClicked = NavigationSideEffect { _, _ ->  "restaurant/1" }
         }
     })
 

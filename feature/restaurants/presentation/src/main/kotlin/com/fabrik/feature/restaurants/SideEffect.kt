@@ -1,9 +1,5 @@
 package com.fabrik.feature.restaurants
 
-import com.fabrik.mvi.SideEffect
-
-val NoOpSideEffect = SideEffect<RestaurantsUiState, RestaurantsIntent> { null }
-
 // A fake PagingSource for demonstration purposes.
 // This would typically be in your data layer.
 class FakeRestaurantPagingSource : androidx.paging.PagingSource<Int, RestaurantListItem>() {

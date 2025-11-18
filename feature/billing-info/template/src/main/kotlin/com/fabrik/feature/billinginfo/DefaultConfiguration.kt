@@ -3,7 +3,7 @@ package com.fabrik.feature.billinginfo
 import android.app.Activity
 import com.fabrik.feature.address.addressConfiguration
 import com.fabrik.mvi.NavigationSideEffect
-import com.fabrik.mvi.PopBack
+import com.fabrik.mvi.PopBackSideEffect
 import dagger.hilt.android.EntryPointAccessors
 
 fun defaultBillingInfoConfiguration(activity: Activity) = billingInfoConfiguration(route = BillingInfoRoute) {
@@ -15,14 +15,14 @@ fun defaultBillingInfoConfiguration(activity: Activity) = billingInfoConfigurati
     buyerInfoScreen = buyerInfoConfiguration(route = BillingInfoBuyerRoute) {
         sideEffects {
             saveBuyerInfo = SaveBuyerInfo(repository = entryPoint.getBillingInfoRepository())
-            buyerInfoSaved = NavigationSideEffect(route = BillingInfoAddressRoute)
+            buyerInfoSaved = NavigationSideEffect { _, _ -> BillingInfoAddressRoute }
         }
     }
 
     addressScreen = addressConfiguration(route = BillingInfoAddressRoute) {
         sideEffects {
             saveAddress = SaveAddress(repository = entryPoint.getBillingInfoRepository())
-            addressSaved = PopBack() // TODO
+            addressSaved = PopBackSideEffect()
         }
     }
 }

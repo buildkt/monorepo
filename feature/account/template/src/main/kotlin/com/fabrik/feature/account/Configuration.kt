@@ -7,7 +7,7 @@ import com.fabrik.flow.account.EditProfileRoute
 import com.fabrik.flow.account.accountConfiguration
 import com.fabrik.flow.account.profileConfiguration
 import com.fabrik.feature.billinginfo.buyerInfoConfiguration
-import com.fabrik.mvi.PopBack
+import com.fabrik.mvi.PopBackSideEffect
 import dagger.hilt.android.EntryPointAccessors
 
 fun defaultAccountConfiguration(activity: Activity): AccountConfiguration {
@@ -24,14 +24,14 @@ fun defaultAccountConfiguration(activity: Activity): AccountConfiguration {
         editProfileScreen = buyerInfoConfiguration(route = EditProfileRoute) {
             sideEffects {
                 saveBuyerInfo = SaveBuyerInfo(repository = entryPoint.getAccountRepository())
-                buyerInfoSaved = PopBack()
+                buyerInfoSaved = PopBackSideEffect()
             }
         }
 
         addressScreen = addressConfiguration(route = NewAddressRoute) {
             sideEffects {
                 saveAddress = SaveAddress(repository = entryPoint.getAccountRepository())
-                addressSaved = PopBack() // TODO
+                addressSaved = PopBackSideEffect()
             }
         }
     }

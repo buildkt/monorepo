@@ -1,11 +1,9 @@
 package com.fabrik.feature.card.cvv
 
 import com.fabrik.feature.card.SecurityCodeValidator
-import com.fabrik.mvi.SideEffect
+import com.fabrik.mvi.OneShotSideEffect
 
-val NoOpSideEffect = SideEffect<CvvUiState, CvvIntent> { null }
-
-fun ValidateCvv(validator: SecurityCodeValidator = SecurityCodeValidator()) = SideEffect<CvvUiState, CvvIntent> { state ->
+fun ValidateCvv(validator: SecurityCodeValidator = SecurityCodeValidator()) = OneShotSideEffect<CvvUiState, CvvIntent> { state, _ ->
     val error = validator.validate(code =  state.input.value, expectedLength = 16) // TODO
 
     CvvIntent.CvvValidated(error)

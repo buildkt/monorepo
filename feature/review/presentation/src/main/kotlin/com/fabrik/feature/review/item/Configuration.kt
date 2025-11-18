@@ -1,6 +1,7 @@
 package com.fabrik.feature.review.item
 
 import com.fabrik.config.GenerateConfigurationDsl
+import com.fabrik.mvi.NoOpSideEffect
 import com.fabrik.mvi.SideEffect
 
 @GenerateConfigurationDsl
@@ -10,5 +11,5 @@ data class ReviewItemConfiguration(
 )
 
 data class ReviewItemSideEffects(
-    val navigateToStartReview: SideEffect<ReviewItemUiState, ReviewItemIntent> = NoOpSideEffect,
+    val navigateToStartReview: SideEffect<ReviewItemUiState, ReviewItemIntent> = NoOpSideEffect(),
 )

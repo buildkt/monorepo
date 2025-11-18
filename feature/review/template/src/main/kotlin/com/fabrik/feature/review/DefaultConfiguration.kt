@@ -2,7 +2,7 @@ package com.fabrik.feature.review
 
 import android.app.Activity
 import com.fabrik.mvi.NavigationSideEffect
-import com.fabrik.mvi.PopBack
+import com.fabrik.mvi.PopBackSideEffect
 
 fun defaultReviewConfiguration(activity: Activity) = reviewConfiguration(route = ReviewFormRoute) {
 //    val entryPoint = EntryPointAccessors.fromActivity(
@@ -12,19 +12,19 @@ fun defaultReviewConfiguration(activity: Activity) = reviewConfiguration(route =
 
     itemPane(route = "review/item") {
         sideEffects {
-            navigateToStartReview = NavigationSideEffect(route = "review/rating")
+            navigateToStartReview = NavigationSideEffect { _, _ -> "review/rating" }
         }
     }
 
     ratingPane(route = "review/rating") {
         sideEffects {
-            navigateToVerifyReview = NavigationSideEffect(route = "review/summary")
+            navigateToVerifyReview = NavigationSideEffect { _, _ -> "review/summary" }
         }
     }
 
     summaryPane(route = "review/summary") {
         sideEffects {
-            changeReview = PopBack() // TODO
+            changeReview = PopBackSideEffect()
         }
     }
 }

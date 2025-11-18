@@ -2,6 +2,7 @@ package com.fabrik.feature.billinginfo
 
 import com.fabrik.config.GenerateConfigurationDsl
 import com.fabrik.feature.address.AddressConfiguration
+import com.fabrik.mvi.NoOpSideEffect
 import com.fabrik.mvi.SideEffect
 
 @GenerateConfigurationDsl
@@ -20,6 +21,6 @@ data class BuyerInfoConfiguration(
 data class BuyerInfoSideEffects(
     val validateName: SideEffect<BuyerInfoUiState, BuyerInfoIntent> = ValidateName,
     val validateLasName: SideEffect<BuyerInfoUiState, BuyerInfoIntent> = ValidateLasName,
-    val saveBuyerInfo: SideEffect<BuyerInfoUiState, BuyerInfoIntent> = NoOpSideEffect,
-    val buyerInfoSaved: SideEffect<BuyerInfoUiState, BuyerInfoIntent> = NoOpSideEffect,
+    val saveBuyerInfo: SideEffect<BuyerInfoUiState, BuyerInfoIntent> = NoOpSideEffect(),
+    val buyerInfoSaved: SideEffect<BuyerInfoUiState, BuyerInfoIntent> = NoOpSideEffect(),
 )

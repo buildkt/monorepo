@@ -2,7 +2,7 @@ package com.fabrik.feature.card
 
 import android.app.Activity
 import com.fabrik.mvi.NavigationSideEffect
-import com.fabrik.mvi.PopBack
+import com.fabrik.mvi.PopBackSideEffect
 
 fun defaultCardApplicationFormConfiguration(activity: Activity) = cardFormConfiguration(route = CardApplicationFormRoute) {
 //    val entryPoint = EntryPointAccessors.fromActivity(
@@ -12,28 +12,28 @@ fun defaultCardApplicationFormConfiguration(activity: Activity) = cardFormConfig
 
     numberPane(route = "card/create/number") {
         sideEffects {
-            exitPaneSideEffect = NavigationSideEffect(route = "card/create/cvv")
+            exitPaneSideEffect = NavigationSideEffect { _, _ -> "card/create/cvv" }
         }
     }
 
     cvvPane(route = "card/create/cvv") {
         sideEffects {
-            exitPaneSideEffect = NavigationSideEffect(route = "card/create/expiry")
-            exitPaneWithoutSavingSideEffect = PopBack()
+            exitPaneSideEffect = NavigationSideEffect { _, _ ->  "card/create/expiry" }
+            exitPaneWithoutSavingSideEffect = PopBackSideEffect()
         }
     }
 
     expiryPane(route = "card/create/expiry") {
         sideEffects {
-            exitPaneSideEffect = NavigationSideEffect(route = "card/create/review")
-            exitPaneWithoutSavingSideEffect = PopBack()
+            exitPaneSideEffect = NavigationSideEffect { _, _ -> "card/create/review" }
+            exitPaneWithoutSavingSideEffect = PopBackSideEffect()
         }
     }
 
     reviewPane(route = "card/create/review") {
         sideEffects {
-            exitPaneSideEffect = NavigationSideEffect(route = "TODO")
-            exitPaneWithoutSavingSideEffect = PopBack()
+            exitPaneSideEffect = NavigationSideEffect { _, _ -> "TODO" }
+            exitPaneWithoutSavingSideEffect = PopBackSideEffect()
         }
     }
 }

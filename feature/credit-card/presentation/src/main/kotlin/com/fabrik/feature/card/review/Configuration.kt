@@ -1,6 +1,7 @@
 package com.fabrik.feature.card.review
 
 import com.fabrik.config.GenerateConfigurationDsl
+import com.fabrik.mvi.NoOpSideEffect
 
 import com.fabrik.mvi.SideEffect
 
@@ -11,6 +12,6 @@ data class CardReviewConfiguration(
 )
 
 data class CardReviewSideEffects(
-    val exitPaneSideEffect: SideEffect<CardReviewUiState, CardReviewIntent> = NoOpSideEffect,
-    val exitPaneWithoutSavingSideEffect: SideEffect<CardReviewUiState, CardReviewIntent> = NoOpSideEffect,
+    val exitPaneSideEffect: SideEffect<CardReviewUiState, CardReviewIntent> = NoOpSideEffect(),
+    val exitPaneWithoutSavingSideEffect: SideEffect<CardReviewUiState, CardReviewIntent> = NoOpSideEffect(),
 )

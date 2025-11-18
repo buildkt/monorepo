@@ -7,8 +7,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 abstract class ViewModel<S, I : Any>(
@@ -28,29 +26,21 @@ abstract class ViewModel<S, I : Any>(
     fun onIntent(intent: I) {
         Log.i("ViewModel", "onIntent called. Intent is $intent")
 
-        val (newUiState, sideEffect) = reducer.reduce(state.value, intent)
+        val (newUiState, sideEffect) = reducer.reduce(state = state.value, intent)
         _uiState.value = newUiState
         Log.i("ViewModel", "UI state updated. New state is: $newUiState")
 
         if (sideEffect != null) {
             Log.i("ViewModel", "Executing side effect! Side effect is $sideEffect")
 
-            when {
-                sideEffect.isNavigation() -> viewModelScope.launch {
-                    _navigationEvents.emit(value = sideEffect.navigationEvent)
-                }
-                sideEffect.isObservable -> sideEffect
-                    .observe(state = _uiState.value)
-                    .onEach { newIntent ->
-                        Log.i("ViewModel", "Side effect executed. Collected intent is: $newIntent")
-                        onIntent(newIntent)
-                    }
-                    .launchIn(viewModelScope)
-                else -> viewModelScope.launch {
-                    val newIntent = sideEffect(state = _uiState.value) ?: return@launch
+            viewModelScope.launch {
+                val sideEffectResult = sideEffect(state = state.value, intent)
 
-                    Log.i("ViewModel", "Side effect executed. New intent is: $newIntent")
-                    onIntent(newIntent)
+                when (sideEffectResult) {
+                    is SideEffectResult.NewIntent -> onIntent(intent = sideEffectResult.intent)
+                    is SideEffectResult.NewIntents -> sideEffectResult.intents.collect(collector = ::onIntent)
+                    is SideEffectResult.Navigation -> _navigationEvents.emit(value = sideEffectResult.event)
+                    is SideEffectResult.NoOp -> { /* Do nothing */ }
                 }
             }
         }

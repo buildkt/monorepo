@@ -15,6 +15,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.fabrik.design.theme.BlueprintTheme
+import com.fabrik.feature.restaurants.RestaurantsIntent
 import com.fabrik.feature.restaurants.detail.restaurantDetailConfiguration
 import com.fabrik.feature.restaurants.detail.restaurantDetailPane
 import com.fabrik.feature.restaurants.restaurantsConfiguration
@@ -49,7 +50,10 @@ private fun MainScreen(modifier: Modifier = Modifier) {
 fun NavGraphBuilder.restaurantAppNavigation(navController: NavController) {
     restaurantsPane(navController, configuration = restaurantsConfiguration(route = "restaurants") {
         sideEffects {
-            onRestaurantClicked = NavigationSideEffect(route = "restaurant/1")
+            onRestaurantClicked = NavigationSideEffect { state, intent ->
+                intent as RestaurantsIntent.RestaurantSelected
+                "restaurant/${intent.restaurantId}"
+            }
         }
     })
 
