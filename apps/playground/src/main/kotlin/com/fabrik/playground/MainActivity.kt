@@ -1,9 +1,7 @@
 package com.fabrik.playground
 
-import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.fabrik.design.theme.BlueprintTheme
@@ -37,21 +37,23 @@ class MainActivity : ComponentActivity() {
 private fun MainScreen(modifier: Modifier = Modifier) {
     val insets = WindowInsets.systemBars.asPaddingValues()
     val navController = rememberNavController()
-    val activity = LocalActivity.current as Activity
 
     NavHost(
         navController = navController,
         modifier = modifier.padding(insets),
-        startDestination = "restaurants"
-    ) {
-        restaurantsPane(navController, configuration = restaurantsConfiguration(route = "restaurants") {
-            sideEffects {
-                onRestaurantClicked = NavigationSideEffect(route = "restaurant/1")
-            }
-        })
+        startDestination = "restaurants",
+        builder = { restaurantAppNavigation(navController) }
+    )
+}
 
-        restaurantDetailPane(navController, configuration = restaurantDetailConfiguration(route = "restaurant/{restaurantId}") {
+fun NavGraphBuilder.restaurantAppNavigation(navController: NavController) {
+    restaurantsPane(navController, configuration = restaurantsConfiguration(route = "restaurants") {
+        sideEffects {
+            onRestaurantClicked = NavigationSideEffect(route = "restaurant/1")
+        }
+    })
 
-        })
-    }
+    restaurantDetailPane(navController, configuration = restaurantDetailConfiguration(route = "restaurant/{restaurantId}") {
+
+    })
 }

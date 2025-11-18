@@ -20,8 +20,9 @@ dependencyResolutionManagement {
 }
 
 /* region apps */
-include(":app:playground")
-include(":app:showcase")
+include(":apps:playground")
+include(":apps:showcase-catalog")
+include(":apps:showcase-delivery")
 /* endregion apps */
 
 /* region annotations */
