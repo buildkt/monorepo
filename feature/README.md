@@ -2,33 +2,37 @@
 This document outlines the process for creating new feature modules within the **fabrik** project.
 Our architecture is designed to be modular, with each feature encapsulated in its own set of modules.
 
-## Creating a New Feature Presentation Module
-To streamline development, we use a Gradle task that automates the creation of new feature presentation modules.
+## Creating a New Module from Template
+To streamline development, we use a Gradle task that automates the creation of new modules from a template. 
+This can be used for features, apps, or any other part of the project that follows the template structure.
 
 ### Step 1: Run the `createNewFeature` Task
-Open a terminal in the root of the **fabrik** project and run the following command. Replace 
-`your_feature_name` with a descriptive, lowercase name for your new feature (e.g., `login`, `profile`).
+Open a terminal in the root of the **fabrik** project and run the following command.
+-   Replace `your_module_name` with a descriptive, lowercase name for your new module (e.g., `login`, `profile`, `showcase-delivery`).
+-   Optionally, provide a `featurePath` to specify the parent directory. It defaults to `feature` if omitted.
 
 ```text
-/gradlew createNewFeature -PfeatureName=your_feature_name
+./gradlew createNewFeature -PfeatureName=<your_module_name> -PfeaturePath=<path>
 ```
 
-**Example:** To create a new "login" feature:
+**Example: Creating a showcase app module**
+This will create the module in `apps/showcase-catalog/presentation`.
 ```text
-./gradlew createNewFeature -PfeatureName=login
+./gradlew createNewFeature --featureName=showcase-catalog --featurePath=apps/
 ```
 
 This task will automatically:
-1.  Create a new directory `feature/login/presentation`.
+1.  Create a new directory (e.g., `feature/login/presentation` or `apps/showcase-catalog/presentation`).
 2.  Copy the contents from `feature/template/presentation`.
-3.  Update the `android.namespace` in `build.gradle.kts` to `com.fabrik.feature.login`.
-4.  Update the `roborazzi.packages` list in `build.gradle.kts` to `com.fabrik.feature.login`.
-5.  Rename the source code directory from `.../featureName` to `.../login`.
-6.  Add the new module `:feature:login:presentation` to `settings.gradle.kts`.
+3.  Update the `android.namespace` in `build.gradle.kts` to match the new path (e.g., `com.fabrik.feature.login`).
+4.  Update the `roborazzi.packages` list in `build.gradle.kts`.
+5.  Rename the source code package from `.../featureName` to match the new module name and path.
+6.  Add the new module (e.g., `:feature:login:presentation`) to `settings.gradle.kts`.
 
 After the task completes, **sync your Gradle project** in Android Studio.
 
-> **Note:** If the task fails, it might be because a feature with that name already exists. Choose a different name or delete the existing directory if it's a mistake.
+> **Note:** If the task fails, it might be because a module with that name already exists at that path. 
+> Choose a different name or delete the existing directory if it's a mistake.
 
 ### Step 2: Generate Screen Files using the AI Prompt
 The final step is to generate the MVI boilerplate code for your new screen using the provided AI prompt.

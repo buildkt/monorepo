@@ -73,7 +73,8 @@ androidx-compose-runtime = { group = "androidx.compose.runtime", name = "runtime
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 
-convention-android-library = { id = "convention.android.library", version = "undefined"}
+convention-android-library = { id = "convention.android.library", version = "" }
+convention-create-feature = { id = "convention.create.feature", version = "" }
 
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 

@@ -7,11 +7,12 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.playground"
+    namespace = "com.fabrik.delivery"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.fabrik.playground"
+        applicationId = "com.fabrik.delivery"
+
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -43,6 +44,7 @@ dependencies {
     implementation(projects.library.designSystem)
     implementation(projects.library.mvi)
 
+    implementation(projects.apps.showcaseDelivery.checkout)
     implementation(projects.apps.showcaseDelivery.restaurants)
 
     implementation(libs.androidx.core.ktx)
@@ -58,6 +60,7 @@ dependencies {
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.paging.runtime)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
 

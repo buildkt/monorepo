@@ -10,9 +10,14 @@ dependencies {
 
 gradlePlugin {
     plugins {
-        register("androidLibraryConvention") {
+        register("androidLibrary") {
             id = libs.plugins.convention.android.library.get().pluginId
             implementationClass = "com.fabrik.conventions.AndroidLibraryPlugin"
+        }
+
+        register("createNewFeature") {
+            id = libs.plugins.convention.create.feature.get().pluginId
+            implementationClass = "com.fabrik.conventions.CreateNewFeaturePlugin"
         }
     }
 }

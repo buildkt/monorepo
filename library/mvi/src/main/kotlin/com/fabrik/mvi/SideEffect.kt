@@ -1,6 +1,10 @@
 package com.fabrik.mvi
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.mapNotNull
 
 /**
  * A SideEffect is a suspendable unit of work that is executed outside of the Reducer.
@@ -22,6 +26,46 @@ sealed interface SideEffectResult<out I> {
     data class NewIntent<I>(val intent: I) : SideEffectResult<I>
     data class NewIntents<I>(val intents: Flow<I>) : SideEffectResult<I>
     data class Navigation(val event: NavigationEvent) : SideEffectResult<Nothing>
+}
+
+/**
+ * A SideEffect that executes multiple other side effects in parallel.
+ *
+ * It collects the results from all child side effects and emits them as a flow of new intents.
+ * This is perfect for when a single user action needs to trigger multiple independent data loads.
+ */
+class ParallelSideEffect<S, I : Any> internal constructor(
+    private vararg val sideEffects: SideEffect<S, I>?
+) : SideEffect<S, I> {
+
+    override suspend fun invoke(state: S, intent: I): SideEffectResult<I> = coroutineScope {
+        // 1. Launch all non-null side effects in parallel
+        val deferredResults = sideEffects.filterNotNull().map { async { it(state, intent) } }
+        // 2. Await all results
+        val results = deferredResults.map { it.await() }
+
+        // 3. Process the results and extract the new intents
+        val newIntents = results.asFlow().mapNotNull { result ->
+            when (result) {
+                is SideEffectResult.NewIntent -> result.intent
+                // Note: This implementation doesn't currently support nested ParallelSideEffects.
+                else -> null
+            }
+        }
+
+        // 4. Return the flow of intents
+        SideEffectResult.NewIntents(newIntents)
+    }
+}
+
+
+/**
+ * Creates a SideEffect that executes multiple other side effects in parallel.
+ *
+ * @param sideEffects A vararg of `SideEffect` instances to be executed concurrently.
+ */
+fun <S, I : Any> parallelSideEffect(vararg sideEffects: SideEffect<S, I>?): SideEffect<S, I> {
+    return ParallelSideEffect(*sideEffects)
 }
 
 /**

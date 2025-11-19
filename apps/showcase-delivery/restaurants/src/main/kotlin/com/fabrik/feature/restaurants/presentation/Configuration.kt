@@ -1,4 +1,4 @@
-package com.fabrik.feature.restaurants
+package com.fabrik.feature.restaurants.presentation
 
 import com.fabrik.config.GenerateConfigurationDsl
 import com.fabrik.mvi.NoOpSideEffect
@@ -11,5 +11,6 @@ data class RestaurantsConfiguration(
 )
 
 data class RestaurantsSideEffects(
-    val onRestaurantClicked: SideEffect<RestaurantsUiState, RestaurantsIntent> = NoOpSideEffect(),
+    val loadRestaurants: SideEffect<RestaurantsUiState, RestaurantsIntent> = NoOpSideEffect(),
+    val restaurantSelected: SideEffect<RestaurantsUiState, RestaurantsIntent> = NoOpSideEffect(),
 )

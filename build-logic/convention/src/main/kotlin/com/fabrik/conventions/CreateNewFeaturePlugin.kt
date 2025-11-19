@@ -3,76 +3,91 @@ package com.fabrik.conventions
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.provider.Property
-import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.options.Option
 import org.gradle.kotlin.dsl.register
-import kotlin.text.replaceFirstChar
 
 class CreateNewFeaturePlugin : Plugin<Project> {
 
     override fun apply(project: Project) {
-        // Register the custom task with the root project.
         project.tasks.register<CreateNewFeatureTask>("createNewFeature")
     }
 }
 
 abstract class CreateNewFeatureTask : DefaultTask() {
 
-    @get:Input
-    abstract val featureName: Property<String>
+    private lateinit var featureName: String
+    private lateinit var featurePath: String
+
+    @Option(
+        option = "featureName",
+        description = "Define the base used for taking the screenshots, if null uses the current one."
+    )
+    open fun setFeatureName(featureName: String) {
+        this.featureName = featureName
+    }
+
+    @Option(
+        option = "featurePath",
+        description = "Define the base used for taking the screenshots, if null uses the current one."
+    )
+    open fun setFeaturePath(featurePath: String) {
+        this.featurePath = featurePath
+    }
 
     init {
-        group = "fabrik"
+        group = "features"
         description = "Creates a new feature module from the 'template' module."
     }
 
     @TaskAction
     fun createFeature() {
-        val name = featureName.get()
-        val capitalizedName = name.replaceFirstChar { it.uppercase() }
         val templateDir = project.rootProject.projectDir.resolve("feature/template/presentation")
-        val featureDir = project.rootProject.projectDir.resolve("feature/$name")
-        val newPresentationDir = featureDir.resolve("presentation")
+        val featureDir = project.rootProject.projectDir.resolve("$featurePath/$featureName")
 
         if (featureDir.exists()) {
-            error("Feature module 'feature/$name' already exists.")
+            error("Module directory '$featurePath/$featureName' already exists.")
         }
         if (!templateDir.exists()) {
             error("Template module 'feature/template/presentation' not found.")
         }
 
-        project.logger.lifecycle("Creating new feature module: '$name'")
+        project.logger.lifecycle("Creating new module: '$featureName' at path '$featurePath'")
 
         // Step 1: Copy template directory
         project.copy {
             from(templateDir)
-            into(newPresentationDir)
+            into(featureDir)
         }
-        project.logger.lifecycle("-> Copied template to feature/$name/presentation")
+        project.logger.lifecycle("-> Copied template to $featurePath/$featureName")
 
         // Step 2: Update build.gradle.kts
-        val buildGradleFile = newPresentationDir.resolve("build.gradle.kts")
+        val buildGradleFile = featureDir.resolve("build.gradle.kts")
         var content = buildGradleFile.readText()
-        content = content.replace("com.fabrik.feature.featureName", "com.fabrik.feature.$name")
+        val newNamespace = "com.fabrik.feature.$featureName"
+        content = content.replace("com.fabrik.feature.featureName", newNamespace)
         buildGradleFile.writeText(content)
-        project.logger.lifecycle("-> Updated namespace and roborazzi packages in build.gradle.kts")
+        project.logger.lifecycle("-> Updated namespace and roborazzi packages to '$newNamespace'")
 
-        // Bonus Step 3: Update source package name (directory structure)
-        val templatePackageDir = newPresentationDir.resolve("src/main/kotlin/com/fabrik/feature/featureName")
+        // Step 3: Update source package name (directory structure)
+        val templatePackageDir = featureDir.resolve("src/main/kotlin/com/fabrik/feature/featureName")
         if (templatePackageDir.exists()) {
-            val newPackageDir = newPresentationDir.resolve("src/main/kotlin/com/fabrik/feature/$name")
+            // Create the new path structure, e.g., src/main/kotlin/com/fabrik/feature/login
+            val newPackageDir = templatePackageDir.resolve(featureName)
             templatePackageDir.renameTo(newPackageDir)
-            // Clean up old empty parent directories if any
-            newPresentationDir.resolve("src/main/kotlin/com/fabrik/feature").delete()
+
+            // Clean up old empty parent directories
+            featureDir.resolve("src/main/kotlin/com/fabrik/feature").deleteRecursively()
             project.logger.lifecycle("-> Renamed source package directory")
         }
 
-        // Bonus: Also add the new module to settings.gradle.kts
+        // Step 4: Add the new module to settings.gradle.kts
         val settingsFile = project.rootProject.projectDir.resolve("settings.gradle.kts")
-        settingsFile.appendText("\ninclude(\":feature:$name:presentation\")\n")
-        project.logger.lifecycle("-> Added ':feature:$name:presentation' to settings.gradle.kts")
+        // Construct the module path dynamically, e.g., :feature:login:presentation or :apps:showcase-delivery:presentation
+        val modulePath = ":$featurePath:$featureName"
+        settingsFile.appendText("\ninclude(\"$modulePath\")\n")
+        project.logger.lifecycle("-> Added '$modulePath' to settings.gradle.kts")
 
-        project.logger.lifecycle("✅ Successfully created feature '$name'. Please sync your project.")
+        project.logger.lifecycle("✅ Successfully created module '$featureName'. Please sync your project.")
     }
 }

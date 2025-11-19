@@ -9,4 +9,6 @@ android {
 dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.navigation.runtime.android)
+
+    implementation(libs.kotlinx.coroutines.core)
 }

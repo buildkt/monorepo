@@ -26,6 +26,7 @@ include(":apps:showcase-catalog")
 
 /* region showcase-delivery app */
 include(":apps:showcase-delivery:app")
+include(":apps:showcase-delivery:checkout")
 include(":apps:showcase-delivery:restaurants")
 /* endregion showcase-delivery app */
 

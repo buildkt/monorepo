@@ -1,14 +1,11 @@
-package com.fabrik.feature.restaurants.detail
+package com.fabrik.feature.restaurants.presentation.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -31,9 +28,13 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.fabrik.design.theme.BlueprintTheme
 import com.fabrik.design.theme.spacers
+import com.fabrik.feature.restaurants.domain.MenuItem
+import com.fabrik.feature.restaurants.domain.RestaurantInfo
+import com.fabrik.feature.restaurants.presentation.detail.RestaurantDetailIntent.PaneLaunched
 import com.fabrik.mvi.NavigablePane
 import kotlinx.coroutines.flow.flowOf
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @NavigablePane(reducer = RestaurantDetailReducer::class)
 fun RestaurantDetailPane(
@@ -41,61 +42,61 @@ fun RestaurantDetailPane(
     state: RestaurantDetailUiState,
     onIntent: (RestaurantDetailIntent) -> Unit,
 ) {
-    LaunchedEffect(restaurantId) {
-        onIntent(RestaurantDetailIntent.LoadRestaurantInfo(restaurantId))
-    }
+    LaunchedEffect(restaurantId) { onIntent(PaneLaunched(restaurantId)) }
 
     Scaffold(
         topBar = {
-            DynamicTopAppBar(
-                title = if (state.isLoading) "" else state.restaurantInfo.name,
-                onBackClicked = { onIntent(RestaurantDetailIntent.BackClicked) },
-                onSearchClicked = { onIntent(RestaurantDetailIntent.SearchClicked) }
+            TopAppBar(
+                title = {
+                    Text(text = if (state.isRestaurantInfoLoading) "" else state.restaurantInfo.name, maxLines = 1)
+                },
+                navigationIcon = {
+                    IconButton(onClick = { onIntent(RestaurantDetailIntent.BackClicked) }) {
+                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
             )
         }
     ) { paddingValues ->
-        if (state.isLoading) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+        val menuItems = state.menuItems.collectAsLazyPagingItems()
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentPadding = PaddingValues(bottom = MaterialTheme.spacers.large)
+        ) {
+            item {
+                if (state.isRestaurantInfoLoading) RestaurantHeader() else RestaurantHeader(restaurant = state.restaurantInfo)
             }
-        } else {
-            val menuItems = state.menuItems.collectAsLazyPagingItems()
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(bottom = MaterialTheme.spacers.large)
-            ) {
-                item {
-                    RestaurantHeader(info = state.restaurantInfo)
-                }
 
-                // Handle loading/error for the list itself
-                when (menuItems.loadState.refresh) {
-                    is LoadState.Loading -> {
-                        item {
-                            Box(modifier = Modifier.fillParentMaxWidth().padding(MaterialTheme.spacers.large), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator()
-                            }
-                        }
+            // Handle loading/error for the list itself
+            when (menuItems.loadState.refresh) {
+                is LoadState.Loading -> {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillParentMaxWidth()
+                                .padding(all = MaterialTheme.spacers.large),
+                            contentAlignment = Alignment.Center,
+                            content = { CircularProgressIndicator() }
+                        )
                     }
-                    is LoadState.Error -> {
-                        item { Text("Error loading menu.", modifier = Modifier.padding(MaterialTheme.spacers.medium)) }
-                    }
-                    else -> {
-                        items(
-                            count = menuItems.itemCount,
-                            key = menuItems.itemKey { it.id }
-                        ) { index ->
-                            val item = menuItems[index]
-                            if (item != null) {
-                                MenuItemRow(
-                                    item = item,
-                                    onItemClicked = { onIntent(RestaurantDetailIntent.MenuItemClicked(item.id)) },
-                                    onAddClicked = { onIntent(RestaurantDetailIntent.AddToCartClicked(item.id)) }
-                                )
-                                Divider(thickness = 1.dp, color = MaterialTheme.colorScheme.surfaceVariant)
-                            }
+                }
+                is LoadState.Error -> {
+                    item { Text("Error loading menu.", modifier = Modifier.padding(MaterialTheme.spacers.medium)) }
+                }
+                else -> {
+                    items(
+                        count = menuItems.itemCount,
+                        key = menuItems.itemKey { it.id }
+                    ) { index ->
+                        val item = menuItems[index]
+                        if (item != null) {
+                            MenuItemRow(
+                                item = item,
+                                onItemClicked = { onIntent(RestaurantDetailIntent.MenuItemSelected(menuItemId = item.id)) },
+                            )
+                            Divider(thickness = 1.dp, color = MaterialTheme.colorScheme.surfaceVariant)
                         }
                     }
                 }
@@ -105,26 +106,32 @@ fun RestaurantDetailPane(
 }
 
 @Composable
-private fun RestaurantHeader(info: RestaurantHeaderInfo) {
+private fun RestaurantHeader(restaurant: RestaurantInfo = RestaurantInfo()) {
     Column(modifier = Modifier.padding(MaterialTheme.spacers.medium)) {
-        // Hero image would be more complex, this is a placeholder
-        Box(
+        AsyncImage(
+            model = ImageRequest
+                .Builder(LocalContext.current)
+                .data(restaurant.imageUrl)
+                .crossfade(true)
+                .build(),
+            contentDescription = "${restaurant.name} image",
             modifier = Modifier
                 .fillMaxWidth()
-                .height(180.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
+                .height(height = 140.dp)
+                .clip(shape = MaterialTheme.shapes.medium),
+            contentScale = ContentScale.Crop
         )
         Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Star, contentDescription = "Rating", tint = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.width(MaterialTheme.spacers.small))
-            Text(info.rating, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-            Text(" (${info.reviewCount})", style = MaterialTheme.typography.bodyLarge)
+            Text(restaurant.rating, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+            Text(" (${restaurant.reviewCount})", style = MaterialTheme.typography.bodyLarge)
         }
         Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
-        Text(info.deliveryInfo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(restaurant.deliveryInfo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(MaterialTheme.spacers.extraSmall))
-        Text(info.minOrderValue, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(restaurant.minOrderValue, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -132,7 +139,6 @@ private fun RestaurantHeader(info: RestaurantHeaderInfo) {
 private fun MenuItemRow(
     item: MenuItem,
     onItemClicked: () -> Unit,
-    onAddClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -169,16 +175,11 @@ private fun MenuItemRow(
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current).data(item.imageUrl).crossfade(true).build(),
                 contentDescription = item.name,
-                modifier = Modifier.size(100.dp).clip(MaterialTheme.shapes.medium),
+                modifier = Modifier
+                    .size(100.dp)
+                    .clip(MaterialTheme.shapes.medium),
                 contentScale = ContentScale.Crop
             )
-            FloatingActionButton(
-                onClick = onAddClicked,
-                shape = CircleShape,
-                modifier = Modifier.size(36.dp).offset(y = 12.dp)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add to cart")
-            }
         }
     }
 }
@@ -193,25 +194,10 @@ private fun Tag(text: String, isHighlight: Boolean) {
         style = MaterialTheme.typography.labelSmall,
         modifier = Modifier
             .background(backgroundColor, MaterialTheme.shapes.small)
-            .padding(horizontal = MaterialTheme.spacers.small, vertical = MaterialTheme.spacers.extraSmall)
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DynamicTopAppBar(title: String, onBackClicked: () -> Unit, onSearchClicked: () -> Unit) {
-    TopAppBar(
-        title = { Text(title, maxLines = 1) },
-        navigationIcon = {
-            IconButton(onClick = onBackClicked) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-            }
-        },
-        actions = {
-            IconButton(onClick = onSearchClicked) {
-                Icon(Icons.Default.Search, contentDescription = "Search")
-            }
-        }
+            .padding(
+                horizontal = MaterialTheme.spacers.small,
+                vertical = MaterialTheme.spacers.extraSmall
+            )
     )
 }
 
@@ -225,8 +211,15 @@ private fun RestaurantDetailPanePreview() {
         RestaurantDetailPane(
             restaurantId = "123",
             state = RestaurantDetailUiState(
-                isLoading = false,
-                restaurantInfo = RestaurantHeaderInfo(name = "Gochu Gang | Korean Fried Chicken", rating = "3.3", reviewCount = "100+", deliveryInfo = "€0 Delivery Fee • Uber One • 1.9 km", minOrderValue = "Min. order value for this store is €19.95"),
+                isMenuItemsLoading = false,
+                isRestaurantInfoLoading = false,
+                restaurantInfo = RestaurantInfo(
+                    name = "Gochu Gang | Korean Fried Chicken",
+                    rating = "3.3",
+                    reviewCount = "100+",
+                    deliveryInfo = "€0 Delivery Fee • Uber One • 1.9 km",
+                    minOrderValue = "Min. order value for this store is €19.95"
+                ),
                 menuItems = fakeMenu
             ),
             onIntent = {}
