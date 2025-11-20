@@ -26,7 +26,7 @@ import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.material3.components.StarIcon
+import com.fabrik.feature.review.presentation.component.StarIcon
 import com.fabrik.mvi.NavigablePane
 
 @Composable

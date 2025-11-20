@@ -23,7 +23,7 @@ import com.fabrik.feature.review.domain.NoReviewError
 import com.fabrik.feature.review.domain.ReviewError
 import com.fabrik.feature.review.presentation.summary.MockReviewRatingUiState
 import com.fabrik.material3.components.Button
-import com.fabrik.material3.components.StarButton
+import com.fabrik.feature.review.presentation.component.StarButton
 import com.fabrik.material3.components.TextField
 import com.fabrik.mvi.NavigablePane
 
