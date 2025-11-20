@@ -12,6 +12,8 @@ import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.components.Modal
+import com.fabrik.material3.components.Text
+import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -103,7 +105,7 @@ private fun ContentAddress(
         )
 
         if (state.saveErrorMessage != null) {
-            Text(text = state.saveErrorMessage, color = MaterialTheme.colorScheme.error)
+            Text(text = state.saveErrorMessage, style = TextStyle.Subtle, color = MaterialTheme.colorScheme.error)
         }
     }
 }

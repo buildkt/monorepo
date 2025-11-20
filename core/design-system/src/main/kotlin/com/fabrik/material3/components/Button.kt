@@ -23,18 +23,19 @@ import com.fabrik.material3.ExtendedMaterialTheme
 
 /**
  * An enumeration of the available styles for a [Button].
+ *
  * Each variant maps to a specific Material 3 button type and provides opinionated
  * color defaults from the [ExtendedMaterialTheme].
  */
-enum class ButtonStyle {
+sealed interface ButtonStyle {
     /** A high-emphasis, filled button. Maps to Material 3 `Button`. */
-    PRIMARY,
+    data object Primary: ButtonStyle
 
     /** A medium-emphasis, outlined button. Maps to Material 3 `OutlinedButton`. */
-    OUTLINED,
+    data object Outlined: ButtonStyle
 
     /** A low-emphasis, text-only button. Maps to Material 3 `TextButton`. */
-    TEXT,
+    data object Text: ButtonStyle
 }
 
 /**
@@ -58,7 +59,7 @@ enum class ButtonStyle {
 fun Button(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: ButtonStyle = ButtonStyle.PRIMARY,
+    style: ButtonStyle = ButtonStyle.Primary,
     isLoading: Boolean = false,
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit
@@ -91,7 +92,7 @@ fun Button(
     }
 
     when (style) {
-        ButtonStyle.PRIMARY -> {
+        ButtonStyle.Primary -> {
             Button(
                 onClick = onClick,
                 modifier = modifier,
@@ -103,7 +104,7 @@ fun Button(
                 content = buttonContent
             )
         }
-        ButtonStyle.OUTLINED -> {
+        ButtonStyle.Outlined -> {
             OutlinedButton(
                 onClick = onClick,
                 modifier = modifier,
@@ -114,7 +115,7 @@ fun Button(
                 content = buttonContent
             )
         }
-        ButtonStyle.TEXT -> {
+        ButtonStyle.Text -> {
             TextButton(
                 onClick = onClick,
                 modifier = modifier,
@@ -146,7 +147,7 @@ fun Button(
     onClick: () -> Unit,
     text: String,
     modifier: Modifier = Modifier,
-    style: ButtonStyle = ButtonStyle.PRIMARY,
+    style: ButtonStyle = ButtonStyle.Primary,
     isLoading: Boolean = false,
     enabled: Boolean = true,
 ) {

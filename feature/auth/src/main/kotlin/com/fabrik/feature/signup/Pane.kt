@@ -21,7 +21,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.ButtonStyle
+import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextField
+import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -40,7 +42,7 @@ fun SignupPane(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(text = "Signup", style = MaterialTheme.typography.headlineLarge)
+        Text(text = "Signup", style = TextStyle.Title)
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
 
@@ -148,7 +150,7 @@ fun SignupPane(
         Button(
             onClick = { onIntent(SignUpIntent.LoginWithFacebookClicked) },
             modifier = Modifier.fillMaxWidth(),
-            style = ButtonStyle.TEXT,
+            style = ButtonStyle.Text,
             text = "Login with Facebook"
         )
 
@@ -158,7 +160,7 @@ fun SignupPane(
             onClick = { onIntent(SignUpIntent.LoginWithGoogleClicked) },
             modifier = Modifier.fillMaxWidth(),
             text = "Login with Google",
-            style = ButtonStyle.OUTLINED,
+            style = ButtonStyle.Outlined,
         )
     }
 }

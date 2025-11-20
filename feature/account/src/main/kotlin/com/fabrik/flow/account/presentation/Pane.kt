@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.Text
+import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.mvi.NavigablePane
 
@@ -26,12 +28,12 @@ fun ProfilePane(
                 .fillMaxSize()
         ) {
             ListItem(
-                headlineContent = { Text("My Profile") },
+                headlineContent = { Text(text = "My Profile", style = TextStyle.Body) },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnProfileTapped) }
             )
             HorizontalDivider()
             ListItem(
-                headlineContent = { Text("My Addresses") },
+                headlineContent = { Text(text = "My Addresses", style = TextStyle.Body) },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnAddressesTapped) }
             )
             HorizontalDivider()
