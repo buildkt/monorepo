@@ -17,11 +17,10 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
-import com.fabrik.material3.component.AdaptivePane
-import com.fabrik.material3.component.DynamicTopAppBar
-import com.fabrik.material3.component.Modal
+import com.fabrik.feature.review.presentation.summary.MockReviewItemUiState
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.feature.review.summary.MockReviewItemUiState
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -31,33 +30,16 @@ fun ReviewItemPane(
     onIntent: (ReviewItemIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AdaptivePane(
-        scaffoldContent = {
-            Scaffold(
-                modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "Item to review") },
-                content = { contentPadding ->
-                    ReviewLandingContent(
-                        modifier = Modifier
-                            .padding(paddingValues = contentPadding)
-                            .padding(horizontal = MaterialTheme.spacers.medium),
-                        state = state,
-                        onIntent = onIntent
-                    )
-                }
-            )
-        },
-        modalContent = {
-            Modal(
-                modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "Item to review") },
-                content = {
-                    ReviewLandingContent(
-                        modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
-                        state = state,
-                        onIntent = onIntent
-                    )
-                }
+    Scaffold(
+        modifier = modifier,
+        topBar = { TopAppBar(title = "Item to review") },
+        content = { contentPadding ->
+            ReviewLandingContent(
+                modifier = Modifier
+                    .padding(paddingValues = contentPadding)
+                    .padding(horizontal = MaterialTheme.spacers.medium),
+                state = state,
+                onIntent = onIntent
             )
         }
     )
@@ -97,10 +79,9 @@ private fun ReviewLandingContent(
 
             Button(
                 onClick = { onIntent(ReviewItemIntent.StartReview) },
-                modifier = Modifier.align(Alignment.End)
-            ) {
-                Text("Start review")
-            }
+                modifier = Modifier.align(Alignment.End),
+                text = "Start review"
+            )
         }
     }
 }

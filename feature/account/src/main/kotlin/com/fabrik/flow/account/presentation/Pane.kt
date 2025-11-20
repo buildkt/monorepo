@@ -6,7 +6,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.fabrik.material3.component.DynamicTopAppBar
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.Text
+import com.fabrik.material3.components.TextStyle
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.mvi.NavigablePane
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -15,10 +18,9 @@ import com.fabrik.mvi.NavigablePane
 fun ProfilePane(
     state: ProfileUiState,
     onIntent: (ProfileIntent) -> Unit,
-//    topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Account") }
 ) {
     Scaffold(
-        topBar = { DynamicTopAppBar(title = "Account") },
+        topBar = { TopAppBar(title = "Account") },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -26,12 +28,12 @@ fun ProfilePane(
                 .fillMaxSize()
         ) {
             ListItem(
-                headlineContent = { Text("My Profile") },
+                headlineContent = { Text(text = "My Profile", style = TextStyle.Body) },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnProfileTapped) }
             )
             HorizontalDivider()
             ListItem(
-                headlineContent = { Text("My Addresses") },
+                headlineContent = { Text(text = "My Addresses", style = TextStyle.Body) },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnAddressesTapped) }
             )
             HorizontalDivider()
@@ -43,7 +45,7 @@ fun ProfilePane(
 @Composable
 fun AddressListPlaceholderPane(onAddNewAddress: () -> Unit) {
     Scaffold(
-        topBar = { DynamicTopAppBar(title = "My Addresses") }
+        topBar = { TopAppBar(title = "My Addresses") }
     ) { padding ->
         Box(
             modifier = Modifier
@@ -51,9 +53,7 @@ fun AddressListPlaceholderPane(onAddNewAddress: () -> Unit) {
                 .fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            Button(onClick = onAddNewAddress) {
-                Text("Add New Address")
-            }
+            Button(onClick = onAddNewAddress, text = "Add New Address")
         }
     }
 }

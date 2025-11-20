@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -21,12 +20,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.fabrik.material3.component.AdaptivePane
-import com.fabrik.material3.component.DynamicTopAppBar
-import com.fabrik.material3.component.Modal
+import com.fabrik.feature.review.presentation.rating.ReviewRatingUiState
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.material3.component.StarIcon
-import com.fabrik.feature.review.rating.ReviewRatingUiState
+import com.fabrik.feature.review.presentation.component.StarIcon
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -36,38 +34,19 @@ fun ReviewSummaryPane(
     onIntent: (intent: ReviewSummaryIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-
-    AdaptivePane(
-        scaffoldContent = {
-            Scaffold(
-                topBar = { DynamicTopAppBar(title = "This is what your review looks like") },
-                modifier = modifier
-            ) { contentPadding ->
-                ReviewSummaryContent(
-                    modifier = Modifier
-                        .padding(paddingValues = contentPadding)
-                        .padding(horizontal = MaterialTheme.spacers.medium),
-                    state = state.review,
-                    onSubmitReview = { onIntent(ReviewSummaryIntent.SubmitReview) },
-                    onChangeReview = { onIntent(ReviewSummaryIntent.ChangeReview) },
-                )
-            }
-        },
-        modalContent = {
-            Modal(
-                modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "This is what your review looks like") },
-                content = {
-                    ReviewSummaryContent(
-                        modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
-                        state = state.review,
-                        onSubmitReview = { onIntent(ReviewSummaryIntent.SubmitReview) },
-                        onChangeReview = { onIntent(ReviewSummaryIntent.ChangeReview) },
-                    )
-                }
-            )
-        }
-    )
+    Scaffold(
+        topBar = { TopAppBar(title = "This is what your review looks like") },
+        modifier = modifier
+    ) { contentPadding ->
+        ReviewSummaryContent(
+            modifier = Modifier
+                .padding(paddingValues = contentPadding)
+                .padding(horizontal = MaterialTheme.spacers.medium),
+            state = state.review,
+            onSubmitReview = { onIntent(ReviewSummaryIntent.SubmitReview) },
+            onChangeReview = { onIntent(ReviewSummaryIntent.ChangeReview) },
+        )
+    }
 }
 
 @Composable
@@ -118,10 +97,9 @@ private fun ReviewSummaryContent(
             }
             Button(
                 onClick = onSubmitReview,
-                enabled = !state.synchronizing
-            ) {
-                Text("Submit")
-            }
+                enabled = !state.synchronizing,
+                text = "Submit"
+            )
 
             if (state.synchronizing) {
                 CircularProgressIndicator(

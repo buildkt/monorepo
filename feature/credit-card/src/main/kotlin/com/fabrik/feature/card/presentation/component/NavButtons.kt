@@ -1,4 +1,4 @@
-package com.fabrik.feature.card.component
+package com.fabrik.feature.card.presentation.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.ButtonStyle
 import com.fabrik.material3.tokens.spacers
 
 @Composable
@@ -35,7 +37,7 @@ internal fun NavButtonsPreview() {
     ExtendedMaterialTheme {
         NavButtons(
             next = { Button(text = "Next", onClick = {}) },
-            back = { TextButton(text = "Back", onClick = {}) }
+            back = { Button(text = "Back", onClick = {}, style = ButtonStyle.OUTLINED) }
         )
     }
 }

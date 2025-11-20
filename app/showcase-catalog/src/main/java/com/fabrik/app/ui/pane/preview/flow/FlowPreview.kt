@@ -27,7 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Scaffold
 import com.fabrik.app.R
-import com.fabrik.material3.component.TopAppBarPrimary
+import com.fabrik.material3.components.TopAppBarPrimary
 import com.fabrik.material3.tokens.spacers
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

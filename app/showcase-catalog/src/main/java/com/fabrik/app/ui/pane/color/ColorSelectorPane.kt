@@ -32,9 +32,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.fabrik.app.R
-import com.fabrik.material3.component.DecoratedTextField
-import com.fabrik.material3.component.TextFieldError
-import com.fabrik.material3.component.TextFieldHelperText
+import com.fabrik.material3.components.DecoratedTextField
+import com.fabrik.material3.components.TextFieldError
+import com.fabrik.material3.components.TextFieldHelperText
 import com.fabrik.material3.tokens.Spacers
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers

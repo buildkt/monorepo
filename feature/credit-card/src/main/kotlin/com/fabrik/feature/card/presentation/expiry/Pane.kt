@@ -1,4 +1,4 @@
-package com.fabrik.feature.card.expiry
+package com.fabrik.feature.card.presentation.expiry
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
@@ -16,16 +15,15 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.material3.component.DecoratedTextField
-import com.fabrik.material3.component.TextFieldError
-import com.fabrik.material3.component.TextFieldHint
-import com.fabrik.material3.component.TextFieldLabel
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.domain.ExpiryCodeError
-import com.fabrik.feature.card.component.Button
-import com.fabrik.feature.card.component.NavButtons
-import com.fabrik.feature.card.component.TextButton
+import com.fabrik.feature.card.presentation.component.NavButtons
+import com.fabrik.feature.card.expiry.CardExpiryReducer
+import com.fabrik.feature.card.expiry.ExpiryIntent
+import com.fabrik.feature.card.expiry.ExpiryUiState
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.TextField
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -36,39 +34,30 @@ fun CardExpiryPane(
     modifier: Modifier = Modifier
 ) {
     Column(modifier.padding(all = MaterialTheme.spacers.medium)) {
-        DecoratedTextField(
-            isError = !state.input.isValid,
-            label = { TextFieldLabel(text = "Expiry") },
-            textField = {
-                TextField(
-                    value = state.input.value,
-                    onValueChange = { newValue ->
-                        onIntent(ExpiryIntent.ExpiryChanged(expiry = newValue.filter { it.isDigit() }.take(4)))
-                    },
-                    placeholder = { TextFieldHint(text = "12/34") },
-                    isError = !state.input.isValid,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = ExpiryDateVisualTransformation()
-                )
-            },
-            error = {
-                val error = state.input.error!!
-                val errorText = when (error) {
-                    ExpiryCodeError.Empty -> "TODO()"
-                    ExpiryCodeError.Expired -> "TODO()"
-                    ExpiryCodeError.InvalidMonth -> "TODO()"
-                    ExpiryCodeError.Malformed -> "TODO()"
-                }
+        val error = state.input.error!!
+        val errorText = when (error) {
+            ExpiryCodeError.Empty -> "TODO()"
+            ExpiryCodeError.Expired -> "TODO()"
+            ExpiryCodeError.InvalidMonth -> "TODO()"
+            ExpiryCodeError.Malformed -> "TODO()"
+        }
 
-                TextFieldError(text = errorText)
+        TextField(
+            label = "Security code",
+            supportingText = "Ex. 435",
+            value = state.input.value,
+            onValueChange = { newValue ->
+                onIntent(ExpiryIntent.ExpiryChanged(expiry = newValue.filter { it.isDigit() }.take(4)))
             },
+            errorText = errorText,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+            visualTransformation = ExpiryDateVisualTransformation(),
         )
         Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
         NavButtons(
             back = {
-                TextButton(
+                Button(
                     text = "Back",
                     onClick = { onIntent(ExpiryIntent.ExpiryExitWithoutSave) }
                 )

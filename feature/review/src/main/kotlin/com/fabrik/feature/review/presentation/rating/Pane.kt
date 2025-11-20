@@ -7,24 +7,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.material3.component.AdaptivePane
-import com.fabrik.material3.component.DynamicTopAppBar
-import com.fabrik.material3.component.Modal
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.review.domain.DescriptionError
 import com.fabrik.feature.review.domain.NoReviewError
 import com.fabrik.feature.review.domain.ReviewError
-import com.fabrik.material3.component.StarButton
-import com.fabrik.feature.review.summary.MockReviewRatingUiState
+import com.fabrik.feature.review.presentation.summary.MockReviewRatingUiState
+import com.fabrik.material3.components.Button
+import com.fabrik.feature.review.presentation.component.StarButton
+import com.fabrik.material3.components.TextField
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -35,41 +33,21 @@ fun ReviewRatingPane(
     modifier: Modifier = Modifier,
    // errors: ReviewError? = null,
 ) {
-    AdaptivePane(
-        scaffoldContent = {
-            Scaffold(
-                topBar = { DynamicTopAppBar(title = "How many starts would you give?") },
-                modifier = modifier
-            ) { contentPadding ->
-                ReviewRatingContent(
-                    modifier = Modifier
-                        .padding(paddingValues = contentPadding)
-                        .padding(horizontal = MaterialTheme.spacers.medium),
-                    state = state,
-                    onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
-                    onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
-                    onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
-                    errors = null,
-                )
-            }
-        },
-        modalContent = {
-            Modal(
-                modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "How many starts would you give?") },
-                content = {
-                    ReviewRatingContent(
-                        modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
-                        state = state,
-                        onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
-                        onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
-                        onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
-                        errors = null,
-                    )
-                }
-            )
-        }
-    )
+    Scaffold(
+        topBar = { TopAppBar(title = "How many starts would you give?") },
+        modifier = modifier
+    ) { contentPadding ->
+        ReviewRatingContent(
+            modifier = Modifier
+                .padding(paddingValues = contentPadding)
+                .padding(horizontal = MaterialTheme.spacers.medium),
+            state = state,
+            onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
+            onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
+            onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
+            errors = null,
+        )
+    }
 }
 
 @Composable
@@ -100,25 +78,17 @@ private fun ReviewRatingContent(
 
         Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.medium))
 
-        OutlinedTextField(
+        val errorText = when (errors?.description) {
+            DescriptionError.DescriptionTooLong -> "Description too long"
+            DescriptionError.DescriptionTooShort -> "Description too short"
+            null -> null
+        }
+
+        TextField(
             value = state.description,
             onValueChange = onDescriptionChanged,
-            label = { Text("Describe your experience") },
-            supportingText = if (errors?.description == null) {
-                null
-            } else {
-                {
-                    Text(
-                        text = when (errors.description) {
-                            DescriptionError.DescriptionTooLong -> "Description too long"
-                            DescriptionError.DescriptionTooShort -> "Description too short"
-                            null -> ""
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            },
+            label = "Describe your experience",
+            errorText = errorText,
             minLines = 3,
             modifier = Modifier
                 .padding(horizontal = MaterialTheme.spacers.medium)
@@ -130,12 +100,11 @@ private fun ReviewRatingContent(
         Button(
             onClick = onReviewFinished,
             enabled = errors == NoReviewError,
+            text = "Next",
             modifier = Modifier
                 .padding(horizontal = MaterialTheme.spacers.medium)
                 .align(Alignment.End)
-        ) {
-            Text("Next")
-        }
+        )
     }
 }
 

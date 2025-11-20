@@ -8,7 +8,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.fabrik.material3.component.TopAppBar
+import com.fabrik.material3.components.TopAppBar
 
 internal fun NavGraphBuilder.topAppBar(navController: NavController) {
     composable(

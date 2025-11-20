@@ -1,4 +1,4 @@
-package com.fabrik.material3.component
+package com.fabrik.feature.review.presentation.component
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.IconButton

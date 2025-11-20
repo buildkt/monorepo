@@ -2,7 +2,7 @@ package com.fabrik.app.ui.pane.preview
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.lightColorScheme
-import com.fabrik.material3.component.TopAppBar
+import com.fabrik.material3.components.TopAppBar
 
 data class FlowPreviewUIState(
     val review: PreviewUiState,

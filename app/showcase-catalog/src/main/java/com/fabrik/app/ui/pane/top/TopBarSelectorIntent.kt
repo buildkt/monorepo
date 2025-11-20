@@ -1,6 +1,6 @@
 package com.fabrik.app.ui.pane.top
 
-import com.fabrik.material3.component.TopAppBar
+import com.fabrik.material3.components.TopAppBar
 
 sealed interface TopBarSelectorIntent {
 
