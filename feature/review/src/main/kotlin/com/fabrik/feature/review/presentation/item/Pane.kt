@@ -18,10 +18,8 @@ import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
 import com.fabrik.feature.review.presentation.summary.MockReviewItemUiState
-import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TopAppBar
-import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -32,33 +30,16 @@ fun ReviewItemPane(
     onIntent: (ReviewItemIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AdaptivePane(
-        scaffoldContent = {
-            Scaffold(
-                modifier = modifier,
-                topBar = { TopAppBar(title = "Item to review") },
-                content = { contentPadding ->
-                    ReviewLandingContent(
-                        modifier = Modifier
-                            .padding(paddingValues = contentPadding)
-                            .padding(horizontal = MaterialTheme.spacers.medium),
-                        state = state,
-                        onIntent = onIntent
-                    )
-                }
-            )
-        },
-        modalContent = {
-            Modal(
-                modifier = modifier,
-                topBar = { TopAppBar(title = "Item to review") },
-                content = {
-                    ReviewLandingContent(
-                        modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
-                        state = state,
-                        onIntent = onIntent
-                    )
-                }
+    Scaffold(
+        modifier = modifier,
+        topBar = { TopAppBar(title = "Item to review") },
+        content = { contentPadding ->
+            ReviewLandingContent(
+                modifier = Modifier
+                    .padding(paddingValues = contentPadding)
+                    .padding(horizontal = MaterialTheme.spacers.medium),
+                state = state,
+                onIntent = onIntent
             )
         }
     )

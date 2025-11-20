@@ -14,9 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.TopAppBar
-import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.review.domain.DescriptionError
 import com.fabrik.feature.review.domain.NoReviewError
@@ -35,41 +33,21 @@ fun ReviewRatingPane(
     modifier: Modifier = Modifier,
    // errors: ReviewError? = null,
 ) {
-    AdaptivePane(
-        scaffoldContent = {
-            Scaffold(
-                topBar = { TopAppBar(title = "How many starts would you give?") },
-                modifier = modifier
-            ) { contentPadding ->
-                ReviewRatingContent(
-                    modifier = Modifier
-                        .padding(paddingValues = contentPadding)
-                        .padding(horizontal = MaterialTheme.spacers.medium),
-                    state = state,
-                    onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
-                    onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
-                    onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
-                    errors = null,
-                )
-            }
-        },
-        modalContent = {
-            Modal(
-                modifier = modifier,
-                topBar = { TopAppBar(title = "How many starts would you give?") },
-                content = {
-                    ReviewRatingContent(
-                        modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
-                        state = state,
-                        onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
-                        onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
-                        onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
-                        errors = null,
-                    )
-                }
-            )
-        }
-    )
+    Scaffold(
+        topBar = { TopAppBar(title = "How many starts would you give?") },
+        modifier = modifier
+    ) { contentPadding ->
+        ReviewRatingContent(
+            modifier = Modifier
+                .padding(paddingValues = contentPadding)
+                .padding(horizontal = MaterialTheme.spacers.medium),
+            state = state,
+            onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
+            onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
+            onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
+            errors = null,
+        )
+    }
 }
 
 @Composable

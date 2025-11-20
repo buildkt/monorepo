@@ -21,10 +21,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fabrik.feature.review.presentation.rating.ReviewRatingUiState
-import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TopAppBar
-import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.review.presentation.component.StarIcon
 import com.fabrik.mvi.NavigablePane
@@ -36,38 +34,19 @@ fun ReviewSummaryPane(
     onIntent: (intent: ReviewSummaryIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-
-    AdaptivePane(
-        scaffoldContent = {
-            Scaffold(
-                topBar = { TopAppBar(title = "This is what your review looks like") },
-                modifier = modifier
-            ) { contentPadding ->
-                ReviewSummaryContent(
-                    modifier = Modifier
-                        .padding(paddingValues = contentPadding)
-                        .padding(horizontal = MaterialTheme.spacers.medium),
-                    state = state.review,
-                    onSubmitReview = { onIntent(ReviewSummaryIntent.SubmitReview) },
-                    onChangeReview = { onIntent(ReviewSummaryIntent.ChangeReview) },
-                )
-            }
-        },
-        modalContent = {
-            Modal(
-                modifier = modifier,
-                topBar = { TopAppBar(title = "This is what your review looks like") },
-                content = {
-                    ReviewSummaryContent(
-                        modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
-                        state = state.review,
-                        onSubmitReview = { onIntent(ReviewSummaryIntent.SubmitReview) },
-                        onChangeReview = { onIntent(ReviewSummaryIntent.ChangeReview) },
-                    )
-                }
-            )
-        }
-    )
+    Scaffold(
+        topBar = { TopAppBar(title = "This is what your review looks like") },
+        modifier = modifier
+    ) { contentPadding ->
+        ReviewSummaryContent(
+            modifier = Modifier
+                .padding(paddingValues = contentPadding)
+                .padding(horizontal = MaterialTheme.spacers.medium),
+            state = state.review,
+            onSubmitReview = { onIntent(ReviewSummaryIntent.SubmitReview) },
+            onChangeReview = { onIntent(ReviewSummaryIntent.ChangeReview) },
+        )
+    }
 }
 
 @Composable

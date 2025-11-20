@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.*
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
@@ -20,34 +19,18 @@ fun BuyerInfoPane(
     onIntent: (BuyerInfoIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AdaptivePane(
-        scaffoldContent = {
-            Scaffold(
-                topBar = { TopAppBar(title = "Buyer Information") },
-                modifier = modifier
-            ) { contentPadding ->
-                ContentBuyerInfo(
-                    state = state,
-                    onIntent = onIntent,
-                    modifier = Modifier
-                        .padding(paddingValues = contentPadding)
-                        .padding(horizontal = MaterialTheme.spacers.medium),
-                )
-            }
-        },
-        modalContent = {
-            Modal(
-                modifier = modifier,
-                topBar = { TopAppBar(title = "Buyer Information") },
-            ) {
-                ContentBuyerInfo(
-                    state = state,
-                    onIntent = onIntent,
-                    modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
-                )
-            }
-        }
-    )
+    Scaffold(
+        topBar = { TopAppBar(title = "Buyer Information") },
+        modifier = modifier
+    ) { contentPadding ->
+        ContentBuyerInfo(
+            state = state,
+            onIntent = onIntent,
+            modifier = Modifier
+                .padding(paddingValues = contentPadding)
+                .padding(horizontal = MaterialTheme.spacers.medium),
+        )
+    }
 }
 
 @Composable

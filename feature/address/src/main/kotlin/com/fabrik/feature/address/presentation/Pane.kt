@@ -7,11 +7,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TopAppBar
-import com.fabrik.material3.components.Modal
 import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
@@ -24,29 +22,15 @@ fun AddressPane(
     onIntent: (AddressIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AdaptivePane(
-        scaffoldContent = {
-            Scaffold(topBar = { TopAppBar(title = "Address") }, modifier = modifier) { contentPadding ->
-                ContentAddress(
-                    state = state,
-                    onIntent = onIntent,
-                    modifier = Modifier
-                        .padding(paddingValues = contentPadding)
-                        .padding(horizontal = MaterialTheme.spacers.medium),
-                )
-            }
-        },
-        modalContent = {
-            Modal(modifier = modifier, topBar = { TopAppBar(title = "Address") }) {
-                ContentAddress(
-                    state = state,
-                    onIntent = onIntent,
-                    modifier = Modifier
-                        .padding(all = MaterialTheme.spacers.medium),
-                )
-            }
-        }
-    )
+    Scaffold(topBar = { TopAppBar(title = "Address") }, modifier = modifier) { contentPadding ->
+        ContentAddress(
+            state = state,
+            onIntent = onIntent,
+            modifier = Modifier
+                .padding(paddingValues = contentPadding)
+                .padding(horizontal = MaterialTheme.spacers.medium),
+        )
+    }
 }
 
 @Composable
@@ -115,7 +99,6 @@ private fun ContentAddress(
 private fun PreviewAddressPane() {
     MaterialTheme {
         AddressPane(
-            // topBar = { DynamicTopAppBar(title = "Address") },
             state = AddressUiState(),
             onIntent = { },
         )
