@@ -38,9 +38,9 @@ import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.fabrik.design.component.DynamicTopAppBar
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.DynamicTopAppBar
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.restaurants.domain.RestaurantInfo
 import com.fabrik.feature.restaurants.presentation.RestaurantsIntent.RestaurantSelected
 import com.fabrik.mvi.NavigablePane
@@ -167,7 +167,7 @@ private fun ErrorItem(message: String, onRetry: () -> Unit, modifier: Modifier =
 @PreviewLightDark
 @Composable
 private fun RestaurantsPanePreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         val fakeRestaurants = flowOf(
             PagingData.from(
                 listOf(

@@ -17,10 +17,10 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
-import com.fabrik.design.component.AdaptivePane
-import com.fabrik.design.component.DynamicTopAppBar
-import com.fabrik.design.component.Modal
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.AdaptivePane
+import com.fabrik.material3.component.DynamicTopAppBar
+import com.fabrik.material3.component.Modal
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.review.summary.MockReviewItemUiState
 import com.fabrik.mvi.NavigablePane
 

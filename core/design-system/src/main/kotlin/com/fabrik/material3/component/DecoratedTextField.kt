@@ -1,4 +1,4 @@
-package com.fabrik.design.component
+package com.fabrik.material3.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,8 +9,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 
 @Composable
 fun DecoratedTextField(
@@ -37,7 +37,7 @@ fun DecoratedTextField(
 @Preview(showBackground = true)
 @Composable
 internal fun DecoratedTextFieldPreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         Column {
             DecoratedTextField(
                 isError = false,

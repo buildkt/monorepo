@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.design"
+    namespace = "com.fabrik.material3"
 
     testOptions {
         unitTests {

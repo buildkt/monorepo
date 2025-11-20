@@ -8,10 +8,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.fabrik.design.component.AdaptivePane
-import com.fabrik.design.component.*
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.AdaptivePane
+import com.fabrik.material3.component.*
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -109,7 +109,7 @@ private fun ContentBuyerInfo(
 @Composable
 @PreviewLightDark
 private fun PreviewBuyerInfoPane() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         BuyerInfoPane(
             // topBar = { DynamicTopAppBar(title = "Billing Information") },
             state = BuyerInfoUiState(),

@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.fabrik.design.theme.BlueprintTheme
+import com.fabrik.material3.ExtendedMaterialTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
-        setContent { BlueprintTheme { MainScreen() } }
+        setContent { ExtendedMaterialTheme { MainScreen() } }
     }
 }
 

@@ -1,4 +1,4 @@
-package com.fabrik.design.component
+package com.fabrik.material3.component
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -6,8 +6,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 
 @Composable
 fun TextFieldError(
@@ -25,7 +25,7 @@ fun TextFieldError(
 @Preview(showBackground = true)
 @Composable
 internal fun TextFieldErrorPreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         TextFieldError(text = "TextField error")
     }
 }

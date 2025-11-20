@@ -1,6 +1,6 @@
 package com.fabrik.app.data
 
-import com.fabrik.design.component.TopAppBar
+import com.fabrik.material3.component.TopAppBar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject

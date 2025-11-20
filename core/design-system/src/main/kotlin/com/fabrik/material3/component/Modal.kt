@@ -1,4 +1,4 @@
-package com.fabrik.design.component
+package com.fabrik.material3.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable

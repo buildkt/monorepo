@@ -8,8 +8,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.component.Button
 import com.fabrik.feature.card.component.CreditCard
 import com.fabrik.feature.card.component.NavButtons
@@ -50,7 +50,7 @@ fun CardReviewPane(
 @Preview(showBackground = true)
 @Composable
 internal fun CardReviewPanePreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
        // CardReviewPane(
 //            cardNumber = "**** **** **** 3443",
 //            expiryDate = "12/25",

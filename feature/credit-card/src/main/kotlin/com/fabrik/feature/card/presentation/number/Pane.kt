@@ -16,13 +16,13 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.component.DecoratedTextField
-import com.fabrik.design.component.TextFieldError
-import com.fabrik.design.component.TextFieldHelperText
-import com.fabrik.design.component.TextFieldHint
-import com.fabrik.design.component.TextFieldLabel
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.DecoratedTextField
+import com.fabrik.material3.component.TextFieldError
+import com.fabrik.material3.component.TextFieldHelperText
+import com.fabrik.material3.component.TextFieldHint
+import com.fabrik.material3.component.TextFieldLabel
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.domain.CardNumberError
 import com.fabrik.feature.card.component.Button
 import com.fabrik.feature.card.component.NavButtons
@@ -157,7 +157,7 @@ class CardNumberVisualTransformation(private val mask: String) : VisualTransform
 @Preview(showBackground = true)
 @Composable
 internal fun CardNumberPanePreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         Column {
 //            CardNumberPane(
 //                number = InputFieldValue(value = "4350 4034 2332 3443"),

@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.app.R
 import com.fabrik.app.ui.component.ColorBox
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.tokens.spacers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

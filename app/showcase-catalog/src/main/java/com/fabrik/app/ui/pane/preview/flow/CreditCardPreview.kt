@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
-import com.fabrik.design.theme.BlueprintTheme
+import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.form.card.ui.pane.CardExpiryPane
 import com.fabrik.form.card.ui.pane.CardNumberPane
 import com.fabrik.form.card.ui.pane.CardReviewPane
@@ -38,7 +38,7 @@ fun CreditCardPreview(
         onTheme = onTheme,
         modifier = modifier.fillMaxSize(),
     ) {
-        BlueprintTheme(colorScheme) {
+        ExtendedMaterialTheme(colorScheme) {
             var contentIndex by remember { mutableIntStateOf(value = 1) }
 
             LaunchedEffect(Unit) {

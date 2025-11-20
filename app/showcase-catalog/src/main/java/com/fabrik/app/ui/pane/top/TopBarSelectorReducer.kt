@@ -1,7 +1,7 @@
 package com.fabrik.app.ui.pane.top
 
 import com.fabrik.app.data.TopAppBarRepository
-import com.fabrik.design.component.TopAppBar
+import com.fabrik.material3.component.TopAppBar
 import com.fabrik.mvi.Reducer
 
 class TopBarSelectorReducer(private val repository: TopAppBarRepository) : Reducer<TopBarSelectorUiState, TopBarSelectorIntent>() {

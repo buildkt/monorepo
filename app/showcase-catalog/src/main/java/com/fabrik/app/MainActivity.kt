@@ -17,7 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.fabrik.app.ui.pane.preview.FlowPreviewRoute
 import com.fabrik.app.ui.pane.preview.previewsScreen
-import com.fabrik.design.theme.BlueprintTheme
+import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.feature.address.addressScreen
 import com.fabrik.form.billinginfo.billingInfoFlow
 import com.fabrik.form.card.ui.pane.cardForm
@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
-        setContent { BlueprintTheme { MainScreen() } }
+        setContent { ExtendedMaterialTheme { MainScreen() } }
     }
 }
 

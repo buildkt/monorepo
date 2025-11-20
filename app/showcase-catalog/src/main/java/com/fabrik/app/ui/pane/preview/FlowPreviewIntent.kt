@@ -1,7 +1,7 @@
 package com.fabrik.app.ui.pane.preview
 
 import androidx.compose.material3.ColorScheme
-import com.fabrik.design.component.TopAppBar
+import com.fabrik.material3.component.TopAppBar
 
 sealed interface FlowPreviewIntent {
 
