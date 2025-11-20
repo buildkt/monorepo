@@ -1,4 +1,4 @@
-package com.fabrik.feature.card.review
+package com.fabrik.feature.card.presentation.review
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -10,10 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.feature.card.component.Button
 import com.fabrik.feature.card.component.CreditCard
-import com.fabrik.feature.card.component.NavButtons
-import com.fabrik.feature.card.component.TextButton
+import com.fabrik.feature.card.presentation.component.NavButtons
+import com.fabrik.feature.card.review.CardReviewIntent
+import com.fabrik.feature.card.review.CardReviewReducer
+import com.fabrik.feature.card.review.CardReviewUiState
+import com.fabrik.material3.components.Button
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -32,7 +34,7 @@ fun CardReviewPane(
         Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
         NavButtons(
             back = {
-                TextButton(
+                Button(
                     text = "Back",
                     onClick = { onIntent(CardReviewIntent.ExitWithoutSaving) }
                 )

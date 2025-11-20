@@ -12,16 +12,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.fabrik.material3.component.DecoratedTextField
+import com.fabrik.material3.components.DecoratedTextField
 import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.ButtonStyle
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -122,15 +122,11 @@ fun SignupPane(
 
         Button(
             onClick = { onIntent(SignUpIntent.SignupClicked) },
-            enabled = state.isFormValid && !state.isLoading,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            if (state.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                Text("Signup")
-            }
-        }
+            enabled = state.isFormValid,
+            modifier = Modifier.fillMaxWidth(),
+            isLoading = state.isLoading,
+            text = "Sign up"
+        )
 
         if (state.signupError != null) {
             Text(
@@ -174,21 +170,18 @@ fun SignupPane(
         Button(
             onClick = { onIntent(SignUpIntent.LoginWithFacebookClicked) },
             modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1877F2))
-        ) {
-            // In a real app, you'd use the Facebook icon drawable
-            Text("Login with Facebook")
-        }
+            style = ButtonStyle.TEXT,
+            text = "Login with Facebook"
+        )
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
 
-        OutlinedButton(
+        Button(
             onClick = { onIntent(SignUpIntent.LoginWithGoogleClicked) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            // In a real app, you'd use the Google icon drawable
-            Text("Login with Google")
-        }
+            modifier = Modifier.fillMaxWidth(),
+            text = "Login with Google",
+            style = ButtonStyle.OUTLINED,
+        )
     }
 }
 

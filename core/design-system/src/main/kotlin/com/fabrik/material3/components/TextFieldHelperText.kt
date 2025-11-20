@@ -1,4 +1,4 @@
-package com.fabrik.material3.component
+package com.fabrik.material3.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -10,13 +10,12 @@ import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 
 @Composable
-fun TextFieldError(
+fun TextFieldHelperText(
     text: String,
     modifier: Modifier = Modifier,
 ) {
     Text(
         text = text,
-        color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.labelSmall,
         modifier = modifier.padding(top = MaterialTheme.spacers.extraSmall)
     )
@@ -24,8 +23,8 @@ fun TextFieldError(
 
 @Preview(showBackground = true)
 @Composable
-internal fun TextFieldErrorPreview() {
+internal fun TextFieldHelperTextPreview() {
     ExtendedMaterialTheme {
-        TextFieldError(text = "TextField error")
+        TextFieldHelperText(text = "TextField helper text")
     }
 }

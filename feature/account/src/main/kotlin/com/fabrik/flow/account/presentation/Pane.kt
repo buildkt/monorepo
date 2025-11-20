@@ -6,7 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.fabrik.material3.component.DynamicTopAppBar
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.DynamicTopAppBar
 import com.fabrik.mvi.NavigablePane
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,9 +52,7 @@ fun AddressListPlaceholderPane(onAddNewAddress: () -> Unit) {
                 .fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            Button(onClick = onAddNewAddress) {
-                Text("Add New Address")
-            }
+            Button(onClick = onAddNewAddress, text = "Add New Address")
         }
     }
 }

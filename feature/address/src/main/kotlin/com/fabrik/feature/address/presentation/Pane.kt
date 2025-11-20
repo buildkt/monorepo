@@ -7,13 +7,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
-import com.fabrik.material3.component.AdaptivePane
-import com.fabrik.material3.component.DecoratedTextField
-import com.fabrik.material3.component.DynamicTopAppBar
-import com.fabrik.material3.component.Modal
-import com.fabrik.material3.component.TextFieldError
-import com.fabrik.material3.component.TextFieldLabel
+import com.fabrik.material3.components.AdaptivePane
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.DecoratedTextField
+import com.fabrik.material3.components.DynamicTopAppBar
+import com.fabrik.material3.components.Modal
+import com.fabrik.material3.components.TextFieldError
+import com.fabrik.material3.components.TextFieldLabel
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -124,11 +124,10 @@ private fun ContentAddress(
 
         Button(
             onClick = { onIntent(AddressIntent.SaveAddress) },
-            enabled = state.isFormValid && !state.isLoading,
-        ) {
-            if (state.isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Text("Save")
-        }
+            enabled = state.isFormValid,
+            isLoading = state.isLoading,
+            text = "Save",
+        )
 
         if (state.saveErrorMessage != null) {
             Text(text = state.saveErrorMessage, color = MaterialTheme.colorScheme.error)

@@ -1,4 +1,4 @@
-package com.fabrik.feature.card.cvv
+package com.fabrik.feature.card.presentation.cvv
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -13,16 +13,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.material3.component.DecoratedTextField
-import com.fabrik.material3.component.TextFieldError
-import com.fabrik.material3.component.TextFieldHint
-import com.fabrik.material3.component.TextFieldLabel
+import com.fabrik.feature.card.cvv.CardCvvReducer
+import com.fabrik.feature.card.cvv.CvvIntent
+import com.fabrik.feature.card.cvv.CvvUiState
+import com.fabrik.material3.components.DecoratedTextField
+import com.fabrik.material3.components.TextFieldError
+import com.fabrik.material3.components.TextFieldHint
+import com.fabrik.material3.components.TextFieldLabel
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.domain.CvvError
-import com.fabrik.feature.card.component.Button
-import com.fabrik.feature.card.component.NavButtons
-import com.fabrik.feature.card.component.TextButton
+import com.fabrik.feature.card.presentation.component.NavButtons
+import com.fabrik.material3.components.Button
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -62,7 +64,7 @@ fun CardCvvPane(
         Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
         NavButtons(
             back = {
-                TextButton(
+                Button(
                     text = "Back",
                     onClick = { onIntent(CvvIntent.CvvExitWithoutSave) }
                 )

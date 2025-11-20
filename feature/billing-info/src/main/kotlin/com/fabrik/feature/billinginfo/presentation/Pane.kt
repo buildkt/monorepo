@@ -7,9 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
-import com.fabrik.material3.component.AdaptivePane
-import com.fabrik.material3.component.*
+import com.fabrik.material3.components.AdaptivePane
+import com.fabrik.material3.components.*
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
@@ -99,10 +98,9 @@ private fun ContentBuyerInfo(
         Button(
             onClick = { onIntent(BuyerInfoIntent.SaveBuyerInfo) },
             enabled = !state.isLoading,
-        ) {
-            if (state.isLoading) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Text("Save")
-        }
+            isLoading = state.isLoading,
+            text = "Save"
+        )
     }
 }
 

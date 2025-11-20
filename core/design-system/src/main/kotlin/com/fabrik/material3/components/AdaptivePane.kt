@@ -1,4 +1,4 @@
-package com.fabrik.material3.component
+package com.fabrik.material3.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -16,15 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.material3.component.AdaptivePane
-import com.fabrik.material3.component.DynamicTopAppBar
-import com.fabrik.material3.component.Modal
+import com.fabrik.material3.components.AdaptivePane
+import com.fabrik.material3.components.DynamicTopAppBar
+import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.review.domain.DescriptionError
 import com.fabrik.feature.review.domain.NoReviewError
 import com.fabrik.feature.review.domain.ReviewError
-import com.fabrik.material3.component.StarButton
-import com.fabrik.feature.review.summary.MockReviewRatingUiState
+import com.fabrik.feature.review.presentation.summary.MockReviewRatingUiState
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.StarButton
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -130,12 +130,11 @@ private fun ReviewRatingContent(
         Button(
             onClick = onReviewFinished,
             enabled = errors == NoReviewError,
+            text = "Next",
             modifier = Modifier
                 .padding(horizontal = MaterialTheme.spacers.medium)
                 .align(Alignment.End)
-        ) {
-            Text("Next")
-        }
+        )
     }
 }
 

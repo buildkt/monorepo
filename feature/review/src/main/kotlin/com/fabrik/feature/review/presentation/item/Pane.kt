@@ -17,11 +17,12 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import coil3.request.ImageRequest
-import com.fabrik.material3.component.AdaptivePane
-import com.fabrik.material3.component.DynamicTopAppBar
-import com.fabrik.material3.component.Modal
+import com.fabrik.feature.review.presentation.summary.MockReviewItemUiState
+import com.fabrik.material3.components.AdaptivePane
+import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.DynamicTopAppBar
+import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.feature.review.summary.MockReviewItemUiState
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -97,10 +98,9 @@ private fun ReviewLandingContent(
 
             Button(
                 onClick = { onIntent(ReviewItemIntent.StartReview) },
-                modifier = Modifier.align(Alignment.End)
-            ) {
-                Text("Start review")
-            }
+                modifier = Modifier.align(Alignment.End),
+                text = "Start review"
+            )
         }
     }
 }

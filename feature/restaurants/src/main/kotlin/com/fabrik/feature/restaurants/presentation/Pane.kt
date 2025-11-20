@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -38,11 +37,12 @@ import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.fabrik.material3.component.DynamicTopAppBar
+import com.fabrik.material3.components.DynamicTopAppBar
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.restaurants.domain.RestaurantInfo
 import com.fabrik.feature.restaurants.presentation.RestaurantsIntent.RestaurantSelected
+import com.fabrik.material3.components.Button
 import com.fabrik.mvi.NavigablePane
 import kotlinx.coroutines.flow.flowOf
 
@@ -160,7 +160,7 @@ private fun ErrorItem(message: String, onRetry: () -> Unit, modifier: Modifier =
     ) {
         Text(text = message, color = MaterialTheme.colorScheme.error)
         Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
-        Button(onClick = onRetry) { Text("Retry") }
+        Button(onClick = onRetry, text = "Retry")
     }
 }
 

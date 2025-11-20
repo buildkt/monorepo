@@ -1,4 +1,4 @@
-package com.fabrik.feature.card.number
+package com.fabrik.feature.card.presentation.number
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,16 +16,19 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.material3.component.DecoratedTextField
-import com.fabrik.material3.component.TextFieldError
-import com.fabrik.material3.component.TextFieldHelperText
-import com.fabrik.material3.component.TextFieldHint
-import com.fabrik.material3.component.TextFieldLabel
+import com.fabrik.material3.components.DecoratedTextField
+import com.fabrik.material3.components.TextFieldError
+import com.fabrik.material3.components.TextFieldHelperText
+import com.fabrik.material3.components.TextFieldHint
+import com.fabrik.material3.components.TextFieldLabel
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.domain.CardNumberError
-import com.fabrik.feature.card.component.Button
-import com.fabrik.feature.card.component.NavButtons
+import com.fabrik.feature.card.number.CardNumberIntent
+import com.fabrik.feature.card.number.CardNumberReducer
+import com.fabrik.feature.card.number.CardNumberUiState
+import com.fabrik.feature.card.presentation.component.NavButtons
+import com.fabrik.material3.components.Button
 import com.fabrik.mvi.NavigablePane
 import kotlin.text.iterator
 

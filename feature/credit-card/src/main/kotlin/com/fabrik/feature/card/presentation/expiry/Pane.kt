@@ -1,4 +1,4 @@
-package com.fabrik.feature.card.expiry
+package com.fabrik.feature.card.presentation.expiry
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,16 +16,18 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.material3.component.DecoratedTextField
-import com.fabrik.material3.component.TextFieldError
-import com.fabrik.material3.component.TextFieldHint
-import com.fabrik.material3.component.TextFieldLabel
+import com.fabrik.material3.components.DecoratedTextField
+import com.fabrik.material3.components.TextFieldError
+import com.fabrik.material3.components.TextFieldHint
+import com.fabrik.material3.components.TextFieldLabel
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.domain.ExpiryCodeError
-import com.fabrik.feature.card.component.Button
-import com.fabrik.feature.card.component.NavButtons
-import com.fabrik.feature.card.component.TextButton
+import com.fabrik.feature.card.presentation.component.NavButtons
+import com.fabrik.feature.card.expiry.CardExpiryReducer
+import com.fabrik.feature.card.expiry.ExpiryIntent
+import com.fabrik.feature.card.expiry.ExpiryUiState
+import com.fabrik.material3.components.Button
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -68,7 +70,7 @@ fun CardExpiryPane(
         Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
         NavButtons(
             back = {
-                TextButton(
+                Button(
                     text = "Back",
                     onClick = { onIntent(ExpiryIntent.ExpiryExitWithoutSave) }
                 )

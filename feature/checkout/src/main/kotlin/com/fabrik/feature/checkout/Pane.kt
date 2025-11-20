@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Storefront
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fabrik.material3.components.Button
 import com.fabrik.mvi.NavigablePane
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,10 +85,9 @@ fun CheckoutPane(
                 onClick = { onIntent(CheckoutIntent.PlaceOrderClicked) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Text(text = "Place order and pay")
-            }
+                    .padding(16.dp),
+                text = "Place order an pay",
+            )
         }
     }
 }

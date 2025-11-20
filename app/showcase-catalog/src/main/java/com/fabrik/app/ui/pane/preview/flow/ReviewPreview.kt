@@ -15,9 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.fabrik.app.R
-import com.fabrik.material3.component.PaneAmbientProvider
-import com.fabrik.material3.component.ScreenDisplay
-import com.fabrik.material3.component.TopAppBar
+import com.fabrik.material3.components.PaneAmbientProvider
+import com.fabrik.material3.components.ScreenDisplay
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.form.review.MockReviewItemUiState
 import com.fabrik.form.review.MockReviewRatingUiState

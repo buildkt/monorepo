@@ -1,4 +1,4 @@
-package com.fabrik.material3.component
+package com.fabrik.material3.components
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
