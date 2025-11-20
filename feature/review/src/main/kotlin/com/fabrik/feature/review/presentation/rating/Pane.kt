@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import com.fabrik.feature.review.domain.ReviewError
 import com.fabrik.feature.review.presentation.summary.MockReviewRatingUiState
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.StarButton
+import com.fabrik.material3.components.TextField
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -100,25 +100,17 @@ private fun ReviewRatingContent(
 
         Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.medium))
 
-        OutlinedTextField(
+        val errorText = when (errors?.description) {
+            DescriptionError.DescriptionTooLong -> "Description too long"
+            DescriptionError.DescriptionTooShort -> "Description too short"
+            null -> null
+        }
+
+        TextField(
             value = state.description,
             onValueChange = onDescriptionChanged,
-            label = { Text("Describe your experience") },
-            supportingText = if (errors?.description == null) {
-                null
-            } else {
-                {
-                    Text(
-                        text = when (errors.description) {
-                            DescriptionError.DescriptionTooLong -> "Description too long"
-                            DescriptionError.DescriptionTooShort -> "Description too short"
-                            null -> ""
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            },
+            label = "Describe your experience",
+            errorText = errorText,
             minLines = 3,
             modifier = Modifier
                 .padding(horizontal = MaterialTheme.spacers.medium)

@@ -9,11 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.Button
-import com.fabrik.material3.components.DecoratedTextField
+import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.components.Modal
-import com.fabrik.material3.components.TextFieldError
-import com.fabrik.material3.components.TextFieldLabel
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -23,7 +21,6 @@ fun AddressPane(
     state: AddressUiState,
     onIntent: (AddressIntent) -> Unit,
     modifier: Modifier = Modifier,
-    //topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Address") },
 ) {
     AdaptivePane(
         scaffoldContent = {
@@ -62,64 +59,40 @@ private fun ContentAddress(
             .verticalScroll(state = rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
     ) {
-        DecoratedTextField(
-            label = { TextFieldLabel(text = "Street name") },
-            textField = {
-                OutlinedTextField(
-                    value = state.street,
-                    onValueChange = { onIntent(AddressIntent.StreetChanged(value = it)) },
-                    isError = state.streetError != null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(text = "123, Fake street") },
-                )
-            },
-            error = state.streetError?.let { { TextFieldError(text = it) } },
+        TextField(
+            label = "Street name",
+            supportingText = "123, Fake street",
+            value = state.street,
+            onValueChange = { onIntent(AddressIntent.StreetChanged(value = it)) },
+            errorText = state.streetError,
+            modifier = Modifier.fillMaxWidth(),
         )
 
-        DecoratedTextField(
-            label = { TextFieldLabel(text = "City") },
-            textField = {
-                OutlinedTextField(
-                    value = state.city,
-                    onValueChange = { onIntent(AddressIntent.CityChanged(value = it)) },
-                    isError = state.cityError != null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(text = "Amsterdam") },
-                )
-            },
-            error = state.cityError?.let { { TextFieldError(text = it) } },
+        TextField(
+            label = "City",
+            supportingText = "Amsterdam",
+            value = state.city,
+            onValueChange = { onIntent(AddressIntent.CityChanged(value = it)) },
+            errorText = state.cityError,
+            modifier = Modifier.fillMaxWidth(),
         )
 
-        DecoratedTextField(
-            label = { TextFieldLabel(text = "ZIP code") },
-            textField = {
-                OutlinedTextField(
-                    value = state.zip,
-                    onValueChange = { onIntent(AddressIntent.ZipChanged(value = it)) },
-                    isError = state.zipError != null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(text = "1507 JZ") },
-                )
-            },
-            error = state.zipError?.let { { TextFieldError(text = it) } },
+        TextField(
+            label = "ZIP code",
+            supportingText = "1507 JZ",
+            value = state.zip,
+            onValueChange = { onIntent(AddressIntent.ZipChanged(value = it)) },
+            errorText = state.zipError,
+            modifier = Modifier.fillMaxWidth(),
         )
 
-        DecoratedTextField(
-            label = { TextFieldLabel(text = "Country") },
-            textField = {
-                OutlinedTextField(
-                    value = state.country,
-                    onValueChange = { onIntent(AddressIntent.CountryChanged(value = it)) },
-                    isError = state.countryError != null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(text = "The Netherlands") },
-                )
-            },
-            error = state.countryError?.let { { TextFieldError(text = it) } },
+        TextField(
+            label = "Country",
+            supportingText = "The Netherlands",
+            value = state.country,
+            onValueChange = { onIntent(AddressIntent.CountryChanged(value = it)) },
+            errorText = state.countryError,
+            modifier = Modifier.fillMaxWidth(),
         )
 
         Button(

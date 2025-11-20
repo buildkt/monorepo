@@ -62,36 +62,22 @@ private fun ContentBuyerInfo(
             .verticalScroll(state = rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium)
     ) {
-        DecoratedTextField(
-            label = { TextFieldLabel("First Name") },
-            textField = {
-                OutlinedTextField(
-                    value = state.firstName,
-                    onValueChange = { onIntent(BuyerInfoIntent.FirstNameChanged(value = it)) },
-                    isError = state.firstNameError != null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(text = "John Alexander") },
-                )
-            },
-            error = state.firstNameError?.let { { TextFieldError(it) } },
-            isError = state.firstNameError != null,
+        TextField(
+            label = "First Name",
+            supportingText = "Ex. John Alexander",
+            value = state.firstName,
+            onValueChange = { onIntent(BuyerInfoIntent.FirstNameChanged(value = it)) },
+            errorText = state.firstNameError,
+            modifier = Modifier.fillMaxWidth(),
         )
 
-        DecoratedTextField(
-            label = { TextFieldLabel("Last Name") },
-            textField = {
-                OutlinedTextField(
-                    value = state.lastName,
-                    onValueChange = { onIntent(BuyerInfoIntent.LastNameChanged(it)) },
-                    isError = state.lastNameError != null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(text = "Doe") },
-                )
-            },
-            error = state.lastNameError?.let { { TextFieldError(text = it) } },
-            isError = state.lastNameError != null,
+        TextField(
+            label = "Last Name",
+            supportingText = "Ex. Doe",
+            value = state.lastName,
+            onValueChange = { onIntent(BuyerInfoIntent.LastNameChanged(value = it)) },
+            errorText = state.lastNameError,
+            modifier = Modifier.fillMaxWidth(),
         )
 
         Button(
@@ -105,12 +91,9 @@ private fun ContentBuyerInfo(
 
 @Composable
 @PreviewLightDark
-private fun PreviewBuyerInfoPane() {
-    ExtendedMaterialTheme {
-        BuyerInfoPane(
-            // topBar = { DynamicTopAppBar(title = "Billing Information") },
-            state = BuyerInfoUiState(),
-            onIntent = { },
-        )
-    }
+private fun PreviewBuyerInfoPane() = ExtendedMaterialTheme {
+    BuyerInfoPane(
+        state = BuyerInfoUiState(),
+        onIntent = { },
+    )
 }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
@@ -16,11 +15,6 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.material3.components.DecoratedTextField
-import com.fabrik.material3.components.TextFieldError
-import com.fabrik.material3.components.TextFieldHelperText
-import com.fabrik.material3.components.TextFieldHint
-import com.fabrik.material3.components.TextFieldLabel
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.domain.CardNumberError
@@ -29,6 +23,7 @@ import com.fabrik.feature.card.number.CardNumberReducer
 import com.fabrik.feature.card.number.CardNumberUiState
 import com.fabrik.feature.card.presentation.component.NavButtons
 import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.TextField
 import com.fabrik.mvi.NavigablePane
 import kotlin.text.iterator
 
@@ -42,34 +37,25 @@ fun CardNumberPane(
     val mask = "#### #### #### ####" // TODO
 
     Column(modifier.padding(all = MaterialTheme.spacers.medium)) {
-        DecoratedTextField(
-            isError = !state.input.isValid,
-            label = { TextFieldLabel(text = "Card number") },
-            textField = {
-                TextField(
-                    value = state.input.value,
-                    onValueChange = { newValue ->
-                        onIntent(CardNumberIntent.CardNumberChanged(newValue.filter { it.isDigit() }.take(mask.count({ it == '#'}))))
-                    },
-                    placeholder = { TextFieldHint(text = "4444 4444 4444 4444") },
-                    isError = !state.input.isValid,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = CardNumberVisualTransformation(mask)
-                )
-            },
-            helperText = { TextFieldHelperText(text = "Enter card number") },
-            error = {
-                val error = state.input.error!!
-                val errorText = when (error) {
-                    CardNumberError.Empty -> "Card number cannot be empty"
-                    CardNumberError.InvalidLuhn -> "Invalid card number"
-                }
+        val error = state.input.error!!
+        val errorText = when (error) {
+            CardNumberError.Empty -> "Card number cannot be empty"
+            CardNumberError.InvalidLuhn -> "Invalid card number"
+        }
 
-                TextFieldError(text = errorText)
+        TextField(
+            label = "Card number",
+            supportingText = "Ex. 4444 4444 4444 4444",
+            value = state.input.value,
+            onValueChange = { newValue ->
+                onIntent(CardNumberIntent.CardNumberChanged(newValue.filter { it.isDigit() }.take(mask.count({ it == '#'}))))
             },
+            errorText = errorText,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+            visualTransformation = CardNumberVisualTransformation(mask),
         )
+
         Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
         NavButtons(
             back = null,
