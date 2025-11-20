@@ -42,7 +42,7 @@ fun SignupPane(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(text = "Signup", style = TextStyle.Title)
+        Text(text = "Signup", style = TextStyle.Headline)
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
 

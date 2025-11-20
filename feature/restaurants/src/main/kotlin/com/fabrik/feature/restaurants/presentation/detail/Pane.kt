@@ -3,9 +3,11 @@ package com.fabrik.feature.restaurants.presentation.detail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -13,6 +15,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -26,12 +30,16 @@ import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.fabrik.material3.ExtendedMaterialTheme
-import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.restaurants.domain.MenuItem
 import com.fabrik.feature.restaurants.domain.RestaurantInfo
 import com.fabrik.feature.restaurants.presentation.detail.RestaurantDetailIntent.PaneLaunched
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.components.Text
+import com.fabrik.material3.components.TextStyle
+import com.fabrik.material3.components.TopAppBar
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
+import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.flow.flowOf
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,14 +55,8 @@ fun RestaurantDetailPane(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text(text = if (state.isRestaurantInfoLoading) "" else state.restaurantInfo.name, maxLines = 1)
-                },
-                navigationIcon = {
-                    IconButton(onClick = { onIntent(RestaurantDetailIntent.BackClicked) }) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
+                title = if (state.isRestaurantInfoLoading) "" else state.restaurantInfo.name,
+                onBackClicked = { onIntent(RestaurantDetailIntent.BackClicked) },
             )
         }
     ) { paddingValues ->
@@ -66,32 +68,29 @@ fun RestaurantDetailPane(
             contentPadding = PaddingValues(bottom = MaterialTheme.spacers.large)
         ) {
             item {
-                if (state.isRestaurantInfoLoading) RestaurantHeader() else RestaurantHeader(restaurant = state.restaurantInfo)
+                RestaurantHeader(
+                    isLoading = state.isRestaurantInfoLoading,
+                    restaurant = state.restaurantInfo
+                )
             }
 
             // Handle loading/error for the list itself
             when (menuItems.loadState.refresh) {
                 is LoadState.Loading -> {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillParentMaxWidth()
-                                .padding(all = MaterialTheme.spacers.large),
-                            contentAlignment = Alignment.Center,
-                            content = { CircularProgressIndicator() }
-                        )
+                    items(count = 20) {
+                        MenuItemRowPlaceholder()
+                        Divider(thickness = 1.dp, color = MaterialTheme.colorScheme.surfaceVariant)
                     }
                 }
                 is LoadState.Error -> {
-                    item { Text("Error loading menu.", modifier = Modifier.padding(MaterialTheme.spacers.medium)) }
+                    item { Text(text = "Error loading menu.", modifier = Modifier.padding(MaterialTheme.spacers.medium)) }
                 }
                 else -> {
                     items(
                         count = menuItems.itemCount,
                         key = menuItems.itemKey { it.id }
                     ) { index ->
-                        val item = menuItems[index]
-                        if (item != null) {
+                        menuItems[index]?.let { item ->
                             MenuItemRow(
                                 item = item,
                                 onItemClicked = { onIntent(RestaurantDetailIntent.MenuItemSelected(menuItemId = item.id)) },
@@ -106,32 +105,74 @@ fun RestaurantDetailPane(
 }
 
 @Composable
-private fun RestaurantHeader(restaurant: RestaurantInfo = RestaurantInfo()) {
-    Column(modifier = Modifier.padding(MaterialTheme.spacers.medium)) {
-        AsyncImage(
-            model = ImageRequest
-                .Builder(LocalContext.current)
-                .data(restaurant.imageUrl)
-                .crossfade(true)
-                .build(),
-            contentDescription = "${restaurant.name} image",
+private fun RestaurantHeader(
+    isLoading: Boolean,
+    restaurant: RestaurantInfo = RestaurantInfo(),
+) {
+    Column(
+        modifier = Modifier.padding(all = MaterialTheme.spacers.medium)
+    ) {
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(height = 140.dp)
-                .clip(shape = MaterialTheme.shapes.medium),
-            contentScale = ContentScale.Crop
-        )
-        Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Star, contentDescription = "Rating", tint = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.width(MaterialTheme.spacers.small))
-            Text(restaurant.rating, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-            Text(" (${restaurant.reviewCount})", style = MaterialTheme.typography.bodyLarge)
+                .placeholder(enabled = isLoading, shape = MaterialTheme.shapes.medium)
+                .clip(shape = MaterialTheme.shapes.medium)
+        ) {
+            if (!isLoading) {
+                AsyncImage(
+                    model = ImageRequest
+                        .Builder(context = LocalContext.current)
+                        .data(data = restaurant.imageUrl)
+                        .crossfade(enable = true)
+                        .build(),
+                    contentDescription = "${restaurant.name} image",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
         }
-        Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
-        Text(restaurant.deliveryInfo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.medium))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Star,
+                contentDescription = "Rating",
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+
+            Text(
+                text = if (isLoading) "   " else restaurant.rating,
+                style = TextStyle.Body,
+                modifier = Modifier.placeholder(enabled = isLoading)
+            )
+
+            Text(
+                text = if (isLoading) "       " else "(${restaurant.reviewCount})",
+                style = TextStyle.Body,
+                modifier = Modifier.placeholder(enabled = isLoading)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.small))
+
+        Text(
+            text = if (isLoading) "                                      " else restaurant.deliveryInfo,
+            style = TextStyle.Subtle,
+            modifier =  Modifier.placeholder(enabled = isLoading)
+        )
+
         Spacer(modifier = Modifier.height(MaterialTheme.spacers.extraSmall))
-        Text(restaurant.minOrderValue, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Text(
+            text = if (isLoading) "               " else restaurant.minOrderValue,
+            style = TextStyle.Subtle,
+            modifier = Modifier.placeholder(enabled = isLoading)
+        )
     }
 }
 
@@ -146,7 +187,8 @@ private fun MenuItemRow(
             .fillMaxWidth()
             .clickable(onClick = onItemClicked)
             .padding(MaterialTheme.spacers.medium),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
             Text(item.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -171,16 +213,54 @@ private fun MenuItemRow(
             }
         }
         Spacer(modifier = Modifier.width(MaterialTheme.spacers.medium))
-        Box(contentAlignment = Alignment.BottomCenter) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current).data(item.imageUrl).crossfade(true).build(),
-                contentDescription = item.name,
-                modifier = Modifier
-                    .size(100.dp)
-                    .clip(MaterialTheme.shapes.medium),
-                contentScale = ContentScale.Crop
-            )
-        }
+
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current).data(item.imageUrl).crossfade(true).build(),
+            contentDescription = item.name,
+            modifier = Modifier
+                .size(100.dp)
+                .clip(MaterialTheme.shapes.medium),
+            contentScale = ContentScale.Crop
+        )
+    }
+}
+
+@Composable
+private fun MenuItemRowPlaceholder(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(all = MaterialTheme.spacers.medium),
+        ) {
+        Box(modifier = Modifier
+            .fillMaxWidth(fraction = 0.6f)
+            .height(20.dp)
+            .placeholder(enabled = true)
+        )
+
+        Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
+
+        Box(modifier = Modifier
+            .fillMaxWidth(0.9f)
+            .height(16.dp)
+            .placeholder(enabled = true)
+        )
+
+        Spacer(modifier = Modifier.height(MaterialTheme.spacers.extraSmall))
+
+        Box(modifier = Modifier
+            .fillMaxWidth(0.5f)
+            .height(16.dp)
+            .placeholder(enabled = true)
+        )
+
+        Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
+
+        Box(modifier = Modifier
+            .fillMaxWidth(0.2f)
+            .height(16.dp)
+            .placeholder(enabled = true)
+        )
     }
 }
 
@@ -201,7 +281,14 @@ private fun Tag(text: String, isHighlight: Boolean) {
     )
 }
 
-@Preview(showBackground = true)
+@Composable
+private fun Modifier.placeholder(
+    enabled: Boolean,
+    color: Color = MaterialTheme.colorScheme.surfaceVariant,
+    shape: Shape = MaterialTheme.shapes.small
+): Modifier = if (enabled) this.shimmer().background(color = color, shape = shape) else this
+
+@Preview(showBackground = true, name = "Loaded State")
 @Composable
 private fun RestaurantDetailPanePreview() {
     ExtendedMaterialTheme {
@@ -211,8 +298,8 @@ private fun RestaurantDetailPanePreview() {
         RestaurantDetailPane(
             restaurantId = "123",
             state = RestaurantDetailUiState(
-                isMenuItemsLoading = false,
                 isRestaurantInfoLoading = false,
+                menuItems = fakeMenu,
                 restaurantInfo = RestaurantInfo(
                     name = "Gochu Gang | Korean Fried Chicken",
                     rating = "3.3",
@@ -220,7 +307,21 @@ private fun RestaurantDetailPanePreview() {
                     deliveryInfo = "€0 Delivery Fee • Uber One • 1.9 km",
                     minOrderValue = "Min. order value for this store is €19.95"
                 ),
-                menuItems = fakeMenu
+            ),
+            onIntent = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Loading State")
+@Composable
+private fun RestaurantDetailPaneLoadingPreview() {
+    ExtendedMaterialTheme {
+        RestaurantDetailPane(
+            restaurantId = "123",
+            state = RestaurantDetailUiState(
+                isRestaurantInfoLoading = true,
+                menuItems = flowOf(PagingData.empty())
             ),
             onIntent = {}
         )

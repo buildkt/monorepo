@@ -17,7 +17,7 @@ class RestaurantRepositoryImpl : RestaurantRepository {
     ).flow
 
     override suspend fun getRestaurantInfo(restaurantId: String): RestaurantInfo {
-        delay(timeMillis = 1000) // Simulate network latency
+        delay(timeMillis = 2000) // Simulate network latency
 
         return RestaurantInfo(
             id = restaurantId,

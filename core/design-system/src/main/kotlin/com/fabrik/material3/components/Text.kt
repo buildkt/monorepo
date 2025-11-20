@@ -15,7 +15,10 @@ import com.fabrik.material3.ExtendedMaterialTheme
  */
 sealed interface TextStyle {
 
-    /** A primary, high-emphasis style for screen titles. Maps to `MaterialTheme.typography.headlineSmall`. */
+    /** A primary, high-emphasis style for screen headlines. Maps to `MaterialTheme.typography.headlineSmall`. */
+    data object Headline : TextStyle
+
+    /** A primary, high-emphasis style for screen titles. Maps to `MaterialTheme.typography.titleLarge`. */
     data object Title : TextStyle
 
     /** The default, main style for body content. Maps to `MaterialTheme.typography.bodyLarge`. */
@@ -65,7 +68,8 @@ fun Text(
 @Composable
 private fun TextStyle.toTextStyle(): androidx.compose.ui.text.TextStyle {
     return when (this) {
-        TextStyle.Title -> MaterialTheme.typography.headlineSmall
+        TextStyle.Headline -> MaterialTheme.typography.headlineSmall
+        TextStyle.Title -> MaterialTheme.typography.titleLarge
         TextStyle.Body -> MaterialTheme.typography.bodyLarge
         TextStyle.Subtle -> MaterialTheme.typography.bodyMedium
     }
@@ -81,6 +85,7 @@ private fun TextStyle.toTextStyle(): androidx.compose.ui.text.TextStyle {
  */
 @Composable
 private fun TextStyle.defaultColor(): Color = when (this) {
+    TextStyle.Headline -> MaterialTheme.colorScheme.onSurface
     TextStyle.Title -> MaterialTheme.colorScheme.onSurface
     TextStyle.Body -> MaterialTheme.colorScheme.onSurface
     TextStyle.Subtle -> MaterialTheme.colorScheme.onSurfaceVariant

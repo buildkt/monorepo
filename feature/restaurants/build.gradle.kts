@@ -33,17 +33,17 @@ dependencies {
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.hilt.navigation.compose)
-
-    implementation(libs.androidx.paging.runtime)
-    testImplementation(libs.androidx.paging.common)
     implementation(libs.androidx.paging.compose)
+    implementation(libs.androidx.paging.runtime)
+    implementation(libs.compose.shimmer)
+    implementation(libs.hilt.navigation.compose)
 
     debugImplementation(libs.androidx.ui.tooling)
 
     ksp(projects.compiler.configKsp)
     ksp(projects.compiler.mviKsp)
 
+    testImplementation(libs.androidx.paging.common)
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)
     testImplementation(libs.preview.scanner.compose)

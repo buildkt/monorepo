@@ -11,7 +11,7 @@ class MenusPagingSource(
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, MenuItem> {
         val currentPage = params.key ?: 1
-        delay(1000) // Simulate network latency
+        delay(3000) // Simulate network latency
 
         return try {
             LoadResult.Page(

@@ -6,10 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -24,20 +20,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
-        setContent { ExtendedMaterialTheme { MainScreen() } }
+        setContent { ExtendedMaterialTheme { MainContent() } }
     }
 }
 
 @Composable
-private fun MainScreen(modifier: Modifier = Modifier) {
-    val insets = WindowInsets.systemBars.asPaddingValues()
+private fun MainContent(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val activity = LocalActivity.current as Activity
 
     NavHost(
         navController = navController,
-        modifier = modifier.padding(paddingValues = insets),
         startDestination = DeliveryAppRoute,
-        builder = { deliveryAppNavigation(activity, navController) }
+        builder = { deliveryAppNavigation(activity, navController) },
+        modifier = modifier
     )
 }

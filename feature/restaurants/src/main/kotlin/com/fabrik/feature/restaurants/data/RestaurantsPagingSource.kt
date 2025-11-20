@@ -14,7 +14,7 @@ class RestaurantsPagingSource : PagingSource<Int, RestaurantInfo>() {
         return try {
             val cachedRestaurants = cache[currentPage]
             if (cachedRestaurants == null) {
-                delay(timeMillis = 1500) // Simulate network delay
+                delay(timeMillis = 2000) // Simulate network delay
                 val restaurants = loadFakeRestaurants(currentPage, params)
 
                 cache[currentPage] = restaurants
