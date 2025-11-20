@@ -10,7 +10,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.DecoratedTextField
-import com.fabrik.material3.components.DynamicTopAppBar
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.components.Modal
 import com.fabrik.material3.components.TextFieldError
 import com.fabrik.material3.components.TextFieldLabel
@@ -27,7 +27,7 @@ fun AddressPane(
 ) {
     AdaptivePane(
         scaffoldContent = {
-            Scaffold(topBar = { DynamicTopAppBar(title = "Address") }, modifier = modifier) { contentPadding ->
+            Scaffold(topBar = { TopAppBar(title = "Address") }, modifier = modifier) { contentPadding ->
                 ContentAddress(
                     state = state,
                     onIntent = onIntent,
@@ -38,7 +38,7 @@ fun AddressPane(
             }
         },
         modalContent = {
-            Modal(modifier = modifier, topBar = { DynamicTopAppBar(title = "Address") }) {
+            Modal(modifier = modifier, topBar = { TopAppBar(title = "Address") }) {
                 ContentAddress(
                     state = state,
                     onIntent = onIntent,

@@ -37,7 +37,7 @@ import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.fabrik.material3.components.DynamicTopAppBar
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.restaurants.domain.RestaurantInfo
@@ -59,7 +59,7 @@ fun RestaurantsPane(
 
     Scaffold(
         modifier = modifier,
-        topBar = { DynamicTopAppBar(title = "Restaurants") }
+        topBar = { TopAppBar(title = "Restaurants") }
     ) { contentPadding ->
         LazyColumn(
             modifier = Modifier

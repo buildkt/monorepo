@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.material3.components.AdaptivePane
-import com.fabrik.material3.components.DynamicTopAppBar
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.review.domain.DescriptionError
@@ -38,7 +38,7 @@ fun ReviewRatingPane(
     AdaptivePane(
         scaffoldContent = {
             Scaffold(
-                topBar = { DynamicTopAppBar(title = "How many starts would you give?") },
+                topBar = { TopAppBar(title = "How many starts would you give?") },
                 modifier = modifier
             ) { contentPadding ->
                 ReviewRatingContent(
@@ -56,7 +56,7 @@ fun ReviewRatingPane(
         modalContent = {
             Modal(
                 modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "How many starts would you give?") },
+                topBar = { TopAppBar(title = "How many starts would you give?") },
                 content = {
                     ReviewRatingContent(
                         modifier = Modifier.padding(all = MaterialTheme.spacers.medium),

@@ -19,12 +19,11 @@ fun BuyerInfoPane(
     state: BuyerInfoUiState,
     onIntent: (BuyerInfoIntent) -> Unit,
     modifier: Modifier = Modifier,
-    //topBar: @Composable () -> Unit = { DynamicTopAppBar(title = "Buyer Information") }
 ) {
     AdaptivePane(
         scaffoldContent = {
             Scaffold(
-                topBar = { DynamicTopAppBar(title = "Buyer Information") },
+                topBar = { TopAppBar(title = "Buyer Information") },
                 modifier = modifier
             ) { contentPadding ->
                 ContentBuyerInfo(
@@ -39,7 +38,7 @@ fun BuyerInfoPane(
         modalContent = {
             Modal(
                 modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "Buyer Information") },
+                topBar = { TopAppBar(title = "Buyer Information") },
             ) {
                 ContentBuyerInfo(
                     state = state,

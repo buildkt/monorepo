@@ -20,7 +20,7 @@ import coil3.request.ImageRequest
 import com.fabrik.feature.review.presentation.summary.MockReviewItemUiState
 import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.Button
-import com.fabrik.material3.components.DynamicTopAppBar
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
@@ -36,7 +36,7 @@ fun ReviewItemPane(
         scaffoldContent = {
             Scaffold(
                 modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "Item to review") },
+                topBar = { TopAppBar(title = "Item to review") },
                 content = { contentPadding ->
                     ReviewLandingContent(
                         modifier = Modifier
@@ -51,7 +51,7 @@ fun ReviewItemPane(
         modalContent = {
             Modal(
                 modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "Item to review") },
+                topBar = { TopAppBar(title = "Item to review") },
                 content = {
                     ReviewLandingContent(
                         modifier = Modifier.padding(all = MaterialTheme.spacers.medium),

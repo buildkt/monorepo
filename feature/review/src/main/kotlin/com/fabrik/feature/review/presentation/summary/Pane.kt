@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.fabrik.feature.review.presentation.rating.ReviewRatingUiState
 import com.fabrik.material3.components.AdaptivePane
 import com.fabrik.material3.components.Button
-import com.fabrik.material3.components.DynamicTopAppBar
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.components.Modal
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.material3.components.StarIcon
@@ -40,7 +40,7 @@ fun ReviewSummaryPane(
     AdaptivePane(
         scaffoldContent = {
             Scaffold(
-                topBar = { DynamicTopAppBar(title = "This is what your review looks like") },
+                topBar = { TopAppBar(title = "This is what your review looks like") },
                 modifier = modifier
             ) { contentPadding ->
                 ReviewSummaryContent(
@@ -56,7 +56,7 @@ fun ReviewSummaryPane(
         modalContent = {
             Modal(
                 modifier = modifier,
-                topBar = { DynamicTopAppBar(title = "This is what your review looks like") },
+                topBar = { TopAppBar(title = "This is what your review looks like") },
                 content = {
                     ReviewSummaryContent(
                         modifier = Modifier.padding(all = MaterialTheme.spacers.medium),

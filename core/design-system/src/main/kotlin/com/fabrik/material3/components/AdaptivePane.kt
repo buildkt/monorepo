@@ -33,11 +33,9 @@ fun AdaptivePane(
 @Composable
 fun PaneAmbientProvider(
     display: ScreenDisplay,
-    topAppBar: TopAppBar,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
-        LocalTopAppBar provides topAppBar,
         LocalScreenDisplay provides display,
     ) { content() }
 }
@@ -46,9 +44,6 @@ object PaneAmbient {
 
     val display: ScreenDisplay
         @Composable get() = LocalScreenDisplay.current
-
-    val topAppBar: TopAppBar
-        @Composable get() = LocalTopAppBar.current
 
 }
 
