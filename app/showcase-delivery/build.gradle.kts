@@ -44,6 +44,7 @@ dependencies {
     implementation(projects.core.designSystem)
     implementation(projects.core.mvi)
 
+    implementation(projects.feature.address)
     implementation(projects.feature.checkout)
     implementation(projects.feature.restaurants)
 

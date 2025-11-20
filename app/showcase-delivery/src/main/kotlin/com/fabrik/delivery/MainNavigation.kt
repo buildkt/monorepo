@@ -4,6 +4,10 @@ import android.app.Activity
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
+import com.fabrik.feature.address.presentation.addressConfiguration
+import com.fabrik.feature.address.presentation.addressPane
+import com.fabrik.feature.address.presentation.listing.addressListConfiguration
+import com.fabrik.feature.address.presentation.listing.addressListPane
 import com.fabrik.feature.checkout.CheckoutIntent
 import com.fabrik.feature.checkout.CheckoutUiState
 import com.fabrik.feature.checkout.checkoutConfiguration
@@ -62,6 +66,8 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
     checkoutPane(navController, configuration = checkoutConfiguration(route = RestaurantNewOrderPaneRoute) {
         sideEffects {
+            onAddressClicked = NavigationSideEffect { _, _ -> CheckoutAddressesPaneRoute }
+
             loadCheckoutData = OneShotSideEffect { _, _ ->
                 // Simulate a network call
                 delay(timeMillis = 1000)
@@ -86,6 +92,16 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
             }
         }
     })
+
+    addressListPane(navController, configuration = addressListConfiguration(route = CheckoutAddressesPaneRoute) {
+        sideEffects {
+            onAddNewAddress = NavigationSideEffect { _, _ -> CheckoutAddressesAddPaneRoute }
+        }
+    })
+
+    addressPane(navController, configuration = addressConfiguration(CheckoutAddressesAddPaneRoute) {
+
+    })
 }
 
 val DeliveryAppRoute = "delivery_app"
@@ -97,3 +113,6 @@ fun RestaurantDetailPaneRoute(restaurantId: String) = RestaurantDetailPaneRoute.
 
 private val RestaurantNewOrderPaneRoute = "delivery_app/restaurant/{restaurantId}/order"
 private fun RestaurantNewOrderPaneRoute(restaurantId: String) = RestaurantNewOrderPaneRoute.replace(oldValue = "{restaurantId}", newValue = restaurantId)
+
+private val CheckoutAddressesPaneRoute = "delivery_app/checkout/addresses"
+private val CheckoutAddressesAddPaneRoute = "delivery_app/checkout/addresses/add"
