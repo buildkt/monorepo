@@ -26,8 +26,8 @@ import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.restaurants.domain.MenuItem
 import com.fabrik.feature.restaurants.domain.RestaurantInfo
 import com.fabrik.feature.restaurants.presentation.detail.RestaurantDetailIntent.PaneLaunched
@@ -204,7 +204,7 @@ private fun Tag(text: String, isHighlight: Boolean) {
 @Preview(showBackground = true)
 @Composable
 private fun RestaurantDetailPanePreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         val fakeMenu = flowOf(PagingData.from(listOf(
             MenuItem("1", "Fried mandu veggies", "Delicious crispy Korean dumplings with a vegetable filling. 6 pieces.", "€4.96", "€6.20", "url", listOf("20% OFF"))
         )))

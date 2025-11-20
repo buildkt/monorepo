@@ -16,12 +16,12 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.component.DecoratedTextField
-import com.fabrik.design.component.TextFieldError
-import com.fabrik.design.component.TextFieldHint
-import com.fabrik.design.component.TextFieldLabel
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.DecoratedTextField
+import com.fabrik.material3.component.TextFieldError
+import com.fabrik.material3.component.TextFieldHint
+import com.fabrik.material3.component.TextFieldLabel
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.domain.ExpiryCodeError
 import com.fabrik.feature.card.component.Button
 import com.fabrik.feature.card.component.NavButtons
@@ -140,7 +140,7 @@ private class ExpiryDateVisualTransformation : VisualTransformation {
 @Preview(showBackground = true)
 @Composable
 internal fun CardExpiryPanePreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         Column {
 //            CardExpiryPane(
 //                expiry = InputFieldValue(value = "12/25"),

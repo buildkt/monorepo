@@ -21,11 +21,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.fabrik.design.component.AdaptivePane
-import com.fabrik.design.component.DynamicTopAppBar
-import com.fabrik.design.component.Modal
-import com.fabrik.design.theme.spacers
-import com.fabrik.design.component.StarIcon
+import com.fabrik.material3.component.AdaptivePane
+import com.fabrik.material3.component.DynamicTopAppBar
+import com.fabrik.material3.component.Modal
+import com.fabrik.material3.tokens.spacers
+import com.fabrik.material3.component.StarIcon
 import com.fabrik.feature.review.rating.ReviewRatingUiState
 import com.fabrik.mvi.NavigablePane
 

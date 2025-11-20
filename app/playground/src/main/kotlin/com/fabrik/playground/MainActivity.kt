@@ -14,7 +14,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.fabrik.design.theme.BlueprintTheme
+import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.feature.restaurants.detail.restaurantDetailConfiguration
 import com.fabrik.feature.restaurants.detail.restaurantDetailPane
 import com.fabrik.feature.restaurants.restaurantsConfiguration
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
-        setContent { BlueprintTheme { MainScreen() } }
+        setContent { ExtendedMaterialTheme { MainScreen() } }
     }
 }
 

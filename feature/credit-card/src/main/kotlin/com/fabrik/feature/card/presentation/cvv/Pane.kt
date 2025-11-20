@@ -13,12 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.component.DecoratedTextField
-import com.fabrik.design.component.TextFieldError
-import com.fabrik.design.component.TextFieldHint
-import com.fabrik.design.component.TextFieldLabel
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.DecoratedTextField
+import com.fabrik.material3.component.TextFieldError
+import com.fabrik.material3.component.TextFieldHint
+import com.fabrik.material3.component.TextFieldLabel
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.card.domain.CvvError
 import com.fabrik.feature.card.component.Button
 import com.fabrik.feature.card.component.NavButtons
@@ -81,7 +81,7 @@ fun CardCvvPane(
 @Preview(showBackground = true)
 @Composable
 internal fun SecurityPanePreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         Column {
 //            SecurityPane(
 //                securityCode = InputFieldValue(value = "123"),

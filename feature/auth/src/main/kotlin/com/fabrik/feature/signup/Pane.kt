@@ -20,9 +20,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.fabrik.design.component.DecoratedTextField
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.DecoratedTextField
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
 @Composable
@@ -195,7 +195,7 @@ fun SignupPane(
 @Preview(showBackground = true)
 @Composable
 private fun SignupPanePreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         SignupPane(state = SignupUiState(), onIntent = {})
     }
 }

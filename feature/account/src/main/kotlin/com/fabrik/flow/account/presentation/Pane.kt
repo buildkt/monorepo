@@ -6,7 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.fabrik.design.component.DynamicTopAppBar
+import com.fabrik.material3.component.DynamicTopAppBar
 import com.fabrik.mvi.NavigablePane
 
 @OptIn(ExperimentalMaterial3Api::class)

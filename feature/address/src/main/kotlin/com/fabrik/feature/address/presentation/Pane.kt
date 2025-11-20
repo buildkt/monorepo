@@ -8,13 +8,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.fabrik.design.component.AdaptivePane
-import com.fabrik.design.component.DecoratedTextField
-import com.fabrik.design.component.DynamicTopAppBar
-import com.fabrik.design.component.Modal
-import com.fabrik.design.component.TextFieldError
-import com.fabrik.design.component.TextFieldLabel
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.AdaptivePane
+import com.fabrik.material3.component.DecoratedTextField
+import com.fabrik.material3.component.DynamicTopAppBar
+import com.fabrik.material3.component.Modal
+import com.fabrik.material3.component.TextFieldError
+import com.fabrik.material3.component.TextFieldLabel
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
 @Composable

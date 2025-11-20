@@ -26,8 +26,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fabrik.app.R
 import com.fabrik.app.ui.component.ColorBox
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +117,7 @@ private fun ColorRow(
 @Preview
 @Composable
 fun ColorSchemeSelectorPreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         ColorSchemeSelector(
             state = ColorSchemeSelectorUIState(
                 appId = "test",

@@ -16,14 +16,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.fabrik.design.component.AdaptivePane
-import com.fabrik.design.component.DynamicTopAppBar
-import com.fabrik.design.component.Modal
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.AdaptivePane
+import com.fabrik.material3.component.DynamicTopAppBar
+import com.fabrik.material3.component.Modal
+import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.review.domain.DescriptionError
 import com.fabrik.feature.review.domain.NoReviewError
 import com.fabrik.feature.review.domain.ReviewError
-import com.fabrik.design.component.StarButton
+import com.fabrik.material3.component.StarButton
 import com.fabrik.feature.review.summary.MockReviewRatingUiState
 import com.fabrik.mvi.NavigablePane
 

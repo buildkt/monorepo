@@ -32,12 +32,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.fabrik.app.R
-import com.fabrik.design.component.DecoratedTextField
-import com.fabrik.design.component.TextFieldError
-import com.fabrik.design.component.TextFieldHelperText
-import com.fabrik.design.theme.Spacers
-import com.fabrik.design.theme.BlueprintTheme
-import com.fabrik.design.theme.spacers
+import com.fabrik.material3.component.DecoratedTextField
+import com.fabrik.material3.component.TextFieldError
+import com.fabrik.material3.component.TextFieldHelperText
+import com.fabrik.material3.tokens.Spacers
+import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -146,7 +146,7 @@ fun ColorInputPane(
 @Preview
 @Composable
 fun ColorInputPanePreview() {
-    BlueprintTheme {
+    ExtendedMaterialTheme {
         Column {
             ColorInputPane(
                 state = ColorSelectorUIState(
