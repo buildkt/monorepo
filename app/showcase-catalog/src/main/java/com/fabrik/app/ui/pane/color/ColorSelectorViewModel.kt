@@ -3,7 +3,6 @@ package com.fabrik.app.ui.pane.color
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.SavedStateHandle
 import com.fabrik.mvi.Reducer
-import com.fabrik.mvi.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 

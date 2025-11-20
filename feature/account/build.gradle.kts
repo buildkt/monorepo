@@ -23,7 +23,7 @@ dependencies {
     implementation(projects.annotation.mvi)
 
     implementation(projects.core.designSystem)
-    implementation(projects.core.mvi)
+    implementation(projects.core.mviAndroid)
 
     implementation(projects.feature.address)
     implementation(projects.feature.billingInfo)

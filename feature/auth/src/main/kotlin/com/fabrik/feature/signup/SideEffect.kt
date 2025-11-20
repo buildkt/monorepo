@@ -1,9 +1,9 @@
 package com.fabrik.feature.signup
 
-import com.fabrik.mvi.OneShotSideEffect
+import com.fabrik.mvi.intentSideEffect
 import java.util.regex.Pattern
 
-val ValidateUsername = OneShotSideEffect<SignupUiState, SignUpIntent> { state, _ ->
+val ValidateUsername = intentSideEffect<SignupUiState, SignUpIntent> { state, _ ->
     val error = when {
         state.username.isBlank() -> "Username is required"
         state.username.length < 3 -> "Username must be at least 3 characters"
@@ -12,7 +12,7 @@ val ValidateUsername = OneShotSideEffect<SignupUiState, SignUpIntent> { state, _
     SignUpIntent.UsernameValidationError(error)
 }
 
-val ValidateEmail = OneShotSideEffect<SignupUiState, SignUpIntent> { state, _ ->
+val ValidateEmail = intentSideEffect<SignupUiState, SignUpIntent> { state, _ ->
     val emailPattern = Pattern.compile(
         "[a-zA-Z0-9\\+\\.\\_\\%\\-\\+]{1,256}" +
                 "\\@" +
@@ -30,7 +30,7 @@ val ValidateEmail = OneShotSideEffect<SignupUiState, SignUpIntent> { state, _ ->
     SignUpIntent.EmailValidationError(error)
 }
 
-val ValidatePassword = OneShotSideEffect<SignupUiState, SignUpIntent> { state, _ ->
+val ValidatePassword = intentSideEffect<SignupUiState, SignUpIntent> { state, _ ->
     val error = when {
         state.password.isBlank() -> "Password is required"
         state.password.length < 8 -> "Password must be at least 8 characters"

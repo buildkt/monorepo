@@ -24,7 +24,7 @@ dependencies {
     implementation(projects.annotation.mvi)
 
     implementation(projects.core.designSystem)
-    implementation(projects.core.mvi)
+    implementation(projects.core.mviAndroid)
 
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)

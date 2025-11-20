@@ -1,10 +1,10 @@
 package com.fabrik.feature.checkout
 
-import com.fabrik.mvi.OneShotSideEffect
+import com.fabrik.mvi.intentSideEffect
 import com.fabrik.mvi.SideEffect
 import kotlinx.coroutines.delay
 
-fun loadCheckoutData(restaurantId: String): SideEffect<CheckoutUiState, CheckoutIntent> = OneShotSideEffect { _, _ ->
+fun loadCheckoutData(restaurantId: String): SideEffect<CheckoutUiState, CheckoutIntent> = intentSideEffect { _, _ ->
     // Simulate a network call
     delay(timeMillis = 1000)
 

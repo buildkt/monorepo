@@ -10,7 +10,7 @@ android {
 
 dependencies {
     implementation(projects.core.designSystem)
-    implementation(projects.core.mvi)
+    implementation(projects.core.mviAndroid)
 
     api(projects.feature.account)
     api(projects.feature.address)

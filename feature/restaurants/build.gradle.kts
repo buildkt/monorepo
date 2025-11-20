@@ -25,7 +25,7 @@ dependencies {
     implementation(projects.annotation.mvi)
 
     implementation(projects.core.designSystem)
-    implementation(projects.core.mvi)
+    implementation(projects.core.mviAndroid)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

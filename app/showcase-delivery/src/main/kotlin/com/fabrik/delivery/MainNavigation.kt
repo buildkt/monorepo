@@ -21,8 +21,8 @@ import com.fabrik.feature.restaurants.presentation.detail.restaurantDetailPane
 import com.fabrik.feature.restaurants.presentation.loadPaginatedRestaurants
 import com.fabrik.feature.restaurants.presentation.restaurantsConfiguration
 import com.fabrik.feature.restaurants.presentation.restaurantsPane
-import com.fabrik.mvi.NavigationSideEffect
-import com.fabrik.mvi.OneShotSideEffect
+import com.fabrik.mvi.android.navigationSideEffect
+import com.fabrik.mvi.intentSideEffect
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.delay
 
@@ -39,7 +39,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         sideEffects {
             loadRestaurants = loadPaginatedRestaurants(repository = entryPoint.getRestaurantRepository())
 
-            restaurantSelected = NavigationSideEffect { _, intent ->
+            restaurantSelected = navigationSideEffect { _, intent ->
                 intent as RestaurantsIntent.RestaurantSelected
                 RestaurantDetailPaneRoute(restaurantId = intent.restaurantId)
             }
@@ -57,7 +57,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
             loadMenus = loadPaginatedMenus(repository = entryPoint.getRestaurantRepository())
 
-            onMenuItemSelected = NavigationSideEffect { state, intent ->
+            onMenuItemSelected = navigationSideEffect { state, intent ->
                 intent as RestaurantDetailIntent.MenuItemSelected
                 RestaurantNewOrderPaneRoute(restaurantId = state.restaurantInfo.id) // TODO use menuItemId
             }
@@ -66,9 +66,9 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
     checkoutPane(navController, configuration = checkoutConfiguration(route = RestaurantNewOrderPaneRoute) {
         sideEffects {
-            onAddressClicked = NavigationSideEffect { _, _ -> CheckoutAddressesPaneRoute }
+            onAddressClicked = navigationSideEffect { _, _ -> CheckoutAddressesPaneRoute }
 
-            loadCheckoutData = OneShotSideEffect { _, _ ->
+            loadCheckoutData = intentSideEffect { _, _ ->
                 // Simulate a network call
                 delay(timeMillis = 1000)
 
@@ -95,7 +95,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
     addressListPane(navController, configuration = addressListConfiguration(route = CheckoutAddressesPaneRoute) {
         sideEffects {
-            onAddNewAddress = NavigationSideEffect { _, _ -> CheckoutAddressesAddPaneRoute }
+            onAddNewAddress = navigationSideEffect { _, _ -> CheckoutAddressesAddPaneRoute }
         }
     })
 

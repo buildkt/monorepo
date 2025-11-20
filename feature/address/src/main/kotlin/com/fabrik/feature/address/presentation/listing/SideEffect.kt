@@ -1,12 +1,9 @@
 package com.fabrik.feature.address.presentation.listing
 
-import com.fabrik.mvi.NavigationSideEffect
-import com.fabrik.mvi.OneShotSideEffect
-import com.fabrik.mvi.PopBackSideEffect
-import com.fabrik.mvi.SideEffect
+import com.fabrik.mvi.intentSideEffect
 import kotlinx.coroutines.delay
 
-fun loadAddresses() = OneShotSideEffect<AddressListUiState, AddressListIntent> { _, _ ->
+fun loadAddresses() = intentSideEffect<AddressListUiState, AddressListIntent> { _, _ ->
     delay(1000) // Simulate network delay
 
     val mockAddresses = listOf(

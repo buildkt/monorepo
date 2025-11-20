@@ -1,9 +1,10 @@
 package com.fabrik.feature.checkout
 
 import com.fabrik.config.GenerateConfigurationDsl
-import com.fabrik.mvi.NoOpSideEffect
-import com.fabrik.mvi.PopBackSideEffect
+import com.fabrik.mvi.noOpSideEffect
 import com.fabrik.mvi.SideEffect
+import com.fabrik.mvi.android.NavigationEvent
+import com.fabrik.mvi.android.navigationSideEffect
 
 @GenerateConfigurationDsl
 data class CheckoutConfiguration(
@@ -12,15 +13,14 @@ data class CheckoutConfiguration(
 )
 
 data class SideEffects(
-    val loadCheckoutData: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect(),
-    val placeOrder: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect(),
-
-    val onBackClicked: SideEffect<CheckoutUiState, CheckoutIntent> = PopBackSideEffect(),
-    val onAddressClicked: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect(),
-    val onPhoneNumberClicked: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect(),
-    val onDeliveryTimeClicked: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect(),
-    val onSendAsGiftClicked: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect(),
-    val onAddPromoCodeClicked: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect(),
-    val onPaymentMethodClicked: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect(),
-    val onOrderSummaryClicked: SideEffect<CheckoutUiState, CheckoutIntent> = NoOpSideEffect()
+    val loadCheckoutData: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    val placeOrder: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    val onBackClicked: SideEffect<CheckoutUiState, CheckoutIntent> = navigationSideEffect(event = NavigationEvent.PopBack),
+    val onAddressClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    val onPhoneNumberClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    val onDeliveryTimeClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    val onSendAsGiftClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    val onAddPromoCodeClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    val onPaymentMethodClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    val onOrderSummaryClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect()
 )
