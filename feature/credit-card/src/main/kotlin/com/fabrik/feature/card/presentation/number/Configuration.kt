@@ -1,7 +1,7 @@
 package com.fabrik.feature.card.number
 
 import com.fabrik.config.GenerateConfigurationDsl
-import com.fabrik.mvi.NoOpSideEffect
+import com.fabrik.mvi.noOpSideEffect
 import com.fabrik.mvi.SideEffect
 
 @GenerateConfigurationDsl
@@ -12,7 +12,7 @@ data class CardNumberConfiguration(
 
 data class CardNumberSideEffects(
     val validateNumberSideEffect: SideEffect<CardNumberUiState, CardNumberIntent> = ValidateCardNumber(),
-    val detectCardTypeSideEffect: SideEffect<CardNumberUiState, CardNumberIntent> = NoOpSideEffect(),
-    val exitPaneSideEffect: SideEffect<CardNumberUiState, CardNumberIntent> = NoOpSideEffect(),
-    val exitPaneWithoutSavingSideEffect: SideEffect<CardNumberUiState, CardNumberIntent> = NoOpSideEffect(),
+    val detectCardTypeSideEffect: SideEffect<CardNumberUiState, CardNumberIntent> = noOpSideEffect(),
+    val exitPaneSideEffect: SideEffect<CardNumberUiState, CardNumberIntent> = noOpSideEffect(),
+    val exitPaneWithoutSavingSideEffect: SideEffect<CardNumberUiState, CardNumberIntent> = noOpSideEffect(),
 )

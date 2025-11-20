@@ -33,6 +33,7 @@ include(":annotation:mvi")
 /* region core */
 include(":core:design-system")
 include(":core:mvi")
+include(":core:mvi-android")
 /* endregion core */
 
 /* region catalog of flows */

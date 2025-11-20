@@ -88,7 +88,7 @@ class MviProcessor(
         val sideEffectsParamType = sideEffectsParam.type.toTypeName()
 
         val fileBuilder = FileSpec.builder(packageName, viewModelName)
-        val viewModelSuperClass = ClassName("com.fabrik.mvi", "ViewModel").parameterizedBy(uiState, intent)
+        val viewModelSuperClass = ClassName("com.fabrik.mvi.android", "ViewModel").parameterizedBy(uiState, intent)
 
         val viewModelClass = TypeSpec.classBuilder(viewModelName)
             .superclass(viewModelSuperClass)
@@ -221,6 +221,6 @@ class MviProcessor(
         private val MEMBER_COMPOSE_LAUNCHED_EFFECT = MemberName("androidx.compose.runtime", "LaunchedEffect")
         private val MEMBER_COMPOSABLE = MemberName("androidx.navigation.compose", "composable")
         private val MEMBER_COLLECT_AS_STATE = MemberName("androidx.compose.runtime", "collectAsState")
-        private val MEMBER_COLLECT_NAV_EVENTS = MemberName("com.fabrik.mvi", "collectNavEventsAndNavigate")
+        private val MEMBER_COLLECT_NAV_EVENTS = MemberName("com.fabrik.mvi.android", "collectNavEventsAndNavigate")
     }
 }

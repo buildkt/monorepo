@@ -4,10 +4,10 @@ import com.fabrik.app.data.ColorSchemeRepository
 import com.fabrik.app.data.TopAppBarRepository
 import com.fabrik.app.ui.pane.preview.FlowPreviewIntent.ColorSchemesLoaded
 import com.fabrik.app.ui.pane.preview.FlowPreviewIntent.TopBarsLoaded
-import com.fabrik.mvi.ObservableSideEffect
+import com.fabrik.mvi.observableSideEffect
 import kotlinx.coroutines.flow.combine
 
-fun observeColorSchemes(repository: ColorSchemeRepository) = ObservableSideEffect<FlowPreviewUIState, FlowPreviewIntent> { state ->
+fun observeColorSchemes(repository: ColorSchemeRepository) = observableSideEffect<FlowPreviewUIState, FlowPreviewIntent> { state ->
     combine(
         flow = repository.colorScheme(appId = state.review.appId),
         flow2 = repository.colorScheme(appId = state.billingInfo.appId),
@@ -18,7 +18,7 @@ fun observeColorSchemes(repository: ColorSchemeRepository) = ObservableSideEffec
     }
 }
 
-fun observeTopAppBar(repository: TopAppBarRepository) = ObservableSideEffect<FlowPreviewUIState, FlowPreviewIntent> { state ->
+fun observeTopAppBar(repository: TopAppBarRepository) = observableSideEffect<FlowPreviewUIState, FlowPreviewIntent> { state ->
     combine(
         flow = repository.topAppBar(appId = state.review.appId),
         flow2 = repository.topAppBar(appId = state.billingInfo.appId),

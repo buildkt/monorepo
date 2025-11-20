@@ -1,7 +1,7 @@
 package com.fabrik.feature.review.presentation.summary
 
 import com.fabrik.config.GenerateConfigurationDsl
-import com.fabrik.mvi.NoOpSideEffect
+import com.fabrik.mvi.noOpSideEffect
 import com.fabrik.mvi.SideEffect
 
 @GenerateConfigurationDsl
@@ -11,7 +11,7 @@ data class ReviewSummaryConfiguration(
 )
 
 data class ReviewSummarySideEffects(
-    val changeReview: SideEffect<ReviewSummaryUiState, ReviewSummaryIntent> = NoOpSideEffect(),
-    val submitReview: SideEffect<ReviewSummaryUiState, ReviewSummaryIntent> = NoOpSideEffect(),
-    val reviewSubmitted: SideEffect<ReviewSummaryUiState, ReviewSummaryIntent> = NoOpSideEffect(),
+    val changeReview: SideEffect<ReviewSummaryUiState, ReviewSummaryIntent> = noOpSideEffect(),
+    val submitReview: SideEffect<ReviewSummaryUiState, ReviewSummaryIntent> = noOpSideEffect(),
+    val reviewSubmitted: SideEffect<ReviewSummaryUiState, ReviewSummaryIntent> = noOpSideEffect(),
 )

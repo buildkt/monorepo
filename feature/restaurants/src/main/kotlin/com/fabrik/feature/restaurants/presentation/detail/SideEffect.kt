@@ -1,16 +1,16 @@
 package com.fabrik.feature.restaurants.presentation.detail
 
 import com.fabrik.feature.restaurants.domain.RestaurantRepository
-import com.fabrik.mvi.OneShotSideEffect
+import com.fabrik.mvi.intentSideEffect
 
-fun loadPaginatedMenus(repository: RestaurantRepository) = OneShotSideEffect<RestaurantDetailUiState, RestaurantDetailIntent> { _, intent ->
+fun loadPaginatedMenus(repository: RestaurantRepository) = intentSideEffect<RestaurantDetailUiState, RestaurantDetailIntent> { _, intent ->
     intent as RestaurantDetailIntent.PaneLaunched
     val menus = repository.getRestaurantMenus(restaurantId = intent.restaurantId)
 
     RestaurantDetailIntent.MenusLoaded(menus)
 }
 
-fun loadRestaurantInfo(repository: RestaurantRepository) = OneShotSideEffect<RestaurantDetailUiState, RestaurantDetailIntent> { _, intent ->
+fun loadRestaurantInfo(repository: RestaurantRepository) = intentSideEffect<RestaurantDetailUiState, RestaurantDetailIntent> { _, intent ->
     intent as RestaurantDetailIntent.PaneLaunched
     val restaurantInfo = repository.getRestaurantInfo(restaurantId = intent.restaurantId)
 
