@@ -11,5 +11,7 @@ data class AddressUiState(
     val countryError: String? = null,
     val isLoading: Boolean = false,
     val saveErrorMessage: String? = null,
-    val isFormValid: Boolean = streetError == null && cityError == null && zipError == null && countryError == null
 )
+
+val AddressUiState.isFormValid: Boolean
+    get() = street.isNotBlank() && city.isNotBlank() && zip.isNotBlank() && country.isNotBlank() && streetError == null && cityError == null && zipError == null && countryError == null

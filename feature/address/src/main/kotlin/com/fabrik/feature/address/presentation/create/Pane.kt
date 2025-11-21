@@ -13,16 +13,15 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.ScreenScaffold
 import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TextStyle
-import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 
@@ -33,23 +32,17 @@ fun AddressPane(
     onIntent: (AddressIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = "Shipping Address",
-                onBackClicked = { onIntent(AddressIntent.BackClicked) },
-            )
-        },
-        content = { contentPadding ->
-            ContentAddress(
-                state = state,
-                onIntent = onIntent,
-                modifier = Modifier
-                    .padding(paddingValues = contentPadding)
-                    .padding(all = MaterialTheme.spacers.medium),
-            )
-        }
+        title = "Shipping Address",
+        onBackClicked = { onIntent(AddressIntent.BackClicked) },
+        content = { contentPadding -> ContentAddress(
+            state = state,
+            onIntent = onIntent,
+            modifier = Modifier
+                .padding(paddingValues = contentPadding)
+                .padding(all = MaterialTheme.spacers.medium),
+        ) }
     )
 }
 
@@ -124,7 +117,7 @@ private fun ContentAddress(
     }
 }
 
-@Preview(showBackground = true, name = "Address Pane")
+@Preview(name = "Address Pane")
 @Composable
 private fun PreviewAddressPane() {
     ExtendedMaterialTheme {
@@ -132,14 +125,13 @@ private fun PreviewAddressPane() {
             state = AddressUiState(
                 street = "Keizersgracht 42",
                 city = "Amsterdam",
-                isFormValid = true
             ),
             onIntent = { },
         )
     }
 }
 
-@Preview(showBackground = true, name = "Address Pane with Errors")
+@Preview(name = "Address Pane with Errors")
 @Composable
 private fun PreviewAddressPaneWithErrors() {
     ExtendedMaterialTheme {
@@ -147,8 +139,9 @@ private fun PreviewAddressPaneWithErrors() {
             state = AddressUiState(
                 street = "K",
                 streetError = "Street name must be at least 3 characters.",
+                city = "City must has at least 3 characters.",
                 zipError = "ZIP code cannot be empty.",
-                saveErrorMessage = "A network error occurred. Please try again."
+                saveErrorMessage = "Oops! Something went wrong. Please try again."
             ),
             onIntent = { },
         )

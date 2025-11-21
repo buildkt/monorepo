@@ -71,6 +71,6 @@ fun saveAddress(repository: AddressRepository) = intentSideEffect<AddressUiState
         repository.upsert(address)
         AddressIntent.SaveAddressResult.Success
     } catch (_: Exception) {
-        AddressIntent.SaveAddressResult.Failure(message = "A network error occurred. Please try again.")
+        AddressIntent.SaveAddressResult.Failure(message = "Oops! Something went wrong. Please try again.")
     }
 }
