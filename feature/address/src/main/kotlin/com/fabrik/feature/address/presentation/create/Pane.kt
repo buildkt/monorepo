@@ -139,8 +139,9 @@ private fun PreviewAddressPaneWithErrors() {
             state = AddressUiState(
                 street = "K",
                 streetError = "Street name must be at least 3 characters.",
+                city = "City must has at least 3 characters.",
                 zipError = "ZIP code cannot be empty.",
-                saveErrorMessage = "A network error occurred. Please try again."
+                saveErrorMessage = "Oops! Something went wrong. Please try again."
             ),
             onIntent = { },
         )
