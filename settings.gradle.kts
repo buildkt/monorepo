@@ -1,3 +1,5 @@
+import org.gradle.toolchains.foojay.FoojayToolchainResolver
+
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
@@ -8,6 +10,10 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+}
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version("0.9.0")
 }
 
 dependencyResolutionManagement {
@@ -25,15 +31,11 @@ include(":app:showcase-catalog")
 include(":app:showcase-delivery")
 /* endregion apps */
 
-/* region annotations */
-include(":annotation:config")
-include(":annotation:mvi")
-/* endregion annotations */
-
 /* region core */
 include(":core:design-system")
 include(":core:mvi")
 include(":core:mvi-android")
+include(":core:mvi-annotation")
 /* endregion core */
 
 /* region catalog of flows */

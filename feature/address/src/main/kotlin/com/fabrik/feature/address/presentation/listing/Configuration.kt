@@ -1,6 +1,6 @@
 package com.fabrik.feature.address.presentation.listing
 
-import com.fabrik.config.GenerateConfigurationDsl
+import com.fabrik.mvi.GenerateConfigurationDsl
 import com.fabrik.mvi.noOpSideEffect
 import com.fabrik.mvi.SideEffect
 import com.fabrik.mvi.android.NavigationEvent

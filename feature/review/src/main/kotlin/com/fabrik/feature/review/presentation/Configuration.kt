@@ -1,6 +1,6 @@
 package com.fabrik.feature.review.presentation
 
-import com.fabrik.config.GenerateConfigurationDsl
+import com.fabrik.mvi.GenerateConfigurationDsl
 import com.fabrik.feature.review.item.ReviewItemConfiguration
 import com.fabrik.feature.review.rating.ReviewRatingConfiguration
 import com.fabrik.feature.review.summary.ReviewSummaryConfiguration

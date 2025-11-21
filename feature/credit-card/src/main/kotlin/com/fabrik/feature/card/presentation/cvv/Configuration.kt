@@ -1,6 +1,6 @@
 package com.fabrik.feature.card.cvv
 
-import com.fabrik.config.GenerateConfigurationDsl
+import com.fabrik.mvi.GenerateConfigurationDsl
 import com.fabrik.mvi.noOpSideEffect
 import com.fabrik.mvi.SideEffect
 

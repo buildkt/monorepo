@@ -1,5 +1,6 @@
 package com.fabrik.config
 
+import com.fabrik.mvi.GenerateConfigurationDsl
 import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.*
 import com.google.devtools.ksp.symbol.*

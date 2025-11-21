@@ -1,6 +1,6 @@
 package com.fabrik.feature.card.presentation
 
-import com.fabrik.config.GenerateConfigurationDsl
+import com.fabrik.mvi.GenerateConfigurationDsl
 import com.fabrik.feature.card.cvv.CardCvvConfiguration
 import com.fabrik.feature.card.expiry.CardExpiryConfiguration
 import com.fabrik.feature.card.number.CardNumberConfiguration

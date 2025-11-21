@@ -19,11 +19,9 @@ android {
 }
 
 dependencies {
-    implementation(projects.annotation.config)
-    implementation(projects.annotation.mvi)
-
     implementation(projects.core.designSystem)
     implementation(projects.core.mviAndroid)
+    implementation(projects.core.mviAnnotation)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
