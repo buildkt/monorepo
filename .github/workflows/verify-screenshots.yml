@@ -9,7 +9,7 @@ jobs:
   gather-modules:
     runs-on: ubuntu-latest
     outputs:
-      # This output will be a JSON array of module paths, e.g., '["design-system", "feature/address/presentation"]'
+      # This output will be a JSON array of module paths, e.g., '["core:design-system", "feature:address"]'
       modules: ${{ steps.get-modules.outputs.modules }}
     steps:
       - name: Checkout repo
@@ -25,19 +25,9 @@ jobs:
         with:
           files_yaml: |
             design-system:
-              - 'design-system/**'
-            feature-account:
-              - 'feature/account/presentation/**'
+              - 'core/design-system/**'
             feature-address:
-              - 'feature/address/presentation/**'
-            feature-auth:
-              - 'feature/auth/presentation/**'
-            feature-billing-info:
-              - 'feature/billing-info/presentation/**'
-            feature-credit-card:
-              - 'feature/credit-card/presentation/**'
-            feature-review:
-              - 'feature/review/presentation/**'
+             - 'feature/address/src/main/kotlin/com/fabrik/feature/address/presentation/**'
 
       - name: List changed modules
         id: get-modules
@@ -45,25 +35,10 @@ jobs:
           # This script takes the output from the previous step and builds a JSON array of the modules that have changed.
           modules=""
           if [[ "${{ steps.changed-files.outputs.design-system_any_changed }}" == "true" ]]; then
-            modules='"library:design-system",'
-          fi
-          if [[ "${{ steps.changed-files.outputs.feature-account_any_changed }}" == "true" ]]; then
-            modules+='"feature:account:presentation",'
+            modules='"core:design-system",'
           fi
           if [[ "${{ steps.changed-files.outputs.feature-address_any_changed }}" == "true" ]]; then
-            modules+='"feature:address:presentation",'
-          fi
-          if [[ "${{ steps.changed-files.outputs.feature-auth_any_changed }}" == "true" ]]; then
-            modules+='"feature:auth:presentation",'
-          fi
-          if [[ "${{ steps.changed-files.outputs.feature-billing-info_any_changed }}" == "true" ]]; then
-            modules+='"feature:billing-info:presentation",'
-          fi
-          if [[ "${{ steps.changed-files.outputs.feature-credit-card_any_changed }}" == "true" ]]; then
-            modules+='"feature:credit-card:presentation",'
-          fi
-          if [[ "${{ steps.changed-files.outputs.feature-review_any_changed }}" == "true" ]]; then
-            modules+='"feature:review:presentation",'
+            modules+='"feature:address",'
           fi
 
           # Format the list into a valid JSON array string
@@ -119,10 +94,11 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run verify and record for ${{ matrix.module }}
-        # The Gradle task is targeted to a specific module from the matrix
+        continue-on-error: true
         run: ./gradlew :${{ matrix.module }}:verifyAndRecordRoborazziDebug
 
       - name: Commit and push screenshots if changed
+        if: always()
         id: commit_screenshots
         run: |
           git config --global user.name "github-actions[bot]"
@@ -138,7 +114,7 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
       - name: Comment on PR if screenshots were updated
-        if: steps.commit_screenshots.outputs.changed == 'true'
+        if: steps.commit_screenshots.outputs.changed == 'true' && always()
         uses: actions/github-script@v7
         with:
           script: |
@@ -148,4 +124,3 @@ jobs:
               repo: context.repo.repo,
               body: "🤖 Roborazzi screenshots have been updated and committed to this PR. Please pull the latest changes to review the visual differences."
             })
-

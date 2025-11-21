@@ -132,7 +132,6 @@ private fun PreviewAddressPane() {
             state = AddressUiState(
                 street = "Keizersgracht 42",
                 city = "Amsterdam",
-                isFormValid = true
             ),
             onIntent = { },
         )

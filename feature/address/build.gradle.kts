@@ -50,6 +50,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
+        includePrivatePreviews = true
         packages = listOf("com.fabrik.feature.address")
     }
     outputDir.set(file("screenshots"))
