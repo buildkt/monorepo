@@ -37,8 +37,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
 
     ksp(libs.room.compiler)
-    ksp(projects.compiler.configKsp)
-    ksp(projects.compiler.mviKsp)
+    ksp(projects.core.mviAnnotationProcessor)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

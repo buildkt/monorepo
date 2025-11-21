@@ -25,20 +25,17 @@ dependencyResolutionManagement {
     }
 }
 
-/* region apps */
+
 include(":app:playground")
 include(":app:showcase-catalog")
 include(":app:showcase-delivery")
-/* endregion apps */
 
-/* region core */
 include(":core:design-system")
 include(":core:mvi")
 include(":core:mvi-android")
 include(":core:mvi-annotation")
-/* endregion core */
+include(":core:mvi-annotation-processor")
 
-/* region catalog of flows */
 include(":feature:account")
 include(":feature:address")
 include(":feature:auth")
@@ -48,15 +45,10 @@ include(":feature:credit-card")
 include(":feature:restaurants")
 include(":feature:review")
 include(":feature:template")
-/* endregion features */
+
 include(":catalog:account-flow")
 include(":catalog:address-flow")
 include(":catalog:auth-flow")
 include(":catalog:billing-info-flow")
 include(":catalog:credit-card-flow")
 include(":catalog:review-flow")
-
-/* region compilers */
-include(":compiler:mvi-ksp")
-include(":compiler:config-ksp")
-/* endregion compilers */
