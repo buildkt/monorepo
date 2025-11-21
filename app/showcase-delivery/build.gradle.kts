@@ -64,6 +64,7 @@ dependencies {
     implementation(libs.androidx.paging.runtime)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.room.runtime)
 
     debugImplementation(libs.androidx.ui.tooling)
 

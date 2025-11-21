@@ -4,8 +4,9 @@ import android.app.Activity
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
-import com.fabrik.feature.address.presentation.addressConfiguration
-import com.fabrik.feature.address.presentation.addressPane
+import com.fabrik.feature.address.presentation.create.addressConfiguration
+import com.fabrik.feature.address.presentation.create.addressPane
+import com.fabrik.feature.address.presentation.create.saveAddress
 import com.fabrik.feature.address.presentation.listing.addressListConfiguration
 import com.fabrik.feature.address.presentation.listing.addressListPane
 import com.fabrik.feature.checkout.CheckoutIntent
@@ -21,6 +22,7 @@ import com.fabrik.feature.restaurants.presentation.detail.restaurantDetailPane
 import com.fabrik.feature.restaurants.presentation.loadPaginatedRestaurants
 import com.fabrik.feature.restaurants.presentation.restaurantsConfiguration
 import com.fabrik.feature.restaurants.presentation.restaurantsPane
+import com.fabrik.mvi.android.NavigationEvent
 import com.fabrik.mvi.android.navigationSideEffect
 import com.fabrik.mvi.intentSideEffect
 import dagger.hilt.android.EntryPointAccessors
@@ -100,7 +102,15 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
     })
 
     addressPane(navController, configuration = addressConfiguration(CheckoutAddressesAddPaneRoute) {
+        val entryPoint = EntryPointAccessors.fromActivity(
+            activity = activity,
+            entryPoint = DeliveryAppEntryPoint::class.java
+        )
 
+        sideEffects {
+            saveAddress = saveAddress(repository = entryPoint.getAddressRepository())
+            addressSaved = navigationSideEffect(event = NavigationEvent.PopBack)
+        }
     })
 }
 

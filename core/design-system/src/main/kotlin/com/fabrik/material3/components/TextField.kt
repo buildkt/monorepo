@@ -100,10 +100,6 @@ fun TextField(
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         style = MaterialTheme.typography.bodySmall,
-//                        modifier = Modifier.padding(
-//                            start = MaterialTheme.spacers.medium,
-//                            top = MaterialTheme.spacers.extraSmall
-//                        )
                     )
                 }
             }

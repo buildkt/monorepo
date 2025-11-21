@@ -1,8 +1,8 @@
 package com.fabrik.feature.account
 
 import com.fabrik.feature.address.Address
-import com.fabrik.feature.address.presentation.AddressIntent
-import com.fabrik.feature.address.presentation.AddressUiState
+import com.fabrik.feature.address.presentation.create.AddressIntent
+import com.fabrik.feature.address.presentation.create.AddressUiState
 import com.fabrik.feature.billinginfo.domain.BuyerInfo
 import com.fabrik.feature.billinginfo.presentation.BuyerInfoIntent
 import com.fabrik.feature.billinginfo.presentation.BuyerInfoUiState
