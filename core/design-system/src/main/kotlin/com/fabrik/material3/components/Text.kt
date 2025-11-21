@@ -25,7 +25,7 @@ sealed interface TextStyle {
     data object Body : TextStyle
 
     /** A secondary, de-emphasized style for helper text or captions. Maps to `MaterialTheme.typography.bodyMedium`. */
-    data object Subtle : TextStyle
+    data object BodySubtle : TextStyle
 }
 
 /**
@@ -71,7 +71,7 @@ private fun TextStyle.toTextStyle(): androidx.compose.ui.text.TextStyle {
         TextStyle.Headline -> MaterialTheme.typography.headlineSmall
         TextStyle.Title -> MaterialTheme.typography.titleLarge
         TextStyle.Body -> MaterialTheme.typography.bodyLarge
-        TextStyle.Subtle -> MaterialTheme.typography.bodyMedium
+        TextStyle.BodySubtle -> MaterialTheme.typography.bodyMedium
     }
 }
 
@@ -88,5 +88,5 @@ private fun TextStyle.defaultColor(): Color = when (this) {
     TextStyle.Headline -> MaterialTheme.colorScheme.onSurface
     TextStyle.Title -> MaterialTheme.colorScheme.onSurface
     TextStyle.Body -> MaterialTheme.colorScheme.onSurface
-    TextStyle.Subtle -> MaterialTheme.colorScheme.onSurfaceVariant
+    TextStyle.BodySubtle -> MaterialTheme.colorScheme.onSurfaceVariant
 }

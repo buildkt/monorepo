@@ -4,7 +4,7 @@ import com.fabrik.mvi.intentSideEffect
 import kotlinx.coroutines.delay
 
 fun loadAddresses() = intentSideEffect<AddressListUiState, AddressListIntent> { _, _ ->
-    delay(1000) // Simulate network delay
+    delay(3000) // Simulate network delay
 
     val mockAddresses = listOf(
         AddressListUiState.AddressItem("1", "Hoofdweg 351II", "Amsterdam", true),

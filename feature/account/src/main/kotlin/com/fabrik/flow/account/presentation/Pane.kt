@@ -28,12 +28,12 @@ fun ProfilePane(
                 .fillMaxSize()
         ) {
             ListItem(
-                headlineContent = { Text(text = "My Profile", style = TextStyle.Body) },
+                headlineContent = { Text(text = "My Profile", style = TextStyle.BodyLarge) },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnProfileTapped) }
             )
             HorizontalDivider()
             ListItem(
-                headlineContent = { Text(text = "My Addresses", style = TextStyle.Body) },
+                headlineContent = { Text(text = "My Addresses", style = TextStyle.BodyLarge) },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnAddressesTapped) }
             )
             HorizontalDivider()

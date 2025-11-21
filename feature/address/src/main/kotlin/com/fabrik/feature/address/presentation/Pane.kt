@@ -89,7 +89,7 @@ private fun ContentAddress(
         )
 
         if (state.saveErrorMessage != null) {
-            Text(text = state.saveErrorMessage, style = TextStyle.Subtle, color = MaterialTheme.colorScheme.error)
+            Text(text = state.saveErrorMessage, style = TextStyle.BodySubtle, color = MaterialTheme.colorScheme.error)
         }
     }
 }

@@ -162,7 +162,7 @@ private fun RestaurantHeader(
 
         Text(
             text = if (isLoading) "                                      " else restaurant.deliveryInfo,
-            style = TextStyle.Subtle,
+            style = TextStyle.BodySubtle,
             modifier =  Modifier.placeholder(enabled = isLoading)
         )
 
@@ -170,7 +170,7 @@ private fun RestaurantHeader(
 
         Text(
             text = if (isLoading) "               " else restaurant.minOrderValue,
-            style = TextStyle.Subtle,
+            style = TextStyle.BodySubtle,
             modifier = Modifier.placeholder(enabled = isLoading)
         )
     }

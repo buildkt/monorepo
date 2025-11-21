@@ -145,7 +145,7 @@ private fun RestaurantCard(restaurant: RestaurantInfo, onClick: () -> Unit, modi
             ) {
                 Text(text = restaurant.name, style = TextStyle.Title)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = "${restaurant.deliveryFee} • ", style = TextStyle.Subtle)
+                    Text(text = "${restaurant.deliveryFee} • ", style = TextStyle.BodySubtle)
                     Icon(
                         imageVector = Icons.Default.Star,
                         contentDescription = "Rating",
@@ -153,8 +153,8 @@ private fun RestaurantCard(restaurant: RestaurantInfo, onClick: () -> Unit, modi
                         modifier = Modifier.size(size = 16.dp)
                     )
                     Spacer(modifier = Modifier.size(4.dp))
-                    Text(text = "${restaurant.rating} • ", style = TextStyle.Subtle)
-                    Text(text = restaurant.deliveryTime, style = TextStyle.Subtle)
+                    Text(text = "${restaurant.rating} • ", style = TextStyle.BodySubtle)
+                    Text(text = restaurant.deliveryTime, style = TextStyle.BodySubtle)
                 }
             }
         }
