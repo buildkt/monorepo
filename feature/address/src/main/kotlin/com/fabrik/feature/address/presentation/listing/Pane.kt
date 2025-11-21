@@ -1,11 +1,9 @@
 package com.fabrik.feature.address.presentation.listing
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,14 +29,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.ListItem
+import com.fabrik.material3.components.ScreenScaffold
 import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
-import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 import com.valentinilk.shimmer.shimmer
@@ -53,13 +51,9 @@ fun AddressListPane(
 ) {
     LaunchedEffect(Unit) { onIntent(AddressListIntent.PaneLaunched) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = "Addresses",
-                onBackClicked = { onIntent(AddressListIntent.BackClicked) }
-            )
-        },
+    ScreenScaffold(
+        title = "Addresses",
+        onBackClicked = { onIntent(AddressListIntent.BackClicked) },
         bottomBar = {
             Button(
                 text = "Add new address",
@@ -75,15 +69,26 @@ fun AddressListPane(
         when {
             state.isLoading -> {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
+                    modifier = Modifier.fillMaxSize().padding(paddingValues),
+                    userScrollEnabled = false
                 ) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .padding(
+                                    horizontal = MaterialTheme.spacers.medium,
+                                    vertical = MaterialTheme.spacers.medium
+                                )
+                                .fillMaxWidth(fraction = 0.4f)
+                                .height(height = 24.dp)
+                                .placeholder()
+                        )
+                    }
                     items(count = 4) {
                         AddressItemRowPlaceholder()
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant,
-                            modifier = Modifier.padding(start = 48.dp)
+                            modifier = Modifier.padding(start = 56.dp, end = 16.dp)
                         )
                     }
                 }
@@ -117,7 +122,7 @@ fun AddressListPane(
                         )
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant,
-                            modifier = Modifier.padding(start = 48.dp)
+                            modifier = Modifier.padding(start = 56.dp, end = 16.dp)
                         )
                     }
                 }
@@ -133,33 +138,19 @@ private fun AddressItemRow(
     onEditClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    AddressItemRowScaffold(
-        icon = {
+    ListItem(
+        modifier = modifier,
+        onClick = onAddressClicked,
+        leadingContent = {
             val tint = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             Icon(
                 imageVector = Icons.Default.LocationOn,
                 contentDescription = "Address",
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(size = 24.dp),
                 tint = tint
             )
         },
-        title = {
-            val fontWeight = if (address.isSelected) FontWeight.Bold else FontWeight.Normal
-            Text(
-                text = address.street,
-                style = TextStyle.Body,
-                //style = MaterialTheme.typography.bodyLarge.copy(fontWeight = fontWeight),
-                color = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            )
-        },
-        description = {
-            Text(
-                text = address.city,
-                style = TextStyle.BodySubtle,
-                color = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-        edit = {
+        trailingContent = {
             IconButton(onClick = onEditClicked) {
                 Icon(
                     imageVector = Icons.Default.Edit,
@@ -168,74 +159,57 @@ private fun AddressItemRow(
                 )
             }
         },
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onAddressClicked)
-            .padding(all = MaterialTheme.spacers.medium),
+        content = {
+            val primaryColor = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            val secondaryColor = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            Text(
+                text = address.street,
+                style = TextStyle.Body,
+                color = primaryColor
+            )
+            Text(
+                text = address.city,
+                style = TextStyle.BodySubtle,
+                color = secondaryColor,
+            )
+        }
     )
 }
 
 @Composable
 private fun AddressItemRowPlaceholder(modifier: Modifier = Modifier) {
-    AddressItemRowScaffold(
-        icon = {
-            Box(
-                modifier = Modifier
-                    .size(size = 24.dp)
-                    .placeholder(true, shape = MaterialTheme.shapes.extraLarge)
-            )
-        },
-        title = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.7f)
-                    .height(20.dp)
-                    .placeholder(true)
-            )
-        },
-        description = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.4f)
-                    .height(16.dp)
-                    .placeholder(true)
-            )
-        },
-        edit = {
-            Box(
-                modifier = Modifier
-                    .size(size = 24.dp)
-                    .placeholder(true, shape = MaterialTheme.shapes.extraLarge)
-            )
-        },
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(MaterialTheme.spacers.medium),
-    )
-}
-
-@Composable
-private fun AddressItemRowScaffold(
-    icon: @Composable () -> Unit,
-    title: @Composable () -> Unit,
-    description: @Composable () -> Unit,
-    edit: @Composable () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
+    ListItem(
         modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium)
-    ) {
-        icon()
-
-        Column(modifier = Modifier.weight(1f)) {
-            title()
-            description()
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(size = 24.dp)
+                    .placeholder(shape = MaterialTheme.shapes.extraLarge)
+            )
+        },
+        trailingContent = {
+            Box(
+                modifier = Modifier
+                    .size(size = 24.dp)
+                    .placeholder(shape = MaterialTheme.shapes.extraLarge)
+            )
+        },
+        content = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = 0.7f)
+                    .height(height = 20.dp)
+                    .placeholder()
+            )
+            Spacer(Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = 0.4f)
+                    .height(height = 16.dp)
+                    .placeholder()
+            )
         }
-
-        edit()
-    }
+    )
 }
 
 @Composable
@@ -260,13 +234,13 @@ private fun EmptyState(
         Text(
             text = title,
             style = TextStyle.Title,
-            //textAlign = TextAlign.Center
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
         Text(
             text = subtitle,
             style = TextStyle.BodySubtle,
-           // textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(0.8f)
         )
     }
@@ -274,8 +248,8 @@ private fun EmptyState(
 
 @Composable
 private fun Modifier.placeholder(
-    enabled: Boolean,
-    color: Color = MaterialTheme.colorScheme.surfaceVariant,
+    enabled: Boolean = true,
+    color: Color = MaterialTheme.colorScheme.surfaceVariant, //.copy(alpha = 0.5f),
     shape: Shape = MaterialTheme.shapes.small
 ): Modifier = if (enabled) {
     this
@@ -285,7 +259,7 @@ private fun Modifier.placeholder(
     this
 }
 
-@Preview(name = "Loaded State", showBackground = true)
+@Preview(name = "Loaded State")
 @Composable
 private fun AddressListPanePreview() = ExtendedMaterialTheme {
     AddressListPane(
@@ -303,7 +277,7 @@ private fun AddressListPanePreview() = ExtendedMaterialTheme {
     )
 }
 
-@Preview(name = "Loading State", showBackground = true)
+@Preview(name = "Loading State")
 @Composable
 private fun AddressListPaneLoadingPreview() = ExtendedMaterialTheme {
     AddressListPane(
@@ -312,7 +286,7 @@ private fun AddressListPaneLoadingPreview() = ExtendedMaterialTheme {
     )
 }
 
-@Preview(name = "Empty State", showBackground = true)
+@Preview(name = "Empty State")
 @Composable
 private fun AddressListPaneEmptyPreview() = ExtendedMaterialTheme {
     AddressListPane(

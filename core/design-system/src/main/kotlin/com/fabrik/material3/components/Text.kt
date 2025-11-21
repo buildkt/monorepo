@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import com.fabrik.material3.ExtendedMaterialTheme
 
 /**
@@ -47,13 +48,15 @@ fun Text(
     text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = TextStyle.Body,
-    color: Color = style.defaultColor()
+    color: Color = style.defaultColor(),
+    textAlign: TextAlign? = null,
 ) {
     androidx.compose.material3.Text(
         text = text,
         modifier = modifier,
         style = style.toTextStyle(),
-        color = color
+        color = color,
+        textAlign = textAlign
     )
 }
 
