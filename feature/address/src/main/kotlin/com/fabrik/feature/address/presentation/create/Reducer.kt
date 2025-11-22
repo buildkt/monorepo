@@ -1,13 +1,11 @@
 package com.fabrik.feature.address.presentation.create
 
 import com.fabrik.mvi.Reducer
-import com.fabrik.mvi.android.NavigationEvent
-import com.fabrik.mvi.android.navigationSideEffect
 
 class AddressReducer(private val sideEffects: AddressSideEffects) : Reducer<AddressUiState, AddressIntent>() {
 
     override fun AddressUiState.reduce(intent: AddressIntent): AddressUiState = when (intent) {
-        is AddressIntent.BackClicked -> this
+        is AddressIntent.BackSelected -> this
 
         is AddressIntent.StreetChanged -> copy(street = intent.value)
         is AddressIntent.CityChanged -> copy(city = intent.value)
@@ -27,7 +25,7 @@ class AddressReducer(private val sideEffects: AddressSideEffects) : Reducer<Addr
     }
 
     override fun sideEffect(state: AddressUiState, intent: AddressIntent) = when (intent) {
-        is AddressIntent.BackClicked -> navigationSideEffect(event = NavigationEvent.PopBack)
+        is AddressIntent.BackSelected -> sideEffects.onBack
         is AddressIntent.StreetChanged -> sideEffects.validateStreet
         is AddressIntent.CityChanged -> sideEffects.validateCity
         is AddressIntent.ZipChanged -> sideEffects.validateZipCode

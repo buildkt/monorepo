@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.outlined.Inbox
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.fabrik.feature.address.domain.Address
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.ListItem
@@ -57,7 +59,8 @@ fun AddressListPane(
         bottomBar = {
             Button(
                 text = "Add new address",
-                onClick = { onIntent(AddressListIntent.AddNewAddressClicked) },
+                onClick = { onIntent(AddressListIntent.AddNewAddressSelected) },
+                leadingIcon = Icons.Default.Add,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(all = MaterialTheme.spacers.medium)
@@ -114,11 +117,11 @@ fun AddressListPane(
                             modifier = Modifier.padding(all = MaterialTheme.spacers.medium)
                         )
                     }
-                    items(items = addresses, key = { it.id }) { address ->
+                    items(items = addresses, key = { it.address.id }) { address ->
                         AddressItemRow(
                             address = address,
-                            onAddressClicked = { onIntent(AddressListIntent.AddressClicked(addressId = address.id)) },
-                            onEditClicked = { onIntent(AddressListIntent.EditAddressClicked(addressId = address.id)) }
+                            onAddressClicked = { onIntent(AddressListIntent.AddressSelected(addressId = address.address.id)) },
+                            onEditClicked = { onIntent(AddressListIntent.EditAddressSelected(addressId = address.address.id)) }
                         )
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant,
@@ -163,12 +166,12 @@ private fun AddressItemRow(
             val primaryColor = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             val secondaryColor = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             Text(
-                text = address.street,
+                text = address.address.street,
                 style = TextStyle.Body,
                 color = primaryColor
             )
             Text(
-                text = address.city,
+                text = address.address.city,
                 style = TextStyle.BodySubtle,
                 color = secondaryColor,
             )
@@ -267,9 +270,18 @@ private fun AddressListPanePreview() = ExtendedMaterialTheme {
             isLoading = false,
             addresses = flowOf(
                 listOf(
-                    AddressListUiState.AddressItem("1", "Main Street 123", "Berlin, 10115", isSelected = true),
-                    AddressListUiState.AddressItem("2", "Alexanderplatz 1", "Berlin, 10178", isSelected = false),
-                    AddressListUiState.AddressItem("3", "Side Alley 45", "Hamburg, 20457", isSelected = false)
+                    AddressListUiState.AddressItem(
+                        address = Address(1, "Main Street 123", "Berlin, 10115", "", ""),
+                        isSelected = true
+                    ),
+                    AddressListUiState.AddressItem(
+                        address = Address(2, "Alexanderplatz 1", "Berlin, 10178", "", ""),
+                        isSelected = false
+                    ),
+                    AddressListUiState.AddressItem(
+                        address = Address(3, "Side Alley 45", "Hamburg, 20457", "", ""),
+                        isSelected = false
+                    )
                 )
             )
         ),

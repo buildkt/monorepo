@@ -4,12 +4,16 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -18,8 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.tokens.spacers
 
 /**
  * An enumeration of the available styles for a [Button].
@@ -137,7 +143,8 @@ fun Button(
  * @param onClick The callback to be invoked when this button is clicked.
  * @param text The string label to be displayed inside the button.
  * @param modifier The [Modifier] to be applied to this button.
- * @param style The [ButtonStyle] variant to use for this button. Defaults to [ButtonStyle.PRIMARY].
+ * @param style The [ButtonStyle] variant to use for this button. Defaults to [ButtonStyle.Primary].
+ * @param leadingIcon An optional [ImageVector] to be displayed at the start of the button's content.
  * @param isLoading Whether the button is in a loading state. When `true`, it displays a
  *                  progress indicator and is disabled. Defaults to `false`.
  * @param enabled Controls the enabled state of the button. When `false`, this button will not be clickable.
@@ -148,6 +155,7 @@ fun Button(
     text: String,
     modifier: Modifier = Modifier,
     style: ButtonStyle = ButtonStyle.Primary,
+    leadingIcon: ImageVector? = null,
     isLoading: Boolean = false,
     enabled: Boolean = true,
 ) {
@@ -158,9 +166,22 @@ fun Button(
         isLoading = isLoading,
         enabled = enabled
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge
-        )
+        Row(
+            modifier = Modifier.defaultMinSize(minHeight = ButtonDefaults.MinHeight),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall)
+        ) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                )
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge
+            )
+          }
     }
 }

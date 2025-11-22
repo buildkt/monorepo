@@ -2,7 +2,7 @@ package com.fabrik.feature.address.presentation.create
 
 
 sealed interface AddressIntent {
-    data object BackClicked : AddressIntent
+    data object BackSelected : AddressIntent
     // Input has changed
     data class StreetChanged(val value: String) : AddressIntent
     data class CityChanged(val value: String) : AddressIntent

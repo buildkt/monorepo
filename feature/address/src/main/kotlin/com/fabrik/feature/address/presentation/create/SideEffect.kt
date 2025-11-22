@@ -1,6 +1,5 @@
 package com.fabrik.feature.address.presentation.create
 
-import com.fabrik.feature.address.domain.Address
 import com.fabrik.feature.address.domain.AddressRepository
 import com.fabrik.mvi.intentSideEffect
 
@@ -60,15 +59,9 @@ val ValidateCountry = intentSideEffect<AddressUiState, AddressIntent> { state, _
  * It introduces a delay to mimic a network request and can return a success or error result.
  */
 fun saveAddress(repository: AddressRepository) = intentSideEffect<AddressUiState, AddressIntent> { state, _ ->
-    val address = Address(
-        street = state.street,
-        city = state.city,
-        zip = state.zip,
-        country = state.country
-    )
-
     try {
-        repository.upsert(address)
+        repository.upsert(street = state.street, city = state.city, zip = state.zip, country = state.country)
+
         AddressIntent.SaveAddressResult.Success
     } catch (_: Exception) {
         AddressIntent.SaveAddressResult.Failure(message = "Oops! Something went wrong. Please try again.")

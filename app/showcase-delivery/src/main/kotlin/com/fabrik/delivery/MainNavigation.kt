@@ -9,6 +9,7 @@ import com.fabrik.feature.address.presentation.create.addressPane
 import com.fabrik.feature.address.presentation.create.saveAddress
 import com.fabrik.feature.address.presentation.listing.addressListConfiguration
 import com.fabrik.feature.address.presentation.listing.addressListPane
+import com.fabrik.feature.address.presentation.listing.loadAddresses
 import com.fabrik.feature.checkout.CheckoutIntent
 import com.fabrik.feature.checkout.CheckoutUiState
 import com.fabrik.feature.checkout.checkoutConfiguration
@@ -32,12 +33,12 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
     startDestination = RestaurantsPaneRoute,
     route = DeliveryAppRoute
 ) {
-    restaurantsPane(navController, configuration = restaurantsConfiguration(route = RestaurantsPaneRoute) {
-        val entryPoint = EntryPointAccessors.fromActivity(
-            activity = activity,
-            entryPoint = DeliveryAppEntryPoint::class.java
-        )
+    val entryPoint = EntryPointAccessors.fromActivity(
+        activity = activity,
+        entryPoint = DeliveryAppEntryPoint::class.java
+    )
 
+    restaurantsPane(navController, configuration = restaurantsConfiguration(route = RestaurantsPaneRoute) {
         sideEffects {
             loadRestaurants = loadPaginatedRestaurants(repository = entryPoint.getRestaurantRepository())
 
@@ -49,11 +50,6 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
     })
 
     restaurantDetailPane(navController, configuration = restaurantDetailConfiguration(route = RestaurantDetailPaneRoute) {
-        val entryPoint = EntryPointAccessors.fromActivity(
-            activity = activity,
-            entryPoint = DeliveryAppEntryPoint::class.java
-        )
-
         sideEffects {
             loadRestaurantInfo = loadRestaurantInfo(repository = entryPoint.getRestaurantRepository())
 
@@ -97,18 +93,16 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
     addressListPane(navController, configuration = addressListConfiguration(route = CheckoutAddressesPaneRoute) {
         sideEffects {
+            loadAddresses = loadAddresses(repository = entryPoint.getAddressRepository())
+
             onAddNewAddress = navigationSideEffect { _, _ -> CheckoutAddressesAddPaneRoute }
         }
     })
 
     addressPane(navController, configuration = addressConfiguration(CheckoutAddressesAddPaneRoute) {
-        val entryPoint = EntryPointAccessors.fromActivity(
-            activity = activity,
-            entryPoint = DeliveryAppEntryPoint::class.java
-        )
-
         sideEffects {
             saveAddress = saveAddress(repository = entryPoint.getAddressRepository())
+
             addressSaved = navigationSideEffect(event = NavigationEvent.PopBack)
         }
     })

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.Map
@@ -35,7 +36,7 @@ fun AddressPane(
     ScreenScaffold(
         modifier = modifier,
         title = "Shipping Address",
-        onBackClicked = { onIntent(AddressIntent.BackClicked) },
+        onBackClicked = { onIntent(AddressIntent.BackSelected) },
         content = { contentPadding -> ContentAddress(
             state = state,
             onIntent = onIntent,
@@ -103,6 +104,7 @@ private fun ContentAddress(
             enabled = state.isFormValid,
             isLoading = state.isLoading,
             text = "Save Address",
+            leadingIcon = Icons.Default.Add,
             modifier = Modifier.fillMaxWidth()
         )
 

@@ -13,7 +13,7 @@ data class AddressListConfiguration(
 )
 
 data class AddressListSideEffects(
-    val loadAddresses: SideEffect<AddressListUiState, AddressListIntent> = loadAddresses(),
+    val loadAddresses: SideEffect<AddressListUiState, AddressListIntent> = noOpSideEffect(),
     val onBackClicked: SideEffect<AddressListUiState, AddressListIntent> = navigationSideEffect(event = NavigationEvent.PopBack),
     val onAddNewAddress: SideEffect<AddressListUiState, AddressListIntent> = noOpSideEffect(),
     val onAddressSelected: SideEffect<AddressListUiState, AddressListIntent> = noOpSideEffect(),
