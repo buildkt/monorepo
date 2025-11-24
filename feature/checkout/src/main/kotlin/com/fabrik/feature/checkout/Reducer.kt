@@ -17,10 +17,7 @@ class CheckoutReducer(
         is CheckoutIntent.LoadCheckoutInfo -> sideEffects.loadCheckoutData
         is CheckoutIntent.BackClicked -> sideEffects.onBackClicked
         is CheckoutIntent.AddressClicked -> sideEffects.onAddressClicked
-        is CheckoutIntent.PhoneNumberClicked -> sideEffects.onPhoneNumberClicked
-        is CheckoutIntent.DeliveryTimeClicked -> sideEffects.onDeliveryTimeClicked
-        is CheckoutIntent.SendAsGiftClicked -> sideEffects.onSendAsGiftClicked
-        is CheckoutIntent.AddPromoCodeClicked -> sideEffects.onAddPromoCodeClicked
+       // is CheckoutIntent.PhoneNumberClicked -> sideEffects.onPhoneNumberClicked
         is CheckoutIntent.PaymentMethodClicked -> sideEffects.onPaymentMethodClicked
         is CheckoutIntent.OrderSummaryClicked -> sideEffects.onOrderSummaryClicked
         is CheckoutIntent.PlaceOrderClicked -> sideEffects.placeOrder

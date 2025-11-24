@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.Map
@@ -15,6 +14,7 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.material3.ExtendedMaterialTheme
@@ -28,22 +28,72 @@ import com.fabrik.mvi.NavigablePane
 
 @Composable
 @NavigablePane(reducer = AddressReducer::class)
-fun AddressPane(
+fun CreateAddressPane(
     state: AddressUiState,
     onIntent: (AddressIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ScreenScaffold(
         modifier = modifier,
-        title = "Shipping Address",
+        title = "New Address",
+        isLoading = state.isLoading,
         onBackClicked = { onIntent(AddressIntent.BackSelected) },
-        content = { contentPadding -> ContentAddress(
-            state = state,
-            onIntent = onIntent,
-            modifier = Modifier
-                .padding(paddingValues = contentPadding)
-                .padding(all = MaterialTheme.spacers.medium),
-        ) }
+        bottomBar = {
+            Button(
+                onClick = { onIntent(AddressIntent.SaveAddress) },
+                enabled = state.isFormValid,
+                isLoading = false, // TODO
+                text = "Save Address",
+                modifier = Modifier.fillMaxWidth().padding(all = MaterialTheme.spacers.medium)
+            )
+        },
+        content = { contentPadding ->
+            ContentAddress(
+                state = state,
+                onIntent = onIntent,
+                modifier = Modifier
+                    .padding(paddingValues = contentPadding)
+                    .padding(all = MaterialTheme.spacers.medium),
+            )
+        }
+    )
+}
+
+@Composable
+@NavigablePane(reducer = AddressReducer::class)
+fun UpdateAddressPane(
+    addressId: Long,
+    state: AddressUiState,
+    onIntent: (AddressIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LaunchedEffect(addressId) {
+        onIntent(AddressIntent.LoadAddress(addressId))
+    }
+
+    ScreenScaffold(
+        modifier = modifier,
+        title = "Edit Address",
+        isLoading = state.isLoading,
+        onBackClicked = { onIntent(AddressIntent.BackSelected) },
+        bottomBar = {
+            Button(
+                onClick = { onIntent(AddressIntent.SaveAddress) },
+                enabled = state.isFormValid,
+                isLoading = false, // TODO
+                text = "Update Address",
+                modifier = Modifier.fillMaxWidth().padding(all = MaterialTheme.spacers.medium)
+            )
+        },
+        content = { contentPadding ->
+            ContentAddress(
+                state = state,
+                onIntent = onIntent,
+                modifier = Modifier
+                    .padding(paddingValues = contentPadding)
+                    .padding(all = MaterialTheme.spacers.medium),
+            )
+        }
     )
 }
 
@@ -99,16 +149,6 @@ private fun ContentAddress(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Button(
-            onClick = { onIntent(AddressIntent.SaveAddress) },
-            enabled = state.isFormValid,
-            isLoading = state.isLoading,
-            text = "Save Address",
-            leadingIcon = Icons.Default.Add,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // Display a persistent error message at the bottom if the save action fails.
         if (state.saveErrorMessage != null) {
             Text(
                 text = state.saveErrorMessage,
@@ -119,31 +159,29 @@ private fun ContentAddress(
     }
 }
 
-@Preview(name = "Address Pane")
+@Preview(name = "Create Address Pane")
 @Composable
-private fun PreviewAddressPane() {
+private fun PreviewCreateAddressPane() {
     ExtendedMaterialTheme {
-        AddressPane(
-            state = AddressUiState(
-                street = "Keizersgracht 42",
-                city = "Amsterdam",
-            ),
+        CreateAddressPane(
+            state = AddressUiState(),
             onIntent = { },
         )
     }
 }
 
-@Preview(name = "Address Pane with Errors")
+@Preview(name = "Edit Address Pane")
 @Composable
-private fun PreviewAddressPaneWithErrors() {
+private fun PreviewEditAddressPane() {
     ExtendedMaterialTheme {
-        AddressPane(
+        UpdateAddressPane(
+            addressId = 123,
             state = AddressUiState(
-                street = "K",
-                streetError = "Street name must be at least 3 characters.",
-                city = "City must has at least 3 characters.",
-                zipError = "ZIP code cannot be empty.",
-                saveErrorMessage = "Oops! Something went wrong. Please try again."
+                addressId = 123,
+                street = "Keizersgracht 42",
+                city = "Amsterdam",
+                zip = "1015 CA",
+                country = "Netherlands"
             ),
             onIntent = { },
         )

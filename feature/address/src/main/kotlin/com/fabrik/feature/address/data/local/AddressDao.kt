@@ -44,4 +44,7 @@ interface AddressDao {
      */
     @Upsert
     suspend fun upsertAddress(address: AddressDto): Long
+
+    @Query("SELECT * FROM addresses WHERE id = :id LIMIT 1")
+    fun loadAddress(id: Long): AddressDto?
 }

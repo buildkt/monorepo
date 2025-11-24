@@ -6,5 +6,9 @@ interface AddressRepository {
 
     fun obtainAddresses(): Flow<List<Address>>
 
-    suspend fun upsert(street: String, city: String, zip: String, country: String): Long
+    suspend fun obtainAddress(id: Long): Address?
+
+    suspend fun insertAddress(street: String, city: String, zip: String, country: String): Long
+
+    suspend fun updateAddress(address: Address): Long
 }

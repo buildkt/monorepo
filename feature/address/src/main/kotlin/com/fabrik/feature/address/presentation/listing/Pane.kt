@@ -56,14 +56,11 @@ fun AddressListPane(
     ScreenScaffold(
         title = "Addresses",
         onBackClicked = { onIntent(AddressListIntent.BackClicked) },
-        bottomBar = {
+        floatingActionButton = {
             Button(
-                text = "Add new address",
+                text = "New address",
                 onClick = { onIntent(AddressListIntent.AddNewAddressSelected) },
                 leadingIcon = Icons.Default.Add,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = MaterialTheme.spacers.medium)
             )
         }
     ) { paddingValues ->
