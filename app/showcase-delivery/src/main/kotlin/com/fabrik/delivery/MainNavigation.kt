@@ -4,9 +4,12 @@ import android.app.Activity
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
+import com.fabrik.feature.address.presentation.create.LoadAddress
+import com.fabrik.feature.address.presentation.create.SaveAddress
 import com.fabrik.feature.address.presentation.create.addressConfiguration
-import com.fabrik.feature.address.presentation.create.addressPane
-import com.fabrik.feature.address.presentation.create.saveAddress
+import com.fabrik.feature.address.presentation.create.createAddressPane
+import com.fabrik.feature.address.presentation.create.updateAddressPane
+import com.fabrik.feature.address.presentation.listing.AddressListIntent
 import com.fabrik.feature.address.presentation.listing.addressListConfiguration
 import com.fabrik.feature.address.presentation.listing.addressListPane
 import com.fabrik.feature.address.presentation.listing.loadAddresses
@@ -95,15 +98,30 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         sideEffects {
             loadAddresses = loadAddresses(repository = entryPoint.getAddressRepository())
 
-            onAddNewAddress = navigationSideEffect { _, _ -> CheckoutAddressesAddPaneRoute }
+            onAddNewAddress = navigationSideEffect { _, _ -> AddressCreatePaneRoute }
+
+            onEditAddress = navigationSideEffect { _, intent ->
+                intent as AddressListIntent.EditAddressSelected
+                addressUpdateRoute(addressId = intent.addressId)
+            }
         }
     })
 
-    addressPane(navController, configuration = addressConfiguration(CheckoutAddressesAddPaneRoute) {
+    createAddressPane(navController, configuration = addressConfiguration(AddressCreatePaneRoute) {
         sideEffects {
-            saveAddress = saveAddress(repository = entryPoint.getAddressRepository())
+            saveAddress = SaveAddress(repository = entryPoint.getAddressRepository())
 
-            addressSaved = navigationSideEffect(event = NavigationEvent.PopBack)
+            onSaveSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
+        }
+    })
+
+    updateAddressPane(navController, configuration = addressConfiguration(AddressUpdatePaneRoute) {
+        sideEffects {
+            loadAddress = LoadAddress(repository = entryPoint.getAddressRepository())
+
+            saveAddress = SaveAddress(repository = entryPoint.getAddressRepository())
+
+            onSaveSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
         }
     })
 }
@@ -119,4 +137,7 @@ private val RestaurantNewOrderPaneRoute = "delivery_app/restaurant/{restaurantId
 private fun RestaurantNewOrderPaneRoute(restaurantId: String) = RestaurantNewOrderPaneRoute.replace(oldValue = "{restaurantId}", newValue = restaurantId)
 
 private val CheckoutAddressesPaneRoute = "delivery_app/checkout/addresses"
-private val CheckoutAddressesAddPaneRoute = "delivery_app/checkout/addresses/add"
+
+private val AddressCreatePaneRoute = "delivery_app/checkout/addresses/create"
+private val AddressUpdatePaneRoute = "delivery_app/checkout/addresses/update?addressId={addressId}"
+private fun addressUpdateRoute(addressId: Long) = AddressUpdatePaneRoute.replace("{addressId}", addressId.toString())

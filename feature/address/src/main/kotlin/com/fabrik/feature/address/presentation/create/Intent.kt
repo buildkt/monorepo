@@ -1,8 +1,17 @@
 package com.fabrik.feature.address.presentation.create
 
+import com.fabrik.feature.address.domain.Address
 
 sealed interface AddressIntent {
     data object BackSelected : AddressIntent
+
+    // Load existing address
+    data class LoadAddress(val addressId: Long) : AddressIntent
+    sealed interface LoadAddressResult : AddressIntent {
+        data class Success(val address: Address) : LoadAddressResult
+        data class Failure(val message: String) : LoadAddressResult
+    }
+
     // Input has changed
     data class StreetChanged(val value: String) : AddressIntent
     data class CityChanged(val value: String) : AddressIntent

@@ -20,3 +20,13 @@ data class AddressDto(
         country = country
     )
 }
+
+fun Address.toDto(): AddressDto = AddressDto(
+    id = id,
+    street = street,
+    city = city,
+    zip = zip,
+    country = country
+)
+
+

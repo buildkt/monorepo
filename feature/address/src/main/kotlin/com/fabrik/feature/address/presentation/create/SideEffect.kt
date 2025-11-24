@@ -1,7 +1,9 @@
 package com.fabrik.feature.address.presentation.create
 
+import com.fabrik.feature.address.domain.Address
 import com.fabrik.feature.address.domain.AddressRepository
 import com.fabrik.mvi.intentSideEffect
+import kotlinx.coroutines.delay
 
 /**
  * A side effect to validate the street field.
@@ -33,7 +35,7 @@ val ValidateCity = intentSideEffect<AddressUiState, AddressIntent> { state, _ ->
  * This validation is still basic but provides a better structure for a real implementation
  * which would likely use a country-specific regex.
  */
-val ValidateZipCode = intentSideEffect<AddressUiState, AddressIntent> { state, _ ->
+val ValidateZip = intentSideEffect<AddressUiState, AddressIntent> { state, _ ->
     val error = when {
         state.zip.isBlank() -> "ZIP code cannot be empty."
         state.zip.any { it.isLetter() } && state.zip.any { it.isDigit() }.not() -> "Invalid ZIP code format."
@@ -47,10 +49,7 @@ val ValidateZipCode = intentSideEffect<AddressUiState, AddressIntent> { state, _
  * A side effect to validate the country field.
  */
 val ValidateCountry = intentSideEffect<AddressUiState, AddressIntent> { state, _ ->
-    val error = when {
-        state.country.isBlank() -> "Country cannot be empty."
-        else -> null
-    }
+    val error = if (state.country.isBlank()) "Country cannot be empty." else null
     AddressIntent.CountryValidationError(error = error)
 }
 
@@ -58,12 +57,27 @@ val ValidateCountry = intentSideEffect<AddressUiState, AddressIntent> { state, _
  * A simulated side effect for saving the address.
  * It introduces a delay to mimic a network request and can return a success or error result.
  */
-fun saveAddress(repository: AddressRepository) = intentSideEffect<AddressUiState, AddressIntent> { state, _ ->
+fun SaveAddress(repository: AddressRepository) = intentSideEffect<AddressUiState, AddressIntent> { state, _ ->
     try {
-        repository.upsert(street = state.street, city = state.city, zip = state.zip, country = state.country)
-
+        if (state.addressId == null) {
+            repository.insertAddress(street = state.street, city = state.city, zip = state.zip, country = state.country)
+        } else {
+            val address = Address(id = state.addressId, street = state.street, city = state.city, zip = state.zip, country = state.country)
+            repository.updateAddress(address)
+        }
         AddressIntent.SaveAddressResult.Success
     } catch (_: Exception) {
-        AddressIntent.SaveAddressResult.Failure(message = "Oops! Something went wrong. Please try again.")
+        AddressIntent.SaveAddressResult.Failure("A network error occurred. Please try again.")
+    }
+}
+
+fun LoadAddress(repository: AddressRepository) = intentSideEffect<AddressUiState, AddressIntent> { _, intent ->
+    try {
+        val addressId = (intent as AddressIntent.LoadAddress).addressId
+        val address = repository.obtainAddress(addressId)
+        AddressIntent.LoadAddressResult.Success(address = address!!)
+
+    } catch (e: Exception) {
+        AddressIntent.LoadAddressResult.Failure("Could not find the requested address.")
     }
 }

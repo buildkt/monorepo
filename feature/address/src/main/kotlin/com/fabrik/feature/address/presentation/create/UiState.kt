@@ -1,6 +1,10 @@
 package com.fabrik.feature.address.presentation.create
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class AddressUiState(
+    val addressId: Long? = null,
     val street: String = "",
     val city: String = "",
     val zip: String = "",
@@ -11,7 +15,14 @@ data class AddressUiState(
     val countryError: String? = null,
     val isLoading: Boolean = false,
     val saveErrorMessage: String? = null,
-)
-
-val AddressUiState.isFormValid: Boolean
-    get() = street.isNotBlank() && city.isNotBlank() && zip.isNotBlank() && country.isNotBlank() && streetError == null && cityError == null && zipError == null && countryError == null
+) {
+    val isFormValid: Boolean
+        get() = street.isNotBlank() &&
+                city.isNotBlank() &&
+                zip.isNotBlank() &&
+                country.isNotBlank() &&
+                streetError == null &&
+                cityError == null &&
+                zipError == null &&
+                countryError == null
+}

@@ -17,10 +17,7 @@ data class SideEffects(
     val placeOrder: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
     val onBackClicked: SideEffect<CheckoutUiState, CheckoutIntent> = navigationSideEffect(event = NavigationEvent.PopBack),
     val onAddressClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
-    val onPhoneNumberClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
-    val onDeliveryTimeClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
-    val onSendAsGiftClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
-    val onAddPromoCodeClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
+    //val onPhoneNumberClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
     val onPaymentMethodClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect(),
     val onOrderSummaryClicked: SideEffect<CheckoutUiState, CheckoutIntent> = noOpSideEffect()
 )
