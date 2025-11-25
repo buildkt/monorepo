@@ -4,11 +4,9 @@ package com.fabrik.mvi
  * The Reducer is the brain of the MVI pattern, responsible for processing incoming [I]ntents
  * and evolving the current screen [S]tate.
  *
- * It enforces a clear separation of concerns by splitting its work into two distinct steps:
- * 1.  **State Reduction (`reduce`):** A pure function that calculates the new state based on the current
- *     state and an intent. It must not perform any I/O or other side effects.
- * 2.  **Side Effect Triggering (`sideEffect`):** Determines if a given intent should trigger
- *     any asynchronous work (like an API call), returning a [SideEffect] to be executed.
+ * The Reducer takes the current state `S` and an incoming `I`ntent, and returns a new
+ * state `S`. It must be free of side effects (e.g., no API calls, database access,
+ * or logging) to ensure predictable state transitions.
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.

@@ -48,6 +48,8 @@ class MviScaffoldingProcessor(
             .filterIsInstance<KSFunctionDeclaration>()
             .forEach { paneFunction ->
                 try {
+                    validatePaneFunction(paneFunction)
+
                     val (reducerDeclaration, intentDeclaration) = getMviDeclarationsFromAnnotation(paneFunction)
                     val relevantIntents = validSideEffectIntentSymbols
                         .filterIsInstance<KSClassDeclaration>()
@@ -62,6 +64,44 @@ class MviScaffoldingProcessor(
             }
 
         return invalidPaneSymbols + invalidSideEffectIntentSymbols
+    }
+
+    private fun validatePaneFunction(paneFunction: KSFunctionDeclaration) {
+        val functionName = paneFunction.simpleName.asString()
+        val parameters = paneFunction.parameters.associateBy { it.name!!.asString() }
+
+        // 1. Get the expected State and Intent types from the Reducer
+        val (reducerDeclaration, _) = getMviDeclarationsFromAnnotation(paneFunction)
+        val reducerSuperType = reducerDeclaration.superTypes.map { it.resolve() }.first()
+        val expectedStateTypeName = reducerSuperType.arguments[0].toTypeName()
+        val expectedIntentTypeName = reducerSuperType.arguments[1].toTypeName()
+
+        // 2. Validate 'state' parameter
+        val stateParam = parameters["state"]
+        if (stateParam == null) {
+            logger.error("Function '$functionName' annotated with @NavigablePane must have a 'state' parameter.", paneFunction)
+        } else if (stateParam.type.toTypeName() != expectedStateTypeName) {
+            logger.error("Parameter 'state' in '$functionName' is of the wrong type. Expected: $expectedStateTypeName, Found: ${stateParam.type.toTypeName()}", stateParam)
+        }
+
+        // 3. Validate 'onIntent' parameter
+        val onIntentParam = parameters["onIntent"]
+        val expectedOnIntentType = LambdaTypeName.get(parameters = arrayOf(expectedIntentTypeName), returnType = UNIT)
+
+        if (onIntentParam == null) {
+            logger.error("Function '$functionName' annotated with @NavigablePane must have an 'onIntent' parameter.", paneFunction)
+        } else if (onIntentParam.type.toTypeName() != expectedOnIntentType) {
+            logger.error("Parameter 'onIntent' in '$functionName' is of the wrong type. Expected: $expectedOnIntentType, Found: ${onIntentParam.type.toTypeName()}", onIntentParam)
+        }
+
+        // 4. Validate 'uiEvents' parameter
+        val uiEventsParam = parameters["uiEvents"]
+        val expectedUiEventsType = MEMBER_SHARED_FLOW.parameterizedBy(MEMBER_UI_EVENT)
+        if (uiEventsParam == null) {
+            logger.error("Function '$functionName' annotated with @NavigablePane must have a 'uiEvents' parameter.", paneFunction)
+        } else if (uiEventsParam.type.toTypeName() != expectedUiEventsType) {
+            logger.error("Parameter 'uiEvents' in '$functionName' is of the wrong type. Expected: $expectedUiEventsType, Found: ${uiEventsParam.type.toTypeName()}", uiEventsParam)
+        }
     }
 
     private fun getMviDeclarationsFromAnnotation(paneFunction: KSFunctionDeclaration): Pair<KSClassDeclaration, KSClassDeclaration> {
@@ -245,7 +285,7 @@ class MviScaffoldingProcessor(
             .addParameter("route", String::class)
             .addParameter("block", mainDslBlock.copy(nullable = true))
 
-        val standardParams = setOf("state", "onIntent", "modifier")
+        val standardParams = setOf("state", "onIntent", "modifier", "uiEvents")
         val navArgs = paneFunction.parameters.filter { it.name?.asString() !in standardParams }
 
         val argumentsBlock = navArgs.joinToString(separator = ",\n") { arg ->
@@ -275,17 +315,21 @@ class MviScaffoldingProcessor(
             .addStatement("%M(key1 = true) { viewModel.%M(navController) }", MEMBER_COMPOSE_LAUNCHED_EFFECT, MEMBER_COLLECT_NAV_EVENTS)
             .addStatement("val state by viewModel.state.%M()", MEMBER_COLLECT_AS_STATE)
             .addStatement("")
+            .apply { navArgs.forEach { arg -> addStatement(getArgumentExtractionCode(arg)) } }
+            .addStatement("")
+            .apply {
+                val paneArgs = mutableListOf(
+                    "state = state",
+                    "onIntent = viewModel::onIntent",
+                    "uiEvents = viewModel.uiEvents"
+                )
+                navArgs.forEach { paneArgs.add("${it.name!!.asString()} = ${it.name!!.asString()}") }
+                addStatement("%N(${paneArgs.joinToString()})", paneName)
+            }
+            .endControlFlow()
+            .build()
 
-        val paneArgs = mutableListOf("state = state", "onIntent = viewModel::onIntent")
-        navArgs.forEach { arg ->
-            val argName = arg.name!!.asString()
-            codeBlock.addStatement(getArgumentExtractionCode(arg))
-            paneArgs.add("$argName = $argName")
-        }
-
-        codeBlock.addStatement("").addStatement("%N(${paneArgs.joinToString()})", paneName).endControlFlow()
-
-        funBuilder.addCode(codeBlock.build())
+        funBuilder.addCode(codeBlock)
         fileBuilder.addFunction(funBuilder.build())
         fileBuilder.build().writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
     }
@@ -393,9 +437,11 @@ class MviScaffoldingProcessor(
         val MEMBER_MVI_VIEWMODEL = ClassName("com.fabrik.mvi.android", "ViewModel")
         val MEMBER_LIFECYCLE_VIEWMODEL = ClassName("androidx.lifecycle", "ViewModel")
         val MEMBER_VIEWMODEL_FACTORY = ClassName("androidx.lifecycle", "ViewModelProvider", "Factory")
+        val MEMBER_SHARED_FLOW = ClassName("kotlinx.coroutines.flow", "SharedFlow")
         val MEMBER_SIDE_EFFECTS_INTERFACE = ClassName("com.fabrik.mvi", "SideEffects")
         val MEMBER_SIDE_EFFECT = ClassName("com.fabrik.mvi", "SideEffect")
         val MEMBER_NO_OP_SIDE_EFFECT = MemberName("com.fabrik.mvi", "noOpSideEffect")
         val MEMBER_MIDDLEWARE = ClassName("com.fabrik.mvi", "Middleware")
+        val MEMBER_UI_EVENT = ClassName("com.fabrik.mvi.android", "UiEvent")
     }
 }

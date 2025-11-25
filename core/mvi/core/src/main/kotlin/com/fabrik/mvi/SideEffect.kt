@@ -32,6 +32,7 @@ fun interface SideEffect<S, I> {
     suspend operator fun invoke(state: S, intent: I): SideEffectResult<I>
 }
 
+
 /**
  * Represents the possible outcomes of executing a [SideEffect].
  * A side effect can result in a new single [I]ntent, a [Flow] of new intents, a navigation
@@ -55,6 +56,8 @@ sealed interface SideEffectResult<out I> {
      * ensuring this core library remains platform-agnostic.
      */
     data class Navigation(val event: Any) : SideEffectResult<Nothing>
+
+    data class ShowUiEvent(val event: Any) : SideEffectResult<Nothing>
 }
 
 /**

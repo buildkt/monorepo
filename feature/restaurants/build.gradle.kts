@@ -21,9 +21,9 @@ android {
 }
 
 dependencies {
-    implementation(projects.core.mviAnnotation)
     implementation(projects.core.designSystem)
-    implementation(projects.core.mviAndroid)
+    implementation(projects.core.mvi.annotation)
+    implementation(projects.core.mvi.android)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
@@ -38,7 +38,7 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.core.mviAnnotationProcessor)
+    ksp(projects.core.mvi.annotationProcessor)
 
     testImplementation(libs.androidx.paging.common)
     testImplementation(libs.androidx.ui.test.junit4)

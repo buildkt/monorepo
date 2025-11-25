@@ -41,7 +41,7 @@ android {
 
 dependencies {
     implementation(projects.core.designSystem)
-    implementation(projects.core.mviAndroid)
+    implementation(projects.core.mvi.android)
 
 //    implementation(projects.feature.accountApi)
 //    implementation(projects.feature.accountData)

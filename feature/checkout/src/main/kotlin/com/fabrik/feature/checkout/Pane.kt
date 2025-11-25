@@ -28,9 +28,11 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -39,20 +41,27 @@ import androidx.compose.ui.unit.dp
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.android.CollectUiEvents
+import com.fabrik.mvi.android.UiEvent
+import kotlinx.coroutines.flow.SharedFlow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @NavigablePane(reducer = CheckoutReducer::class)
 @Composable
 fun CheckoutPane(
     restaurantId: String,
     state: CheckoutUiState,
-    onIntent: (CheckoutIntent) -> Unit
+    onIntent: (intent: CheckoutIntent) -> Unit,
+    uiEvents: SharedFlow<UiEvent>,
+    modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(restaurantId) {
         onIntent(CheckoutIntent.LoadCheckoutInfo(restaurantId))
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectUiEvents(uiEvents, snackbarHostState)
+
+    Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
             title = "Checkout",
             onBackClicked = { onIntent(CheckoutIntent.BackClicked) }

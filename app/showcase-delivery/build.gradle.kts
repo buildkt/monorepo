@@ -42,7 +42,7 @@ android {
 
 dependencies {
     implementation(projects.core.designSystem)
-    implementation(projects.core.mviAndroid)
+    implementation(projects.core.mvi.android)
 
     implementation(projects.feature.address)
     implementation(projects.feature.checkout)

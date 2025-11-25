@@ -1,55 +1,82 @@
-# MVI Core Module (`:core:mvi`)
-This module contains the platform-agnostic core components of the Fabrik MVI (Model-View-Intent) architecture. 
-It provides the fundamental building blocks for state management, ensuring a predictable, unidirectional data flow.
+# MVI Framework
+This directory contains the core modules for Fabrik's Model-View-Intent (MVI) framework. It is a powerful, 
+opinionated, and highly-decoupled architecture for building modern, scalable, and testable Android applications with Jetpack Compose.
 
-The primary goal of this module is to enforce a strict separation of concerns between pure state-logic 
-and asynchronous operations (side effects).
+The framework is designed around a unidirectional data flow and a strict separation of concerns, 
+automating the boilerplate of MVI implementation through annotation processing.
 
-## Core Components
-### 1. `Reducer<S, I>`
-The `Reducer` is the brain of the architecture. It is an abstract class responsible for processing 
-intents and evolving the screen's state. Its work is split into two distinct, crucial functions:
+## Core Principles
+*   **Unidirectional Data Flow:** State flows down from the `ViewModel` to the UI, and events (Intents)
+    flow up from the UI to the `ViewModel`. This makes the app's behavior predictable and easy to debug.
+*   **Single Source of Truth:** The `UiState` is the single, immutable source of truth for the UI at any given time.
+*   **Separation of Concerns:**
+    *   **UI (Panes):** Composable functions that are responsible only for displaying state and emitting user intents.
+    *   **Reducer:** A pure function that evolves the current state based on an intent.
+    *   **SideEffect:** A component that handles business logic with side effects (e.g., API calls, database access, navigation).
+*   **Automation over Boilerplate:** A KSP annotation processor (`@NavigablePane`) generates the `ViewModel`, 
+     navigation graph entries, and the necessary MVI plumbing, allowing developers to focus on feature logic.
+*   **Decoupling:** The core logic is platform-agnostic. The UI (`Panes`) is decoupled from the `ViewModel` and the Design System.
 
-#### `reduce(intent: I): S`
--   **Purpose:** A **pure function** that calculates the new screen state based on the current state and an incoming intent.
--   **Implementation:** It's an extension function on the state `S` (`fun S.reduce(intent: I): S`), which allows for concise and readable state update logic.
--   **Rule:** This function **must not** perform any I/O, network requests, or any other asynchronous work. Its only job is to produce a new state.
+## Modules
+The framework is split into four distinct modules:
 
-#### `sideEffect(state: S, intent: I): SideEffect<S, I>?`
--   **Purpose:** Determines if an incoming intent should trigger any asynchronous work.
--   **Implementation:** It returns a `SideEffect` instance if an operation (like an API call or database query) is needed, or `null` if the intent only causes a state change.
--   **Rule:** This function **does not execute** the work; it only declares it. The execution is handled by the `ViewModel`.
+| Module                    | Description                                                                                                                   |
+| ------------------------- |-------------------------------------------------------------------------------------------------------------------------------|
+| `core:mvi:core`           | The platform-agnostic core of the MVI pattern. Defines the essential interfaces (`Reducer`, `SideEffect`, `Middleware`).      |
+| `core:mvi:annotation`     | Contains the KSP annotations (`@NavigablePane`, `@WithSideEffect`) that drive the code generation.                            |
+| `core:mvi:android`        | Android-specific implementations and helpers, including the base `ViewModel`, navigation extensions, and UI event collectors. |
+| `core:mvi:annotation-processor` | The KSP processor that generates the MVI boilerplate code based on the annotations.                                           |
 
-### 2. `SideEffect<S, I>`
-A `SideEffect` represents a unit of work that happens outside the `Reducer`'s pure state-update cycle. This is where all asynchronous operations live.
--   **Type:** A functional interface `fun interface SideEffect`.
--   **Execution:** It's a `suspend` function that takes the current `state` and the triggering `intent` as context.
--   **Result:** It returns a `SideEffectResult`, which tells the `ViewModel` what to do next.
+---
+### 1. `core:mvi:core`
+This module is written in pure Kotlin and has no Android dependencies. It defines the fundamental building blocks of the architecture.
 
-### 3. `SideEffectResult<I>`
-This sealed interface represents the outcome of a `SideEffect` execution.
+#### Key Components:
+*   **`Reducer<S, I>`:** An abstract class that defines a pure function `S.reduce(I): S`. Its sole responsibility is to take the current state and an intent and produce a new state.
+*   **`SideEffect<S, I>`:** A functional interface that executes business logic. It can access the current state and the triggering intent. It returns a `SideEffectResult`.
+*   **`SideEffects<S, I>`:** A collection interface that maps an `Intent` to its corresponding `SideEffect`.
+*   **`SideEffectResult<I>`:** A sealed interface representing the possible outcomes of a `SideEffect`, such as `NewIntent`, `Navigation`, `ShowUiEvent`, or `NoOp`.
+*   **`Middleware<S, I>`:** An interface for observing the MVI loop (intents, state changes, side effects) for logging, analytics, or debugging purposes.
 
--   `NoOp`: The side effect completed without producing any further action.
--   `NewIntent(intent: I)`: The side effect produced a single new intent (e.g., `UsersLoaded(users)`), which is then fed back into the `Reducer`.
--   `NewIntents(intents: Flow<I>)`: The side effect produced a stream of new intents over time (e.g., from a database subscription).
--   `Navigation(event: Any)`: The side effect triggered a navigation event. The generic `event` is interpreted by the platform-specific `mvi-android` module.
+---
+### 2. `core:mvi:annotation`
+This lightweight module contains only the annotations used to configure the code generation.
 
-### Helper Functions
-This module also provides convenient builders for creating common `SideEffect` types:
+#### Annotations:
+*   **`@NavigablePane(reducer: KClass<out Reducer<*, *>>)`:**
+    *   **Target:** `@Composable` function.
+    *   **Purpose:** Marks a Composable as a screen in the MVI architecture. The annotation processor uses this to generate a corresponding `ViewModel`, `ViewModel.Factory`, and a `NavGraphBuilder` extension function.
+*   **`@WithSideEffect`:**
+    *   **Target:** `sealed interface Intent`.
+    *   **Purpose:** Marks an `Intent` as one that should be handled by a `SideEffect`. The processor uses this to generate the `SideEffects` builder DSL, allowing developers to easily provide an implementation in the navigation graph.
 
--   `intentSideEffect { ... }`: For simple, one-shot async operations that return a single new intent.
--   `observableSideEffect { ... }`: For subscribing to a `Flow` that emits intents over time.
--   `parallelSideEffect(...)`: For executing multiple side effects concurrently and merging their results.
--   `noOpSideEffect()`: A default side effect that does nothing.
+---
+### 3. `core:mvi:android`
+This module connects the platform-agnostic core to the Android framework.
 
-## Unidirectional Data Flow
-The components in this module work together to create a strict, easy-to-follow data flow:
+#### Key Components:
+*   **`ViewModel<S, I>`:** An abstract Android `ViewModel` that orchestrates the MVI loop. It manages the `UiState`, handles intents, executes side effects, and exposes flows for UI events and navigation events.
+*   **`UiEvent`:** A sealed interface for one-shot UI events that are handled by the `Pane` (e.g., `ShowSnackbar`, `ShowToast`).
+*   **`CollectUiEvents(...)`:** A `@Composable` helper function that collects the `uiEvents` flow from a `ViewModel` and displays the corresponding UI (e.g., a snackbar).
+*   **`NavigationEvent`:** A sealed interface for one-shot navigation events (e.g., `PopBack`).
+*   **`collectNavEventsAndNavigate(...)`:** An extension function on the `ViewModel` that collects navigation events and executes them on a `NavController`.
+*   **Side Effect Helpers:** DSL functions like `navigationSideEffect` and `snackbarSideEffect` that simplify creating common side effects.
 
-1.  **Intent:** The UI dispatches an `Intent` (e.g., `SaveButtonClicked`).
-2.  **Reducer (`reduce`):** The `Reducer` immediately processes the intent to produce a new `State` (e.g., setting `isLoading = true`). The UI instantly reflects this new state.
-3.  **Reducer (`sideEffect`):** The `Reducer` also determines that the `SaveButtonClicked` intent should trigger an API call and returns a `SaveUserData` `SideEffect`.
-4.  **ViewModel (Execution):** The `ViewModel` (from the `mvi-android` module) executes the `SideEffect`.
-5.  **SideEffect Result:** The `SideEffect` completes and returns a `SideEffectResult`, such as `NewIntent(UserSaveSuccess)`.
-6.  **Loop:** The `UserSaveSuccess` intent is fed back into the `Reducer`, which updates the state accordingly (e.g., `isLoading = false`, `showSuccessMessage = true`), completing the cycle.
+---
+### 4. `core:mvi:annotation-processor`
+This is the KSP (Kotlin Symbol Processing) implementation that automates the MVI setup.
 
-This predictable flow makes the application easier to debug, test, and reason about.
+#### How It Works:
+When you annotate a composable like `CreateAddressPane` with `@NavigablePane(reducer = AddressReducer::class)`:
+
+1.  **The Processor finds `@NavigablePane`:** It identifies the `CreateAddressPane` function and its associated `AddressReducer`.
+2.  **It generates `CreateAddressViewModel.kt`:**
+    *   A `ViewModel` class that inherits from `com.fabrik.mvi.android.ViewModel`.
+    *   A `ViewModelProvider.Factory` for dependency injection.
+3.  **It generates `CreateAddressPaneNavigation.kt`:**
+    *   A `NavGraphBuilder.createAddressPane(...)` extension function.
+    *   This function handles instantiating the `CreateAddressViewModel`.
+    *   It defines a DSL `block` where you can provide `Middleware` and `SideEffect` implementations.
+    *   It calls your original `CreateAddressPane` composable, passing in the `state`, `onIntent` function, and `uiEvents` flow from the `ViewModel`.
+
+This process eliminates nearly all MVI boilerplate, allowing developers to simply define their `Pane`, `Intent`, `UiState`, and `Reducer`, and let the framework handle the rest.
