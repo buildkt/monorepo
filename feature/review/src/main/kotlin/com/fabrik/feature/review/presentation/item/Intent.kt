@@ -1,7 +1,9 @@
 package com.fabrik.feature.review.presentation.item
 
-sealed interface ReviewItemIntent {
+import com.fabrik.mvi.WithSideEffect
 
+sealed interface ReviewItemIntent {
+    @WithSideEffect
     object StartReview : ReviewItemIntent
 
 }

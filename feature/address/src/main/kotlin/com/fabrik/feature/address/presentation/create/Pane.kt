@@ -60,7 +60,7 @@ fun CreateAddressPane(
 }
 
 @Composable
-@NavigablePane(reducer = AddressReducer::class)
+// @NavigablePane(reducer = AddressReducer::class)
 fun UpdateAddressPane(
     addressId: Long,
     state: AddressUiState,

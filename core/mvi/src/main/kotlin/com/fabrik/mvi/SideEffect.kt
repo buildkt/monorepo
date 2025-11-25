@@ -103,7 +103,7 @@ class ParallelSideEffect<S, I : Any> internal constructor(
  *              If it returns a non-null [Intent], it will be dispatched as a [SideEffectResult.NewIntent].
  *              If it returns `null`, it becomes a [SideEffectResult.NoOp].
  */
-fun <S, I> intentSideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S, I> = SideEffect { state, intent ->
+fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S, I> = SideEffect { state, intent ->
     block(state, intent)?.let { SideEffectResult.NewIntent(intent = it) } ?: SideEffectResult.NoOp
 }
 

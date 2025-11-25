@@ -2,9 +2,7 @@ package com.fabrik.feature.billinginfo.presentation
 
 import com.fabrik.mvi.Reducer
 
-class BuyerInfoReducer(
-    private val sideEffects: BuyerInfoSideEffects
-): Reducer<BuyerInfoUiState, BuyerInfoIntent>() {
+class BuyerInfoReducer: Reducer<BuyerInfoUiState, BuyerInfoIntent>() {
 
     override fun BuyerInfoUiState.reduce(intent: BuyerInfoIntent) = when (intent) {
         is BuyerInfoIntent.FirstNameChanged -> copy(
@@ -25,13 +23,5 @@ class BuyerInfoReducer(
         is BuyerInfoIntent.BuyerInfoSaved -> copy(
             isLoading = true,
         )
-    }
-
-    override fun sideEffect(state: BuyerInfoUiState, intent: BuyerInfoIntent) = when (intent) {
-        is BuyerInfoIntent.FirstNameChanged -> sideEffects.validateName
-        is BuyerInfoIntent.LastNameChanged -> sideEffects.validateLasName
-        is BuyerInfoIntent.SaveBuyerInfo -> sideEffects.saveBuyerInfo
-        is BuyerInfoIntent.BuyerInfoSaved -> sideEffects.buyerInfoSaved
-        else -> null
     }
 }
