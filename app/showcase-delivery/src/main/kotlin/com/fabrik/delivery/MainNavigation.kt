@@ -41,7 +41,6 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
         sideEffects {
             paneLaunched = loadPaginatedRestaurants(repository = entryPoint.getRestaurantRepository())
-
             restaurantSelected = navigationSideEffect { _, intent ->
                 intent as RestaurantsIntent.RestaurantSelected
                 RestaurantDetailPaneRoute(restaurantId = intent.restaurantId)
@@ -53,6 +52,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         middlewares += LogMiddleware(tag = RestaurantDetailPaneRoute)
 
         sideEffects {
+            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
             paneLaunched = parallelSideEffect(
                 loadRestaurantInfo(repository = entryPoint.getRestaurantRepository()),
                 loadPaginatedMenus(repository = entryPoint.getRestaurantRepository())
@@ -68,8 +68,8 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         middlewares += LogMiddleware(tag = RestaurantNewOrderPaneRoute)
 
         sideEffects {
+            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
             addressClicked = navigationSideEffect { _, _ -> CheckoutAddressesPaneRoute }
-
             loadCheckoutInfo = sideEffect { _, _ ->
                 // Simulate a network call
                 delay(timeMillis = 1000)
@@ -99,10 +99,9 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         middlewares += LogMiddleware(tag = CheckoutAddressesPaneRoute)
 
         sideEffects {
+            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
             paneLaunched = loadAddresses(repository = entryPoint.getAddressRepository())
-
             addNewAddressSelected = navigationSideEffect { _, _ -> AddressCreatePaneRoute }
-
             editAddressSelected = navigationSideEffect { _, intent ->
                 intent as AddressListIntent.EditAddressSelected
                 addressUpdateRoute(addressId = intent.addressId)
@@ -114,6 +113,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         middlewares += LogMiddleware(tag = AddressCreatePaneRoute)
 
         sideEffects {
+            backSelected = navigationSideEffect(event = NavigationEvent.PopBack)
             saveAddress = SaveAddress(repository = entryPoint.getAddressRepository())
             saveAddressResultSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
         }

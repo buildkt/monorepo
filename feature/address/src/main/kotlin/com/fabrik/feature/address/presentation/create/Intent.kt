@@ -6,7 +6,7 @@ import com.fabrik.mvi.WithSideEffect
 sealed interface AddressIntent {
 
     @WithSideEffect
-    data object BackSelected : AddressIntent
+    data object BackClicked : AddressIntent
 
     // Load existing address
     @WithSideEffect

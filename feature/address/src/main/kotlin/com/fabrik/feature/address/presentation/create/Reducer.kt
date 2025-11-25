@@ -22,6 +22,6 @@ class AddressReducer : Reducer<AddressUiState, AddressIntent>() {
         is AddressIntent.SaveAddress -> copy(isLoading = true, saveErrorMessage = null)
         is AddressIntent.SaveAddressResult.Success -> copy(isLoading = false)
         is AddressIntent.SaveAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
-        is AddressIntent.BackSelected -> this
+        is AddressIntent.BackClicked -> this
     }
 }

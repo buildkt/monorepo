@@ -37,7 +37,7 @@ fun CreateAddressPane(
         modifier = modifier,
         title = "New Address",
         isLoading = state.isLoading,
-        onBackClicked = { onIntent(AddressIntent.BackSelected) },
+        onBackClicked = { onIntent(AddressIntent.BackClicked) },
         bottomBar = {
             Button(
                 onClick = { onIntent(AddressIntent.SaveAddress) },
@@ -75,7 +75,7 @@ fun UpdateAddressPane(
         modifier = modifier,
         title = "Edit Address",
         isLoading = state.isLoading,
-        onBackClicked = { onIntent(AddressIntent.BackSelected) },
+        onBackClicked = { onIntent(AddressIntent.BackClicked) },
         bottomBar = {
             Button(
                 onClick = { onIntent(AddressIntent.SaveAddress) },
