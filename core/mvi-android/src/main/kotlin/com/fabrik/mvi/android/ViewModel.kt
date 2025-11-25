@@ -1,11 +1,11 @@
 package com.fabrik.mvi.android
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fabrik.mvi.Middleware
 import com.fabrik.mvi.Reducer
 import com.fabrik.mvi.SideEffectResult
+import com.fabrik.mvi.SideEffects
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 abstract class ViewModel<S, I : Any>(
     initialState: S,
     private val reducer: Reducer<S, I>,
+    private val sideEffects: SideEffects<S, I>,
     private val middlewares: List<Middleware<S, I>> = listOf(LogMiddleware())
 ) : ViewModel() {
 
@@ -73,10 +74,13 @@ abstract class ViewModel<S, I : Any>(
 
             // Capture the state at the time of reduction to ensure consistency for the side effect.
             val stateAtTimeOfReduction = state.value
-            val (newUiState, sideEffect) = reducer.reduce(state = stateAtTimeOfReduction, intent)
-            _uiState.value = newUiState
-            middlewares.forEach { it.onStateReduced(newState = newUiState, intent) }
+            with(receiver = reducer) {
+                val newUiState = stateAtTimeOfReduction.reduce(intent)
+                _uiState.value = newUiState
+                middlewares.forEach { it.onStateReduced(newState = newUiState, intent) }
+            }
 
+            val sideEffect = sideEffects[intent]
             if (sideEffect != null) {
                 middlewares.forEach { it.onSideEffect(sideEffect, intent) }
 
@@ -87,8 +91,7 @@ abstract class ViewModel<S, I : Any>(
                     is SideEffectResult.NewIntent -> onIntent(intent = sideEffectResult.intent)
                     is SideEffectResult.NewIntents -> sideEffectResult.intents.collect(collector = ::onIntent)
                     is SideEffectResult.Navigation -> _navigationEvents.emit(value = sideEffectResult.event as NavigationEvent)
-                    is SideEffectResult.NoOp -> { /* Do nothing */
-                    }
+                    is SideEffectResult.NoOp -> { /* Do nothing */ }
                 }
             }
         }

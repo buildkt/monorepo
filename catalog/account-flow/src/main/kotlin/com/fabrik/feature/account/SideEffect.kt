@@ -7,9 +7,9 @@ import com.fabrik.feature.billinginfo.domain.BuyerInfo
 import com.fabrik.feature.billinginfo.presentation.BuyerInfoIntent
 import com.fabrik.feature.billinginfo.presentation.BuyerInfoUiState
 import com.fabrik.flow.account.domain.AccountRepository
-import com.fabrik.mvi.intentSideEffect
+import com.fabrik.mvi.sideEffect
 
-fun SaveBuyerInfo(repository: AccountRepository) = intentSideEffect<BuyerInfoUiState, BuyerInfoIntent> { state, _ ->
+fun SaveBuyerInfo(repository: AccountRepository) = sideEffect<BuyerInfoUiState, BuyerInfoIntent> { state, _ ->
     val buyerInfo = BuyerInfo(name = state.firstName, lastName = state.lastName)
 
     repository.upsertBuyer(buyer = buyerInfo)
@@ -17,7 +17,7 @@ fun SaveBuyerInfo(repository: AccountRepository) = intentSideEffect<BuyerInfoUiS
     BuyerInfoIntent.BuyerInfoSaved
 }
 
-fun SaveAddress(repository: AccountRepository) = intentSideEffect<AddressUiState, AddressIntent> { state, _ ->
+fun SaveAddress(repository: AccountRepository) = sideEffect<AddressUiState, AddressIntent> { state, _ ->
     val address = Address(
         street = state.street,
         city = state.city,

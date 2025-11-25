@@ -1,10 +1,15 @@
 package com.fabrik.feature.address.presentation.listing
 
 import com.fabrik.feature.address.domain.AddressRepository
-import com.fabrik.mvi.intentSideEffect
+import com.fabrik.mvi.SideEffect
+import com.fabrik.mvi.SideEffects
+import com.fabrik.mvi.android.NavigationEvent
+import com.fabrik.mvi.android.navigationSideEffect
+import com.fabrik.mvi.sideEffect
+import com.fabrik.mvi.noOpSideEffect
 import kotlinx.coroutines.flow.map
 
-fun loadAddresses(repository: AddressRepository) = intentSideEffect<AddressListUiState, AddressListIntent> { _, _ ->
+fun loadAddresses(repository: AddressRepository) = sideEffect<AddressListUiState, AddressListIntent> { _, _ ->
     try {
         val addresses = repository.obtainAddresses()
 

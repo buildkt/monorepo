@@ -1,8 +1,8 @@
 package com.fabrik.feature.review.presentation.summary
 
 import com.fabrik.feature.review.domain.ReviewError
-import com.fabrik.feature.review.item.ReviewItemUiState
-import com.fabrik.feature.review.rating.ReviewRatingUiState
+import com.fabrik.feature.review.presentation.item.ReviewItemUiState
+import com.fabrik.feature.review.presentation.rating.ReviewRatingUiState
 
 data class ReviewSummaryUiState(
     val item: ReviewItemUiState? = null,
