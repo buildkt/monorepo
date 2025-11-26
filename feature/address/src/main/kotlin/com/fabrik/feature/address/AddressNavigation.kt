@@ -4,18 +4,18 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
 import com.fabrik.feature.address.domain.AddressRepository
-import com.fabrik.feature.address.presentation.create.CreateAddress
-import com.fabrik.feature.address.presentation.create.CreateAddressValidateCity
-import com.fabrik.feature.address.presentation.create.CreateAddressValidateCountry
-import com.fabrik.feature.address.presentation.create.CreateAddressValidateStreet
-import com.fabrik.feature.address.presentation.create.CreateAddressValidateZip
+import com.fabrik.feature.address.presentation.create.createAddress
+import com.fabrik.feature.address.presentation.create.createAddressValidateCity
+import com.fabrik.feature.address.presentation.create.createAddressValidateCountry
+import com.fabrik.feature.address.presentation.create.createAddressValidateStreet
+import com.fabrik.feature.address.presentation.create.createAddressValidateZip
 import com.fabrik.feature.address.presentation.create.createAddressPane
-import com.fabrik.feature.address.presentation.edit.EditAddressValidateCity
-import com.fabrik.feature.address.presentation.edit.EditAddressValidateCountry
-import com.fabrik.feature.address.presentation.edit.EditAddressValidateStreet
-import com.fabrik.feature.address.presentation.edit.EditAddressValidateZip
+import com.fabrik.feature.address.presentation.edit.editAddressValidateCity
+import com.fabrik.feature.address.presentation.edit.editAddressValidateCountry
+import com.fabrik.feature.address.presentation.edit.editAddressValidateStreet
+import com.fabrik.feature.address.presentation.edit.editAddressValidateZip
 import com.fabrik.feature.address.presentation.edit.LoadAddress
-import com.fabrik.feature.address.presentation.edit.UpdateAddress
+import com.fabrik.feature.address.presentation.edit.editAddress
 import com.fabrik.feature.address.presentation.edit.editAddressPane
 import com.fabrik.feature.address.presentation.listing.AddressListIntent
 import com.fabrik.feature.address.presentation.listing.addressListPane
@@ -57,12 +57,12 @@ fun NavGraphBuilder.addressFlowNavigation(navController: NavController, addressR
         sideEffects {
             backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
 
-            streetChanged = CreateAddressValidateStreet
-            cityChanged = CreateAddressValidateCity
-            zipChanged = CreateAddressValidateZip
-            countryChanged = CreateAddressValidateCountry
+            streetChanged = createAddressValidateStreet
+            cityChanged = createAddressValidateCity
+            zipChanged = createAddressValidateZip
+            countryChanged = createAddressValidateCountry
 
-            saveAddress = CreateAddress(repository = addressRepository)
+            saveAddress = createAddress(repository = addressRepository)
             saveAddressResultSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
             saveAddressResultFailure = toastSideEffect(message = "Ops! Something went wrong")
         }
@@ -76,14 +76,14 @@ fun NavGraphBuilder.addressFlowNavigation(navController: NavController, addressR
 
             loadAddress = LoadAddress(repository = addressRepository)
 
-            streetChanged = EditAddressValidateStreet
-            cityChanged = EditAddressValidateCity
-            zipChanged = EditAddressValidateZip
-            countryChanged = EditAddressValidateCountry
+            streetChanged = editAddressValidateStreet
+            cityChanged = editAddressValidateCity
+            zipChanged = editAddressValidateZip
+            countryChanged = editAddressValidateCountry
 
-            saveAddress = UpdateAddress(repository = addressRepository)
-            saveAddressResultSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
-            saveAddressResultFailure = toastSideEffect(message = "Ops! Something went wrong")
+            editAddress = editAddress(repository = addressRepository)
+            editAddressResultSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
+            editAddressResultFailure = toastSideEffect(message = "Ops! Something went wrong")
         }
     }
 }

@@ -49,7 +49,7 @@ fun EditAddressPane(
         onBackClicked = { onIntent(EditAddressIntent.BackClicked) },
         bottomBar = {
             Button(
-                onClick = { onIntent(EditAddressIntent.SaveAddress) },
+                onClick = { onIntent(EditAddressIntent.EditAddress) },
                 enabled = state.isFormValid,
                 isLoading = false, // TODO
                 text = "Update Address",

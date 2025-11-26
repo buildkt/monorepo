@@ -34,11 +34,11 @@ sealed interface EditAddressIntent {
 
     // Save action and results
     @WithSideEffect
-    data object SaveAddress : EditAddressIntent
-    sealed interface SaveAddressResult : EditAddressIntent {
+    data object EditAddress : EditAddressIntent
+    sealed interface EditAddressResult : EditAddressIntent {
         @WithSideEffect
-        data object Success : SaveAddressResult
+        data object Success : EditAddressResult
         @WithSideEffect
-        data class Failure(val message: String) : SaveAddressResult
+        data class Failure(val message: String) : EditAddressResult
     }
 }

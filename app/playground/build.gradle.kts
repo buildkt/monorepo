@@ -44,7 +44,6 @@ dependencies {
     implementation(projects.core.mvi.android)
 
     implementation(projects.catalog.accountFlow)
-    implementation(projects.catalog.addressFlow)
     implementation(projects.catalog.authFlow)
     implementation(projects.catalog.billingInfoFlow)
     implementation(projects.catalog.creditCardFlow)

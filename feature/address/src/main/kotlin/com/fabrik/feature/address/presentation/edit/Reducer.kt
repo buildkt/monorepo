@@ -19,9 +19,9 @@ class EditAddressReducer : Reducer<EditAddressUiState, EditAddressIntent>() {
         is EditAddressIntent.ZipValidationError -> copy(zipError = intent.error)
         is EditAddressIntent.CountryValidationError -> copy(countryError = intent.error)
 
-        is EditAddressIntent.SaveAddress -> copy(isLoading = true, saveErrorMessage = null)
-        is EditAddressIntent.SaveAddressResult.Success -> copy(isLoading = false)
-        is EditAddressIntent.SaveAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
+        is EditAddressIntent.EditAddress -> copy(isLoading = true, saveErrorMessage = null)
+        is EditAddressIntent.EditAddressResult.Success -> copy(isLoading = false)
+        is EditAddressIntent.EditAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
         is EditAddressIntent.BackClicked -> this
     }
 }

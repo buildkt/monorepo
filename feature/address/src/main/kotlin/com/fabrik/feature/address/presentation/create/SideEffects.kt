@@ -8,7 +8,7 @@ import com.fabrik.mvi.sideEffect
  * A side effect to validate the street field.
  * In a real app, this could check for minimum length or specific patterns.
  */
-val CreateAddressValidateStreet = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
+val createAddressValidateStreet = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
     val error = when {
         state.street.isBlank() -> "Street name cannot be empty."
         state.street.length < 3 -> "Street name must be at least 3 characters."
@@ -20,7 +20,7 @@ val CreateAddressValidateStreet = sideEffect<CreateAddressUiState, CreateAddress
 /**
  * A side effect to validate the city field.
  */
-val CreateAddressValidateCity = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
+val createAddressValidateCity = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
     val error = when {
         state.city.isBlank() -> "City cannot be empty."
         state.city.length < 2 -> "City name seems too short."
@@ -34,7 +34,7 @@ val CreateAddressValidateCity = sideEffect<CreateAddressUiState, CreateAddressIn
  * This validation is still basic but provides a better structure for a real implementation
  * which would likely use a country-specific regex.
  */
-val CreateAddressValidateZip = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
+val createAddressValidateZip = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
     val error = when {
         state.zip.isBlank() -> "ZIP code cannot be empty."
         state.zip.any { it.isLetter() } && state.zip.any { it.isDigit() }.not() -> "Invalid ZIP code format."
@@ -47,7 +47,7 @@ val CreateAddressValidateZip = sideEffect<CreateAddressUiState, CreateAddressInt
 /**
  * A side effect to validate the country field.
  */
-val CreateAddressValidateCountry = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
+val createAddressValidateCountry = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
     val error = if (state.country.isBlank()) "Country cannot be empty." else null
     CreateAddressIntent.CountryValidationError(error = error)
 }
@@ -56,7 +56,7 @@ val CreateAddressValidateCountry = sideEffect<CreateAddressUiState, CreateAddres
  * A simulated side effect for saving the address.
  * It introduces a delay to mimic a network request and can return a success or error result.
  */
-fun CreateAddress(repository: AddressRepository) = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
+fun createAddress(repository: AddressRepository) = sideEffect<CreateAddressUiState, CreateAddressIntent> { state, _ ->
     try {
         if (state.addressId == null) {
             repository.insertAddress(street = state.street, city = state.city, zip = state.zip, country = state.country)

@@ -47,7 +47,6 @@ include(":feature:review")
 include(":feature:template")
 
 include(":catalog:account-flow")
-include(":catalog:address-flow")
 include(":catalog:auth-flow")
 include(":catalog:billing-info-flow")
 include(":catalog:credit-card-flow")
