@@ -3,7 +3,7 @@ package com.fabrik.feature.address.presentation.create
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class AddressUiState(
+data class CreateAddressUiState(
     val addressId: Long? = null,
     val street: String = "",
     val city: String = "",

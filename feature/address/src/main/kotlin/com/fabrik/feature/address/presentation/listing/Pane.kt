@@ -1,10 +1,6 @@
 package com.fabrik.feature.address.presentation.listing
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,34 +23,35 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fabrik.feature.address.domain.Address
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.EmptyState
 import com.fabrik.material3.components.ListItem
+import com.fabrik.material3.components.ListItemPlaceholder
 import com.fabrik.material3.components.ScreenScaffold
 import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
+import com.fabrik.material3.components.placeholder
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 import com.fabrik.mvi.android.CollectUiEvents
 import com.fabrik.mvi.android.UiEvent
-import com.valentinilk.shimmer.shimmer
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 
 @NavigablePane(reducer = AddressListReducer::class)
 @Composable
 fun AddressListPane(
     state: AddressListUiState,
     onIntent: (AddressListIntent) -> Unit,
-    uiEvents: SharedFlow<UiEvent>,
+    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(Unit) { onIntent(AddressListIntent.PaneLaunched) }
@@ -69,7 +66,7 @@ fun AddressListPane(
         floatingActionButton = {
             Button(
                 text = "New address",
-                onClick = { onIntent(AddressListIntent.AddNewAddressSelected) },
+                onClick = { onIntent(AddressListIntent.AddNewAddress) },
                 leadingIcon = Icons.Default.Add,
             )
         }
@@ -95,7 +92,7 @@ fun AddressListPane(
                         )
                     }
                     items(count = 4) {
-                        AddressItemRowPlaceholder()
+                        ListItemPlaceholder()
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant,
                             modifier = Modifier.padding(start = 56.dp, end = 16.dp)
@@ -105,10 +102,10 @@ fun AddressListPane(
             }
             addresses.isEmpty() -> {
                 EmptyState(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(all = MaterialTheme.spacers.large)
+                    title = "No addresses yet",
+                    description = "When you add a new address, it will appear here.",
+                    icon = Icons.Outlined.Inbox,
+                    modifier = Modifier.padding(paddingValues)
                 )
             }
             else -> {
@@ -124,11 +121,11 @@ fun AddressListPane(
                             modifier = Modifier.padding(all = MaterialTheme.spacers.medium)
                         )
                     }
-                    items(items = addresses, key = { it.address.id }) { address ->
+                    items(items = addresses, ) { address -> /* TODO key = { it.address.id } */
                         AddressItemRow(
                             address = address,
                             onAddressClicked = { onIntent(AddressListIntent.AddressSelected(addressId = address.address.id)) },
-                            onEditClicked = { onIntent(AddressListIntent.EditAddressSelected(addressId = address.address.id)) }
+                            onEditClicked = { onIntent(AddressListIntent.EditAddress(addressId = address.address.id)) }
                         )
                         HorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant,
@@ -186,133 +183,57 @@ private fun AddressItemRow(
     )
 }
 
-@Composable
-private fun AddressItemRowPlaceholder(modifier: Modifier = Modifier) {
-    ListItem(
-        modifier = modifier,
-        leadingContent = {
-            Box(
-                modifier = Modifier
-                    .size(size = 24.dp)
-                    .placeholder(shape = MaterialTheme.shapes.extraLarge)
-            )
-        },
-        trailingContent = {
-            Box(
-                modifier = Modifier
-                    .size(size = 24.dp)
-                    .placeholder(shape = MaterialTheme.shapes.extraLarge)
-            )
-        },
-        content = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction = 0.7f)
-                    .height(height = 20.dp)
-                    .placeholder()
-            )
-            Spacer(Modifier.height(4.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction = 0.4f)
-                    .height(height = 16.dp)
-                    .placeholder()
-            )
-        }
-    )
-}
-
-@Composable
-private fun EmptyState(
-    modifier: Modifier = Modifier,
-    icon: ImageVector = Icons.Outlined.Inbox,
-    title: String = "No addresses yet",
-    subtitle: String = "When you add a new address, it will appear here."
-) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(48.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
-        Text(
-            text = title,
-            style = TextStyle.Title,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
-        Text(
-            text = subtitle,
-            style = TextStyle.BodySubtle,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(0.8f)
-        )
-    }
-}
-
-@Composable
-private fun Modifier.placeholder(
-    enabled: Boolean = true,
-    color: Color = MaterialTheme.colorScheme.surfaceVariant, //.copy(alpha = 0.5f),
-    shape: Shape = MaterialTheme.shapes.small
-): Modifier = if (enabled) {
-    this
-        .shimmer()
-        .background(color = color, shape = shape)
-} else {
-    this
-}
-
 @Preview(name = "Loaded State")
 @Composable
 private fun AddressListPanePreview() = ExtendedMaterialTheme {
-//    AddressListPane(
-//        state = AddressListUiState(
-//            isLoading = false,
-//            addresses = flowOf(
-//                listOf(
-//                    AddressListUiState.AddressItem(
-//                        address = Address(1, "Main Street 123", "Berlin, 10115", "", ""),
-//                        isSelected = true
-//                    ),
-//                    AddressListUiState.AddressItem(
-//                        address = Address(2, "Alexanderplatz 1", "Berlin, 10178", "", ""),
-//                        isSelected = false
-//                    ),
-//                    AddressListUiState.AddressItem(
-//                        address = Address(3, "Side Alley 45", "Hamburg, 20457", "", ""),
-//                        isSelected = false
-//                    )
-//                )
-//            )
-//        ),
-//        onIntent = {}
-//    )
+    AddressListPane(
+        state = AddressListUiState(
+            isLoading = false,
+            addresses = flowOf(
+                listOf(
+                    AddressListUiState.AddressItem(
+                        address = Address(1, "Main Street 123", "Berlin, 10115", "", ""),
+                        isSelected = true
+                    ),
+                    AddressListUiState.AddressItem(
+                        address = Address(2, "Alexanderplatz 1", "Berlin, 10178", "", ""),
+                        isSelected = false
+                    ),
+                    AddressListUiState.AddressItem(
+                        address = Address(3, "Side Alley 45", "Hamburg, 20457", "", ""),
+                        isSelected = false
+                    ),
+                    AddressListUiState.AddressItem(
+                        address = Address(4, "Ilpendamstraat 10", "Zaandam, 1507 JZ", "", ""),
+                        isSelected = false
+                    )
+                )
+            )
+        ),
+        onIntent = {},
+        uiEvents = emptyFlow()
+    )
 }
 
 @Preview(name = "Loading State")
 @Composable
 private fun AddressListPaneLoadingPreview() = ExtendedMaterialTheme {
-//    AddressListPane(
-//        state = AddressListUiState(isLoading = true),
-//        onIntent = {}
-//    )
+    AddressListPane(
+        state = AddressListUiState(isLoading = true),
+        onIntent = {},
+        uiEvents = emptyFlow()
+    )
 }
 
 @Preview(name = "Empty State")
 @Composable
 private fun AddressListPaneEmptyPreview() = ExtendedMaterialTheme {
-//    AddressListPane(
-//        state = AddressListUiState(
-//            isLoading = false,
-//            addresses = flowOf(emptyList())
-//        ),
-//        onIntent = {}
-//    )
+    AddressListPane(
+        state = AddressListUiState(
+            isLoading = false,
+            addresses = flowOf(value = emptyList())
+        ),
+        onIntent = {},
+        uiEvents = emptyFlow()
+    )
 }

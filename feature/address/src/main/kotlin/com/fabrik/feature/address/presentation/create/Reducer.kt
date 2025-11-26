@@ -2,26 +2,23 @@ package com.fabrik.feature.address.presentation.create
 
 import com.fabrik.mvi.Reducer
 
-class AddressReducer : Reducer<AddressUiState, AddressIntent>() {
+class CreateAddressReducer : Reducer<CreateAddressUiState, CreateAddressIntent>() {
 
-    override fun AddressUiState.reduce(intent: AddressIntent): AddressUiState = when (intent) {
-        is AddressIntent.LoadAddress -> copy(isLoading = true, addressId = intent.addressId)
-        is AddressIntent.LoadAddressResult.Success -> copy(isLoading = false, street = intent.address.street, city = intent.address.city, zip = intent.address.zip, country = intent.address.country)
-        is AddressIntent.LoadAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
+    override fun CreateAddressUiState.reduce(intent: CreateAddressIntent): CreateAddressUiState = when (intent) {
+        is CreateAddressIntent.BackClicked -> this
 
-        is AddressIntent.StreetChanged -> copy(street = intent.value)
-        is AddressIntent.CityChanged -> copy(city = intent.value)
-        is AddressIntent.ZipChanged -> copy(zip = intent.value)
-        is AddressIntent.CountryChanged -> copy(country = intent.value)
+        is CreateAddressIntent.StreetChanged -> copy(street = intent.value)
+        is CreateAddressIntent.CityChanged -> copy(city = intent.value)
+        is CreateAddressIntent.ZipChanged -> copy(zip = intent.value)
+        is CreateAddressIntent.CountryChanged -> copy(country = intent.value)
 
-        is AddressIntent.StreetValidationError -> copy(streetError = intent.error)
-        is AddressIntent.CityValidationError -> copy(cityError = intent.error)
-        is AddressIntent.ZipValidationError -> copy(zipError = intent.error)
-        is AddressIntent.CountryValidationError -> copy(countryError = intent.error)
+        is CreateAddressIntent.StreetValidationError -> copy(streetError = intent.error)
+        is CreateAddressIntent.CityValidationError -> copy(cityError = intent.error)
+        is CreateAddressIntent.ZipValidationError -> copy(zipError = intent.error)
+        is CreateAddressIntent.CountryValidationError -> copy(countryError = intent.error)
 
-        is AddressIntent.SaveAddress -> copy(isLoading = true, saveErrorMessage = null)
-        is AddressIntent.SaveAddressResult.Success -> copy(isLoading = false)
-        is AddressIntent.SaveAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
-        is AddressIntent.BackClicked -> this
+        is CreateAddressIntent.SaveAddress -> copy(isLoading = true, saveErrorMessage = null)
+        is CreateAddressIntent.SaveAddressResult.Success -> copy(isLoading = false)
+        is CreateAddressIntent.SaveAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
     }
 }

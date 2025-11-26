@@ -15,8 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,14 +28,15 @@ import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 import com.fabrik.mvi.android.CollectUiEvents
 import com.fabrik.mvi.android.UiEvent
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-@NavigablePane(reducer = AddressReducer::class)
+@NavigablePane(reducer = CreateAddressReducer::class)
 fun CreateAddressPane(
-    state: AddressUiState,
-    onIntent: (intent: AddressIntent) -> Unit,
-    uiEvents: SharedFlow<UiEvent>,
+    state: CreateAddressUiState,
+    onIntent: (intent: CreateAddressIntent) -> Unit,
+    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -47,11 +46,11 @@ fun CreateAddressPane(
         modifier = modifier,
         title = "New Address",
         isLoading = state.isLoading,
-        onBackClicked = { onIntent(AddressIntent.BackClicked) },
+        onBackClicked = { onIntent(CreateAddressIntent.BackClicked) },
         snackbarHostState = snackbarHostState,
         bottomBar = {
             Button(
-                onClick = { onIntent(AddressIntent.SaveAddress) },
+                onClick = { onIntent(CreateAddressIntent.SaveAddress) },
                 enabled = state.isFormValid,
                 isLoading = false, // TODO
                 text = "Save Address",
@@ -73,49 +72,9 @@ fun CreateAddressPane(
 }
 
 @Composable
-// @NavigablePane(reducer = AddressReducer::class)
-fun UpdateAddressPane(
-    addressId: Long,
-    state: AddressUiState,
-    onIntent: (AddressIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LaunchedEffect(addressId) {
-        onIntent(AddressIntent.LoadAddress(addressId))
-    }
-
-    ScreenScaffold(
-        modifier = modifier,
-        title = "Edit Address",
-        isLoading = state.isLoading,
-        onBackClicked = { onIntent(AddressIntent.BackClicked) },
-        bottomBar = {
-            Button(
-                onClick = { onIntent(AddressIntent.SaveAddress) },
-                enabled = state.isFormValid,
-                isLoading = false, // TODO
-                text = "Update Address",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = MaterialTheme.spacers.medium)
-            )
-        },
-        content = { contentPadding ->
-            ContentAddress(
-                state = state,
-                onIntent = onIntent,
-                modifier = Modifier
-                    .padding(paddingValues = contentPadding)
-                    .padding(all = MaterialTheme.spacers.medium),
-            )
-        }
-    )
-}
-
-@Composable
 private fun ContentAddress(
-    state: AddressUiState,
-    onIntent: (AddressIntent) -> Unit,
+    state: CreateAddressUiState,
+    onIntent: (CreateAddressIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -126,7 +85,7 @@ private fun ContentAddress(
     ) {
         TextField(
             value = state.street,
-            onValueChange = { onIntent(AddressIntent.StreetChanged(value = it)) },
+            onValueChange = { onIntent(CreateAddressIntent.StreetChanged(value = it)) },
             label = "Street and house number",
             supportingText = "e.g., Keizersgracht 42",
             errorText = state.streetError,
@@ -136,7 +95,7 @@ private fun ContentAddress(
 
         TextField(
             value = state.city,
-            onValueChange = { onIntent(AddressIntent.CityChanged(value = it)) },
+            onValueChange = { onIntent(CreateAddressIntent.CityChanged(value = it)) },
             label = "City",
             supportingText = "e.g., Amsterdam",
             errorText = state.cityError,
@@ -146,7 +105,7 @@ private fun ContentAddress(
 
         TextField(
             value = state.zip,
-            onValueChange = { onIntent(AddressIntent.ZipChanged(value = it)) },
+            onValueChange = { onIntent(CreateAddressIntent.ZipChanged(value = it)) },
             label = "ZIP code",
             supportingText = "e.g., 1015 CA",
             errorText = state.zipError,
@@ -156,7 +115,7 @@ private fun ContentAddress(
 
         TextField(
             value = state.country,
-            onValueChange = { onIntent(AddressIntent.CountryChanged(value = it)) },
+            onValueChange = { onIntent(CreateAddressIntent.CountryChanged(value = it)) },
             label = "Country",
             supportingText = "e.g., Netherlands",
             errorText = state.countryError,
@@ -176,32 +135,6 @@ private fun ContentAddress(
 
 @Preview(name = "Create Address Pane")
 @Composable
-private fun PreviewCreateAddressPane() {
-    ExtendedMaterialTheme {
-//        CompositionLocalProvider(
-//            LocalPaneScaffold provides { title, onBackClicked, content ->
-//                ScreenScaffold(title = title, onBackClicked = onBackClicked, content = content)
-//            }
-//        ) {
-//        CreateAddressPane(state = AddressUiState(), onIntent = { },)
-//        }
-    }
-}
-
-@Preview(name = "Edit Address Pane")
-@Composable
-private fun PreviewEditAddressPane() {
-    ExtendedMaterialTheme {
-        UpdateAddressPane(
-            addressId = 123,
-            state = AddressUiState(
-                addressId = 123,
-                street = "Keizersgracht 42",
-                city = "Amsterdam",
-                zip = "1015 CA",
-                country = "Netherlands"
-            ),
-            onIntent = { },
-        )
-    }
+private fun PreviewCreateAddressPane() = ExtendedMaterialTheme {
+    CreateAddressPane(state = CreateAddressUiState(), onIntent = { }, uiEvents = emptyFlow())
 }

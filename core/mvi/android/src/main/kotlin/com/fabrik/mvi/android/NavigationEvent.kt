@@ -24,7 +24,7 @@ sealed interface NavigationEvent {
      * @param key The key to associate with the result in the previous screen's `SavedStateHandle`.
      * @param result The value to be returned.
      */
-    data class PopWithResult<T>(val key: String, val result: T) : NavigationEvent
+    data class PopBackWithResult<T>(val key: String, val result: T) : NavigationEvent
 }
 
 /**
@@ -51,7 +51,7 @@ suspend fun <S, I: Any> ViewModel<S, I>.collectNavEventsAndNavigate(navControlle
 private fun NavController.navigate(navEvent: NavigationEvent) = when (navEvent) {
     is NavigationEvent.Route -> navigate(route = navEvent.route)
     is NavigationEvent.PopBack -> popBackStack()
-    is NavigationEvent.PopWithResult<*> -> {
+    is NavigationEvent.PopBackWithResult<*> -> {
         // Set the result on the SavedStateHandle of the previous back stack entry.
         previousBackStackEntry?.savedStateHandle?.set(navEvent.key, navEvent.result)
         popBackStack()

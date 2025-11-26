@@ -50,14 +50,14 @@ import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 import com.fabrik.mvi.android.UiEvent
 import com.valentinilk.shimmer.shimmer
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 @NavigablePane(reducer = RestaurantsReducer::class)
 fun RestaurantsPane(
     state: RestaurantsUiState,
     onIntent: (intent: RestaurantsIntent) -> Unit,
-    uiEvents: SharedFlow<UiEvent>,
+    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(true) { onIntent(RestaurantsIntent.PaneLaunched) }

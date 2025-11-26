@@ -2,10 +2,6 @@ package com.fabrik.feature.checkout
 
 import com.fabrik.mvi.sideEffect
 import com.fabrik.mvi.SideEffect
-import com.fabrik.mvi.SideEffects
-import com.fabrik.mvi.android.NavigationEvent
-import com.fabrik.mvi.android.navigationSideEffect
-import com.fabrik.mvi.noOpSideEffect
 import kotlinx.coroutines.delay
 
 fun loadCheckoutData(restaurantId: String): SideEffect<CheckoutUiState, CheckoutIntent> = sideEffect { _, _ ->

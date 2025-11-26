@@ -96,7 +96,7 @@ class MviScaffoldingProcessor(
 
         // 4. Validate 'uiEvents' parameter
         val uiEventsParam = parameters["uiEvents"]
-        val expectedUiEventsType = MEMBER_SHARED_FLOW.parameterizedBy(MEMBER_UI_EVENT)
+        val expectedUiEventsType = MEMBER_FLOW.parameterizedBy(MEMBER_UI_EVENT)
         if (uiEventsParam == null) {
             logger.error("Function '$functionName' annotated with @NavigablePane must have a 'uiEvents' parameter.", paneFunction)
         } else if (uiEventsParam.type.toTypeName() != expectedUiEventsType) {
@@ -134,7 +134,6 @@ class MviScaffoldingProcessor(
 
         val fileBuilder = FileSpec.builder(sideEffectsClassName.packageName, sideEffectsClassName.simpleName)
         val classBuilder = TypeSpec.classBuilder(sideEffectsClassName)
-            .addModifiers(KModifier.DATA)
             .addSuperinterface(MEMBER_SIDE_EFFECTS_INTERFACE.parameterizedBy(uiStateTypeName, intentTypeName))
 
         val constructorBuilder = FunSpec.constructorBuilder()
@@ -434,10 +433,10 @@ class MviScaffoldingProcessor(
         val MEMBER_COMPOSE_LAUNCHED_EFFECT = MemberName("androidx.compose.runtime", "LaunchedEffect")
         val MEMBER_COLLECT_AS_STATE = MemberName("androidx.compose.runtime", "collectAsState")
         val MEMBER_COLLECT_NAV_EVENTS = MemberName("com.fabrik.mvi.android", "collectNavEventsAndNavigate")
+        val MEMBER_FLOW = ClassName("kotlinx.coroutines.flow", "Flow")
         val MEMBER_MVI_VIEWMODEL = ClassName("com.fabrik.mvi.android", "ViewModel")
         val MEMBER_LIFECYCLE_VIEWMODEL = ClassName("androidx.lifecycle", "ViewModel")
         val MEMBER_VIEWMODEL_FACTORY = ClassName("androidx.lifecycle", "ViewModelProvider", "Factory")
-        val MEMBER_SHARED_FLOW = ClassName("kotlinx.coroutines.flow", "SharedFlow")
         val MEMBER_SIDE_EFFECTS_INTERFACE = ClassName("com.fabrik.mvi", "SideEffects")
         val MEMBER_SIDE_EFFECT = ClassName("com.fabrik.mvi", "SideEffect")
         val MEMBER_NO_OP_SIDE_EFFECT = MemberName("com.fabrik.mvi", "noOpSideEffect")
