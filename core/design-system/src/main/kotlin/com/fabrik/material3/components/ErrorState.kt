@@ -1,4 +1,4 @@
-package com.fabrik.design.system.organism
+package com.fabrik.material3.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
