@@ -4,10 +4,8 @@ import android.app.Activity
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
-import com.fabrik.feature.address.presentation.create.SaveAddress
-import com.fabrik.feature.address.presentation.create.createAddressPane
-import com.fabrik.feature.address.presentation.listing.addressListPane
-import com.fabrik.feature.address.presentation.listing.loadAddresses
+import com.fabrik.feature.address.AddressFlowRoute
+import com.fabrik.feature.address.addressFlowNavigation
 import com.fabrik.feature.checkout.CheckoutIntent
 import com.fabrik.feature.checkout.CheckoutUiState
 import com.fabrik.feature.checkout.checkoutPane
@@ -21,7 +19,7 @@ import com.fabrik.feature.restaurants.presentation.restaurantsPane
 import com.fabrik.mvi.android.LogMiddleware
 import com.fabrik.mvi.android.NavigationEvent
 import com.fabrik.mvi.android.navigationSideEffect
-import com.fabrik.mvi.android.snackbarSideEffect
+import com.fabrik.mvi.android.routeNavigationSideEffect
 import com.fabrik.mvi.parallelSideEffect
 import com.fabrik.mvi.sideEffect
 import dagger.hilt.android.EntryPointAccessors
@@ -41,7 +39,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
         sideEffects {
             paneLaunched = loadPaginatedRestaurants(repository = entryPoint.getRestaurantRepository())
-            restaurantSelected = navigationSideEffect { _, intent ->
+            restaurantSelected = routeNavigationSideEffect { _, intent ->
                 intent as RestaurantsIntent.RestaurantSelected
                 RestaurantDetailPaneRoute(restaurantId = intent.restaurantId)
             }
@@ -57,7 +55,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
                 loadRestaurantInfo(repository = entryPoint.getRestaurantRepository()),
                 loadPaginatedMenus(repository = entryPoint.getRestaurantRepository())
             )
-            menuItemSelected = navigationSideEffect { state, intent ->
+            menuItemSelected = routeNavigationSideEffect { state, intent ->
                 intent as RestaurantDetailIntent.MenuItemSelected
                 RestaurantNewOrderPaneRoute(restaurantId = state.restaurantInfo.id) // TODO use menuItemId
             }
@@ -69,7 +67,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
         sideEffects {
             backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
-            addressClicked = navigationSideEffect { _, _ -> CheckoutAddressesPaneRoute }
+            addressClicked = routeNavigationSideEffect { _, _ -> AddressFlowRoute }
             loadCheckoutInfo = sideEffect { _, _ ->
                 // Simulate a network call
                 delay(timeMillis = 1000)
@@ -95,40 +93,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         }
     }
 
-    addressListPane(navController, route = CheckoutAddressesPaneRoute) {
-        middlewares += LogMiddleware(tag = CheckoutAddressesPaneRoute)
-
-        sideEffects {
-            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
-            paneLaunched = loadAddresses(repository = entryPoint.getAddressRepository())
-            addNewAddressSelected = navigationSideEffect { _, _ -> AddressCreatePaneRoute }
-            editAddressSelected = snackbarSideEffect(message = "Coming soon")
-//                navigationSideEffect { _, intent ->
-//                intent as AddressListIntent.EditAddressSelected
-//                addressUpdateRoute(addressId = intent.addressId)
-//            }
-        }
-    }
-
-    createAddressPane(navController, route = AddressCreatePaneRoute) {
-        middlewares += LogMiddleware(tag = AddressCreatePaneRoute)
-
-        sideEffects {
-            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
-            saveAddress = SaveAddress(repository = entryPoint.getAddressRepository())
-            saveAddressResultSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
-        }
-    }
-
-//    updateAddressPane(navController, route = AddressUpdatePaneRoute) {
-//        middlewares += LogMiddleware(tag = "testing")
-//
-//        sideEffects {
-//            loadAddress = LoadAddress(repository = entryPoint.getAddressRepository())
-//            saveAddress = SaveAddress(repository = entryPoint.getAddressRepository())
-//            onSaveSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
-//        }
-//    }
+    addressFlowNavigation(navController, addressRepository = entryPoint.getAddressRepository())
 }
 
 val DeliveryAppRoute = "delivery_app"
@@ -140,9 +105,3 @@ fun RestaurantDetailPaneRoute(restaurantId: String) = RestaurantDetailPaneRoute.
 
 private val RestaurantNewOrderPaneRoute = "delivery_app/restaurant/{restaurantId}/order"
 private fun RestaurantNewOrderPaneRoute(restaurantId: String) = RestaurantNewOrderPaneRoute.replace(oldValue = "{restaurantId}", newValue = restaurantId)
-
-private val CheckoutAddressesPaneRoute = "delivery_app/checkout/addresses"
-
-private val AddressCreatePaneRoute = "delivery_app/checkout/addresses/create"
-private val AddressUpdatePaneRoute = "delivery_app/checkout/addresses/update?addressId={addressId}"
-private fun addressUpdateRoute(addressId: Long) = AddressUpdatePaneRoute.replace("{addressId}", addressId.toString())

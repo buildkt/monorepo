@@ -41,7 +41,7 @@ import com.fabrik.mvi.NavigablePane
 import com.fabrik.mvi.android.CollectUiEvents
 import com.fabrik.mvi.android.UiEvent
 import com.valentinilk.shimmer.shimmer
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,7 +50,7 @@ fun RestaurantDetailPane(
     restaurantId: String, // Injected by the KSP-generated code from the route
     state: RestaurantDetailUiState,
     onIntent: (RestaurantDetailIntent) -> Unit,
-    uiEvents: SharedFlow<UiEvent>,
+    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(restaurantId) { onIntent(PaneLaunched(restaurantId)) }

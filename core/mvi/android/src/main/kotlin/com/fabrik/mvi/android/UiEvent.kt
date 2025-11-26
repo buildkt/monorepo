@@ -7,7 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import com.fabrik.mvi.SideEffect
 import com.fabrik.mvi.SideEffectResult
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Defines a hierarchy of one-off UI events that are not part of the main screen state.
@@ -35,7 +35,7 @@ fun <S, I> toastSideEffect(message: String): SideEffect<S, I> = SideEffect { _, 
 }
 
 @Composable
-fun CollectUiEvents(uiEvents: SharedFlow<UiEvent>, snackbarHostState: SnackbarHostState) {
+fun CollectUiEvents(uiEvents: Flow<UiEvent>, snackbarHostState: SnackbarHostState) {
     val context = LocalContext.current
 
     LaunchedEffect(uiEvents, snackbarHostState) {

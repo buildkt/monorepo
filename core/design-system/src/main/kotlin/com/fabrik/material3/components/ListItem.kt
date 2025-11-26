@@ -9,12 +9,21 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
 
 /**
@@ -78,4 +87,40 @@ fun ListItem(
             trailingContent()
         }
     }
+}
+
+@Preview
+@Composable
+private fun ListItemPreview() = ExtendedMaterialTheme {
+    ListItem(
+        leadingContent = {
+            Icon(
+                imageVector = Icons.Default.LocationOn,
+                contentDescription = "Address",
+                modifier = Modifier.size(size = 24.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        trailingContent = {
+            IconButton(onClick = {  }) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = "Edit address",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        content = {
+            Text(
+                text = "Ilpendamstraat 10",
+                style = TextStyle.Body,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = "Zaandam",
+                style = TextStyle.BodySubtle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    )
 }

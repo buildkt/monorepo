@@ -43,7 +43,7 @@ import com.fabrik.material3.components.TopAppBar
 import com.fabrik.mvi.NavigablePane
 import com.fabrik.mvi.android.CollectUiEvents
 import com.fabrik.mvi.android.UiEvent
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
 
 @NavigablePane(reducer = CheckoutReducer::class)
 @Composable
@@ -51,7 +51,7 @@ fun CheckoutPane(
     restaurantId: String,
     state: CheckoutUiState,
     onIntent: (intent: CheckoutIntent) -> Unit,
-    uiEvents: SharedFlow<UiEvent>,
+    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(restaurantId) {
