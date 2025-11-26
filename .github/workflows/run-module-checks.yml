@@ -1,4 +1,4 @@
-name: Verify Screenshots
+name: Verify Screenshots and Lint
 
 on:
   pull_request:
@@ -25,9 +25,9 @@ jobs:
         with:
           files_yaml: |
             design-system:
-              - 'core/design-system/src/main/kotlin/com/fabrik/material3/components/**'
+              - 'core/design-system/**'
             feature-address:
-             - 'feature/address/src/main/kotlin/com/fabrik/feature/address/presentation/**'
+             - 'feature/address/**'
 
       - name: List changed modules
         id: get-modules
@@ -52,17 +52,18 @@ jobs:
           echo "Changed modules: $modules_json"
           echo "modules=$modules_json" >> $GITHUB_OUTPUT
 
-  # This job runs only if the 'gather-modules' job found changes.
-  # It uses a dynamic matrix to run screenshot tests for each changed module.
-  verify-screenshots:
+  run-module-checks:
     needs: gather-modules
     if: fromJson(needs.gather-modules.outputs.modules)[0] != null # Run only if the modules array is not empty
     runs-on: ubuntu-latest
 
-    # Dynamically set the test matrix from the output of the previous job
+    # Dynamically create a matrix of modules and tasks to run in parallel.
+    # e.g., { module: 'feature:address', task: 'lintDebug' }, { module: 'feature:address', task: 'verifyAndRecordRoborazziDebug' }
     strategy:
+      fail-fast: false # Allows all jobs in the matrix to finish even if one fails
       matrix:
         module: ${{ fromJson(needs.gather-modules.outputs.modules) }}
+        task: [':lintDebug', ':verifyAndRecordRoborazziDebug']
 
     permissions:
       contents: write
@@ -93,12 +94,14 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: Run verify and record for ${{ matrix.module }}
-        continue-on-error: true
-        run: ./gradlew :${{ matrix.module }}:verifyAndRecordRoborazziDebug
+      - name: Run ${{ matrix.task }} for ${{ matrix.module }}
+        # The lint task should fail the build, but screenshot verification can continue
+        continue-on-error: ${{ matrix.task == ':verifyAndRecordRoborazziDebug' }}
+        run: ./gradlew :${{ matrix.module }}${{ matrix.task }}
 
       - name: Commit and push screenshots if changed
-        if: always()
+        # This step should ONLY run for the screenshot verification task
+        if: always() && matrix.task == ':verifyAndRecordRoborazziDebug'
         id: commit_screenshots
         run: |
           git config --global user.name "github-actions[bot]"
@@ -114,7 +117,8 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
       - name: Comment on PR if screenshots were updated
-        if: steps.commit_screenshots.outputs.changed == 'true' && always()
+        # This step should ONLY run for the screenshot verification task
+        if: steps.commit_screenshots.outputs.changed == 'true' && always() && matrix.task == ':verifyAndRecordRoborazziDebug'
         uses: actions/github-script@v7
         with:
           script: |
