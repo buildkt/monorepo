@@ -25,7 +25,7 @@ jobs:
         with:
           files_yaml: |
             design-system:
-              - 'core/design-system/**'
+              - 'core/design-system/src/main/kotlin/com/fabrik/material3/components/**'
             feature-address:
              - 'feature/address/src/main/kotlin/com/fabrik/feature/address/presentation/**'
 

@@ -43,7 +43,8 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.fabrik.feature.account")
+        includePrivatePreviews = true
+        packages = listOf("com.fabrik.material3.components")
     }
     outputDir.set(file("screenshots"))
 }
