@@ -16,8 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Phone
@@ -25,7 +23,6 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -110,6 +107,7 @@ private fun DeliveryDetailsSection(state: CheckoutUiState, onIntent: (CheckoutIn
             icon = Icons.Outlined.Schedule,
             title = "Delivery time",
             trailingText = state.deliveryTime,
+            showNavigateIcon = false,
             onClick = { onIntent(CheckoutIntent.DeliveryTimeClicked) }
         )
     }
@@ -151,18 +149,7 @@ private fun OrderSummarySection(state: CheckoutUiState, onIntent: (CheckoutInten
             )
         }
         Spacer(modifier = Modifier.height(24.dp))
-        CheckoutRow(
-            icon = Icons.Outlined.CardGiftcard,
-            title = "Send as a gift",
-            subtitle = "And customize a digital card",
-            onClick = { onIntent(CheckoutIntent.SendAsGiftClicked) }
-        )
-        CheckoutRow(
-            icon = Icons.Outlined.ConfirmationNumber,
-            title = "Add promo code",
-            onClick = { onIntent(CheckoutIntent.AddPromoCodeClicked) }
-        )
-        Spacer(modifier = Modifier.height(24.dp))
+
         PriceRow(label = "Subtotal", amount = state.subtotal)
         Spacer(modifier = Modifier.height(16.dp))
         PriceRow(label = "Marketplace Fee", amount = state.marketplaceFee, hasInfo = true)
@@ -191,6 +178,7 @@ private fun CheckoutRow(
     title: String,
     subtitle: String? = null,
     trailingText: String? = null,
+    showNavigateIcon: Boolean = true,
     onClick: () -> Unit
 ) {
     Row(
@@ -216,10 +204,12 @@ private fun CheckoutRow(
             Text(text = it, style = MaterialTheme.typography.bodyLarge)
             Spacer(modifier = Modifier.width(8.dp))
         }
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = "Navigate"
-        )
+        if (showNavigateIcon) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "Navigate"
+            )
+        }
     }
 }
 
