@@ -53,20 +53,22 @@ fun EditAddressPane(
                 enabled = state.isFormValid,
                 isLoading = false, // TODO
                 text = "Update Address",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = MaterialTheme.spacers.medium)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(all = MaterialTheme.spacers.medium),
             )
         },
         content = { contentPadding ->
             ContentAddress(
                 state = state,
                 onIntent = onIntent,
-                modifier = Modifier
-                    .padding(paddingValues = contentPadding)
-                    .padding(all = MaterialTheme.spacers.medium),
+                modifier =
+                    Modifier
+                        .padding(paddingValues = contentPadding)
+                        .padding(all = MaterialTheme.spacers.medium),
             )
-        }
+        },
     )
 }
 
@@ -78,9 +80,10 @@ private fun ContentAddress(
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(state = rememberScrollState()),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .verticalScroll(state = rememberScrollState()),
     ) {
         TextField(
             value = state.street,
@@ -126,7 +129,7 @@ private fun ContentAddress(
             Text(
                 text = state.saveErrorMessage,
                 style = TextStyle.BodySubtle,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         }
     }
@@ -134,17 +137,19 @@ private fun ContentAddress(
 
 @Preview(name = "Edit Address Pane")
 @Composable
-private fun EditAddressPanePreview() = ExtendedMaterialTheme {
-    EditAddressPane(
-        addressId = 123,
-        state = EditAddressUiState(
+private fun Preview() =
+    ExtendedMaterialTheme {
+        EditAddressPane(
             addressId = 123,
-            street = "Keizersgracht 42",
-            city = "Amsterdam",
-            zip = "1015 CA",
-            country = "Netherlands"
-        ),
-        onIntent = { },
-        uiEvents = emptyFlow()
-    )
-}
+            state =
+                EditAddressUiState(
+                    addressId = 123,
+                    street = "Keizersgracht 42",
+                    city = "Amsterdam",
+                    zip = "1015 CA",
+                    country = "Netherlands",
+                ),
+            onIntent = { },
+            uiEvents = emptyFlow(),
+        )
+    }

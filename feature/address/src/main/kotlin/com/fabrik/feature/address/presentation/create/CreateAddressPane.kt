@@ -54,20 +54,22 @@ fun CreateAddressPane(
                 enabled = state.isFormValid,
                 isLoading = false, // TODO
                 text = "Save Address",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = MaterialTheme.spacers.medium)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(all = MaterialTheme.spacers.medium),
             )
         },
         content = { contentPadding ->
             ContentAddress(
                 state = state,
                 onIntent = onIntent,
-                modifier = Modifier
-                    .padding(paddingValues = contentPadding)
-                    .padding(all = MaterialTheme.spacers.medium),
+                modifier =
+                    Modifier
+                        .padding(paddingValues = contentPadding)
+                        .padding(all = MaterialTheme.spacers.medium),
             )
-        }
+        },
     )
 }
 
@@ -79,9 +81,10 @@ private fun ContentAddress(
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(state = rememberScrollState()),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .verticalScroll(state = rememberScrollState()),
     ) {
         TextField(
             value = state.street,
@@ -127,7 +130,7 @@ private fun ContentAddress(
             Text(
                 text = state.saveErrorMessage,
                 style = TextStyle.BodySubtle,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         }
     }
@@ -135,6 +138,7 @@ private fun ContentAddress(
 
 @Preview(name = "Create Address Pane")
 @Composable
-private fun PreviewCreateAddressPane() = ExtendedMaterialTheme {
-    CreateAddressPane(state = CreateAddressUiState(), onIntent = { }, uiEvents = emptyFlow())
-}
+private fun Preview() =
+    ExtendedMaterialTheme {
+        CreateAddressPane(state = CreateAddressUiState(), onIntent = { }, uiEvents = emptyFlow())
+    }

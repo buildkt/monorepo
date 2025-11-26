@@ -17,7 +17,8 @@ data class CreateAddressUiState(
     val saveErrorMessage: String? = null,
 ) {
     val isFormValid: Boolean
-        get() = street.isNotBlank() &&
+        get() =
+            street.isNotBlank() &&
                 city.isNotBlank() &&
                 zip.isNotBlank() &&
                 country.isNotBlank() &&

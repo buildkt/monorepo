@@ -44,11 +44,12 @@ internal val LocalSpacers = staticCompositionLocalOf { DefaultSpacers }
  * Used as a fallback and as the default for `ExtendedMaterialTheme`.
  * It is marked as `internal` as it's an implementation detail.
  */
-internal val DefaultSpacers = Spacers(
-    none = 0.dp,
-    extraSmall = 4.dp,
-    small = 8.dp,
-    medium = 16.dp,
-    large = 32.dp,
-    extraLarge = 48.dp,
-)
+internal val DefaultSpacers =
+    Spacers(
+        none = 0.dp,
+        extraSmall = 4.dp,
+        small = 8.dp,
+        medium = 16.dp,
+        large = 32.dp,
+        extraLarge = 48.dp,
+    )

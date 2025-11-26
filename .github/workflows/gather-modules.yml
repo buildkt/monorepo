@@ -1,0 +1,54 @@
+name: Reusable - Gather Changed Modules
+
+on:
+  workflow_call:
+    outputs:
+      # Define the output that calling workflows can use
+      modules:
+        description: "A JSON array of changed modules"
+        value: ${{ jobs.gather-modules.outputs.modules }}
+
+jobs:
+  gather-modules:
+    runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.get-modules.outputs.modules }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          # We need to fetch the base and head refs to compare them
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@v44
+        with:
+          # Set the base to the PR's target branch
+          base_sha: ${{ github.event.pull_request.base.sha }}
+          files_yaml: |
+            design-system:
+              - 'core/design-system/**'
+            feature-address:
+              - 'feature/address/**'
+
+      - name: List changed modules
+        id: get-modules
+        run: |
+          modules=""
+          if [[ "${{ steps.changed-files.outputs.design-system_any_changed }}" == "true" ]]; then
+            modules='"core:design-system",'
+          fi
+          if [[ "${{ steps.changed-files.outputs.feature-address_any_changed }}" == "true" ]]; then
+            modules+='"feature:address",'
+          fi
+
+          if [[ -n "$modules" ]]; then
+            modules_json="[${modules%,}]"
+          else
+            modules_json="[]"
+          fi
+          
+          echo "Changed modules: $modules_json"
+          echo "modules=$modules_json" >> $GITHUB_OUTPUT

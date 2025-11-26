@@ -35,13 +35,13 @@ import com.fabrik.material3.tokens.spacers
  */
 sealed interface ButtonStyle {
     /** A high-emphasis, filled button. Maps to Material 3 `Button`. */
-    data object Primary: ButtonStyle
+    data object Primary : ButtonStyle
 
     /** A medium-emphasis, outlined button. Maps to Material 3 `OutlinedButton`. */
-    data object Outlined: ButtonStyle
+    data object Outlined : ButtonStyle
 
     /** A low-emphasis, text-only button. Maps to Material 3 `TextButton`. */
-    data object Text: ButtonStyle
+    data object Text : ButtonStyle
 }
 
 /**
@@ -68,7 +68,7 @@ fun Button(
     style: ButtonStyle = ButtonStyle.Primary,
     isLoading: Boolean = false,
     enabled: Boolean = true,
-    content: @Composable RowScope.() -> Unit
+    content: @Composable RowScope.() -> Unit,
 ) {
     // The button is effectively disabled if it's in the loading state or explicitly disabled.
     val isEffectivelyEnabled = enabled && !isLoading
@@ -77,18 +77,18 @@ fun Button(
         AnimatedContent(
             targetState = isLoading,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
-            label = "button_loading_animation"
+            label = "button_loading_animation",
         ) { loading ->
             if (loading) {
                 Box(
                     contentAlignment = Alignment.Center,
                     // Use default button text style to measure and match the height.
-                    modifier = Modifier.size(ButtonDefaults.MinHeight)
+                    modifier = Modifier.size(ButtonDefaults.MinHeight),
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
                         strokeWidth = 2.5.dp,
-                        strokeCap = StrokeCap.Round
+                        strokeCap = StrokeCap.Round,
                     )
                 }
             } else {
@@ -103,11 +103,12 @@ fun Button(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = isEffectivelyEnabled,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                content = buttonContent
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                content = buttonContent,
             )
         }
         ButtonStyle.Outlined -> {
@@ -115,10 +116,11 @@ fun Button(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = isEffectivelyEnabled,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary
-                ),
-                content = buttonContent
+                colors =
+                    ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                content = buttonContent,
             )
         }
         ButtonStyle.Text -> {
@@ -126,10 +128,11 @@ fun Button(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = isEffectivelyEnabled,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary
-                ),
-                content = buttonContent
+                colors =
+                    ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                content = buttonContent,
             )
         }
     }
@@ -164,24 +167,24 @@ fun Button(
         modifier = modifier,
         style = style,
         isLoading = isLoading,
-        enabled = enabled
+        enabled = enabled,
     ) {
         Row(
             modifier = Modifier.defaultMinSize(minHeight = ButtonDefaults.MinHeight),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall)
+            horizontalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall),
         ) {
             if (leadingIcon != null) {
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
                 )
             }
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
             )
-          }
+        }
     }
 }

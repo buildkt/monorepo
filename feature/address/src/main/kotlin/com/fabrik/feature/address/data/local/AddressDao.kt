@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AddressDao {
-
     /**
      * Deletes a specific address from the database.
      *

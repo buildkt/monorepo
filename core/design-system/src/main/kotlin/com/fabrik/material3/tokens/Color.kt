@@ -18,11 +18,12 @@ private val PurpleGrey80 = Color(0xFFCCC2DC)
  * This is used by `ExtendedMaterialTheme` when the system is in dark mode and dynamic color is disabled.
  * It is marked as `internal` as it should only be accessed via the theme.
  */
-internal val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
-)
+internal val DarkColorScheme =
+    darkColorScheme(
+        primary = Purple80,
+        secondary = PurpleGrey80,
+        tertiary = Pink80,
+    )
 
 /**
  * The light color scheme for the Fabrik design system.
@@ -30,8 +31,9 @@ internal val DarkColorScheme = darkColorScheme(
  * This is used by `ExtendedMaterialTheme` when the system is not in dark mode and dynamic color is disabled.
  * It is marked as `internal` as it should only be accessed via the theme.
  */
-internal val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-)
+internal val LightColorScheme =
+    lightColorScheme(
+        primary = Purple40,
+        secondary = PurpleGrey40,
+        tertiary = Pink40,
+    )

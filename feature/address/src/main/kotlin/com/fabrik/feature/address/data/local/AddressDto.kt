@@ -10,23 +10,23 @@ data class AddressDto(
     val street: String,
     val city: String,
     val zip: String,
-    val country: String
+    val country: String,
 ) {
-    fun toDomain(): Address = Address(
+    fun toDomain(): Address =
+        Address(
+            id = id,
+            street = street,
+            city = city,
+            zip = zip,
+            country = country,
+        )
+}
+
+fun Address.toDto(): AddressDto =
+    AddressDto(
         id = id,
         street = street,
         city = city,
         zip = zip,
-        country = country
+        country = country,
     )
-}
-
-fun Address.toDto(): AddressDto = AddressDto(
-    id = id,
-    street = street,
-    city = city,
-    zip = zip,
-    country = country
-)
-
-

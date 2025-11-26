@@ -15,7 +15,6 @@ import com.fabrik.material3.ExtendedMaterialTheme
  * [ExtendedMaterialTheme].
  */
 sealed interface TextStyle {
-
     /** A primary, high-emphasis style for screen headlines. Maps to `MaterialTheme.typography.headlineSmall`. */
     data object Headline : TextStyle
 
@@ -56,7 +55,7 @@ fun Text(
         modifier = modifier,
         style = style.toTextStyle(),
         color = color,
-        textAlign = textAlign
+        textAlign = textAlign,
     )
 }
 
@@ -69,14 +68,13 @@ fun Text(
  * @return The corresponding [TextStyle].
  */
 @Composable
-private fun TextStyle.toTextStyle(): androidx.compose.ui.text.TextStyle {
-    return when (this) {
+private fun TextStyle.toTextStyle(): androidx.compose.ui.text.TextStyle =
+    when (this) {
         TextStyle.Headline -> MaterialTheme.typography.headlineSmall
         TextStyle.Title -> MaterialTheme.typography.titleLarge
         TextStyle.Body -> MaterialTheme.typography.bodyLarge
         TextStyle.BodySubtle -> MaterialTheme.typography.bodyMedium
     }
-}
 
 /**
  * Internal extension function that provides a smart default [Color] for a given
@@ -87,9 +85,10 @@ private fun TextStyle.toTextStyle(): androidx.compose.ui.text.TextStyle {
  * @return The recommended default [Color] for the style.
  */
 @Composable
-private fun TextStyle.defaultColor(): Color = when (this) {
-    TextStyle.Headline -> MaterialTheme.colorScheme.onSurface
-    TextStyle.Title -> MaterialTheme.colorScheme.onSurface
-    TextStyle.Body -> MaterialTheme.colorScheme.onSurface
-    TextStyle.BodySubtle -> MaterialTheme.colorScheme.onSurfaceVariant
-}
+private fun TextStyle.defaultColor(): Color =
+    when (this) {
+        TextStyle.Headline -> MaterialTheme.colorScheme.onSurface
+        TextStyle.Title -> MaterialTheme.colorScheme.onSurface
+        TextStyle.Body -> MaterialTheme.colorScheme.onSurface
+        TextStyle.BodySubtle -> MaterialTheme.colorScheme.onSurfaceVariant
+    }

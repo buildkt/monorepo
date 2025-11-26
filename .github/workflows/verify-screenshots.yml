@@ -5,64 +5,18 @@ on:
     types: [opened, synchronize]
 
 jobs:
-  # This job identifies which modules have been changed.
-  gather-modules:
-    runs-on: ubuntu-latest
-    outputs:
-      # This output will be a JSON array of module paths, e.g., '["core:design-system", "feature:address"]'
-      modules: ${{ steps.get-modules.outputs.modules }}
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-        with:
-          # Fetch the PR branch to compare against
-          ref: ${{ github.head_ref }}
-          # Fetch the base branch to get the merge-base
-          fetch-depth: 0
-      - name: Get changed files
-        id: changed-files
-        uses: tj-actions/changed-files@v44 # Action to get a list of changed files
-        with:
-          files_yaml: |
-            design-system:
-              - 'core/design-system/src/main/kotlin/com/fabrik/material3/components/**'
-            feature-address:
-             - 'feature/address/src/main/kotlin/com/fabrik/feature/address/presentation/**'
+  call-gather-modules:
+    uses: ./.github/workflows/gather-modules.yml
 
-      - name: List changed modules
-        id: get-modules
-        run: |
-          # This script takes the output from the previous step and builds a JSON array of the modules that have changed.
-          modules=""
-          if [[ "${{ steps.changed-files.outputs.design-system_any_changed }}" == "true" ]]; then
-            modules='"core:design-system",'
-          fi
-          if [[ "${{ steps.changed-files.outputs.feature-address_any_changed }}" == "true" ]]; then
-            modules+='"feature:address",'
-          fi
-
-          # Format the list into a valid JSON array string
-          if [[ -n "$modules" ]]; then
-            # Remove trailing comma and wrap in brackets
-            modules_json="[${modules%,}]"
-          else
-            modules_json="[]"
-          fi
-          
-          echo "Changed modules: $modules_json"
-          echo "modules=$modules_json" >> $GITHUB_OUTPUT
-
-  # This job runs only if the 'gather-modules' job found changes.
-  # It uses a dynamic matrix to run screenshot tests for each changed module.
-  verify-screenshots:
-    needs: gather-modules
-    if: fromJson(needs.gather-modules.outputs.modules)[0] != null # Run only if the modules array is not empty
+  run-screenshot-tests:
+    needs: call-gather-modules
+    if: fromJson(needs.call-gather-modules.outputs.modules)[0] != null # Run only if modules changed
     runs-on: ubuntu-latest
 
-    # Dynamically set the test matrix from the output of the previous job
     strategy:
+      fail-fast: false
       matrix:
-        module: ${{ fromJson(needs.gather-modules.outputs.modules) }}
+        module: ${{ fromJson(needs.call-gather-modules.outputs.modules) }}
 
     permissions:
       contents: write
@@ -93,18 +47,16 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: Run verify and record for ${{ matrix.module }}
+      - name: Run verifyAndRecordRoborazzi for ${{ matrix.module }}
         continue-on-error: true
         run: ./gradlew :${{ matrix.module }}:verifyAndRecordRoborazziDebug
 
       - name: Commit and push screenshots if changed
-        if: always()
         id: commit_screenshots
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           if [ -n "$(git status --porcelain)" ]; then
-            # Add all changed screenshots, regardless of module
             git add "**/screenshots/*.png"
             git commit -m "chore: 🤖 Updated Roborazzi screenshots"
             git push origin HEAD:${{ github.head_ref }}
@@ -113,8 +65,9 @@ jobs:
             echo "No screenshot changes detected."
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
+
       - name: Comment on PR if screenshots were updated
-        if: steps.commit_screenshots.outputs.changed == 'true' && always()
+        if: steps.commit_screenshots.outputs.changed == 'true'
         uses: actions/github-script@v7
         with:
           script: |
@@ -122,5 +75,5 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: "🤖 Roborazzi screenshots have been updated and committed to this PR. Please pull the latest changes to review the visual differences."
+              body: "🤖 Roborazzi screenshots have been updated. Please pull the latest changes to review them."
             })

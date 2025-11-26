@@ -5,18 +5,18 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
 import com.fabrik.feature.address.domain.AddressRepository
 import com.fabrik.feature.address.presentation.create.createAddress
+import com.fabrik.feature.address.presentation.create.createAddressPane
 import com.fabrik.feature.address.presentation.create.createAddressValidateCity
 import com.fabrik.feature.address.presentation.create.createAddressValidateCountry
 import com.fabrik.feature.address.presentation.create.createAddressValidateStreet
 import com.fabrik.feature.address.presentation.create.createAddressValidateZip
-import com.fabrik.feature.address.presentation.create.createAddressPane
+import com.fabrik.feature.address.presentation.edit.editAddress
+import com.fabrik.feature.address.presentation.edit.editAddressPane
 import com.fabrik.feature.address.presentation.edit.editAddressValidateCity
 import com.fabrik.feature.address.presentation.edit.editAddressValidateCountry
 import com.fabrik.feature.address.presentation.edit.editAddressValidateStreet
 import com.fabrik.feature.address.presentation.edit.editAddressValidateZip
-import com.fabrik.feature.address.presentation.edit.LoadAddress
-import com.fabrik.feature.address.presentation.edit.editAddress
-import com.fabrik.feature.address.presentation.edit.editAddressPane
+import com.fabrik.feature.address.presentation.edit.loadAddress
 import com.fabrik.feature.address.presentation.listing.AddressListIntent
 import com.fabrik.feature.address.presentation.listing.addressListPane
 import com.fabrik.feature.address.presentation.listing.loadAddresses
@@ -26,9 +26,12 @@ import com.fabrik.mvi.android.navigationSideEffect
 import com.fabrik.mvi.android.routeNavigationSideEffect
 import com.fabrik.mvi.android.toastSideEffect
 
-fun NavGraphBuilder.addressFlowNavigation(navController: NavController, addressRepository: AddressRepository) = navigation(
-    route = AddressFlowRoute,
-    startDestination = ListingPaneRoute
+fun NavGraphBuilder.addressFlowNavigation(
+    navController: NavController,
+    addressRepository: AddressRepository,
+) = navigation(
+    route = ADDRESS_FLOW_ROUTE,
+    startDestination = ListingPaneRoute,
 ) {
     addressListPane(navController, route = ListingPaneRoute) {
         middlewares += LogMiddleware(tag = ListingPaneRoute)
@@ -37,17 +40,19 @@ fun NavGraphBuilder.addressFlowNavigation(navController: NavController, addressR
             backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
             paneLaunched = loadAddresses(repository = addressRepository)
 
-            addressSelected = navigationSideEffect { _, intent ->
-                intent as AddressListIntent.AddressSelected
-                NavigationEvent.PopBackWithResult(key = AddressFlowResult, result = intent.addressId)
-            }
+            addressSelected =
+                navigationSideEffect { _, intent ->
+                    intent as AddressListIntent.AddressSelected
+                    NavigationEvent.PopBackWithResult(key = ADDRESS_FLOW_RESULT, result = intent.addressId)
+                }
 
             addNewAddress = routeNavigationSideEffect { _, _ -> CreatePaneRoute }
 
-            editAddress = routeNavigationSideEffect { _, intent ->
-                intent as AddressListIntent.EditAddress
-                EditAddressRoute(addressId = intent.addressId)
-            }
+            editAddress =
+                routeNavigationSideEffect { _, intent ->
+                    intent as AddressListIntent.EditAddress
+                    editAddressRoute(addressId = intent.addressId)
+                }
         }
     }
 
@@ -74,7 +79,7 @@ fun NavGraphBuilder.addressFlowNavigation(navController: NavController, addressR
         sideEffects {
             backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
 
-            loadAddress = LoadAddress(repository = addressRepository)
+            loadAddress = loadAddress(repository = addressRepository)
 
             streetChanged = editAddressValidateStreet
             cityChanged = editAddressValidateCity
@@ -88,10 +93,11 @@ fun NavGraphBuilder.addressFlowNavigation(navController: NavController, addressR
     }
 }
 
-val AddressFlowRoute = "addresses"
-val AddressFlowResult = "addresses/result"
+const val ADDRESS_FLOW_ROUTE = "addresses"
+const val ADDRESS_FLOW_RESULT = "addresses/result"
 
 private val ListingPaneRoute = "addresses/listing"
 private val CreatePaneRoute = "addresses/create"
 private val EditPaneRoute = "addresses/edit?addressId={addressId}"
-private fun EditAddressRoute(addressId: Long) = EditPaneRoute.replace("{addressId}", addressId.toString())
+
+private fun editAddressRoute(addressId: Long) = EditPaneRoute.replace("{addressId}", addressId.toString())

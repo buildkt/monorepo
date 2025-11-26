@@ -14,6 +14,6 @@ data class AddressListUiState(
     @Immutable
     data class AddressItem(
         val address: Address,
-        val isSelected: Boolean
+        val isSelected: Boolean,
     )
 }
