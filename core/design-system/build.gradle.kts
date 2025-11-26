@@ -3,6 +3,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ktlint)
     alias(libs.plugins.roborazzi)
 }
 

@@ -4,7 +4,7 @@ import android.app.Activity
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
-import com.fabrik.feature.address.AddressFlowRoute
+import com.fabrik.feature.address.ADDRESS_FLOW_ROUTE
 import com.fabrik.feature.address.addressFlowNavigation
 import com.fabrik.feature.checkout.CheckoutIntent
 import com.fabrik.feature.checkout.CheckoutUiState
@@ -67,7 +67,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
         sideEffects {
             backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
-            addressClicked = routeNavigationSideEffect { _, _ -> AddressFlowRoute }
+            addressClicked = routeNavigationSideEffect { _, _ -> ADDRESS_FLOW_ROUTE }
             loadCheckoutInfo = sideEffect { _, _ ->
                 // Simulate a network call
                 delay(timeMillis = 1000)

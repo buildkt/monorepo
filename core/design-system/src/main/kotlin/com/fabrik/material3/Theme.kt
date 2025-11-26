@@ -33,20 +33,21 @@ fun ExtendedMaterialTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true, // Dynamic color is available on Android 12+
     spacers: Spacers = DefaultSpacers,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     ExtendedMaterialTheme(
-        colorScheme = when {
-            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                val context = LocalContext.current
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
+        colorScheme =
+            when {
+                dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                    val context = LocalContext.current
+                    if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                }
 
-            darkTheme -> DarkColorScheme
-            else -> LightColorScheme
-        },
+                darkTheme -> DarkColorScheme
+                else -> LightColorScheme
+            },
         spacers = spacers,
-        content = content
+        content = content,
     )
 }
 
@@ -64,14 +65,14 @@ fun ExtendedMaterialTheme(
 fun ExtendedMaterialTheme(
     colorScheme: ColorScheme,
     spacers: Spacers = DefaultSpacers,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
         LocalSpacers provides spacers,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            content = content
+            content = content,
         )
     }
 }

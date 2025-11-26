@@ -6,9 +6,8 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [AddressDto::class],
     version = 1,
-    exportSchema = false // Set to true for production apps to track schema history
+    exportSchema = false, // Set to true for production apps to track schema history
 )
 abstract class AddressDatabase : RoomDatabase() {
-
     abstract fun addressDao(): AddressDao
 }

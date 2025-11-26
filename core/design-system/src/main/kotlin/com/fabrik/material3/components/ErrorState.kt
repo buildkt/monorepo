@@ -43,30 +43,31 @@ fun ErrorState(
 ) {
     val spacers = MaterialTheme.spacers
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(spacers.large),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(spacers.large),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null, // Decorative
             modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.error
+            tint = MaterialTheme.colorScheme.error,
         )
         Spacer(modifier = Modifier.height(spacers.large))
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(spacers.small))
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(spacers.extraLarge))
         Button(onClick = onRetryClick) {
@@ -77,10 +78,11 @@ fun ErrorState(
 
 @Preview(showBackground = true)
 @Composable
-private fun ErrorStatePreview() = ExtendedMaterialTheme {
-    ErrorState(
-        title = "Connection Failed",
-        description = "We couldn't connect to our servers. Please check your internet connection and try again.",
-        onRetryClick = {}
-    )
-}
+private fun ErrorStatePreview() =
+    ExtendedMaterialTheme {
+        ErrorState(
+            title = "Connection Failed",
+            description = "We couldn't connect to our servers. Please check your internet connection and try again.",
+            onRetryClick = {},
+        )
+    }

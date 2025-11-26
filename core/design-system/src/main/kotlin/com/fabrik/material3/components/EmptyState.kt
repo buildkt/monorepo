@@ -45,30 +45,31 @@ fun EmptyState(
 ) {
     val spacers = MaterialTheme.spacers
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(all = spacers.large),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(all = spacers.large),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null, // Decorative
             modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.secondary
+            tint = MaterialTheme.colorScheme.secondary,
         )
         Spacer(modifier = Modifier.height(spacers.large))
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(modifier = Modifier.height(spacers.small))
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         if (actionText != null && onActionClick != null) {
             Spacer(modifier = Modifier.height(spacers.extraLarge))
@@ -81,20 +82,22 @@ fun EmptyState(
 
 @Preview(showBackground = true)
 @Composable
-private fun EmptyStatePreview() = ExtendedMaterialTheme {
-    EmptyState(
-        title = "No Items Found",
-        description = "There are currently no items to display in this section. Try adding one!"
-    )
-}
+private fun EmptyStatePreview() =
+    ExtendedMaterialTheme {
+        EmptyState(
+            title = "No Items Found",
+            description = "There are currently no items to display in this section. Try adding one!",
+        )
+    }
 
 @Preview(showBackground = true)
 @Composable
-private fun EmptyStateWithActionPreview() = ExtendedMaterialTheme {
-    EmptyState(
-        title = "No Addresses",
-        description = "You haven't added any delivery addresses yet.",
-        actionText = "Add New Address",
-        onActionClick = {}
-    )
-}
+private fun EmptyStateWithActionPreview() =
+    ExtendedMaterialTheme {
+        EmptyState(
+            title = "No Addresses",
+            description = "You haven't added any delivery addresses yet.",
+            actionText = "Add New Address",
+            onActionClick = {},
+        )
+    }

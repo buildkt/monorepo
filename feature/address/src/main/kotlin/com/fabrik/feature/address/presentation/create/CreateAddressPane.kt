@@ -1,4 +1,4 @@
-package com.fabrik.feature.address.presentation.edit
+package com.fabrik.feature.address.presentation.create
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,8 +13,9 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.material3.ExtendedMaterialTheme
@@ -25,66 +26,69 @@ import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.android.CollectUiEvents
 import com.fabrik.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-@NavigablePane(reducer = EditAddressReducer::class)
-fun EditAddressPane(
-    addressId: Long,
-    state: EditAddressUiState,
-    onIntent: (EditAddressIntent) -> Unit,
+@NavigablePane(reducer = CreateAddressReducer::class)
+fun CreateAddressPane(
+    state: CreateAddressUiState,
+    onIntent: (intent: CreateAddressIntent) -> Unit,
     uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
-    LaunchedEffect(addressId) {
-        onIntent(EditAddressIntent.LoadAddress(addressId))
-    }
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
-        title = "Edit Address",
+        title = "New Address",
         isLoading = state.isLoading,
-        onBackClicked = { onIntent(EditAddressIntent.BackClicked) },
+        onBackClicked = { onIntent(CreateAddressIntent.BackClicked) },
+        snackbarHostState = snackbarHostState,
         bottomBar = {
             Button(
-                onClick = { onIntent(EditAddressIntent.EditAddress) },
+                onClick = { onIntent(CreateAddressIntent.SaveAddress) },
                 enabled = state.isFormValid,
                 isLoading = false, // TODO
-                text = "Update Address",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = MaterialTheme.spacers.medium)
+                text = "Save Address",
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(all = MaterialTheme.spacers.medium),
             )
         },
         content = { contentPadding ->
             ContentAddress(
                 state = state,
                 onIntent = onIntent,
-                modifier = Modifier
-                    .padding(paddingValues = contentPadding)
-                    .padding(all = MaterialTheme.spacers.medium),
+                modifier =
+                    Modifier
+                        .padding(paddingValues = contentPadding)
+                        .padding(all = MaterialTheme.spacers.medium),
             )
-        }
+        },
     )
 }
 
 @Composable
 private fun ContentAddress(
-    state: EditAddressUiState,
-    onIntent: (EditAddressIntent) -> Unit,
+    state: CreateAddressUiState,
+    onIntent: (CreateAddressIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(state = rememberScrollState()),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .verticalScroll(state = rememberScrollState()),
     ) {
         TextField(
             value = state.street,
-            onValueChange = { onIntent(EditAddressIntent.StreetChanged(value = it)) },
+            onValueChange = { onIntent(CreateAddressIntent.StreetChanged(value = it)) },
             label = "Street and house number",
             supportingText = "e.g., Keizersgracht 42",
             errorText = state.streetError,
@@ -94,7 +98,7 @@ private fun ContentAddress(
 
         TextField(
             value = state.city,
-            onValueChange = { onIntent(EditAddressIntent.CityChanged(value = it)) },
+            onValueChange = { onIntent(CreateAddressIntent.CityChanged(value = it)) },
             label = "City",
             supportingText = "e.g., Amsterdam",
             errorText = state.cityError,
@@ -104,7 +108,7 @@ private fun ContentAddress(
 
         TextField(
             value = state.zip,
-            onValueChange = { onIntent(EditAddressIntent.ZipChanged(value = it)) },
+            onValueChange = { onIntent(CreateAddressIntent.ZipChanged(value = it)) },
             label = "ZIP code",
             supportingText = "e.g., 1015 CA",
             errorText = state.zipError,
@@ -114,7 +118,7 @@ private fun ContentAddress(
 
         TextField(
             value = state.country,
-            onValueChange = { onIntent(EditAddressIntent.CountryChanged(value = it)) },
+            onValueChange = { onIntent(CreateAddressIntent.CountryChanged(value = it)) },
             label = "Country",
             supportingText = "e.g., Netherlands",
             errorText = state.countryError,
@@ -126,25 +130,15 @@ private fun ContentAddress(
             Text(
                 text = state.saveErrorMessage,
                 style = TextStyle.BodySubtle,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         }
     }
 }
 
-@Preview(name = "Edit Address Pane")
+@Preview(name = "Create Address Pane")
 @Composable
-private fun EditAddressPanePreview() = ExtendedMaterialTheme {
-    EditAddressPane(
-        addressId = 123,
-        state = EditAddressUiState(
-            addressId = 123,
-            street = "Keizersgracht 42",
-            city = "Amsterdam",
-            zip = "1015 CA",
-            country = "Netherlands"
-        ),
-        onIntent = { },
-        uiEvents = emptyFlow()
-    )
-}
+private fun PreviewCreateAddressPane() =
+    ExtendedMaterialTheme {
+        CreateAddressPane(state = CreateAddressUiState(), onIntent = { }, uiEvents = emptyFlow())
+    }

@@ -50,26 +50,26 @@ fun ScreenScaffold(
         topBar = {
             TopAppBar(
                 title = title,
-                onBackClicked = onBackClicked
+                onBackClicked = onBackClicked,
             )
         },
         bottomBar = bottomBar,
         floatingActionButton = floatingActionButton,
         floatingActionButtonPosition = FabPosition.End,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         Crossfade(
             targetState = isLoading,
             animationSpec = tween(durationMillis = 300),
-            label = "ScreenScaffoldLoading"
+            label = "ScreenScaffoldLoading",
         ) { screenIsLoading ->
             if (screenIsLoading) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             } else {

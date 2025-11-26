@@ -50,24 +50,26 @@ fun ListItem(
     onClick: (() -> Unit)? = null,
     leadingContent: @Composable (RowScope.() -> Unit)? = null,
     trailingContent: @Composable (RowScope.() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-    val clickableModifier = if (onClick != null) {
-        Modifier.clickable(onClick = onClick)
-    } else {
-        Modifier
-    }
+    val clickableModifier =
+        if (onClick != null) {
+            Modifier.clickable(onClick = onClick)
+        } else {
+            Modifier
+        }
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape = MaterialTheme.shapes.medium)
-            .then(other = clickableModifier)
-            .padding(
-                vertical = MaterialTheme.spacers.small,
-                horizontal = MaterialTheme.spacers.medium
-            ),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(shape = MaterialTheme.shapes.medium)
+                .then(other = clickableModifier)
+                .padding(
+                    vertical = MaterialTheme.spacers.small,
+                    horizontal = MaterialTheme.spacers.medium,
+                ),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingContent != null) {
             leadingContent()
@@ -77,7 +79,7 @@ fun ListItem(
         // Main content area that takes up the available space
         Column(
             modifier = Modifier.weight(weight = 1f),
-            verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall)
+            verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall),
         ) {
             content()
         }
@@ -91,36 +93,37 @@ fun ListItem(
 
 @Preview
 @Composable
-private fun ListItemPreview() = ExtendedMaterialTheme {
-    ListItem(
-        leadingContent = {
-            Icon(
-                imageVector = Icons.Default.LocationOn,
-                contentDescription = "Address",
-                modifier = Modifier.size(size = 24.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        },
-        trailingContent = {
-            IconButton(onClick = {  }) {
+private fun ListItemPreview() =
+    ExtendedMaterialTheme {
+        ListItem(
+            leadingContent = {
                 Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit address",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = "Address",
+                    modifier = Modifier.size(size = 24.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-        },
-        content = {
-            Text(
-                text = "Ilpendamstraat 10",
-                style = TextStyle.Body,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = "Zaandam",
-                style = TextStyle.BodySubtle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    )
-}
+            },
+            trailingContent = {
+                IconButton(onClick = { }) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit address",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            content = {
+                Text(
+                    text = "Ilpendamstraat 10",
+                    style = TextStyle.Body,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Zaandam",
+                    style = TextStyle.BodySubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
+    }

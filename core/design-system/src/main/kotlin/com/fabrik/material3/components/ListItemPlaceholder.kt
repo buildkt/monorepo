@@ -29,35 +29,39 @@ fun ListItemPlaceholder(modifier: Modifier = Modifier) {
         modifier = modifier,
         leadingContent = {
             Box(
-                modifier = Modifier
-                    .size(size = 24.dp)
-                    .placeholder(shape = MaterialTheme.shapes.extraLarge)
+                modifier =
+                    Modifier
+                        .size(size = 24.dp)
+                        .placeholder(shape = MaterialTheme.shapes.extraLarge),
             )
         },
         trailingContent = {
             Box(
-                modifier = Modifier
-                    .size(size = 24.dp)
-                    .placeholder(shape = MaterialTheme.shapes.extraLarge)
+                modifier =
+                    Modifier
+                        .size(size = 24.dp)
+                        .placeholder(shape = MaterialTheme.shapes.extraLarge),
             )
         },
         content = {
             // Placeholder for the main text line
             Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction = 0.7f)
-                    .height(height = 20.dp)
-                    .placeholder()
+                modifier =
+                    Modifier
+                        .fillMaxWidth(fraction = 0.7f)
+                        .height(height = 20.dp)
+                        .placeholder(),
             )
             Spacer(Modifier.height(height = MaterialTheme.spacers.extraSmall))
             // Placeholder for the subtitle line
             Box(
-                modifier = Modifier
-                    .fillMaxWidth(fraction = 0.4f)
-                    .height(height = 16.dp)
-                    .placeholder()
+                modifier =
+                    Modifier
+                        .fillMaxWidth(fraction = 0.4f)
+                        .height(height = 16.dp)
+                        .placeholder(),
             )
-        }
+        },
     )
 }
 
@@ -65,11 +69,12 @@ fun ListItemPlaceholder(modifier: Modifier = Modifier) {
 fun Modifier.placeholder(
     enabled: Boolean = true,
     color: Color = MaterialTheme.colorScheme.surfaceVariant,
-    shape: Shape = MaterialTheme.shapes.small
+    shape: Shape = MaterialTheme.shapes.small,
 ): Modifier = if (enabled) this.shimmer().background(color = color, shape = shape) else this
 
 @Preview(showBackground = true)
 @Composable
-private fun ListItemPlaceholderPreview() = ExtendedMaterialTheme() {
-    ListItemPlaceholder()
-}
+private fun ListItemPlaceholderPreview() =
+    ExtendedMaterialTheme {
+        ListItemPlaceholder()
+    }
