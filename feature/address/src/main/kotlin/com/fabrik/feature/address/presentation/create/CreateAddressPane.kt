@@ -138,7 +138,7 @@ private fun ContentAddress(
 
 @Preview(name = "Create Address Pane")
 @Composable
-private fun PreviewCreateAddressPane() =
+private fun Preview() =
     ExtendedMaterialTheme {
         CreateAddressPane(state = CreateAddressUiState(), onIntent = { }, uiEvents = emptyFlow())
     }

@@ -137,7 +137,7 @@ private fun ContentAddress(
 
 @Preview(name = "Edit Address Pane")
 @Composable
-private fun EditAddressPanePreview() =
+private fun Preview() =
     ExtendedMaterialTheme {
         EditAddressPane(
             addressId = 123,
