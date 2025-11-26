@@ -48,6 +48,16 @@ abstract class ViewModel<S, I : Any>(
     val navigationEvents: SharedFlow<NavigationEvent> = _navigationEvents
 
     /**
+     * A hot flow for emitting one-shot UI events like Snackbars or Toasts.
+     * This follows the same pattern as navigationEvents to ensure events are consumed once.
+     */
+    private val _uiEvents = MutableSharedFlow<UiEvent>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    val uiEvents: SharedFlow<UiEvent> = _uiEvents
+
+    /**
      * The single source of truth for the screen's UI state.
      *
      * Using a [MutableStateFlow], it allows the UI to observe state changes reactively
@@ -92,6 +102,7 @@ abstract class ViewModel<S, I : Any>(
                     is SideEffectResult.NewIntents -> sideEffectResult.intents.collect(collector = ::onIntent)
                     is SideEffectResult.Navigation -> _navigationEvents.emit(value = sideEffectResult.event as NavigationEvent)
                     is SideEffectResult.NoOp -> { /* Do nothing */ }
+                    is SideEffectResult.ShowUiEvent -> _uiEvents.emit(value = sideEffectResult.event as UiEvent)
                 }
             }
         }

@@ -6,7 +6,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
 import com.fabrik.feature.address.presentation.create.SaveAddress
 import com.fabrik.feature.address.presentation.create.createAddressPane
-import com.fabrik.feature.address.presentation.listing.AddressListIntent
 import com.fabrik.feature.address.presentation.listing.addressListPane
 import com.fabrik.feature.address.presentation.listing.loadAddresses
 import com.fabrik.feature.checkout.CheckoutIntent
@@ -22,6 +21,7 @@ import com.fabrik.feature.restaurants.presentation.restaurantsPane
 import com.fabrik.mvi.android.LogMiddleware
 import com.fabrik.mvi.android.NavigationEvent
 import com.fabrik.mvi.android.navigationSideEffect
+import com.fabrik.mvi.android.snackbarSideEffect
 import com.fabrik.mvi.parallelSideEffect
 import com.fabrik.mvi.sideEffect
 import dagger.hilt.android.EntryPointAccessors
@@ -102,10 +102,11 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
             backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
             paneLaunched = loadAddresses(repository = entryPoint.getAddressRepository())
             addNewAddressSelected = navigationSideEffect { _, _ -> AddressCreatePaneRoute }
-            editAddressSelected = navigationSideEffect { _, intent ->
-                intent as AddressListIntent.EditAddressSelected
-                addressUpdateRoute(addressId = intent.addressId)
-            }
+            editAddressSelected = snackbarSideEffect(message = "Coming soon")
+//                navigationSideEffect { _, intent ->
+//                intent as AddressListIntent.EditAddressSelected
+//                addressUpdateRoute(addressId = intent.addressId)
+//            }
         }
     }
 
@@ -113,7 +114,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         middlewares += LogMiddleware(tag = AddressCreatePaneRoute)
 
         sideEffects {
-            backSelected = navigationSideEffect(event = NavigationEvent.PopBack)
+            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
             saveAddress = SaveAddress(repository = entryPoint.getAddressRepository())
             saveAddressResultSuccess = navigationSideEffect(event = NavigationEvent.PopBack)
         }

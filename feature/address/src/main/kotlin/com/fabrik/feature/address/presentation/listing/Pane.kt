@@ -21,10 +21,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,20 +44,28 @@ import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.android.CollectUiEvents
+import com.fabrik.mvi.android.UiEvent
 import com.valentinilk.shimmer.shimmer
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.SharedFlow
 
 @NavigablePane(reducer = AddressListReducer::class)
 @Composable
 fun AddressListPane(
     state: AddressListUiState,
-    onIntent: (AddressListIntent) -> Unit
+    onIntent: (AddressListIntent) -> Unit,
+    uiEvents: SharedFlow<UiEvent>,
+    modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(Unit) { onIntent(AddressListIntent.PaneLaunched) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         title = "Addresses",
         onBackClicked = { onIntent(AddressListIntent.BackClicked) },
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
         floatingActionButton = {
             Button(
                 text = "New address",
@@ -262,47 +272,47 @@ private fun Modifier.placeholder(
 @Preview(name = "Loaded State")
 @Composable
 private fun AddressListPanePreview() = ExtendedMaterialTheme {
-    AddressListPane(
-        state = AddressListUiState(
-            isLoading = false,
-            addresses = flowOf(
-                listOf(
-                    AddressListUiState.AddressItem(
-                        address = Address(1, "Main Street 123", "Berlin, 10115", "", ""),
-                        isSelected = true
-                    ),
-                    AddressListUiState.AddressItem(
-                        address = Address(2, "Alexanderplatz 1", "Berlin, 10178", "", ""),
-                        isSelected = false
-                    ),
-                    AddressListUiState.AddressItem(
-                        address = Address(3, "Side Alley 45", "Hamburg, 20457", "", ""),
-                        isSelected = false
-                    )
-                )
-            )
-        ),
-        onIntent = {}
-    )
+//    AddressListPane(
+//        state = AddressListUiState(
+//            isLoading = false,
+//            addresses = flowOf(
+//                listOf(
+//                    AddressListUiState.AddressItem(
+//                        address = Address(1, "Main Street 123", "Berlin, 10115", "", ""),
+//                        isSelected = true
+//                    ),
+//                    AddressListUiState.AddressItem(
+//                        address = Address(2, "Alexanderplatz 1", "Berlin, 10178", "", ""),
+//                        isSelected = false
+//                    ),
+//                    AddressListUiState.AddressItem(
+//                        address = Address(3, "Side Alley 45", "Hamburg, 20457", "", ""),
+//                        isSelected = false
+//                    )
+//                )
+//            )
+//        ),
+//        onIntent = {}
+//    )
 }
 
 @Preview(name = "Loading State")
 @Composable
 private fun AddressListPaneLoadingPreview() = ExtendedMaterialTheme {
-    AddressListPane(
-        state = AddressListUiState(isLoading = true),
-        onIntent = {}
-    )
+//    AddressListPane(
+//        state = AddressListUiState(isLoading = true),
+//        onIntent = {}
+//    )
 }
 
 @Preview(name = "Empty State")
 @Composable
 private fun AddressListPaneEmptyPreview() = ExtendedMaterialTheme {
-    AddressListPane(
-        state = AddressListUiState(
-            isLoading = false,
-            addresses = flowOf(emptyList())
-        ),
-        onIntent = {}
-    )
+//    AddressListPane(
+//        state = AddressListUiState(
+//            isLoading = false,
+//            addresses = flowOf(emptyList())
+//        ),
+//        onIntent = {}
+//    )
 }

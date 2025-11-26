@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,7 +25,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
-import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
@@ -33,14 +33,15 @@ import coil3.request.crossfade
 import com.fabrik.feature.restaurants.domain.MenuItem
 import com.fabrik.feature.restaurants.domain.RestaurantInfo
 import com.fabrik.feature.restaurants.presentation.detail.RestaurantDetailIntent.PaneLaunched
-import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.components.ScreenScaffold
 import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
-import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.android.CollectUiEvents
+import com.fabrik.mvi.android.UiEvent
 import com.valentinilk.shimmer.shimmer
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.SharedFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,16 +50,18 @@ fun RestaurantDetailPane(
     restaurantId: String, // Injected by the KSP-generated code from the route
     state: RestaurantDetailUiState,
     onIntent: (RestaurantDetailIntent) -> Unit,
+    uiEvents: SharedFlow<UiEvent>,
+    modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(restaurantId) { onIntent(PaneLaunched(restaurantId)) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectUiEvents(uiEvents, snackbarHostState)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = if (state.isRestaurantInfoLoading) "" else state.restaurantInfo.name,
-                onBackClicked = { onIntent(RestaurantDetailIntent.BackClicked) },
-            )
-        }
+    ScreenScaffold(
+        title = if (state.isRestaurantInfoLoading) "" else state.restaurantInfo.name,
+        onBackClicked = { onIntent(RestaurantDetailIntent.BackClicked) },
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
     ) { paddingValues ->
         val menuItems = state.menuItems.collectAsLazyPagingItems()
         LazyColumn(
@@ -291,39 +294,39 @@ private fun Modifier.placeholder(
 @Preview(showBackground = true, name = "Loaded State")
 @Composable
 private fun RestaurantDetailPanePreview() {
-    ExtendedMaterialTheme {
-        val fakeMenu = flowOf(PagingData.from(listOf(
-            MenuItem("1", "Fried mandu veggies", "Delicious crispy Korean dumplings with a vegetable filling. 6 pieces.", "€4.96", "€6.20", "url", listOf("20% OFF"))
-        )))
-        RestaurantDetailPane(
-            restaurantId = "123",
-            state = RestaurantDetailUiState(
-                isRestaurantInfoLoading = false,
-                menuItems = fakeMenu,
-                restaurantInfo = RestaurantInfo(
-                    name = "Gochu Gang | Korean Fried Chicken",
-                    rating = "3.3",
-                    reviewCount = "100+",
-                    deliveryInfo = "€0 Delivery Fee • Uber One • 1.9 km",
-                    minOrderValue = "Min. order value for this store is €19.95"
-                ),
-            ),
-            onIntent = {}
-        )
-    }
+//    ExtendedMaterialTheme {
+//        val fakeMenu = flowOf(PagingData.from(listOf(
+//            MenuItem("1", "Fried mandu veggies", "Delicious crispy Korean dumplings with a vegetable filling. 6 pieces.", "€4.96", "€6.20", "url", listOf("20% OFF"))
+//        )))
+//        RestaurantDetailPane(
+//            restaurantId = "123",
+//            state = RestaurantDetailUiState(
+//                isRestaurantInfoLoading = false,
+//                menuItems = fakeMenu,
+//                restaurantInfo = RestaurantInfo(
+//                    name = "Gochu Gang | Korean Fried Chicken",
+//                    rating = "3.3",
+//                    reviewCount = "100+",
+//                    deliveryInfo = "€0 Delivery Fee • Uber One • 1.9 km",
+//                    minOrderValue = "Min. order value for this store is €19.95"
+//                ),
+//            ),
+//            onIntent = {}
+//        )
+//    }
 }
 
 @Preview(showBackground = true, name = "Loading State")
 @Composable
 private fun RestaurantDetailPaneLoadingPreview() {
-    ExtendedMaterialTheme {
-        RestaurantDetailPane(
-            restaurantId = "123",
-            state = RestaurantDetailUiState(
-                isRestaurantInfoLoading = true,
-                menuItems = flowOf(PagingData.empty())
-            ),
-            onIntent = {}
-        )
-    }
+//    ExtendedMaterialTheme {
+//        RestaurantDetailPane(
+//            restaurantId = "123",
+//            state = RestaurantDetailUiState(
+//                isRestaurantInfoLoading = true,
+//                menuItems = flowOf(PagingData.empty())
+//            ),
+//            onIntent = {}
+//        )
+//    }
 }

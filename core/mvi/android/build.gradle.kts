@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.convention.android.library)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -7,8 +8,11 @@ android {
 }
 
 dependencies {
-    api(projects.core.mvi)
+    api(projects.core.mvi.core)
 
+    implementation(platform (libs.androidx.compose.bom))
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.navigation.runtime.android)
 }

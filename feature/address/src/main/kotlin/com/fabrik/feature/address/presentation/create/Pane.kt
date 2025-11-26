@@ -13,8 +13,11 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.material3.ExtendedMaterialTheme
@@ -25,26 +28,36 @@ import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.android.CollectUiEvents
+import com.fabrik.mvi.android.UiEvent
+import kotlinx.coroutines.flow.SharedFlow
 
 @Composable
 @NavigablePane(reducer = AddressReducer::class)
 fun CreateAddressPane(
     state: AddressUiState,
-    onIntent: (AddressIntent) -> Unit,
+    onIntent: (intent: AddressIntent) -> Unit,
+    uiEvents: SharedFlow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectUiEvents(uiEvents, snackbarHostState)
+
     ScreenScaffold(
         modifier = modifier,
         title = "New Address",
         isLoading = state.isLoading,
         onBackClicked = { onIntent(AddressIntent.BackClicked) },
+        snackbarHostState = snackbarHostState,
         bottomBar = {
             Button(
                 onClick = { onIntent(AddressIntent.SaveAddress) },
                 enabled = state.isFormValid,
                 isLoading = false, // TODO
                 text = "Save Address",
-                modifier = Modifier.fillMaxWidth().padding(all = MaterialTheme.spacers.medium)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(all = MaterialTheme.spacers.medium)
             )
         },
         content = { contentPadding ->
@@ -82,7 +95,9 @@ fun UpdateAddressPane(
                 enabled = state.isFormValid,
                 isLoading = false, // TODO
                 text = "Update Address",
-                modifier = Modifier.fillMaxWidth().padding(all = MaterialTheme.spacers.medium)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(all = MaterialTheme.spacers.medium)
             )
         },
         content = { contentPadding ->
@@ -163,10 +178,13 @@ private fun ContentAddress(
 @Composable
 private fun PreviewCreateAddressPane() {
     ExtendedMaterialTheme {
-        CreateAddressPane(
-            state = AddressUiState(),
-            onIntent = { },
-        )
+//        CompositionLocalProvider(
+//            LocalPaneScaffold provides { title, onBackClicked, content ->
+//                ScreenScaffold(title = title, onBackClicked = onBackClicked, content = content)
+//            }
+//        ) {
+//        CreateAddressPane(state = AddressUiState(), onIntent = { },)
+//        }
     }
 }
 

@@ -20,8 +20,8 @@ android {
 
 dependencies {
     implementation(projects.core.designSystem)
-    implementation(projects.core.mviAndroid)
-    implementation(projects.core.mviAnnotation)
+    implementation(projects.core.mvi.android)
+    implementation(projects.core.mvi.annotation)
 
     implementation(projects.feature.address)
 
@@ -39,7 +39,7 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)
-    ksp(projects.core.mviAnnotationProcessor)
+    ksp(projects.core.mvi.annotationProcessor)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)
