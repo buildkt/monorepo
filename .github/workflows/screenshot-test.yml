@@ -1,0 +1,15 @@
+name: Reusable - Screenshot Test
+on:
+  workflow_call:
+    inputs:
+      module:
+        required: true
+        type: string
+jobs:
+  run-screenshots:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Run screenshot tests for ${{ inputs.module }}
+        run: ./gradlew :${{ inputs.module }}:recordRoborazziDebug

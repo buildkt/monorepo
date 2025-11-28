@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.flowOf
  * @param I The type of the screen's intents.
  */
 fun interface SideEffect<S, I> {
-
     /**
      * Executes the side effect's logic.
      *
@@ -29,9 +28,11 @@ fun interface SideEffect<S, I> {
      * @param intent The intent that triggered this side effect.
      * @return A [SideEffectResult] indicating the outcome of the operation.
      */
-    suspend operator fun invoke(state: S, intent: I): SideEffectResult<I>
+    suspend operator fun invoke(
+        state: S,
+        intent: I,
+    ): SideEffectResult<I>
 }
-
 
 /**
  * Represents the possible outcomes of executing a [SideEffect].
@@ -45,19 +46,27 @@ sealed interface SideEffectResult<out I> {
     data object NoOp : SideEffectResult<Nothing>
 
     /** Indicates that the side effect produced a single new intent to be processed. */
-    data class NewIntent<I>(val intent: I) : SideEffectResult<I>
+    data class NewIntent<I>(
+        val intent: I,
+    ) : SideEffectResult<I>
 
     /** Indicates that the side effect produced a stream of new intents to be processed over time. */
-    data class NewIntents<I>(val intents: Flow<I>) : SideEffectResult<I>
+    data class NewIntents<I>(
+        val intents: Flow<I>,
+    ) : SideEffectResult<I>
 
     /**
      * Indicates that the side effect triggered a navigation event.
      * The [event] is a generic object to be interpreted by a platform-specific navigation handler,
      * ensuring this core library remains platform-agnostic.
      */
-    data class Navigation(val event: Any) : SideEffectResult<Nothing>
+    data class Navigation(
+        val event: Any,
+    ) : SideEffectResult<Nothing>
 
-    data class ShowUiEvent(val event: Any) : SideEffectResult<Nothing>
+    data class ShowUiEvent(
+        val event: Any,
+    ) : SideEffectResult<Nothing>
 }
 
 /**
@@ -73,30 +82,33 @@ sealed interface SideEffectResult<out I> {
  * @param I The type of the screen's intents.
  */
 class ParallelSideEffect<S, I : Any> internal constructor(
-    private vararg val sideEffects: SideEffect<S, I>?
+    private vararg val sideEffects: SideEffect<S, I>?,
 ) : SideEffect<S, I> {
-
     @OptIn(ExperimentalCoroutinesApi::class)
-    override suspend fun invoke(state: S, intent: I): SideEffectResult<I> = coroutineScope {
-        // 1. Launch all non-null side effects in parallel.
-        val deferredResults = sideEffects.filterNotNull().map { async { it(state, intent) } }
-        // 2. Await all results.
-        val results = deferredResults.map { it.await() }
+    override suspend fun invoke(
+        state: S,
+        intent: I,
+    ): SideEffectResult<I> =
+        coroutineScope {
+            // 1. Launch all non-null side effects in parallel.
+            val deferredResults = sideEffects.filterNotNull().map { async { it(state, intent) } }
+            // 2. Await all results.
+            val results = deferredResults.map { it.await() }
 
-        // 3. Process the results and merge all produced intents into a single flow.
-        val newIntents = results.asFlow().flatMapMerge { result ->
-            when (result) {
-                is SideEffectResult.NewIntent -> flowOf(result.intent)
-                is SideEffectResult.NewIntents -> result.intents
-                else -> emptyFlow() // Navigation and NoOp produce no intents.
-            }
+            // 3. Process the results and merge all produced intents into a single flow.
+            val newIntents =
+                results.asFlow().flatMapMerge { result ->
+                    when (result) {
+                        is SideEffectResult.NewIntent -> flowOf(result.intent)
+                        is SideEffectResult.NewIntents -> result.intents
+                        else -> emptyFlow() // Navigation and NoOp produce no intents.
+                    }
+                }
+
+            // 4. Return the merged flow of intents.
+            SideEffectResult.NewIntents(newIntents)
         }
-
-        // 4. Return the merged flow of intents.
-        SideEffectResult.NewIntents(newIntents)
-    }
 }
-
 
 /**
  * Creates a [SideEffect] that performs a one-shot async operation and may return a single new [I]ntent.
@@ -106,9 +118,10 @@ class ParallelSideEffect<S, I : Any> internal constructor(
  *              If it returns a non-null [Intent], it will be dispatched as a [SideEffectResult.NewIntent].
  *              If it returns `null`, it becomes a [SideEffectResult.NoOp].
  */
-fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S, I> = SideEffect { state, intent ->
-    block(state, intent)?.let { SideEffectResult.NewIntent(intent = it) } ?: SideEffectResult.NoOp
-}
+fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S, I> =
+    SideEffect { state, intent ->
+        block(state, intent)?.let { SideEffectResult.NewIntent(intent = it) } ?: SideEffectResult.NoOp
+    }
 
 /**
  * A default [SideEffect] that does nothing and produces a [SideEffectResult.NoOp].
@@ -122,9 +135,7 @@ fun <S, I> noOpSideEffect(): SideEffect<S, I> = SideEffect { _, _ -> SideEffectR
  * @param sideEffects A vararg of `SideEffect` instances to be executed concurrently.
  * @return A [ParallelSideEffect] instance.
  */
-fun <S, I : Any> parallelSideEffect(vararg sideEffects: SideEffect<S, I>?): SideEffect<S, I> {
-    return ParallelSideEffect(*sideEffects)
-}
+fun <S, I : Any> parallelSideEffect(vararg sideEffects: SideEffect<S, I>?): SideEffect<S, I> = ParallelSideEffect(*sideEffects)
 
 /**
  * Creates a [SideEffect] that starts an observable stream of work and can emit multiple new intents
@@ -134,6 +145,7 @@ fun <S, I : Any> parallelSideEffect(vararg sideEffects: SideEffect<S, I>?): Side
  * @param block A lambda that receives the current state and returns a [Flow] of intents.
  * @return A [SideEffect] that wraps the provided flow.
  */
-fun <S, I> observableSideEffect(block: (state: S) -> Flow<I>): SideEffect<S, I> = SideEffect { state, _ ->
-    SideEffectResult.NewIntents(intents = block(state))
-}
+fun <S, I> observableSideEffect(block: (state: S) -> Flow<I>): SideEffect<S, I> =
+    SideEffect { state, _ ->
+        SideEffectResult.NewIntents(intents = block(state))
+    }

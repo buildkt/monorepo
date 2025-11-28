@@ -10,18 +10,23 @@ import com.fabrik.mvi.SideEffect
  * * @param tag The Logcat tag to use for all log messages.
  */
 class LogMiddleware<S, I>(
-    private val tag: String = "Fabrik"
+    private val tag: String = "Fabrik",
 ) : Middleware<S, I> {
-
     override suspend fun onIntent(intent: I) {
         Log.d(tag, "Intent -> $intent")
     }
 
-    override suspend fun onStateReduced(newState: S, intent: I) {
+    override suspend fun onStateReduced(
+        newState: S,
+        intent: I,
+    ) {
         Log.d(tag, "State Reduced -> $newState")
     }
 
-    override suspend fun onSideEffect(sideEffect: SideEffect<S, I>, intent: I) {
+    override suspend fun onSideEffect(
+        sideEffect: SideEffect<S, I>,
+        intent: I,
+    ) {
         Log.d(tag, "Executing Side Effect -> $sideEffect for intent: $intent")
     }
 }

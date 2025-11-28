@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fabrik.mvi.Middleware
 import com.fabrik.mvi.Reducer
+import com.fabrik.mvi.SideEffectHandler
 import com.fabrik.mvi.SideEffectResult
-import com.fabrik.mvi.SideEffects
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,10 +30,9 @@ import kotlinx.coroutines.launch
 abstract class ViewModel<S, I : Any>(
     initialState: S,
     private val reducer: Reducer<S, I>,
-    private val sideEffects: SideEffects<S, I>,
-    private val middlewares: List<Middleware<S, I>> = listOf(LogMiddleware())
+    private val sideEffects: SideEffectHandler<S, I>,
+    private val middlewares: List<Middleware<S, I>> = listOf(LogMiddleware()),
 ) : ViewModel() {
-
     /**
      * A hot flow for emitting one-shot navigation events.
      *
@@ -41,20 +40,22 @@ abstract class ViewModel<S, I : Any>(
      * re-emitted on configuration changes (e.g., screen rotation), preventing duplicate
      * navigation actions. It is designed to be collected by a UI-level coordinator.
      */
-    private val _navigationEvents = MutableSharedFlow<NavigationEvent>(
-        extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
+    private val _navigationEvents =
+        MutableSharedFlow<NavigationEvent>(
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
     val navigationEvents: SharedFlow<NavigationEvent> = _navigationEvents
 
     /**
      * A hot flow for emitting one-shot UI events like Snackbars or Toasts.
      * This follows the same pattern as navigationEvents to ensure events are consumed once.
      */
-    private val _uiEvents = MutableSharedFlow<UiEvent>(
-        extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
+    private val _uiEvents =
+        MutableSharedFlow<UiEvent>(
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
     val uiEvents: SharedFlow<UiEvent> = _uiEvents
 
     /**
@@ -64,7 +65,7 @@ abstract class ViewModel<S, I : Any>(
      * and always have access to the latest state.
      */
     private val _uiState = MutableStateFlow(value = initialState)
-    val state: StateFlow<S> = _uiState
+    val uiState: StateFlow<S> = _uiState
 
     /**
      * The sole entry point for dispatching an [I]ntent to the ViewModel.
@@ -83,7 +84,7 @@ abstract class ViewModel<S, I : Any>(
             middlewares.forEach { it.onIntent(intent) }
 
             // Capture the state at the time of reduction to ensure consistency for the side effect.
-            val stateAtTimeOfReduction = state.value
+            val stateAtTimeOfReduction = uiState.value
             with(receiver = reducer) {
                 val newUiState = stateAtTimeOfReduction.reduce(intent)
                 _uiState.value = newUiState

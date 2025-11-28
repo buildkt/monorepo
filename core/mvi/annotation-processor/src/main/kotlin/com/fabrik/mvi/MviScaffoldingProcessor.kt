@@ -55,9 +55,9 @@ class MviScaffoldingProcessor(
                         .filterIsInstance<KSClassDeclaration>()
                         .filter { intent -> intentDeclaration.asStarProjectedType().isAssignableFrom(intent.asStarProjectedType()) }
 
-                    val sideEffectsClassName = generateSideEffectsClass(paneFunction, reducerDeclaration, annotatedIntents = relevantIntents, rootIntent = intentDeclaration)
-                    generateViewModel(paneFunction, reducerDeclaration, sideEffectsClassName)
-                    generateNavigationForPane(paneFunction, reducerDeclaration, sideEffectsClassName, annotatedIntents = relevantIntents, rootIntent = intentDeclaration)
+                    val sideEffectHandlerClassName = generateSideEffectHandlerClass(paneFunction, reducerDeclaration, annotatedIntents = relevantIntents, rootIntent = intentDeclaration)
+                    generateViewModel(paneFunction, reducerDeclaration, sideEffectHandlerClassName)
+                    generateNavigationForPane(paneFunction, reducerDeclaration, sideEffectHandlerClassName, annotatedIntents = relevantIntents, rootIntent = intentDeclaration)
                 } catch (e: Exception) {
                     logger.error("Failed to process @NavigablePane on ${paneFunction.simpleName.asString()}: ${e.stackTraceToString()}", paneFunction)
                 }
@@ -117,7 +117,7 @@ class MviScaffoldingProcessor(
         return Pair(reducerClass, intentClass)
     }
 
-    private fun generateSideEffectsClass(
+    private fun generateSideEffectHandlerClass(
         paneFunction: KSFunctionDeclaration,
         reducerDeclaration: KSClassDeclaration,
         annotatedIntents: List<KSClassDeclaration>,
@@ -125,7 +125,7 @@ class MviScaffoldingProcessor(
     ): ClassName {
         val packageName = paneFunction.packageName.asString()
         val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
-        val sideEffectsClassName = ClassName(packageName, "${baseName}SideEffects")
+        val sideEffectsClassName = ClassName(packageName, "${baseName}SideEffectHandler")
 
         val reducerSuperType = reducerDeclaration.superTypes.map { it.resolve() }.first()
         val uiStateTypeName = reducerSuperType.arguments[0].toTypeName()
@@ -189,7 +189,7 @@ class MviScaffoldingProcessor(
     private fun generateViewModel(
         paneFunction: KSFunctionDeclaration,
         reducerDeclaration: KSClassDeclaration,
-        sideEffectsClassName: ClassName
+        sideEffectHandlerClassName: ClassName
     ) {
         val packageName = paneFunction.packageName.asString()
         val paneName = paneFunction.simpleName.asString()
@@ -209,7 +209,7 @@ class MviScaffoldingProcessor(
             .primaryConstructor(
                 FunSpec.constructorBuilder()
                     .addParameter("reducer", reducerDeclaration.toClassName())
-                    .addParameter("sideEffects", sideEffectsClassName)
+                    .addParameter("sideEffects", sideEffectHandlerClassName)
                     .addParameter("middlewares", middlewareListType)
                     .build()
             )
@@ -222,11 +222,11 @@ class MviScaffoldingProcessor(
             .addSuperinterface(MEMBER_VIEWMODEL_FACTORY)
             .primaryConstructor(
                 FunSpec.constructorBuilder()
-                    .addParameter("sideEffects", sideEffectsClassName)
+                    .addParameter("sideEffects", sideEffectHandlerClassName)
                     .addParameter("middlewares", middlewareListType)
                     .build()
             )
-            .addProperty(PropertySpec.builder("sideEffects", sideEffectsClassName, KModifier.PRIVATE).initializer("sideEffects").build())
+            .addProperty(PropertySpec.builder("sideEffects", sideEffectHandlerClassName, KModifier.PRIVATE).initializer("sideEffects").build())
             .addProperty(PropertySpec.builder("middlewares", middlewareListType, KModifier.PRIVATE).initializer("middlewares").build())
             .addFunction(
                 FunSpec.builder("create")
@@ -249,7 +249,7 @@ class MviScaffoldingProcessor(
     private fun generateNavigationForPane(
         paneFunction: KSFunctionDeclaration,
         reducerDeclaration: KSClassDeclaration,
-        sideEffectsClassName: ClassName,
+        sideEffectHandlerClassName: ClassName,
         annotatedIntents: List<KSClassDeclaration>,
         rootIntent: KSClassDeclaration
     ) {
@@ -264,11 +264,11 @@ class MviScaffoldingProcessor(
         val uiState = reducerSuperType.arguments[0].toTypeName()
         val intent = reducerSuperType.arguments[1].toTypeName()
 
-        val sideEffectsBuilderType = ClassName(packageName = sideEffectsClassName.packageName, "${sideEffectsClassName.simpleName}Builder")
+        val sideEffectsBuilderType = ClassName(packageName = sideEffectHandlerClassName.packageName, "${sideEffectHandlerClassName.simpleName}Builder")
         val middlewaresType = ClassName(packageName, "${paneName.removeSuffix("Pane")}Middlewares")
         val mainDslBlock = LambdaTypeName.get(receiver = middlewaresType, returnType = UNIT)
 
-        generateSideEffectsBuilder(sideEffectsClassName, builderClassName = sideEffectsBuilderType, annotatedIntents, reducerDeclaration, rootIntent)
+        generateSideEffectsBuilder(sideEffectHandlerClassName, builderClassName = sideEffectsBuilderType, annotatedIntents, reducerDeclaration, rootIntent)
         generateMiddlewaresDsl(middlewaresType, sideEffectsBuilderType, uiState, intent)
 
         val fileBuilder = FileSpec.builder(packageName, "${paneName}Navigation")
@@ -437,7 +437,7 @@ class MviScaffoldingProcessor(
         val MEMBER_MVI_VIEWMODEL = ClassName("com.fabrik.mvi.android", "ViewModel")
         val MEMBER_LIFECYCLE_VIEWMODEL = ClassName("androidx.lifecycle", "ViewModel")
         val MEMBER_VIEWMODEL_FACTORY = ClassName("androidx.lifecycle", "ViewModelProvider", "Factory")
-        val MEMBER_SIDE_EFFECTS_INTERFACE = ClassName("com.fabrik.mvi", "SideEffects")
+        val MEMBER_SIDE_EFFECTS_INTERFACE = ClassName("com.fabrik.mvi", "SideEffectHandler")
         val MEMBER_SIDE_EFFECT = ClassName("com.fabrik.mvi", "SideEffect")
         val MEMBER_NO_OP_SIDE_EFFECT = MemberName("com.fabrik.mvi", "noOpSideEffect")
         val MEMBER_MIDDLEWARE = ClassName("com.fabrik.mvi", "Middleware")

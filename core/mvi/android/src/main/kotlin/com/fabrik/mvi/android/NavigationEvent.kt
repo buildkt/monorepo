@@ -10,9 +10,10 @@ import androidx.navigation.NavController
  * translates them into actual `NavController` calls.
  */
 sealed interface NavigationEvent {
-
     /** Represents a navigation action to a specific route string. */
-    data class Route(val route: String) : NavigationEvent
+    data class Route(
+        val route: String,
+    ) : NavigationEvent
 
     /** Represents a navigation action to pop the current back stack entry. */
     object PopBack : NavigationEvent
@@ -24,7 +25,10 @@ sealed interface NavigationEvent {
      * @param key The key to associate with the result in the previous screen's `SavedStateHandle`.
      * @param result The value to be returned.
      */
-    data class PopBackWithResult<T>(val key: String, val result: T) : NavigationEvent
+    data class PopBackWithResult<T>(
+        val key: String,
+        val result: T,
+    ) : NavigationEvent
 }
 
 /**
@@ -37,7 +41,7 @@ sealed interface NavigationEvent {
  *
  * @param navController The `NavController` instance that will perform the navigation actions.
  */
-suspend fun <S, I: Any> ViewModel<S, I>.collectNavEventsAndNavigate(navController: NavController) {
+suspend fun <S, I : Any> ViewModel<S, I>.collectNavEventsAndNavigate(navController: NavController) {
     navigationEvents.collect { navEvent -> navController.navigate(navEvent = navEvent) }
 }
 
@@ -48,12 +52,13 @@ suspend fun <S, I: Any> ViewModel<S, I>.collectNavEventsAndNavigate(navControlle
  * By being private, it encapsulates the implementation details of how each abstract event
  * is mapped to the concrete Jetpack Navigation API.
  */
-private fun NavController.navigate(navEvent: NavigationEvent) = when (navEvent) {
-    is NavigationEvent.Route -> navigate(route = navEvent.route)
-    is NavigationEvent.PopBack -> popBackStack()
-    is NavigationEvent.PopBackWithResult<*> -> {
-        // Set the result on the SavedStateHandle of the previous back stack entry.
-        previousBackStackEntry?.savedStateHandle?.set(navEvent.key, navEvent.result)
-        popBackStack()
+private fun NavController.navigate(navEvent: NavigationEvent) =
+    when (navEvent) {
+        is NavigationEvent.Route -> navigate(route = navEvent.route)
+        is NavigationEvent.PopBack -> popBackStack()
+        is NavigationEvent.PopBackWithResult<*> -> {
+            // Set the result on the SavedStateHandle of the previous back stack entry.
+            previousBackStackEntry?.savedStateHandle?.set(navEvent.key, navEvent.result)
+            popBackStack()
+        }
     }
-}
