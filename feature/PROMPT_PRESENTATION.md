@@ -47,6 +47,23 @@ Your task is to act as an expert Android developer and generate the core MVI fil
     *   Use icons from `androidx.compose.material.icons`.
     *   Apply theming using `ExtendedMaterialTheme` (also the extension property `Spacers`.
     *   Connect UI events (e.g., `onClick`) to the appropriate `onIntent` calls.
+    *   The generated `Pane` should contain the following API as mandatory (plus the navigation parameters if it has)
+   
+```kotlin
+@NavigableComposable(reducer = YourReducer::class)
+@Composable
+fun YourPane(
+    state: YourUiState,
+    onIntent: (YourIntent) -> Unit,
+    uiEvents: Flow<UiEvent>,
+    modifier: Modifier = Modifier
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    CollectUiEvents(uiEvents, snackbarHostState)
+    // ...
+}
+```
 
 ## Final Output
 Please provide the complete code for each of the six files, formatted correctly within separate Kotlin code blocks. 

@@ -268,7 +268,7 @@ class MviScaffoldingProcessor(
         val middlewaresType = ClassName(packageName, "${paneName.removeSuffix("Pane")}Middlewares")
         val mainDslBlock = LambdaTypeName.get(receiver = middlewaresType, returnType = UNIT)
 
-        generateSideEffectsBuilder(sideEffectHandlerClassName, builderClassName = sideEffectsBuilderType, annotatedIntents, reducerDeclaration, rootIntent)
+        generateSideEffectsBuilder(sideEffectsBuilderType, annotatedIntents, reducerDeclaration, rootIntent, sideEffectHandlerClassName)
         generateMiddlewaresDsl(middlewaresType, sideEffectsBuilderType, uiState, intent)
 
         val fileBuilder = FileSpec.builder(packageName, "${paneName}Navigation")
@@ -312,7 +312,7 @@ class MviScaffoldingProcessor(
                 viewModelType
             )
             .addStatement("%M(key1 = true) { viewModel.%M(navController) }", MEMBER_COMPOSE_LAUNCHED_EFFECT, MEMBER_COLLECT_NAV_EVENTS)
-            .addStatement("val state by viewModel.state.%M()", MEMBER_COLLECT_AS_STATE)
+            .addStatement("val state by viewModel.uiState.%M()", MEMBER_COLLECT_AS_STATE)
             .addStatement("")
             .apply { navArgs.forEach { arg -> addStatement(getArgumentExtractionCode(arg)) } }
             .addStatement("")
@@ -334,11 +334,11 @@ class MviScaffoldingProcessor(
     }
 
     private fun generateSideEffectsBuilder(
-        sideEffectsClassName: ClassName,
         builderClassName: ClassName,
         annotatedIntents: List<KSClassDeclaration>,
         reducerDeclaration: KSClassDeclaration,
-        rootIntent: KSClassDeclaration
+        rootIntent: KSClassDeclaration,
+        sideEffectsClassName: ClassName
     ) {
         val fileBuilder = FileSpec.builder(builderClassName.packageName, builderClassName.simpleName)
         val builderSpec = TypeSpec.classBuilder(builderClassName)
@@ -399,15 +399,14 @@ class MviScaffoldingProcessor(
 
     private fun getArgumentExtractionCode(arg: KSValueParameter): String {
         val argName = arg.name!!.asString()
-        val baseFetcher = "backStackEntry.arguments?.getString(\"$argName\")"
         val argType = arg.type.resolve()
         val code = when (argType.toClassName().canonicalName) {
-            "kotlin.String" -> "val $argName = $baseFetcher"
-            "kotlin.Int" -> "val $argName = $baseFetcher?.toIntOrNull()"
-            "kotlin.Long" -> "val $argName = $baseFetcher?.toLongOrNull()"
-            "kotlin.Boolean" -> "val $argName = $baseFetcher?.toBooleanStrictOrNull()"
-            "kotlin.Float" -> "val $argName = $baseFetcher?.toFloatOrNull()"
-            else -> "val $argName = $baseFetcher"
+            "kotlin.String" -> "val $argName = backStackEntry.arguments?.getString(\"$argName\")"
+            "kotlin.Int" -> "val $argName = backStackEntry.arguments?.getInt(\"$argName\", 0) ?: 0"
+            "kotlin.Long" -> "val $argName = backStackEntry.arguments?.getLong(\"$argName\", 0) ?: 0L"
+            "kotlin.Boolean" -> "val $argName = backStackEntry.arguments?.getBoolean(\"$argName\", 0) ?: 0L"
+            "kotlin.Float" -> "val $argName = backStackEntry.arguments?.getFloat(\"$argName\", 0.0) ?: 0.0"
+            else -> "val $argName = backStackEntry.arguments?.getString(\"$argName\")"
         }
 
         return if (!argType.isMarkedNullable) {
