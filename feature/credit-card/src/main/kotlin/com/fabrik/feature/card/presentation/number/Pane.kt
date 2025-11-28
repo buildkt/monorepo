@@ -24,11 +24,11 @@ import com.fabrik.feature.card.number.CardNumberUiState
 import com.fabrik.feature.card.presentation.component.NavButtons
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TextField
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 import kotlin.text.iterator
 
 @Composable
-@NavigablePane(reducer = CardNumberReducer::class)
+@NavigableComposable(reducer = CardNumberReducer::class)
 fun CardNumberPane(
     state: CardNumberUiState,
     onIntent: (CardNumberIntent) -> Unit,

@@ -21,10 +21,10 @@ import com.fabrik.feature.card.domain.CvvError
 import com.fabrik.feature.card.presentation.component.NavButtons
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TextField
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @Composable
-@NavigablePane(reducer = CardCvvReducer::class)
+@NavigableComposable(reducer = CardCvvReducer::class)
 fun CardCvvPane(
     state: CvvUiState,
     onIntent: (CvvIntent) -> Unit,

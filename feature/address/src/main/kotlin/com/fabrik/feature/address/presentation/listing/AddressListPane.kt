@@ -37,14 +37,14 @@ import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.components.placeholder
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 import com.fabrik.mvi.android.CollectUiEvents
 import com.fabrik.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 
-@NavigablePane(reducer = AddressListReducer::class)
+@NavigableComposable(reducer = AddressListReducer::class)
 @Composable
 fun AddressListPane(
     state: AddressListUiState,

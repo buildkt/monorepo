@@ -13,6 +13,6 @@ import kotlin.reflect.KClass
  */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.SOURCE)
-annotation class NavigablePane(
+annotation class NavigableComposable(
     val reducer: KClass<*>
 )

@@ -10,11 +10,11 @@ import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.components.TopAppBar
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@NavigablePane(reducer = ProfileReducer::class)
+@NavigableComposable(reducer = ProfileReducer::class)
 fun ProfilePane(
     state: ProfileUiState,
     onIntent: (ProfileIntent) -> Unit,

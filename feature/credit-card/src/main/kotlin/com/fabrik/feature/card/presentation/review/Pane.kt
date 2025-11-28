@@ -16,10 +16,10 @@ import com.fabrik.feature.card.review.CardReviewIntent
 import com.fabrik.feature.card.review.CardReviewReducer
 import com.fabrik.feature.card.review.CardReviewUiState
 import com.fabrik.material3.components.Button
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @Composable
-@NavigablePane(reducer = CardReviewReducer::class)
+@NavigableComposable(reducer = CardReviewReducer::class)
 fun CardReviewPane(
     state: CardReviewUiState,
     onIntent: (CardReviewIntent) -> Unit,

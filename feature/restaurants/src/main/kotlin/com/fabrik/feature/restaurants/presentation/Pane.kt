@@ -21,7 +21,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -47,13 +46,13 @@ import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 import com.fabrik.mvi.android.UiEvent
 import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.flow.Flow
 
 @Composable
-@NavigablePane(reducer = RestaurantsReducer::class)
+@NavigableComposable(reducer = RestaurantsReducer::class)
 fun RestaurantsPane(
     state: RestaurantsUiState,
     onIntent: (intent: RestaurantsIntent) -> Unit,

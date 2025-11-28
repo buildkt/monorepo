@@ -25,14 +25,14 @@ import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 import com.fabrik.mvi.android.CollectUiEvents
 import com.fabrik.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-@NavigablePane(reducer = CreateAddressReducer::class)
+@NavigableComposable(reducer = CreateAddressReducer::class)
 fun CreateAddressPane(
     state: CreateAddressUiState,
     onIntent: (intent: CreateAddressIntent) -> Unit,
@@ -138,7 +138,8 @@ private fun ContentAddress(
 
 @Preview(name = "Create Address Pane")
 @Composable
-private fun Preview() =
+private fun Preview() {
     ExtendedMaterialTheme {
         CreateAddressPane(state = CreateAddressUiState(), onIntent = { }, uiEvents = emptyFlow())
     }
+}

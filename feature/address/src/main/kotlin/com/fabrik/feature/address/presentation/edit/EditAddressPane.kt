@@ -24,13 +24,13 @@ import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 import com.fabrik.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-@NavigablePane(reducer = EditAddressReducer::class)
+@NavigableComposable(reducer = EditAddressReducer::class)
 fun EditAddressPane(
     addressId: Long,
     state: EditAddressUiState,
