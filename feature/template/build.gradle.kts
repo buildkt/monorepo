@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.ktlint)
     alias(libs.plugins.roborazzi)
 }
 
@@ -46,7 +47,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.fabrik.feature.featureName")
+        packages = listOf("com.fabrik.feature.featureName.presentation")
     }
     outputDir.set(file("screenshots"))
 }

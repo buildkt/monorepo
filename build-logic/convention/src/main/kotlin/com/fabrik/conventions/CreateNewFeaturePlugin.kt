@@ -17,7 +17,7 @@ class CreateNewFeaturePlugin : Plugin<Project> {
 abstract class CreateNewFeatureTask : DefaultTask() {
 
     private lateinit var featureName: String
-    private lateinit var featurePath: String
+    private var featurePath: String = "feature"
 
     @Option(
         option = "featureName",
@@ -32,7 +32,9 @@ abstract class CreateNewFeatureTask : DefaultTask() {
         description = "Define the base used for taking the screenshots, if null uses the current one."
     )
     open fun setFeaturePath(featurePath: String) {
-        this.featurePath = featurePath
+        if (featurePath.isNotBlank()) {
+            this.featurePath = featurePath
+        }
     }
 
     init {
@@ -42,7 +44,7 @@ abstract class CreateNewFeatureTask : DefaultTask() {
 
     @TaskAction
     fun createFeature() {
-        val templateDir = project.rootProject.projectDir.resolve("feature/template/presentation")
+        val templateDir = project.rootProject.projectDir.resolve("feature/template")
         val featureDir = project.rootProject.projectDir.resolve("$featurePath/$featureName")
 
         if (featureDir.exists()) {
