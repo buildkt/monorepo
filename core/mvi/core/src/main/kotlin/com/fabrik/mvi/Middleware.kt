@@ -11,7 +11,6 @@ package com.fabrik.mvi
  * @param I The type of the screen's intents.
  */
 interface Middleware<S, I> {
-
     /**
      * Called at the very beginning of the `onIntent` function.
      *
@@ -25,7 +24,10 @@ interface Middleware<S, I> {
      * @param newState The state produced by the reducer.
      * @param intent The original intent that led to this state change.
      */
-    suspend fun onStateReduced(newState: S, intent: I) {}
+    suspend fun onStateReduced(
+        newState: S,
+        intent: I,
+    ) {}
 
     /**
      * Called right before a side effect is executed.
@@ -33,5 +35,8 @@ interface Middleware<S, I> {
      * @param sideEffect The side effect that is about to be executed.
      * @param intent The original intent that triggered this side effect.
      */
-    suspend fun onSideEffect(sideEffect: SideEffect<S, I>, intent: I) {}
+    suspend fun onSideEffect(
+        sideEffect: SideEffect<S, I>,
+        intent: I,
+    ) {}
 }

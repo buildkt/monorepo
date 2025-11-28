@@ -105,11 +105,12 @@ jobs:
 
   # =====================================================================================
   # PARALLEL WORKER JOBS
-  # Each job now gets its own pre-filtered matrix. No 'if' conditions are needed.
-  # If the matrix is empty, the job will correctly run 0 times.
+  # The job-level 'if' condition now prevents the job from starting if its matrix is empty,
+  # which resolves the "matrix must define at least one vector" error.
   # =====================================================================================
   static-check:
     needs: gather-modules
+    if: fromJson(needs.gather-modules.outputs.static_check_matrix).include[0] != null
     strategy:
       matrix: ${{ fromJson(needs.gather-modules.outputs.static_check_matrix) }}
     name: "Lint :${{ matrix.module }}"
@@ -119,6 +120,7 @@ jobs:
 
   unit-test:
     needs: gather-modules
+    if: fromJson(needs.gather-modules.outputs.unit_test_matrix).include[0] != null
     strategy:
       matrix: ${{ fromJson(needs.gather-modules.outputs.unit_test_matrix) }}
     name: "Test :${{ matrix.module }}"
@@ -128,10 +130,10 @@ jobs:
 
   screenshot-test:
     needs: gather-modules
+    if: fromJson(needs.gather-modules.outputs.screenshot_test_matrix).include[0] != null
     strategy:
       matrix: ${{ fromJson(needs.gather-modules.outputs.screenshot_test_matrix) }}
     name: "Screenshot :${{ matrix.module }}"
     uses: ./.github/workflows/screenshot-test.yml
     with:
       module: ${{ matrix.module }}
-

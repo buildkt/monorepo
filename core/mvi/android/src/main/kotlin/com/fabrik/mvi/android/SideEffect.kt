@@ -3,7 +3,6 @@ package com.fabrik.mvi.android
 import com.fabrik.mvi.SideEffect
 import com.fabrik.mvi.SideEffectResult
 
-
 /**
  * Creates a [SideEffect] that triggers a specific, non-route-based [NavigationEvent].
  *
@@ -12,9 +11,10 @@ import com.fabrik.mvi.SideEffectResult
  *
  * @param event The direct [NavigationEvent] to be emitted (e.g., `NavigationEvent.PopBack`).
  */
-fun <S, I> navigationSideEffect(event: NavigationEvent): SideEffect<S, I> = SideEffect { _, _ ->
-    SideEffectResult.Navigation(event = event)
-}
+fun <S, I> navigationSideEffect(event: NavigationEvent): SideEffect<S, I> =
+    SideEffect { _, _ ->
+        SideEffectResult.Navigation(event = event)
+    }
 
 /**
  * Creates a [SideEffect] that dynamically creates a [NavigationEvent] from the state and intent.
@@ -29,9 +29,10 @@ fun <S, I> navigationSideEffect(event: NavigationEvent): SideEffect<S, I> = Side
  * @see eventToRoute
  * @see staticEvent
  */
-fun <S, I> navigationSideEffect(block: (state: S, intent: I) -> NavigationEvent): SideEffect<S, I> = SideEffect { state, intent ->
-    SideEffectResult.Navigation(event = block(state, intent))
-}
+fun <S, I> navigationSideEffect(block: (state: S, intent: I) -> NavigationEvent): SideEffect<S, I> =
+    SideEffect { state, intent ->
+        SideEffectResult.Navigation(event = block(state, intent))
+    }
 
 /**
  * Creates a [SideEffect] that triggers a navigation event to a specific route.
@@ -42,6 +43,7 @@ fun <S, I> navigationSideEffect(block: (state: S, intent: I) -> NavigationEvent)
  *
  * @param block A lambda that constructs the navigation route string.
  */
-fun <S, I> routeNavigationSideEffect(block: (state: S, intent: I) -> String): SideEffect<S, I> = SideEffect { state, intent ->
-    SideEffectResult.Navigation(event = NavigationEvent.Route(route = block(state, intent)))
-}
+fun <S, I> routeNavigationSideEffect(block: (state: S, intent: I) -> String): SideEffect<S, I> =
+    SideEffect { state, intent ->
+        SideEffectResult.Navigation(event = NavigationEvent.Route(route = block(state, intent)))
+    }

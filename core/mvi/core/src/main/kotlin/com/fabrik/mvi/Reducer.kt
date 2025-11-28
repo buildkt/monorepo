@@ -12,7 +12,6 @@ package com.fabrik.mvi
  * @param I The type of the screen's intents.
  */
 abstract class Reducer<S, I> {
-
     /**
      * A pure function that defines how the screen state evolves in response to an intent.
      * As an extension function on the state [S], it allows for concise and readable logic.
