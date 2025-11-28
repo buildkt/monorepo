@@ -9,12 +9,12 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface AddressDao {
     /**
-     * Deletes a specific address from the database.
+     * Deletes a specific address from the database by its ID.
      *
-     * @param address The address to be deleted.
+     * @param addressId The ID of the address to be deleted.
      */
-    @Delete
-    suspend fun deleteAddress(address: AddressDto)
+    @Query("DELETE FROM addresses WHERE id = :addressId")
+    suspend fun deleteAddress(addressId: Long)
 
     /**
      * Retrieves a single address by its unique ID.

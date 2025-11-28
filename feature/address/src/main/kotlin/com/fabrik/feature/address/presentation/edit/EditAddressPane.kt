@@ -8,10 +8,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +25,7 @@ import com.fabrik.material3.components.ScreenScaffold
 import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TextStyle
+import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigablePane
 import com.fabrik.mvi.android.UiEvent
@@ -44,9 +47,18 @@ fun EditAddressPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = "Edit Address",
+        topBar = {
+            TopAppBar(
+                title = "Edit Address",
+                onBackClicked = { onIntent(EditAddressIntent.BackClicked) },
+                actions = {
+                    IconButton(onClick = { onIntent(EditAddressIntent.DeleteClicked) }) {
+                        Icon(imageVector = Icons.Outlined.Delete, contentDescription = null)
+                    }
+                },
+            )
+        },
         isLoading = state.isLoading,
-        onBackClicked = { onIntent(EditAddressIntent.BackClicked) },
         bottomBar = {
             Button(
                 onClick = { onIntent(EditAddressIntent.EditAddress) },

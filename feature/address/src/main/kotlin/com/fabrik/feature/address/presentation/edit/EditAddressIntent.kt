@@ -75,4 +75,24 @@ sealed interface EditAddressIntent {
             val message: String,
         ) : EditAddressResult
     }
+
+    // User clicks the delete button in the menu
+    @WithSideEffect
+    data object DeleteClicked : EditAddressIntent
+
+    sealed interface DeleteResult : EditAddressIntent {
+        @WithSideEffect
+        data object Success : DeleteResult
+        @WithSideEffect
+        data class Failure(val message: String) : DeleteResult
+    }
+
+    // User clicks "Revert" on the snackbar
+    @WithSideEffect
+    data object RevertDeleteClicked : EditAddressIntent
+
+    sealed interface RevertDeleteResult : EditAddressIntent {
+        data object Success : RevertDeleteResult
+        data class Failure(val message: String) : RevertDeleteResult
+    }
 }

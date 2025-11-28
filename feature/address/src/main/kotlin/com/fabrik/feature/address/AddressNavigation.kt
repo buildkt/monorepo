@@ -91,13 +91,41 @@ fun NavGraphBuilder.addressFlowNavigation(
             editAddressResultFailure = toastSideEffect(message = "Ops! Something went wrong")
         }
     }
+
+    /*
+    // 1. User clicks the delete button
+            deleteClicked = deleteAddress(repository = addressRepository)
+
+            // 2. Deletion in the repo was successful
+            deleteResultSuccess = showSnackbarSideEffect(
+                message = "Address deleted",
+                actionLabel = "Revert",
+                // When "Revert" is clicked, it posts the RevertDeleteClicked intent
+                onActionPerformed = EditAddressIntent.RevertDeleteClicked,
+                // When the snackbar dismisses, we navigate back with the deleted ID
+                onDismissed = navigationSideEffect { state, _ ->
+                    NavigationEvent.PopBackWithResult(
+                        key = ADDRESS_DELETED_RESULT,
+                        result = state.addressId
+                    )
+                }
+            )
+
+            // 3. Deletion in the repo failed
+            deleteResultFailure = toastSideEffect(message = "Ops! Something went wrong")
+
+            // 4. User clicked "Revert" on the snackbar
+            revertDeleteClicked = revertDelete(repository = addressRepository)
+        }
+     */
 }
 
 const val ADDRESS_FLOW_ROUTE = "addresses"
 const val ADDRESS_FLOW_RESULT = "addresses/result"
 
-private val ListingPaneRoute = "addresses/listing"
-private val CreatePaneRoute = "addresses/create"
-private val EditPaneRoute = "addresses/edit?addressId={addressId}"
+private const val ListingPaneRoute = "addresses/listing"
+private const val CreatePaneRoute = "addresses/create"
+private const val EditPaneRoute = "addresses/edit?addressId={addressId}"
+private const val ADDRESS_DELETED_RESULT = "addresses/deleted"
 
 private fun editAddressRoute(addressId: Long) = EditPaneRoute.replace("{addressId}", addressId.toString())

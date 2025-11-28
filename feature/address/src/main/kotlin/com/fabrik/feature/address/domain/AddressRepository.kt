@@ -3,9 +3,12 @@ package com.fabrik.feature.address.domain
 import kotlinx.coroutines.flow.Flow
 
 interface AddressRepository {
+
     fun obtainAddresses(): Flow<List<Address>>
 
     suspend fun obtainAddress(id: Long): Address?
+
+    suspend fun delete(addressId: Long)
 
     suspend fun insertAddress(
         street: String,

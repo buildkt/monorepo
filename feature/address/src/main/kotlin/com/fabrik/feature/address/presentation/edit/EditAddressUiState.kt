@@ -1,6 +1,7 @@
 package com.fabrik.feature.address.presentation.edit
 
 import androidx.compose.runtime.Immutable
+import com.fabrik.feature.address.domain.Address
 
 @Immutable
 data class EditAddressUiState(
@@ -14,8 +15,15 @@ data class EditAddressUiState(
     val zipError: String? = null,
     val countryError: String? = null,
     val isLoading: Boolean = false,
-    val saveErrorMessage: String? = null,
+    val saveEnabled: Boolean = false,
+    val isSaving: Boolean = false,
+    val saveErrorMessage: String? = null, val isDeleting: Boolean = false,
+    val deletedAddress: Address? = null,
 ) {
+
+    val isProcessing: Boolean
+        get() = isSaving || isDeleting
+
     val isFormValid: Boolean
         get() =
             street.isNotBlank() &&

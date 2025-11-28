@@ -25,6 +25,12 @@ class AddressRepositoryImpl(
             addressDao.loadAddress(id = id)?.toDomain()
         }
 
+    override suspend fun delete(addressId: Long) {
+        withContext(context = dispatcher) {
+            addressDao.deleteAddress(addressId = addressId)
+        }
+    }
+
     override suspend fun insertAddress(
         street: String,
         city: String,

@@ -1,5 +1,6 @@
 package com.fabrik.feature.address.presentation.edit
 
+import androidx.compose.runtime.SideEffect
 import com.fabrik.feature.address.domain.Address
 import com.fabrik.feature.address.domain.AddressRepository
 import com.fabrik.mvi.sideEffect
@@ -89,3 +90,31 @@ fun loadAddress(repository: AddressRepository) =
             EditAddressIntent.LoadAddressResult.Failure("Could not find the requested address.")
         }
     }
+
+fun deleteAddress(
+    repository: AddressRepository,
+) = SideEffect<EditAddressUiState, EditAddressIntent> { state, intent ->
+    try {
+        intent as EditAddressIntent.DeleteClicked
+        repository.delete(addressId = state.addressId)
+        EditAddressIntent.DeleteResult.Success
+    } catch (e: Exception) {
+        Timber.e(e, "Failed to delete address")
+        EditAddressIntent.DeleteResult.Failure("Failed to delete address")
+    }
+}
+
+fun revertDelete(
+    repository: AddressRepository,
+) = SideEffect<EditAddressUiState, EditAddressIntent> { state, _ ->
+    try {
+        // Use the temporarily stored address from the state
+        state.deletedAddress?.let {
+            repository.save(it)
+            EditAddressIntent.RevertDeleteResult.Success
+        } ?: EditAddressIntent.RevertDeleteResult.Failure("Could not find address to revert")
+    } catch (e: Exception) {
+        Timber.e(e, "Failed to revert address deletion")
+        EditAddressIntent.RevertDeleteResult.Failure("Failed to revert deletion")
+    }
+}
