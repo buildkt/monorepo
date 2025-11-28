@@ -25,10 +25,10 @@ import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @Composable
-@NavigablePane(reducer = SignupReducer::class)
+@NavigableComposable(reducer = SignupReducer::class)
 fun SignupPane(
     state: SignupUiState,
     onIntent: (SignUpIntent) -> Unit,

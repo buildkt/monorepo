@@ -10,10 +10,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.fabrik.material3.components.*
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @Composable
-@NavigablePane(reducer = BuyerInfoReducer::class)
+@NavigableComposable(reducer = BuyerInfoReducer::class)
 fun BuyerInfoPane(
     state: BuyerInfoUiState,
     onIntent: (BuyerInfoIntent) -> Unit,

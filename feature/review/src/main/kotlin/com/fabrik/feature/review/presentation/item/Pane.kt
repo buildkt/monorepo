@@ -21,10 +21,10 @@ import com.fabrik.feature.review.presentation.summary.MockReviewItemUiState
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @Composable
-@NavigablePane(reducer = ReviewItemReducer::class)
+@NavigableComposable(reducer = ReviewItemReducer::class)
 fun ReviewItemPane(
     state: ReviewItemUiState,
     onIntent: (ReviewItemIntent) -> Unit,

@@ -37,12 +37,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TopAppBar
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 import com.fabrik.mvi.android.CollectUiEvents
 import com.fabrik.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 
-@NavigablePane(reducer = CheckoutReducer::class)
+@NavigableComposable(reducer = CheckoutReducer::class)
 @Composable
 fun CheckoutPane(
     restaurantId: String,

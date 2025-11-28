@@ -38,7 +38,7 @@ class MviScaffoldingProcessor(
 ) : SymbolProcessor {
 
     override fun process(resolver: Resolver): List<KSAnnotated> {
-        val paneSymbols = resolver.getSymbolsWithAnnotation(NavigablePane::class.qualifiedName!!)
+        val paneSymbols = resolver.getSymbolsWithAnnotation(NavigableComposable::class.qualifiedName!!)
         val (validPaneSymbols, invalidPaneSymbols) = paneSymbols.partition { it.validate() }
 
         val sideEffectIntents = resolver.getSymbolsWithAnnotation(WithSideEffect::class.qualifiedName!!)
@@ -105,7 +105,7 @@ class MviScaffoldingProcessor(
     }
 
     private fun getMviDeclarationsFromAnnotation(paneFunction: KSFunctionDeclaration): Pair<KSClassDeclaration, KSClassDeclaration> {
-        val annotation = paneFunction.annotations.first { it.shortName.asString() == NavigablePane::class.simpleName }
+        val annotation = paneFunction.annotations.first { it.shortName.asString() == NavigableComposable::class.simpleName }
         val reducerArgument = annotation.arguments.first { it.name?.asString() == "reducer" }
         val reducerType = reducerArgument.value as KSType
         val reducerClass = reducerType.declaration as KSClassDeclaration

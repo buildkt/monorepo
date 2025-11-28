@@ -23,10 +23,10 @@ import com.fabrik.feature.review.presentation.summary.MockReviewRatingUiState
 import com.fabrik.material3.components.Button
 import com.fabrik.feature.review.presentation.component.StarButton
 import com.fabrik.material3.components.TextField
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @Composable
-@NavigablePane(reducer = ReviewRatingReducer::class)
+@NavigableComposable(reducer = ReviewRatingReducer::class)
 fun ReviewRatingPane(
     state: ReviewRatingUiState,
     onIntent: (intent: ReviewRatingIntent) -> Unit,

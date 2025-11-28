@@ -24,10 +24,10 @@ import com.fabrik.feature.card.expiry.ExpiryIntent
 import com.fabrik.feature.card.expiry.ExpiryUiState
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TextField
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @Composable
-@NavigablePane(reducer = CardExpiryReducer::class)
+@NavigableComposable(reducer = CardExpiryReducer::class)
 fun CardExpiryPane(
     state: ExpiryUiState,
     onIntent: (ExpiryIntent) -> Unit,

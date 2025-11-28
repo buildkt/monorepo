@@ -25,10 +25,10 @@ import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.feature.review.presentation.component.StarIcon
-import com.fabrik.mvi.NavigablePane
+import com.fabrik.mvi.NavigableComposable
 
 @Composable
-@NavigablePane(reducer = ReviewSummaryReducer::class)
+@NavigableComposable(reducer = ReviewSummaryReducer::class)
 fun ReviewSummaryPane(
     state: ReviewSummaryUiState,
     onIntent: (intent: ReviewSummaryIntent) -> Unit,
