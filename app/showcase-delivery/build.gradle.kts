@@ -44,9 +44,9 @@ dependencies {
     implementation(projects.core.designSystem)
     implementation(projects.core.mvi.android)
 
-    implementation(projects.feature.address)
-    implementation(projects.feature.checkout)
-    implementation(projects.feature.restaurants)
+    implementation(projects.samples.address)
+    implementation(projects.samples.checkout)
+    implementation(projects.samples.restaurants)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
