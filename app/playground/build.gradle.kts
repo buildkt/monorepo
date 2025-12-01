@@ -12,6 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.fabrik.playground"
+
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -43,11 +44,7 @@ dependencies {
     implementation(projects.core.designSystem)
     implementation(projects.core.mvi.android)
 
-    implementation(projects.catalog.accountFlow)
-    implementation(projects.catalog.authFlow)
-    implementation(projects.catalog.billingInfoFlow)
-    implementation(projects.catalog.creditCardFlow)
-    implementation(projects.catalog.reviewFlow)
+    implementation(projects.feature.product)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -62,8 +59,10 @@ dependencies {
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.paging.runtime)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.room.runtime)
 
     debugImplementation(libs.androidx.ui.tooling)
 

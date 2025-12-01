@@ -45,7 +45,6 @@ Your task is to act as an expert Android developer specializing in clean archite
 1. **Analyze the Feature:** Understand the requirements for a standard CRUD feature (e.g., Address management).
 2. **Generate `domain`:** Create the core model data class for the domain layer and repository interfaces.
 3. **Generate `data`:** Create the repository, and the remote and local packages, with their implementation.
-4. **Generate DI Module:** Create a Hilt module in the `data` layer that provides the `ApiService` (the fake implementation for now) and binds the `YourFeatureRepositoryImpl` to the `YourFeatureRepository` interface.
 
 ## Final Output
 Please provide the complete code for each of the files, formatted correctly within separate Kotlin code blocks. 
