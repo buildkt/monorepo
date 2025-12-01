@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -42,6 +41,7 @@ import com.fabrik.feature.restaurants.domain.RestaurantInfo
 import com.fabrik.feature.restaurants.presentation.RestaurantsIntent.RestaurantSelected
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.LoadingIndicator
 import com.fabrik.material3.components.Text
 import com.fabrik.material3.components.TextStyle
 import com.fabrik.material3.components.TopAppBar
@@ -107,7 +107,7 @@ fun RestaurantsPane(
 
                     item {
                         when (restaurantItems.loadState.append) {
-                            is LoadState.Loading -> LoadingIndicator(modifier = Modifier.fillMaxWidth())
+                            is LoadState.Loading -> LoadingIndicator()
                             is LoadState.Error -> ErrorItem(
                                 message = "Could not load more.",
                                 onRetry = { restaurantItems.retry() },
@@ -191,14 +191,6 @@ private fun RestaurantCardPlaceholder(modifier: Modifier = Modifier) {
                 )
             }
         }
-    }
-}
-
-
-@Composable
-private fun LoadingIndicator(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.padding(all = MaterialTheme.spacers.medium)) {
-        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
     }
 }
 

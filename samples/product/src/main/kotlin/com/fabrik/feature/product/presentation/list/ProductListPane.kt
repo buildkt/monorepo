@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +44,7 @@ import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import com.fabrik.feature.product.domain.Product
 import com.fabrik.material3.ExtendedMaterialTheme
+import com.fabrik.material3.components.LoadingIndicator
 import com.fabrik.material3.components.ScreenScaffold
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigableComposable
@@ -119,15 +118,7 @@ private fun ProductGrid(
 
         if (lazyPagingItems.loadState.append is LoadState.Loading) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = MaterialTheme.spacers.large),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
+                LoadingIndicator()
             }
         }
     }

@@ -1,12 +1,10 @@
 package com.fabrik.feature.product.presentation.detail
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -31,7 +28,6 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -44,6 +40,7 @@ import com.fabrik.feature.product.domain.Product
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.components.Button
 import com.fabrik.material3.components.ButtonStyle
+import com.fabrik.material3.components.LoadingIndicator
 import com.fabrik.material3.tokens.spacers
 import com.fabrik.mvi.NavigableComposable
 import com.fabrik.mvi.android.CollectUiEvents
@@ -111,15 +108,7 @@ fun ProductDetailPane(
     ) { paddingValues ->
         when {
             state.isLoading -> {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues),
-                ) {
-                    CircularProgressIndicator()
-                }
+                LoadingIndicator()
             }
             state.product != null -> {
                 ProductContent(

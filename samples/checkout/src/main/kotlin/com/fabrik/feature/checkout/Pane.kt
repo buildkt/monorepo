@@ -1,7 +1,6 @@
 package com.fabrik.feature.checkout
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +20,6 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Storefront
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.LoadingIndicator
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.mvi.NavigableComposable
 import com.fabrik.mvi.android.CollectUiEvents
@@ -65,12 +64,7 @@ fun CheckoutPane(
         )
 
         if (state.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
+            LoadingIndicator()
         } else {
             LazyColumn(modifier = Modifier.weight(1f)) {
                 item { DeliveryDetailsSection(state, onIntent) }

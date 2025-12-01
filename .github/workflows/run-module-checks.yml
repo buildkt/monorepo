@@ -4,7 +4,7 @@ name: Run Module Checks
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [ opened, synchronize, reopened, ready_for_review ]
   workflow_dispatch:
 
 jobs:
@@ -135,5 +135,8 @@ jobs:
       matrix: ${{ fromJson(needs.gather-modules.outputs.screenshot_test_matrix) }}
     name: "Screenshot :${{ matrix.module }}"
     uses: ./.github/workflows/screenshot-test.yml
+    permissions:
+      contents: write
+      pull-requests: write
     with:
       module: ${{ matrix.module }}
