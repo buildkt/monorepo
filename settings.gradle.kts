@@ -1,5 +1,3 @@
-import org.gradle.toolchains.foojay.FoojayToolchainResolver
-
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
@@ -36,19 +34,13 @@ include(":core:mvi:android")
 include(":core:mvi:annotation")
 include(":core:mvi:annotation-processor")
 
-include(":feature:account")
-include(":feature:address")
-include(":feature:auth")
-include(":feature:billing-info")
-include(":feature:checkout")
-include(":feature:credit-card")
-include(":feature:product")
-include(":feature:restaurants")
-include(":feature:review")
-include(":feature:template")
-
-include(":catalog:account-flow")
-include(":catalog:auth-flow")
-include(":catalog:billing-info-flow")
-include(":catalog:credit-card-flow")
-include(":catalog:review-flow")
+include(":samples:account")
+include(":samples:address")
+include(":samples:auth")
+include(":samples:billing-info")
+include(":samples:checkout")
+include(":samples:credit-card")
+include(":samples:product")
+include(":samples:restaurants")
+include(":samples:review")
+include(":samples:template")
