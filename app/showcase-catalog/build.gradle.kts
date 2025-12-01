@@ -43,15 +43,6 @@ dependencies {
     implementation(projects.core.designSystem)
     implementation(projects.core.mvi.android)
 
-//    implementation(projects.feature.accountApi)
-//    implementation(projects.feature.accountData)
-//    implementation(projects.feature.addressData)
-//    implementation(projects.feature.addressPresentation)
-//    implementation(projects.feature.billingInfoApi)
-//    implementation(projects.feature.billingInfoData)
-//    implementation(projects.feature.creditCardApi)
-//    implementation(projects.feature.reviewApi)
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

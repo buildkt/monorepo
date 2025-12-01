@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.feature.account"
+    namespace = "com.fabrik.feature.billinginfo"
 
     testOptions {
         unitTests {
@@ -23,12 +23,11 @@ dependencies {
     implementation(projects.core.mvi.android)
     implementation(projects.core.mvi.annotation)
 
-    implementation(projects.feature.address)
-    implementation(projects.feature.billingInfo)
+    implementation(projects.samples.address)
 
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.ui)
     implementation(libs.hilt.android)
@@ -53,7 +52,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.fabrik.feature.account.presentation")
+        packages = listOf("com.fabrik.form.billinginfo")
     }
     outputDir.set(file("screenshots"))
 }
