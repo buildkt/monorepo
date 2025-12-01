@@ -1,12 +1,9 @@
 package com.fabrik.feature.product.presentation.edit
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -14,12 +11,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.feature.product.domain.Product
 import com.fabrik.material3.ExtendedMaterialTheme
 import com.fabrik.material3.components.Button
+import com.fabrik.material3.components.LoadingIndicator
 import com.fabrik.material3.components.TextField
 import com.fabrik.material3.components.TopAppBar
 import com.fabrik.material3.tokens.spacers
@@ -70,15 +67,7 @@ fun EditProductPane(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         if (state.isLoading) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier =
-                    Modifier
-                        .padding(paddingValues)
-                        .fillMaxSize(),
-            ) {
-                CircularProgressIndicator()
-            }
+            LoadingIndicator()
         } else {
             LazyColumn(
                 modifier =

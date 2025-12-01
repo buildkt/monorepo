@@ -2,17 +2,12 @@ package com.fabrik.material3.components
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
 /**
@@ -26,7 +21,7 @@ import androidx.compose.ui.Modifier
  * @param modifier The [Modifier] to be applied to the underlying `Scaffold`.
  * @param title The text to be displayed in the `TopAppBar`.
  * @param isLoading Whether the screen is in a loading state. When `true`, a centered
- * [CircularProgressIndicator] is displayed over the content area. Defaults to `false`.
+ * [LoadingIndicator] is displayed over the content area. Defaults to `false`.
  * @param onBackClicked An optional callback to be invoked when the back navigation icon in the
  * `TopAppBar` is clicked. If `null`, the navigation icon is not shown.
  * @param floatingActionButton An optional composable for a floating action button.
@@ -64,14 +59,7 @@ fun ScreenScaffold(
             label = "ScreenScaffoldLoading",
         ) { screenIsLoading ->
             if (screenIsLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                LoadingIndicator()
             } else {
                 content(paddingValues)
             }
