@@ -7,8 +7,16 @@ import java.math.BigDecimal
 
 interface ProductRepository {
     fun getProducts(): Flow<PagingData<Product>>
+
     suspend fun getProduct(productId: Long): Product
-    suspend fun addProduct(name: String, description: String, price: BigDecimal): Product
+
+    suspend fun addProduct(
+        name: String,
+        description: String,
+        price: BigDecimal,
+    ): Product
+
     suspend fun updateProduct(product: Product)
+
     suspend fun deleteProduct(productId: Long)
 }

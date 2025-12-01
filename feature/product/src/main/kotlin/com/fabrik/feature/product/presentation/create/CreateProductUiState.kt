@@ -13,6 +13,12 @@ data class CreateProductUiState(
     val priceError: String? = null,
 ) {
     val canSubmit: Boolean
-        get() = name.isNotBlank() && description.isNotBlank() && price.isNotBlank() &&
-                nameError == null && descriptionError == null && priceError == null && !isSaving
+        get() =
+            name.isNotBlank() &&
+                description.isNotBlank() &&
+                price.isNotBlank() &&
+                nameError == null &&
+                descriptionError == null &&
+                priceError == null &&
+                !isSaving
 }

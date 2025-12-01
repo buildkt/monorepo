@@ -48,18 +48,20 @@ fun CreateProductPane(
                 text = "Save Product",
                 isLoading = state.isSaving,
                 enabled = state.canSubmit,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(MaterialTheme.spacers.medium)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(MaterialTheme.spacers.medium),
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         LazyColumn(
-            modifier = Modifier
-                .padding(paddingValues)
-                .padding(horizontal = MaterialTheme.spacers.medium),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium)
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .padding(horizontal = MaterialTheme.spacers.medium),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
         ) {
             item {
                 TextField(
@@ -67,7 +69,7 @@ fun CreateProductPane(
                     onValueChange = { onIntent(CreateProductIntent.NameChanged(it)) },
                     label = "Product Name",
                     errorText = state.nameError,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             item {
@@ -78,7 +80,7 @@ fun CreateProductPane(
                     errorText = state.descriptionError,
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 4,
-                    singleLine = false
+                    singleLine = false,
                 )
             }
             item {
@@ -87,7 +89,7 @@ fun CreateProductPane(
                     onValueChange = { onIntent(CreateProductIntent.PriceChanged(it)) },
                     label = "Price",
                     errorText = state.priceError,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -101,7 +103,7 @@ private fun CreateProductPanePreview() {
         CreateProductPane(
             state = CreateProductUiState(),
             onIntent = {},
-            uiEvents = emptyFlow()
+            uiEvents = emptyFlow(),
         )
     }
 }
@@ -111,13 +113,14 @@ private fun CreateProductPanePreview() {
 private fun CreateProductPaneWithInputPreview() {
     ExtendedMaterialTheme {
         CreateProductPane(
-            state = CreateProductUiState(
-                name = "New Wireless Mouse",
-                description = "An ergonomic mouse with long battery life.",
-                price = "49.99"
-            ),
+            state =
+                CreateProductUiState(
+                    name = "New Wireless Mouse",
+                    description = "An ergonomic mouse with long battery life.",
+                    price = "49.99",
+                ),
             onIntent = {},
-            uiEvents = emptyFlow()
+            uiEvents = emptyFlow(),
         )
     }
 }
@@ -127,15 +130,16 @@ private fun CreateProductPaneWithInputPreview() {
 private fun CreateProductPaneWithErrorPreview() {
     ExtendedMaterialTheme {
         CreateProductPane(
-            state = CreateProductUiState(
-                name = "",
-                description = "A valid description.",
-                price = "invalid-price",
-                nameError = "Product name cannot be empty.",
-                priceError = "Please enter a valid price."
-            ),
+            state =
+                CreateProductUiState(
+                    name = "",
+                    description = "A valid description.",
+                    price = "invalid-price",
+                    nameError = "Product name cannot be empty.",
+                    priceError = "Please enter a valid price.",
+                ),
             onIntent = {},
-            uiEvents = emptyFlow()
+            uiEvents = emptyFlow(),
         )
     }
 }
@@ -145,14 +149,15 @@ private fun CreateProductPaneWithErrorPreview() {
 private fun CreateProductPaneSavingPreview() {
     ExtendedMaterialTheme {
         CreateProductPane(
-            state = CreateProductUiState(
-                name = "New Wireless Mouse",
-                description = "An ergonomic mouse with long battery life.",
-                price = "49.99",
-                isSaving = true
-            ),
+            state =
+                CreateProductUiState(
+                    name = "New Wireless Mouse",
+                    description = "An ergonomic mouse with long battery life.",
+                    price = "49.99",
+                    isSaving = true,
+                ),
             onIntent = {},
-            uiEvents = emptyFlow()
+            uiEvents = emptyFlow(),
         )
     }
 }

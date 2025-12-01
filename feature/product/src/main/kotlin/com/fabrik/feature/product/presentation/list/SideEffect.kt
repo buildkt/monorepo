@@ -8,5 +8,4 @@ fun loadProducts(repository: ProductRepository) =
         val products = repository.getProducts()
 
         ProductListIntent.ProductsLoaded(products = products)
-
     }

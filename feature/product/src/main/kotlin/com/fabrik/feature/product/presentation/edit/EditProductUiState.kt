@@ -16,12 +16,19 @@ data class EditProductUiState(
     val priceError: String? = null,
 ) {
     val hasChanges: Boolean
-        get() = originalProduct?.name != name ||
+        get() =
+            originalProduct?.name != name ||
                 originalProduct?.description != description ||
                 originalProduct?.price.toString() != price
 
     val canSubmit: Boolean
-        get() = name.isNotBlank() && description.isNotBlank() && price.isNotBlank() &&
-                hasChanges && !isSaving && nameError == null &&
-                descriptionError == null && priceError == null
+        get() =
+            name.isNotBlank() &&
+                description.isNotBlank() &&
+                price.isNotBlank() &&
+                hasChanges &&
+                !isSaving &&
+                nameError == null &&
+                descriptionError == null &&
+                priceError == null
 }

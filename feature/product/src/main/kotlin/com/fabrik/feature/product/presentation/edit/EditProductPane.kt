@@ -14,6 +14,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.fabrik.feature.product.domain.Product
@@ -36,7 +37,7 @@ fun EditProductPane(
     state: EditProductUiState,
     onIntent: (EditProductIntent) -> Unit,
     uiEvents: Flow<UiEvent>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -60,26 +61,31 @@ fun EditProductPane(
                 text = "Save Changes",
                 isLoading = state.isSaving,
                 enabled = state.canSubmit,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(MaterialTheme.spacers.medium)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(MaterialTheme.spacers.medium),
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         if (state.isLoading) {
-            Box(modifier = Modifier
-                .padding(paddingValues)
-                .fillMaxSize()
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .padding(paddingValues)
+                        .fillMaxSize(),
             ) {
                 CircularProgressIndicator()
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .padding(paddingValues)
-                    .padding(horizontal = MaterialTheme.spacers.medium),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium)
+                modifier =
+                    Modifier
+                        .padding(paddingValues)
+                        .padding(horizontal = MaterialTheme.spacers.medium),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
             ) {
                 item {
                     TextField(
@@ -88,7 +94,7 @@ fun EditProductPane(
                         label = "Product Name",
                         errorText = state.nameError,
                         enabled = !state.isLoading,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 item {
@@ -100,7 +106,7 @@ fun EditProductPane(
                         enabled = !state.isLoading,
                         modifier = Modifier.fillMaxWidth(),
                         minLines = 4,
-                        singleLine = false
+                        singleLine = false,
                     )
                 }
                 item {
@@ -110,7 +116,7 @@ fun EditProductPane(
                         label = "Price",
                         errorText = state.priceError,
                         enabled = !state.isLoading,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -121,25 +127,27 @@ fun EditProductPane(
 @Preview(showBackground = true, name = "Default State")
 @Composable
 private fun EditProductPanePreview() {
-    val sampleProduct = Product(
-        id = 1L,
-        name = "Mechanical Keyboard",
-        description = "A high-quality keyboard with satisfying tactile feedback.",
-        price = BigDecimal("129.99"),
-        imageUrl = ""
-    )
+    val sampleProduct =
+        Product(
+            id = 1L,
+            name = "Mechanical Keyboard",
+            description = "A high-quality keyboard with satisfying tactile feedback.",
+            price = BigDecimal("129.99"),
+            imageUrl = "",
+        )
     ExtendedMaterialTheme {
         EditProductPane(
             productId = 1L,
-            state = EditProductUiState(
-                isLoading = false,
-                originalProduct = sampleProduct,
-                name = sampleProduct.name,
-                description = sampleProduct.description,
-                price = sampleProduct.price.toPlainString()
-            ),
+            state =
+                EditProductUiState(
+                    isLoading = false,
+                    originalProduct = sampleProduct,
+                    name = sampleProduct.name,
+                    description = sampleProduct.description,
+                    price = sampleProduct.price.toPlainString(),
+                ),
             onIntent = {},
-            uiEvents = emptyFlow()
+            uiEvents = emptyFlow(),
         )
     }
 }
@@ -147,25 +155,27 @@ private fun EditProductPanePreview() {
 @Preview(showBackground = true, name = "With Changes")
 @Composable
 private fun EditProductPaneWithChangesPreview() {
-    val sampleProduct = Product(
-        id = 1L,
-        name = "Mechanical Keyboard",
-        description = "A high-quality keyboard with satisfying tactile feedback.",
-        price = BigDecimal("129.99"),
-        imageUrl = ""
-    )
+    val sampleProduct =
+        Product(
+            id = 1L,
+            name = "Mechanical Keyboard",
+            description = "A high-quality keyboard with satisfying tactile feedback.",
+            price = BigDecimal("129.99"),
+            imageUrl = "",
+        )
     ExtendedMaterialTheme {
         EditProductPane(
             productId = 1L,
-            state = EditProductUiState(
-                isLoading = false,
-                originalProduct = sampleProduct,
-                name = "Mechanical Keyboard (Gen 2)",
-                description = sampleProduct.description,
-                price = "149.99"
-            ),
+            state =
+                EditProductUiState(
+                    isLoading = false,
+                    originalProduct = sampleProduct,
+                    name = "Mechanical Keyboard (Gen 2)",
+                    description = sampleProduct.description,
+                    price = "149.99",
+                ),
             onIntent = {},
-            uiEvents = emptyFlow()
+            uiEvents = emptyFlow(),
         )
     }
 }
@@ -178,7 +188,7 @@ private fun EditProductPaneLoadingPreview() {
             productId = 1L,
             state = EditProductUiState(isLoading = true),
             onIntent = {},
-            uiEvents = emptyFlow()
+            uiEvents = emptyFlow(),
         )
     }
 }

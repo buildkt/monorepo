@@ -3,8 +3,8 @@ package com.fabrik.feature.product.presentation.create
 import com.fabrik.mvi.Reducer
 
 class CreateProductReducer : Reducer<CreateProductUiState, CreateProductIntent>() {
-    override fun CreateProductUiState.reduce(intent: CreateProductIntent): CreateProductUiState {
-        return when (intent) {
+    override fun CreateProductUiState.reduce(intent: CreateProductIntent): CreateProductUiState =
+        when (intent) {
             is CreateProductIntent.NameChanged -> copy(name = intent.value)
             is CreateProductIntent.DescriptionChanged -> copy(description = intent.value)
             is CreateProductIntent.PriceChanged -> copy(price = intent.value)
@@ -16,5 +16,4 @@ class CreateProductReducer : Reducer<CreateProductUiState, CreateProductIntent>(
             is CreateProductIntent.SaveResult.Failure -> copy(isSaving = false)
             is CreateProductIntent.BackClicked -> this
         }
-    }
 }

@@ -48,10 +48,11 @@ fun NavGraphBuilder.productsFlowNavigation(
 
             deleteClicked = snackbarSideEffect(message = "Not implemented yet")
 
-            editClicked = routeNavigationSideEffect { _, intent ->
-                intent as ProductDetailIntent.EditClicked
-                EditProduct(productId = intent.productId)
-            }
+            editClicked =
+                routeNavigationSideEffect { _, intent ->
+                    intent as ProductDetailIntent.EditClicked
+                    EditProduct(productId = intent.productId)
+                }
         }
     }
 
@@ -73,10 +74,11 @@ fun NavGraphBuilder.productsFlowNavigation(
         sideEffects {
             paneLaunched = loadProducts(repository = productRepository)
 
-            productClicked = routeNavigationSideEffect { _, intent ->
-                intent as ProductListIntent.ProductClicked
-                DetailProduct(productId = intent.productId)
-            }
+            productClicked =
+                routeNavigationSideEffect { _, intent ->
+                    intent as ProductListIntent.ProductClicked
+                    DetailProduct(productId = intent.productId)
+                }
 
             addProductClicked = routeNavigationSideEffect { _, _ -> CreateProduct.route }
         }
@@ -84,7 +86,6 @@ fun NavGraphBuilder.productsFlowNavigation(
 }
 
 sealed interface ProductRoutes {
-
     val route: String
 
     companion object : ProductRoutes {

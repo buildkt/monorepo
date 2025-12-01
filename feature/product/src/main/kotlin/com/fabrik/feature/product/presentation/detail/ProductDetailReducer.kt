@@ -3,8 +3,8 @@ package com.fabrik.feature.product.presentation.detail
 import com.fabrik.mvi.Reducer
 
 class ProductDetailReducer : Reducer<ProductDetailUiState, ProductDetailIntent>() {
-    override fun ProductDetailUiState.reduce(intent: ProductDetailIntent): ProductDetailUiState {
-        return when (intent) {
+    override fun ProductDetailUiState.reduce(intent: ProductDetailIntent): ProductDetailUiState =
+        when (intent) {
             is ProductDetailIntent.PaneLaunched -> copy(isLoading = true)
             is ProductDetailIntent.LoadSuccess -> copy(isLoading = false, product = intent.product)
             is ProductDetailIntent.LoadFailure -> copy(isLoading = false)
@@ -12,7 +12,7 @@ class ProductDetailReducer : Reducer<ProductDetailUiState, ProductDetailIntent>(
             is ProductDetailIntent.DeleteSuccess -> copy(isLoading = false)
             is ProductDetailIntent.DeleteFailure -> copy(isLoading = false)
             is ProductDetailIntent.BackClicked,
-            is ProductDetailIntent.EditClicked -> this // Navigation is a side effect
+            is ProductDetailIntent.EditClicked,
+            -> this // Navigation is a side effect
         }
-    }
 }

@@ -11,12 +11,11 @@ data class ProductDto(
     val imageUrl: String,
 )
 
-fun ProductDto.toDomain(): Product {
-    return Product(
+fun ProductDto.toDomain(): Product =
+    Product(
         id = this.id,
         name = this.name,
         description = this.description,
         price = BigDecimal.valueOf(this.price),
         imageUrl = this.imageUrl,
     )
-}
