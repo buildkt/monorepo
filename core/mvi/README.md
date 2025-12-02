@@ -1,5 +1,5 @@
 # MVI Framework
-This directory contains the core modules for Fabrik's Model-View-Intent (MVI) framework. It is a powerful, 
+This directory contains the core modules for buildkt's Model-View-Intent (MVI) framework. It is a powerful, 
 opinionated, and highly-decoupled architecture for building modern, scalable, and testable Android applications with Jetpack Compose.
 
 The framework is designed around a unidirectional data flow and a strict separation of concerns, 
@@ -71,7 +71,7 @@ When you annotate a composable like `CreateAddressPane` with `@NavigablePane(red
 
 1.  **The Processor finds `@NavigablePane`:** It identifies the `CreateAddressPane` function and its associated `AddressReducer`.
 2.  **It generates `CreateAddressViewModel.kt`:**
-    *   A `ViewModel` class that inherits from `com.fabrik.mvi.android.ViewModel`.
+    *   A `ViewModel` class that inherits from `com.buildkt.mvi.android.ViewModel`.
     *   A `ViewModelProvider.Factory` for dependency injection.
 3.  **It generates `CreateAddressPaneNavigation.kt`:**
     *   A `NavGraphBuilder.createAddressPane(...)` extension function.

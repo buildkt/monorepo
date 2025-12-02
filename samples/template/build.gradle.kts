@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.feature.featureName"
+    namespace = "com.buildkt.feature.featureName"
 
     android {
         testOptions {
@@ -48,7 +48,7 @@ roborazzi {
     generateComposePreviewRobolectricTests {
         enable = true
         includePrivatePreviews = true
-        packages = listOf("com.fabrik.feature.featureName.presentation")
+        packages = listOf("com.buildkt.feature.featureName.presentation")
     }
     outputDir.set(file("screenshots"))
 }

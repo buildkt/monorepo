@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.feature.billinginfo"
+    namespace = "com.buildkt.feature.billinginfo"
 
     testOptions {
         unitTests {
@@ -52,7 +52,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.fabrik.form.billinginfo")
+        packages = listOf("com.buildkt.form.billinginfo")
     }
     outputDir.set(file("screenshots"))
 }

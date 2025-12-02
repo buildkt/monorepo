@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.feature.restaurants"
+    namespace = "com.buildkt.feature.restaurants"
 
     android {
         testOptions {
@@ -52,7 +52,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.fabrik.feature.restaurants")
+        packages = listOf("com.buildkt.feature.restaurants")
     }
     outputDir.set(file("screenshots"))
 }

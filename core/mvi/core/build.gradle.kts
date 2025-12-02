@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.mvi"
+    namespace = "com.buildkt.mvi"
 
     testOptions {
         unitTests.all { it.useJUnitPlatform() }
