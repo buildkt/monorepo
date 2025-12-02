@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.feature.card"
+    namespace = "com.buildkt.feature.card"
 
     testOptions {
         unitTests {
@@ -48,7 +48,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.fabrik.form.card.presentation")
+        packages = listOf("com.buildkt.form.card.presentation")
     }
 
     outputDir.set(file("screenshots"))

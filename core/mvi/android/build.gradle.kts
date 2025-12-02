@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.mvi.android"
+    namespace = "com.buildkt.mvi.android"
 }
 
 dependencies {

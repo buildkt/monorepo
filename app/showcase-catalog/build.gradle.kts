@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.app"
+    namespace = "com.buildkt.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.fabrik.app"
+        applicationId = "com.buildkt.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

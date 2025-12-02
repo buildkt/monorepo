@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.material3"
+    namespace = "com.buildkt.material3"
 
     testOptions {
         unitTests {
@@ -46,7 +46,7 @@ roborazzi {
     generateComposePreviewRobolectricTests {
         enable = true
         includePrivatePreviews = true
-        packages = listOf("com.fabrik.material3.components")
+        packages = listOf("com.buildkt.material3.components")
     }
     outputDir.set(file("screenshots"))
 }

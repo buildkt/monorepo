@@ -1,5 +1,5 @@
 # MVI Core Module (`:core:mvi`)
-This module contains the platform-agnostic core components of the Fabrik MVI (Model-View-Intent) architecture. 
+This module contains the platform-agnostic core components of the buildkt MVI (Model-View-Intent) architecture. 
 It provides the fundamental building blocks for state management, ensuring a predictable, unidirectional data flow.
 
 The primary goal of this module is to enforce a strict separation of concerns between pure state-logic 

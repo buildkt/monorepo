@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.fabrik.playground"
+    namespace = "com.buildkt.playground"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.fabrik.playground"
+        applicationId = "com.buildkt.playground"
 
         minSdk = 26
         targetSdk = 36
