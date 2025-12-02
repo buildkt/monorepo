@@ -1,10 +1,10 @@
 package com.buildkt.feature.product.presentation.edit
 
 import com.buildkt.feature.product.domain.Product
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface EditProductIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class PaneLaunched(
         val productId: Long,
     ) : EditProductIntent
@@ -19,17 +19,17 @@ sealed interface EditProductIntent {
         ) : LoadResult
     }
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class NameChanged(
         val value: String,
     ) : EditProductIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class DescriptionChanged(
         val value: String,
     ) : EditProductIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class PriceChanged(
         val value: String,
     ) : EditProductIntent
@@ -46,11 +46,11 @@ sealed interface EditProductIntent {
         val error: String?,
     ) : EditProductIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data object SaveClicked : EditProductIntent
 
     sealed interface SaveResult : EditProductIntent {
-        @WithSideEffect
+        @TriggersSideEffect
         data object Success : SaveResult
 
         data class Failure(
@@ -58,6 +58,6 @@ sealed interface EditProductIntent {
         ) : SaveResult
     }
 
-    @WithSideEffect
+    @TriggersSideEffect
     data object BackClicked : EditProductIntent
 }

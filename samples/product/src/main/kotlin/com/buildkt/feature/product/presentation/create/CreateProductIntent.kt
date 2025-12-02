@@ -1,19 +1,19 @@
 package com.buildkt.feature.product.presentation.create
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface CreateProductIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class NameChanged(
         val value: String,
     ) : CreateProductIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class DescriptionChanged(
         val value: String,
     ) : CreateProductIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class PriceChanged(
         val value: String,
     ) : CreateProductIntent
@@ -30,11 +30,11 @@ sealed interface CreateProductIntent {
         val error: String?,
     ) : CreateProductIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data object SaveClicked : CreateProductIntent
 
     sealed interface SaveResult : CreateProductIntent {
-        @WithSideEffect
+        @TriggersSideEffect
         data object Success : SaveResult
 
         data class Failure(
@@ -42,6 +42,6 @@ sealed interface CreateProductIntent {
         ) : SaveResult
     }
 
-    @WithSideEffect
+    @TriggersSideEffect
     data object BackClicked : CreateProductIntent
 }

@@ -25,14 +25,17 @@ import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-@NavigableComposable(reducer = CreateAddressReducer::class)
+@MviScreen(
+    uiState = CreateAddressUiState::class,
+    intent = CreateAddressIntent::class
+)
 fun CreateAddressPane(
     state: CreateAddressUiState,
     onIntent: (intent: CreateAddressIntent) -> Unit,

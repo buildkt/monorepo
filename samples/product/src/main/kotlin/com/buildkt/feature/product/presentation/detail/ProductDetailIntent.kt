@@ -1,10 +1,10 @@
 package com.buildkt.feature.product.presentation.detail
 
 import com.buildkt.feature.product.domain.Product
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface ProductDetailIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class PaneLaunched(
         val productId: Long,
     ) : ProductDetailIntent
@@ -17,15 +17,15 @@ sealed interface ProductDetailIntent {
         val message: String,
     ) : ProductDetailIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data object BackClicked : ProductDetailIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class EditClicked(
         val productId: Long,
     ) : ProductDetailIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class DeleteClicked(
         val productId: Long,
     ) : ProductDetailIntent

@@ -9,11 +9,8 @@ import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
-import com.google.devtools.ksp.symbol.KSValueParameter
 import com.google.devtools.ksp.validate
-import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.ClassName
-import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
@@ -22,7 +19,6 @@ import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
-import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.UNIT
@@ -38,112 +34,120 @@ class MviScaffoldingProcessor(
 ) : SymbolProcessor {
 
     override fun process(resolver: Resolver): List<KSAnnotated> {
-        val paneSymbols = resolver.getSymbolsWithAnnotation(NavigableComposable::class.qualifiedName!!)
+        val paneSymbols = resolver.getSymbolsWithAnnotation(MviScreen::class.qualifiedName!!)
         val (validPaneSymbols, invalidPaneSymbols) = paneSymbols.partition { it.validate() }
 
-        val sideEffectIntents = resolver.getSymbolsWithAnnotation(WithSideEffect::class.qualifiedName!!)
+        val sideEffectIntents = resolver.getSymbolsWithAnnotation(TriggersSideEffect::class.qualifiedName!!)
         val (validSideEffectIntentSymbols, invalidSideEffectIntentSymbols) = sideEffectIntents.partition { it.validate() }
 
         validPaneSymbols
             .filterIsInstance<KSFunctionDeclaration>()
             .forEach { paneFunction ->
                 try {
-                    validatePaneFunction(paneFunction)
+                    val (uiStateDeclaration, intentDeclaration) = getMviDeclarationsFromAnnotation(paneFunction)
 
-                    val (reducerDeclaration, intentDeclaration) = getMviDeclarationsFromAnnotation(paneFunction)
+                    validatePaneFunction(paneFunction, uiStateDeclaration, intentDeclaration)
+
                     val relevantIntents = validSideEffectIntentSymbols
                         .filterIsInstance<KSClassDeclaration>()
                         .filter { intent -> intentDeclaration.asStarProjectedType().isAssignableFrom(intent.asStarProjectedType()) }
 
-                    val sideEffectHandlerClassName = generateSideEffectHandlerClass(paneFunction, reducerDeclaration, annotatedIntents = relevantIntents, rootIntent = intentDeclaration)
-                    generateViewModel(paneFunction, reducerDeclaration, sideEffectHandlerClassName)
-                    generateNavigationForPane(paneFunction, reducerDeclaration, sideEffectHandlerClassName, annotatedIntents = relevantIntents, rootIntent = intentDeclaration)
+                    val sideEffectMapClassName = generateSideEffectMapClass(paneFunction, uiStateDeclaration, intentDeclaration, relevantIntents)
+                    val sideEffectBuilderClassName = generateSideEffectBuilderClass(paneFunction, uiStateDeclaration, intentDeclaration, relevantIntents)
+                    val configClassName = generateConfigClass(paneFunction, uiStateDeclaration, intentDeclaration, sideEffectBuilderClassName, sideEffectMapClassName, relevantIntents)
+                    val (viewModelClassName, factoryClassName) = generateViewModel(paneFunction, uiStateDeclaration, intentDeclaration, sideEffectMapClassName, configClassName)
+                    generateNavigationForPane(paneFunction, viewModelClassName, factoryClassName, configClassName)
+
                 } catch (e: Exception) {
-                    logger.error("Failed to process @NavigablePane on ${paneFunction.simpleName.asString()}: ${e.stackTraceToString()}", paneFunction)
+                    logger.error("Failed to process @MviScreen on ${paneFunction.simpleName.asString()}: ${e.stackTraceToString()}", paneFunction)
                 }
             }
 
         return invalidPaneSymbols + invalidSideEffectIntentSymbols
     }
 
-    private fun validatePaneFunction(paneFunction: KSFunctionDeclaration) {
+    private fun getMviDeclarationsFromAnnotation(paneFunction: KSFunctionDeclaration): Pair<KSClassDeclaration, KSClassDeclaration> {
+        val annotation = paneFunction.annotations.first { it.shortName.asString() == MviScreen::class.simpleName }
+        val uiStateArgument = annotation.arguments.first { it.name?.asString() == "uiState" }
+        val intentArgument = annotation.arguments.first { it.name?.asString() == "intent" }
+
+        val uiStateType = uiStateArgument.value as KSType
+        val intentType = intentArgument.value as KSType
+
+        return Pair(
+            uiStateType.declaration as KSClassDeclaration,
+            intentType.declaration as KSClassDeclaration
+        )
+    }
+
+    private fun validatePaneFunction(
+        paneFunction: KSFunctionDeclaration,
+        uiStateDeclaration: KSClassDeclaration,
+        intentDeclaration: KSClassDeclaration
+    ) {
         val functionName = paneFunction.simpleName.asString()
         val parameters = paneFunction.parameters.associateBy { it.name!!.asString() }
 
-        // 1. Get the expected State and Intent types from the Reducer
-        val (reducerDeclaration, _) = getMviDeclarationsFromAnnotation(paneFunction)
-        val reducerSuperType = reducerDeclaration.superTypes.map { it.resolve() }.first()
-        val expectedStateTypeName = reducerSuperType.arguments[0].toTypeName()
-        val expectedIntentTypeName = reducerSuperType.arguments[1].toTypeName()
+        val expectedStateTypeName = uiStateDeclaration.toClassName()
+        val expectedIntentTypeName = intentDeclaration.toClassName()
 
-        // 2. Validate 'state' parameter
+        // Validate 'state' parameter
         val stateParam = parameters["state"]
         if (stateParam == null) {
-            logger.error("Function '$functionName' annotated with @NavigablePane must have a 'state' parameter.", paneFunction)
+            logger.error("Function '$functionName' annotated with @MviScreen must have a 'state' parameter.", paneFunction)
         } else if (stateParam.type.toTypeName() != expectedStateTypeName) {
             logger.error("Parameter 'state' in '$functionName' is of the wrong type. Expected: $expectedStateTypeName, Found: ${stateParam.type.toTypeName()}", stateParam)
         }
 
-        // 3. Validate 'onIntent' parameter
+        // Validate 'onIntent' parameter
         val onIntentParam = parameters["onIntent"]
         val expectedOnIntentType = LambdaTypeName.get(parameters = arrayOf(expectedIntentTypeName), returnType = UNIT)
 
         if (onIntentParam == null) {
-            logger.error("Function '$functionName' annotated with @NavigablePane must have an 'onIntent' parameter.", paneFunction)
+            logger.error("Function '$functionName' annotated with @MviScreen must have an 'onIntent' parameter.", paneFunction)
         } else if (onIntentParam.type.toTypeName() != expectedOnIntentType) {
             logger.error("Parameter 'onIntent' in '$functionName' is of the wrong type. Expected: $expectedOnIntentType, Found: ${onIntentParam.type.toTypeName()}", onIntentParam)
         }
 
-        // 4. Validate 'uiEvents' parameter
+        // Validate 'uiEvents' parameter
         val uiEventsParam = parameters["uiEvents"]
         val expectedUiEventsType = MEMBER_FLOW.parameterizedBy(MEMBER_UI_EVENT)
         if (uiEventsParam == null) {
-            logger.error("Function '$functionName' annotated with @NavigablePane must have a 'uiEvents' parameter.", paneFunction)
+            logger.error("Function '$functionName' annotated with @MviScreen must have a 'uiEvents' parameter.", paneFunction)
         } else if (uiEventsParam.type.toTypeName() != expectedUiEventsType) {
             logger.error("Parameter 'uiEvents' in '$functionName' is of the wrong type. Expected: $expectedUiEventsType, Found: ${uiEventsParam.type.toTypeName()}", uiEventsParam)
         }
     }
 
-    private fun getMviDeclarationsFromAnnotation(paneFunction: KSFunctionDeclaration): Pair<KSClassDeclaration, KSClassDeclaration> {
-        val annotation = paneFunction.annotations.first { it.shortName.asString() == NavigableComposable::class.simpleName }
-        val reducerArgument = annotation.arguments.first { it.name?.asString() == "reducer" }
-        val reducerType = reducerArgument.value as KSType
-        val reducerClass = reducerType.declaration as KSClassDeclaration
-
-        val reducerSuperType = reducerClass.superTypes.map { it.resolve() }.first()
-        val intentType = reducerSuperType.arguments[1].type!!
-        val intentClass = intentType.resolve().declaration as KSClassDeclaration
-
-        return Pair(reducerClass, intentClass)
-    }
-
-    private fun generateSideEffectHandlerClass(
+    private fun generateSideEffectMapClass(
         paneFunction: KSFunctionDeclaration,
-        reducerDeclaration: KSClassDeclaration,
+        uiStateDeclaration: KSClassDeclaration,
+        intentDeclaration: KSClassDeclaration,
         annotatedIntents: List<KSClassDeclaration>,
-        rootIntent: KSClassDeclaration
     ): ClassName {
         val packageName = paneFunction.packageName.asString()
         val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
-        val sideEffectsClassName = ClassName(packageName, "${baseName}SideEffectHandler")
+        val sideEffectsRouterClassName = ClassName(packageName, "${baseName}SideEffectMap")
 
-        val reducerSuperType = reducerDeclaration.superTypes.map { it.resolve() }.first()
-        val uiStateTypeName = reducerSuperType.arguments[0].toTypeName()
-        val intentTypeName = reducerSuperType.arguments[1].toTypeName()
+        val uiStateTypeName = uiStateDeclaration.toClassName()
+        val intentTypeName = intentDeclaration.toClassName()
         val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(uiStateTypeName, intentTypeName)
 
-        val fileBuilder = FileSpec.builder(sideEffectsClassName.packageName, sideEffectsClassName.simpleName)
-        val classBuilder = TypeSpec.classBuilder(sideEffectsClassName)
-            .addSuperinterface(MEMBER_SIDE_EFFECTS_INTERFACE.parameterizedBy(uiStateTypeName, intentTypeName))
+        val fileBuilder = FileSpec.builder(sideEffectsRouterClassName.packageName, sideEffectsRouterClassName.simpleName)
+        val classBuilder = TypeSpec.classBuilder(sideEffectsRouterClassName)
+            .addSuperinterface(MEMBER_SIDE_EFFECTS_ROUTER.parameterizedBy(uiStateTypeName, intentTypeName))
 
         val constructorBuilder = FunSpec.constructorBuilder()
-        val getFunctionBody = CodeBlock.builder().beginControlFlow("return when (intent)")
+        val getFunctionBody = FunSpec.builder("get")
+            .addModifiers(KModifier.OVERRIDE)
+            .addParameter("intent", intentTypeName)
+            .returns(sideEffectInterface.copy(nullable = true))
+            .beginControlFlow("return when (intent)")
 
         annotatedIntents.forEach { intentClass ->
-            val propName = getUniquePropName(intentClass, rootIntent)
+            val propName = getUniquePropName(intentClass, intentDeclaration)
             constructorBuilder.addParameter(
                 ParameterSpec.builder(propName, sideEffectInterface)
-                    .defaultValue("%M()", MEMBER_NO_OP_SIDE_EFFECT)
                     .build()
             )
             classBuilder.addProperty(
@@ -156,24 +160,258 @@ class MviScaffoldingProcessor(
 
         getFunctionBody.addStatement("else -> null").endControlFlow()
         classBuilder.primaryConstructor(constructorBuilder.build())
-        classBuilder.addFunction(
-            FunSpec.builder("get")
-                .addModifiers(KModifier.OVERRIDE)
-                .addParameter("intent", intentTypeName)
-                .returns(sideEffectInterface.copy(nullable = true))
-                .addCode(getFunctionBody.build())
-                .build()
-        )
+        classBuilder.addFunction(getFunctionBody.build())
 
         fileBuilder.addType(classBuilder.build()).build().writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
 
-        return sideEffectsClassName
+        return sideEffectsRouterClassName
     }
 
-    /**
-     * Creates a unique, flattened property name for a nested sealed intent class.
-     * e.g., SaveAddressResult.Success -> "saveAddressResultSuccess"
-     */
+    private fun generateSideEffectBuilderClass(
+        paneFunction: KSFunctionDeclaration,
+        uiStateDeclaration: KSClassDeclaration,
+        intentDeclaration: KSClassDeclaration,
+        annotatedIntents: List<KSClassDeclaration>,
+    ): ClassName {
+        val packageName = paneFunction.packageName.asString()
+        val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
+        val builderClassName = ClassName(packageName, "${baseName}SideEffectBuilder")
+
+        val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(uiStateDeclaration.toClassName(), intentDeclaration.toClassName())
+
+        val classBuilder = TypeSpec.classBuilder(builderClassName)
+        annotatedIntents.forEach { intentClass ->
+            val propName = getUniquePropName(intentClass, intentDeclaration)
+            classBuilder.addProperty(
+                PropertySpec.builder(propName, sideEffectInterface)
+                    .mutable(mutable = true)
+                    .addModifiers(KModifier.LATEINIT)
+                    .build()
+            )
+        }
+
+        FileSpec.builder(packageName, builderClassName.simpleName)
+            .addType(classBuilder.build())
+            .build()
+            .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+
+        return builderClassName
+    }
+
+    private fun generateConfigClass(
+        paneFunction: KSFunctionDeclaration,
+        uiStateDeclaration: KSClassDeclaration,
+        intentDeclaration: KSClassDeclaration,
+        sideEffectBuilderClassName: ClassName,
+        sideEffectMapClassName: ClassName,
+        annotatedIntents: List<KSClassDeclaration>
+    ): ClassName {
+        val packageName = paneFunction.packageName.asString()
+        val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
+        val configClassName = ClassName(packageName, "${baseName}Config")
+
+        val uiStateTypeName = uiStateDeclaration.toClassName()
+        val intentTypeName = intentDeclaration.toClassName()
+
+        val reducerType = MEMBER_REDUCER.parameterizedBy(uiStateTypeName, intentTypeName)
+        val middlewareType = MEMBER_MIDDLEWARE.parameterizedBy(uiStateTypeName, intentTypeName)
+        val middlewareListType = ClassName("kotlin.collections", "MutableList").parameterizedBy(middlewareType)
+
+        val sideEffectProperties = annotatedIntents.map { getUniquePropName(it, intentDeclaration) }
+        val sideEffectsRouterArgs = sideEffectProperties.joinToString(", ") { "$it = builder.$it" }
+
+        val configClass = TypeSpec.classBuilder(configClassName)
+            .addProperty(
+                PropertySpec.builder("reducer", reducerType)
+                    .mutable(true)
+                    .initializer("%T { state, _ -> state }", MEMBER_REDUCER) // Default no-op reducer
+                    .build()
+            )
+            .addProperty(
+                PropertySpec.builder("middlewares", middlewareListType)
+                    .initializer("mutableListOf()")
+                    .build()
+            )
+            .addFunction(
+                FunSpec.builder("sideEffects")
+                    .addParameter(
+                        "block", LambdaTypeName.get(
+                            receiver = sideEffectBuilderClassName,
+                            returnType = UNIT
+                        )
+                    )
+                    .addStatement("val builder = %T()", sideEffectBuilderClassName)
+                    .addStatement("builder.block()")
+                    .addStatement("this.sideEffects = %T($sideEffectsRouterArgs)", sideEffectMapClassName)
+                    .build()
+            )
+            .addProperty(
+                PropertySpec.builder("sideEffects", sideEffectMapClassName, KModifier.PRIVATE)
+                    .mutable(mutable = true)
+                    .addModifiers(KModifier.LATEINIT)
+                    .build()
+            )
+            .addFunction(FunSpec.builder("getSideEffects").returns(sideEffectMapClassName).addStatement("return sideEffects").build())
+            .build()
+
+        FileSpec.builder(packageName, configClassName.simpleName)
+            .addType(configClass)
+            .build()
+            .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+
+        return configClassName
+    }
+
+    private fun generateViewModel(
+        paneFunction: KSFunctionDeclaration,
+        uiStateDeclaration: KSClassDeclaration,
+        intentDeclaration: KSClassDeclaration,
+        sideEffectMapClassName: ClassName,
+        configClassName: ClassName,
+    ): Pair<ClassName, ClassName> {
+        val packageName = paneFunction.packageName.asString()
+        val paneName = paneFunction.simpleName.asString()
+        val viewModelName = paneName.replace("Pane", "ViewModel")
+        val viewModelClassName = ClassName(packageName, viewModelName)
+
+        val uiState = uiStateDeclaration.toClassName()
+        val intent = intentDeclaration.toClassName()
+
+        val viewModelSuperClass = MEMBER_MVI_VIEWMODEL.parameterizedBy(uiState, intent)
+        val reducerInterface = MEMBER_REDUCER.parameterizedBy(uiState, intent)
+        val middlewareListType = List::class.asClassName().parameterizedBy(MEMBER_MIDDLEWARE.parameterizedBy(uiState, intent))
+
+        val viewModelClass = TypeSpec.classBuilder(viewModelClassName)
+            .superclass(viewModelSuperClass)
+            .primaryConstructor(
+                FunSpec.constructorBuilder()
+                    .addParameter("reducer", reducerInterface)
+                    .addParameter("sideEffects", sideEffectMapClassName)
+                    .addParameter("middlewares", middlewareListType)
+                    .build()
+            )
+            .addSuperclassConstructorParameter("initialState = %T()", uiState)
+            .addSuperclassConstructorParameter("reducer = reducer")
+            .addSuperclassConstructorParameter("sideEffects = sideEffects")
+            .addSuperclassConstructorParameter("middlewares = middlewares")
+            .build()
+
+        val factoryClassName = ClassName(packageName, "${viewModelName}Factory")
+        val factoryClass = TypeSpec.classBuilder(factoryClassName)
+            .addSuperinterface(MEMBER_VIEWMODEL_FACTORY)
+            .primaryConstructor(FunSpec.constructorBuilder().addParameter("config", configClassName).build())
+            .addProperty(PropertySpec.builder("config", configClassName, KModifier.PRIVATE).initializer("config").build())
+            .addFunction(
+                FunSpec.builder("create")
+                    .addModifiers(KModifier.OVERRIDE)
+                    .addTypeVariable(TypeVariableName("T", MEMBER_ANDROID_VIEWMODEL))
+                    .addParameter("modelClass", Class::class.asClassName().parameterizedBy(TypeVariableName("T")))
+                    .returns(TypeVariableName("T"))
+                    .addStatement(
+                        "return %T(config.reducer, config.getSideEffects(), config.middlewares) as T",
+                        viewModelClassName
+                    )
+                    .build()
+            )
+            .build()
+
+
+        FileSpec.builder(packageName, viewModelName)
+            .addType(viewModelClass)
+            .addType(factoryClass)
+            .build()
+            .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+
+        return Pair(viewModelClassName, factoryClassName)
+    }
+
+    private fun generateNavigationForPane(
+        paneFunction: KSFunctionDeclaration,
+        viewModelClassName: ClassName,
+        factoryClassName: ClassName,
+        configClassName: ClassName,
+    ) {
+        val packageName = paneFunction.packageName.asString()
+        val paneName = paneFunction.simpleName.asString()
+        val navFunName = paneName.replaceFirstChar { it.lowercase(Locale.getDefault()) }
+        val navArgumentAnnotationName = NavArgument::class.simpleName!!
+
+        val fileBuilder = FileSpec.builder(packageName, "${paneName}Navigation")
+            .addImport("androidx.compose.runtime", "getValue", "collectAsState")
+            .addImport("androidx.lifecycle.viewmodel.compose", "viewModel")
+            .addImport("androidx.navigation.compose", "composable")
+            .addImport("com.buildkt.mvi.android", "CollectNavigationEvents")
+
+        // Identify navigation arguments by looking for the @NavArgument annotation.
+        val navArgs = paneFunction.parameters.filter { param ->
+            param.annotations.any { it.shortName.asString() == navArgumentAnnotationName }
+        }
+
+        val navFunBuilder = FunSpec.builder(navFunName)
+            .receiver(MEMBER_NAV_GRAPH_BUILDER)
+            .addParameter("navController", MEMBER_NAV_CONTROLLER)
+            .addParameter("route", String::class)
+            .addParameter(
+                "config", LambdaTypeName.get(
+                    receiver = configClassName,
+                    returnType = UNIT
+                )
+            )
+
+        val argumentExtractionBlock = navArgs.joinToString("\n") { navArg ->
+            val name = navArg.name!!.asString()
+            val typeName = navArg.type.toTypeName().toString()
+            // This is a simplified type-based argument extraction.
+            // A production-grade version might need more complex type checking.
+            when {
+                "String" in typeName -> """val $name = backStackEntry.arguments?.getString("$name")"""
+                "Long" in typeName -> """val $name = backStackEntry.arguments?.getLong("$name") ?: 0L"""
+                "Int" in typeName -> """val $name = backStackEntry.arguments?.getInt("$name") ?: 0"""
+                "Boolean" in typeName -> """val $name = backStackEntry.arguments?.getBoolean("$name") ?: false"""
+                "Float" in typeName -> """val $name = backStackEntry.arguments?.getFloat("$name") ?: 0f"""
+                else -> {
+                    logger.warn("Unsupported NavArgument type '$typeName' for '$name'. Defaulting to null. Please handle manually if it's a Parcelable.", navArg)
+                    """    val $name: $typeName? = backStackEntry.arguments?.getParcelable("$name")"""
+                }
+            }
+        }
+
+        val composableArgs = mutableListOf<String>()
+        composableArgs.add("state = state")
+        composableArgs.add("onIntent = viewModel::onIntent")
+        composableArgs.add("uiEvents = viewModel.uiEvents")
+
+        navArgs.forEach { navArg ->
+            val argName = navArg.name!!.asString()
+            composableArgs.add("$argName = $argName")
+        }
+        val composableArgsString = composableArgs.joinToString(separator = ",\n        ")
+
+        navFunBuilder.addCode(
+            """
+            |composable(route = route) { backStackEntry ->
+            |   val config = %T().apply(config)
+            |   val viewModel: %T = viewModel(factory = %T(config))
+            |   val state by viewModel.uiState.collectAsState()
+            |
+            |   CollectNavigationEvents(viewModel, navController)
+            |
+            |   $argumentExtractionBlock
+            |   %M(
+            |        $composableArgsString
+            |   )
+            |}
+            """.trimMargin(),
+            configClassName,
+            viewModelClassName,
+            factoryClassName,
+            MemberName(paneFunction.packageName.asString(), paneFunction.simpleName.asString()),
+        )
+
+        fileBuilder.addFunction(navFunBuilder.build()).build()
+            .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+    }
+
     private fun getUniquePropName(intentClass: KSClassDeclaration, rootIntent: KSClassDeclaration): String {
         val nameParts = mutableListOf<String>()
         var current: KSClassDeclaration? = intentClass
@@ -185,261 +423,17 @@ class MviScaffoldingProcessor(
             .replaceFirstChar { it.lowercase(Locale.getDefault()) }
     }
 
-
-    private fun generateViewModel(
-        paneFunction: KSFunctionDeclaration,
-        reducerDeclaration: KSClassDeclaration,
-        sideEffectHandlerClassName: ClassName
-    ) {
-        val packageName = paneFunction.packageName.asString()
-        val paneName = paneFunction.simpleName.asString()
-        val viewModelName = paneName.replace("Pane", "ViewModel")
-
-        val reducerSuperType = reducerDeclaration.superTypes.map { it.resolve() }.first()
-        val uiState = reducerSuperType.arguments[0].toTypeName()
-        val intent = reducerSuperType.arguments[1].toTypeName()
-
-        val fileBuilder = FileSpec.builder(packageName, viewModelName)
-        val viewModelSuperClass = MEMBER_MVI_VIEWMODEL.parameterizedBy(uiState, intent)
-
-        val middlewareListType = List::class.asClassName().parameterizedBy(MEMBER_MIDDLEWARE.parameterizedBy(uiState, intent))
-
-        val viewModelClass = TypeSpec.classBuilder(viewModelName)
-            .superclass(viewModelSuperClass)
-            .primaryConstructor(
-                FunSpec.constructorBuilder()
-                    .addParameter("reducer", reducerDeclaration.toClassName())
-                    .addParameter("sideEffects", sideEffectHandlerClassName)
-                    .addParameter("middlewares", middlewareListType)
-                    .build()
-            )
-            .addSuperclassConstructorParameter("initialState = %T()", uiState)
-            .addSuperclassConstructorParameter("reducer = reducer")
-            .addSuperclassConstructorParameter("sideEffects = sideEffects")
-            .addSuperclassConstructorParameter("middlewares = middlewares")
-
-        val factoryClass = TypeSpec.classBuilder("Factory")
-            .addSuperinterface(MEMBER_VIEWMODEL_FACTORY)
-            .primaryConstructor(
-                FunSpec.constructorBuilder()
-                    .addParameter("sideEffects", sideEffectHandlerClassName)
-                    .addParameter("middlewares", middlewareListType)
-                    .build()
-            )
-            .addProperty(PropertySpec.builder("sideEffects", sideEffectHandlerClassName, KModifier.PRIVATE).initializer("sideEffects").build())
-            .addProperty(PropertySpec.builder("middlewares", middlewareListType, KModifier.PRIVATE).initializer("middlewares").build())
-            .addFunction(
-                FunSpec.builder("create")
-                    .addModifiers(KModifier.OVERRIDE)
-                    .addTypeVariable(TypeVariableName("T", MEMBER_LIFECYCLE_VIEWMODEL))
-                    .addParameter("modelClass", Class::class.asClassName().parameterizedBy(TypeVariableName("T")))
-                    .returns(TypeVariableName("T"))
-                    .addAnnotation(AnnotationSpec.builder(Suppress::class).addMember("%S", "UNCHECKED_CAST").build())
-                    .addStatement("val reducer = %T()", reducerDeclaration.toClassName())
-                    .addStatement("return %N(reducer, sideEffects, middlewares) as T", viewModelName)
-                    .build()
-            )
-            .build()
-
-        viewModelClass.addType(factoryClass)
-        fileBuilder.addType(viewModelClass.build())
-        fileBuilder.build().writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
-    }
-
-    private fun generateNavigationForPane(
-        paneFunction: KSFunctionDeclaration,
-        reducerDeclaration: KSClassDeclaration,
-        sideEffectHandlerClassName: ClassName,
-        annotatedIntents: List<KSClassDeclaration>,
-        rootIntent: KSClassDeclaration
-    ) {
-        val packageName = paneFunction.packageName.asString()
-        val paneName = paneFunction.simpleName.asString()
-        val generatedFunName = paneName.replaceFirstChar { it.lowercase(Locale.getDefault()) }
-
-        val viewModelName = paneName.replace("Pane", "ViewModel")
-        val viewModelType = ClassName(packageName, viewModelName)
-
-        val reducerSuperType = reducerDeclaration.superTypes.map { it.resolve() }.first()
-        val uiState = reducerSuperType.arguments[0].toTypeName()
-        val intent = reducerSuperType.arguments[1].toTypeName()
-
-        val sideEffectsBuilderType = ClassName(packageName = sideEffectHandlerClassName.packageName, "${sideEffectHandlerClassName.simpleName}Builder")
-        val middlewaresType = ClassName(packageName, "${paneName.removeSuffix("Pane")}Middlewares")
-        val mainDslBlock = LambdaTypeName.get(receiver = middlewaresType, returnType = UNIT)
-
-        generateSideEffectsBuilder(sideEffectsBuilderType, annotatedIntents, reducerDeclaration, rootIntent, sideEffectHandlerClassName)
-        generateMiddlewaresDsl(middlewaresType, sideEffectsBuilderType, uiState, intent)
-
-        val fileBuilder = FileSpec.builder(packageName, "${paneName}Navigation")
-            .addFileComment("Generated by MviScaffoldingProcessor.")
-            .addImport("androidx.compose.runtime", "getValue")
-            .addImport("androidx.navigation", "NavType")
-            .addImport("androidx.navigation", "navArgument")
-
-        val funBuilder = FunSpec.builder(generatedFunName)
-            .addModifiers(KModifier.PUBLIC)
-            .receiver(NAV_GRAPH_BUILDER)
-            .addParameter("navController", NAV_CONTROLLER)
-            .addParameter("route", String::class)
-            .addParameter("block", mainDslBlock.copy(nullable = true))
-
-        val standardParams = setOf("state", "onIntent", "modifier", "uiEvents")
-        val navArgs = paneFunction.parameters.filter { it.name?.asString() !in standardParams }
-
-        val argumentsBlock = navArgs.joinToString(separator = ",\n") { arg ->
-            val argName = arg.name!!.asString()
-            val argType = arg.type.resolve()
-            val navType = if (argType.isMarkedNullable) "NavType.StringType" else when (argType.toClassName().canonicalName) {
-                "kotlin.String" -> "NavType.StringType"
-                "kotlin.Int" -> "NavType.IntType"
-                "kotlin.Long" -> "NavType.LongType"
-                "kotlin.Boolean" -> "NavType.BoolType"
-                "kotlin.Float" -> "NavType.FloatType"
-                else -> "NavType.StringType"
-            }
-            """navArgument("$argName") { type = $navType; nullable = ${argType.isMarkedNullable}; ${if (argType.isMarkedNullable) "defaultValue = null" else ""} }"""
-        }
-
-        val codeBlock = CodeBlock.builder()
-            .addStatement("val dsl = %T()", middlewaresType)
-            .addStatement("block?.invoke(dsl)")
-            .beginControlFlow("%M(route = route, arguments = listOf(\n%L\n)) { backStackEntry ->", MEMBER_COMPOSABLE, argumentsBlock)
-            .addStatement(
-                "val viewModel: %T = %M(factory = %T.Factory(sideEffects = dsl.sideEffectsBuilder.build(), middlewares = dsl.middlewares))",
-                viewModelType,
-                MEMBER_COMPOSE_VIEWMODEL,
-                viewModelType
-            )
-            .addStatement("%M(key1 = true) { viewModel.%M(navController) }", MEMBER_COMPOSE_LAUNCHED_EFFECT, MEMBER_COLLECT_NAV_EVENTS)
-            .addStatement("val state by viewModel.uiState.%M()", MEMBER_COLLECT_AS_STATE)
-            .addStatement("")
-            .apply { navArgs.forEach { arg -> addStatement(getArgumentExtractionCode(arg)) } }
-            .addStatement("")
-            .apply {
-                val paneArgs = mutableListOf(
-                    "state = state",
-                    "onIntent = viewModel::onIntent",
-                    "uiEvents = viewModel.uiEvents"
-                )
-                navArgs.forEach { paneArgs.add("${it.name!!.asString()} = ${it.name!!.asString()}") }
-                addStatement("%N(${paneArgs.joinToString()})", paneName)
-            }
-            .endControlFlow()
-            .build()
-
-        funBuilder.addCode(codeBlock)
-        fileBuilder.addFunction(funBuilder.build())
-        fileBuilder.build().writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
-    }
-
-    private fun generateSideEffectsBuilder(
-        builderClassName: ClassName,
-        annotatedIntents: List<KSClassDeclaration>,
-        reducerDeclaration: KSClassDeclaration,
-        rootIntent: KSClassDeclaration,
-        sideEffectsClassName: ClassName
-    ) {
-        val fileBuilder = FileSpec.builder(builderClassName.packageName, builderClassName.simpleName)
-        val builderSpec = TypeSpec.classBuilder(builderClassName)
-
-        val reducerSuperType = reducerDeclaration.superTypes.map { it.resolve() }.first()
-        val uiStateTypeName = reducerSuperType.arguments[0].toTypeName()
-        val intentTypeName = reducerSuperType.arguments[1].toTypeName()
-        val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(uiStateTypeName, intentTypeName)
-
-        annotatedIntents.forEach { intentClass ->
-            val propName = getUniquePropName(intentClass, rootIntent)
-
-            builderSpec.addProperty(
-                PropertySpec
-                    .builder(propName, type = sideEffectInterface)
-                    .initializer("%M()", MEMBER_NO_OP_SIDE_EFFECT)
-                    .mutable(mutable = true)
-                    .build()
-            )
-        }
-
-        val buildFunction = FunSpec.builder("build")
-            .returns(returnType = sideEffectsClassName)
-
-        val buildArguments = StringBuilder()
-        annotatedIntents.forEachIndexed { index, intentClass ->
-            val propName = getUniquePropName(intentClass, rootIntent)
-
-            buildArguments.append("$propName = this.$propName,")
-            if (index < annotatedIntents.lastIndex) buildArguments.append("\n")
-        }
-        buildFunction.addStatement("return %T(\n%L\n)", sideEffectsClassName, buildArguments)
-        builderSpec.addFunction(funSpec = buildFunction.build())
-
-        fileBuilder.addType(builderSpec.build())
-        fileBuilder.build().writeTo(codeGenerator, Dependencies(true, reducerDeclaration.containingFile!!))
-    }
-
-    private fun generateMiddlewaresDsl(middlewaresType: ClassName, sideEffectsBuilderType: ClassName, uiState: TypeName, intent: TypeName) {
-        val fileBuilder = FileSpec.builder(middlewaresType.packageName, middlewaresType.simpleName)
-        val middlewareListType = MutableList::class.asClassName().parameterizedBy(MEMBER_MIDDLEWARE.parameterizedBy(uiState, intent))
-        val sideEffectsBuilderLambda = LambdaTypeName.get(receiver = sideEffectsBuilderType, returnType = UNIT)
-
-        val dslClass = TypeSpec.classBuilder(middlewaresType)
-            .addProperty(PropertySpec.builder("middlewares", middlewareListType).initializer("mutableListOf()").mutable(mutable = true).build())
-            .addProperty(PropertySpec.builder("sideEffectsBuilder", sideEffectsBuilderType, KModifier.INTERNAL).initializer("%T()", sideEffectsBuilderType).build())
-            .addFunction(
-                FunSpec.builder("sideEffects")
-                    .addParameter("block", sideEffectsBuilderLambda)
-                    .addStatement("sideEffectsBuilder.block()")
-                    .build()
-            )
-            .build()
-
-        fileBuilder.addType(dslClass)
-        fileBuilder.build().writeTo(codeGenerator, Dependencies(false))
-    }
-
-    private fun getArgumentExtractionCode(arg: KSValueParameter): String {
-        val argName = arg.name!!.asString()
-        val argType = arg.type.resolve()
-        val code = when (argType.toClassName().canonicalName) {
-            "kotlin.String" -> "val $argName = backStackEntry.arguments?.getString(\"$argName\")"
-            "kotlin.Int" -> "val $argName = backStackEntry.arguments?.getInt(\"$argName\", 0) ?: 0"
-            "kotlin.Long" -> "val $argName = backStackEntry.arguments?.getLong(\"$argName\", 0) ?: 0L"
-            "kotlin.Boolean" -> "val $argName = backStackEntry.arguments?.getBoolean(\"$argName\", 0) ?: 0L"
-            "kotlin.Float" -> "val $argName = backStackEntry.arguments?.getFloat(\"$argName\", 0.0) ?: 0.0"
-            else -> "val $argName = backStackEntry.arguments?.getString(\"$argName\")"
-        }
-
-        return if (!argType.isMarkedNullable) {
-            val defaultValue = when (argType.toClassName().canonicalName) {
-                "kotlin.String" -> "\"\""
-                "kotlin.Int" -> "0"
-                "kotlin.Long" -> "0L"
-                "kotlin.Boolean" -> "false"
-                "kotlin.Float" -> "0f"
-                else -> "error(\"Unsupported non-nullable argument type '${argType.toClassName().canonicalName}' for '$argName'\")"
-            }
-            if (defaultValue.startsWith("error")) code else "$code ?: $defaultValue"
-        } else {
-            code
-        }
-    }
-
     companion object {
-        val NAV_GRAPH_BUILDER = ClassName("androidx.navigation", "NavGraphBuilder")
-        val NAV_CONTROLLER = ClassName("androidx.navigation", "NavController")
-        val MEMBER_COMPOSABLE = MemberName("androidx.navigation.compose", "composable")
-        val MEMBER_COMPOSE_VIEWMODEL = MemberName("androidx.lifecycle.viewmodel.compose", "viewModel")
-        val MEMBER_COMPOSE_LAUNCHED_EFFECT = MemberName("androidx.compose.runtime", "LaunchedEffect")
-        val MEMBER_COLLECT_AS_STATE = MemberName("androidx.compose.runtime", "collectAsState")
-        val MEMBER_COLLECT_NAV_EVENTS = MemberName("com.buildkt.mvi.android", "collectNavEventsAndNavigate")
+        val MEMBER_ANDROID_VIEWMODEL = ClassName("androidx.lifecycle", "ViewModel")
         val MEMBER_FLOW = ClassName("kotlinx.coroutines.flow", "Flow")
-        val MEMBER_MVI_VIEWMODEL = ClassName("com.buildkt.mvi.android", "ViewModel")
-        val MEMBER_LIFECYCLE_VIEWMODEL = ClassName("androidx.lifecycle", "ViewModel")
-        val MEMBER_VIEWMODEL_FACTORY = ClassName("androidx.lifecycle", "ViewModelProvider", "Factory")
-        val MEMBER_SIDE_EFFECTS_INTERFACE = ClassName("com.buildkt.mvi", "SideEffectHandler")
-        val MEMBER_SIDE_EFFECT = ClassName("com.buildkt.mvi", "SideEffect")
-        val MEMBER_NO_OP_SIDE_EFFECT = MemberName("com.buildkt.mvi", "noOpSideEffect")
         val MEMBER_MIDDLEWARE = ClassName("com.buildkt.mvi", "Middleware")
+        val MEMBER_MVI_VIEWMODEL = ClassName("com.buildkt.mvi.android", "ViewModel")
+        val MEMBER_NAV_CONTROLLER = ClassName("androidx.navigation", "NavController")
+        val MEMBER_NAV_GRAPH_BUILDER = ClassName("androidx.navigation", "NavGraphBuilder")
+        val MEMBER_REDUCER = ClassName("com.buildkt.mvi", "Reducer")
+        val MEMBER_SIDE_EFFECT = ClassName("com.buildkt.mvi", "SideEffect")
+        val MEMBER_SIDE_EFFECTS_ROUTER = ClassName("com.buildkt.mvi", "SideEffectMap")
         val MEMBER_UI_EVENT = ClassName("com.buildkt.mvi.android", "UiEvent")
+        val MEMBER_VIEWMODEL_FACTORY = ClassName("androidx.lifecycle", "ViewModelProvider", "Factory")
     }
 }

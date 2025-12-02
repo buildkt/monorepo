@@ -24,10 +24,10 @@ import com.buildkt.feature.card.expiry.ExpiryIntent
 import com.buildkt.feature.card.expiry.ExpiryUiState
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @Composable
-@NavigableComposable(reducer = CardExpiryReducer::class)
+@MviScreen(reducer = CardExpiryReducer::class)
 fun CardExpiryPane(
     state: ExpiryUiState,
     onIntent: (ExpiryIntent) -> Unit,

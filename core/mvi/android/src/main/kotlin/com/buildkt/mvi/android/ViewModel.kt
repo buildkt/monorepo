@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buildkt.mvi.Middleware
 import com.buildkt.mvi.Reducer
-import com.buildkt.mvi.SideEffectHandler
+import com.buildkt.mvi.SideEffectMap
 import com.buildkt.mvi.SideEffectResult
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -14,10 +14,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * An Android-specific [ViewModel] that acts as the engine for the MVI architecture.
+ * An Android-specific `ViewModel` that acts as the engine for the MVI architecture.
  *
  * It hosts the state, processes intents, and manages the lifecycle of side effects, connecting
- * the pure MVI core (`Reducer`, `SideEffect`) to the Android ecosystem (`viewModelScope`).
+ * the pure MVI core (`Reducer`, `SideEffectMap`) to the Android ecosystem (`viewModelScope`).
  *
  * This class is designed to be automatically generated and instantiated by an annotation processor,
  * not manually subclassed by feature developers.
@@ -25,12 +25,14 @@ import kotlinx.coroutines.launch
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
  * @param initialState The initial state of the screen.
- * @param reducer The [Reducer] responsible for state evolution and side effect determination.
+ * @param reducer The [Reducer] responsible for state evolution.
+ * @param sideEffects The [SideEffectMap] that maps intents to their side effects.
+ * @param middlewares A list of [Middleware]s for observing the MVI loop (e.g., for logging).
  */
 abstract class ViewModel<S, I : Any>(
     initialState: S,
     private val reducer: Reducer<S, I>,
-    private val sideEffects: SideEffectHandler<S, I>,
+    private val sideEffects: SideEffectMap<S, I>,
     private val middlewares: List<Middleware<S, I>> = listOf(LogMiddleware()),
 ) : ViewModel() {
     /**
@@ -49,7 +51,7 @@ abstract class ViewModel<S, I : Any>(
 
     /**
      * A hot flow for emitting one-shot UI events like Snackbars or Toasts.
-     * This follows the same pattern as navigationEvents to ensure events are consumed once.
+     * This follows the same pattern as `navigationEvents` to ensure events are consumed once.
      */
     private val _uiEvents =
         MutableSharedFlow<UiEvent>(
@@ -71,11 +73,13 @@ abstract class ViewModel<S, I : Any>(
      * The sole entry point for dispatching an [I]ntent to the ViewModel.
      *
      * This function orchestrates the MVI loop:
-     * 1. Captures the current state.
-     * 2. Uses the [reducer] to calculate the new state and determine the required [com.buildkt.mvi.SideEffect].
+     * 1. Notifies middlewares that an intent has been received.
+     * 2. Captures the current state and uses the [reducer] to calculate the new state.
      * 3. Updates the [_uiState] to reflect the new state immediately.
-     * 4. Launches a coroutine in [viewModelScope] to execute the side effect, if any.
-     * 5. The result of the side effect may trigger new intents, continuing the loop.
+     * 4. Notifies middlewares of the new state.
+     * 5. Retrieves the corresponding [com.buildkt.mvi.SideEffect] from the [sideEffects] map.
+     * 6. If a side effect exists, it is executed within the [viewModelScope].
+     * 7. The [SideEffectResult] is processed, potentially triggering new intents and continuing the loop.
      *
      * @param intent The intent to be processed.
      */
@@ -85,11 +89,10 @@ abstract class ViewModel<S, I : Any>(
 
             // Capture the state at the time of reduction to ensure consistency for the side effect.
             val stateAtTimeOfReduction = uiState.value
-            with(receiver = reducer) {
-                val newUiState = stateAtTimeOfReduction.reduce(intent)
-                _uiState.value = newUiState
-                middlewares.forEach { it.onStateReduced(newState = newUiState, intent) }
-            }
+
+            val newUiState = reducer.reduce(state = stateAtTimeOfReduction, intent)
+            _uiState.value = newUiState
+            middlewares.forEach { it.onStateReduced(newState = newUiState, intent) }
 
             val sideEffect = sideEffects[intent]
             if (sideEffect != null) {
@@ -97,13 +100,14 @@ abstract class ViewModel<S, I : Any>(
 
                 // Execute the side effect with the same state snapshot used for its creation.
                 val sideEffectResult = sideEffect(state = stateAtTimeOfReduction, intent)
+                middlewares.forEach { it.onSideEffectResult(sideEffectResult, intent) }
 
                 when (sideEffectResult) {
                     is SideEffectResult.NewIntent -> onIntent(intent = sideEffectResult.intent)
-                    is SideEffectResult.NewIntents -> sideEffectResult.intents.collect(collector = ::onIntent)
-                    is SideEffectResult.Navigation -> _navigationEvents.emit(value = sideEffectResult.event as NavigationEvent)
+                    is SideEffectResult.NewIntents -> sideEffectResult.intents.collect(::onIntent)
+                    is SideEffectResult.Navigation -> _navigationEvents.emit(sideEffectResult.event as NavigationEvent)
+                    is SideEffectResult.ShowUiEvent -> _uiEvents.emit(sideEffectResult.event as UiEvent)
                     is SideEffectResult.NoOp -> { /* Do nothing */ }
-                    is SideEffectResult.ShowUiEvent -> _uiEvents.emit(value = sideEffectResult.event as UiEvent)
                 }
             }
         }

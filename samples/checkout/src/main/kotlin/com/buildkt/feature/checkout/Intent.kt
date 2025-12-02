@@ -1,31 +1,31 @@
 package com.buildkt.feature.checkout
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface CheckoutIntent {
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class LoadCheckoutInfo(val restaurantId: String) : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class CheckoutInfoLoaded(val uiState: CheckoutUiState) : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object CheckoutInfoLoadFailed : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object BackClicked : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object AddressClicked : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object PhoneNumberClicked : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object DeliveryTimeClicked : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object OrderSummaryClicked : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object SendAsGiftClicked : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object AddPromoCodeClicked : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object PaymentMethodClicked : CheckoutIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data object PlaceOrderClicked : CheckoutIntent
 }

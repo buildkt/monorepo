@@ -2,17 +2,17 @@ package com.buildkt.feature.card.number
 
 import com.buildkt.feature.card.domain.CardNumberError
 import com.buildkt.feature.card.domain.CardType
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface CardNumberIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class CardNumberChanged(val newNumber: String) : CardNumberIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class DetectedCardType(val cardType: CardType): CardNumberIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class CardNumberValidated(val error: CardNumberError?): CardNumberIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object CardNumberExitWithoutSave : CardNumberIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object CardNumberCompleted : CardNumberIntent
 }

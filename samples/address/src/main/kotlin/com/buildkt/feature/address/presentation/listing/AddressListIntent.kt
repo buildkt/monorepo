@@ -1,25 +1,25 @@
 package com.buildkt.feature.address.presentation.listing
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 import kotlinx.coroutines.flow.Flow
 
 sealed interface AddressListIntent {
     // Pane actions
-    @WithSideEffect
+    @TriggersSideEffect
     data object BackClicked : AddressListIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data object PaneLaunched : AddressListIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class AddressSelected(
         val addressId: Long,
     ) : AddressListIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data object AddNewAddress : AddressListIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class EditAddress(
         val addressId: Long,
     ) : AddressListIntent

@@ -21,10 +21,10 @@ import com.buildkt.feature.review.presentation.summary.MockReviewItemUiState
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TopAppBar
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @Composable
-@NavigableComposable(reducer = ReviewItemReducer::class)
+@MviScreen(reducer = ReviewItemReducer::class)
 fun ReviewItemPane(
     state: ReviewItemUiState,
     onIntent: (ReviewItemIntent) -> Unit,

@@ -10,11 +10,11 @@ import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.components.TopAppBar
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@NavigableComposable(reducer = ProfileReducer::class)
+@MviScreen(reducer = ProfileReducer::class)
 fun ProfilePane(
     state: ProfileUiState,
     onIntent: (ProfileIntent) -> Unit,

@@ -2,23 +2,22 @@ package com.buildkt.feature.address.presentation.create
 
 import com.buildkt.mvi.Reducer
 
-class CreateAddressReducer : Reducer<CreateAddressUiState, CreateAddressIntent>() {
-    override fun CreateAddressUiState.reduce(intent: CreateAddressIntent): CreateAddressUiState =
-        when (intent) {
-            is CreateAddressIntent.BackClicked -> this
+fun createAddressReducer() : Reducer<CreateAddressUiState, CreateAddressIntent> = Reducer { state, intent ->
+    when (intent) {
+        is CreateAddressIntent.BackClicked -> state
 
-            is CreateAddressIntent.StreetChanged -> copy(street = intent.value)
-            is CreateAddressIntent.CityChanged -> copy(city = intent.value)
-            is CreateAddressIntent.ZipChanged -> copy(zip = intent.value)
-            is CreateAddressIntent.CountryChanged -> copy(country = intent.value)
+        is CreateAddressIntent.StreetChanged -> state.copy(street = intent.value)
+        is CreateAddressIntent.CityChanged -> state.copy(city = intent.value)
+        is CreateAddressIntent.ZipChanged -> state.copy(zip = intent.value)
+        is CreateAddressIntent.CountryChanged -> state.copy(country = intent.value)
 
-            is CreateAddressIntent.StreetValidationError -> copy(streetError = intent.error)
-            is CreateAddressIntent.CityValidationError -> copy(cityError = intent.error)
-            is CreateAddressIntent.ZipValidationError -> copy(zipError = intent.error)
-            is CreateAddressIntent.CountryValidationError -> copy(countryError = intent.error)
+        is CreateAddressIntent.StreetValidationError -> state.copy(streetError = intent.error)
+        is CreateAddressIntent.CityValidationError -> state.copy(cityError = intent.error)
+        is CreateAddressIntent.ZipValidationError -> state.copy(zipError = intent.error)
+        is CreateAddressIntent.CountryValidationError -> state.copy(countryError = intent.error)
 
-            is CreateAddressIntent.SaveAddress -> copy(isLoading = true, saveErrorMessage = null)
-            is CreateAddressIntent.SaveAddressResult.Success -> copy(isLoading = false)
-            is CreateAddressIntent.SaveAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
-        }
+        is CreateAddressIntent.SaveAddress -> state.copy(isLoading = true, saveErrorMessage = null)
+        is CreateAddressIntent.SaveAddressResult.Success -> state.copy(isLoading = false)
+        is CreateAddressIntent.SaveAddressResult.Failure -> state.copy(isLoading = false, saveErrorMessage = intent.message)
+    }
 }

@@ -44,7 +44,7 @@ dependencies {
     implementation(projects.core.designSystem)
     implementation(projects.core.mvi.android)
 
-    implementation(projects.samples.product)
+    implementation(projects.samples.address)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

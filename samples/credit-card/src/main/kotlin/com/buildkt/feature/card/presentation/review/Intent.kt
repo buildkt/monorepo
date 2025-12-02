@@ -1,10 +1,10 @@
 package com.buildkt.feature.card.review
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface CardReviewIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     object ExitWithoutSaving : CardReviewIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object Exit : CardReviewIntent
 }

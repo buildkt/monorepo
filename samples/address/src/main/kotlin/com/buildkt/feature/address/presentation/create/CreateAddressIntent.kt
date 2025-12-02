@@ -1,29 +1,29 @@
 package com.buildkt.feature.address.presentation.create
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface CreateAddressIntent {
     // Pane actions
-    @WithSideEffect
+    @TriggersSideEffect
     data object BackClicked : CreateAddressIntent
 
     // Input has changed
-    @WithSideEffect
+    @TriggersSideEffect
     data class StreetChanged(
         val value: String,
     ) : CreateAddressIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class CityChanged(
         val value: String,
     ) : CreateAddressIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class ZipChanged(
         val value: String,
     ) : CreateAddressIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class CountryChanged(
         val value: String,
     ) : CreateAddressIntent
@@ -46,14 +46,14 @@ sealed interface CreateAddressIntent {
     ) : CreateAddressIntent
 
     // Save action and results
-    @WithSideEffect
+    @TriggersSideEffect
     data object SaveAddress : CreateAddressIntent
 
     sealed interface SaveAddressResult : CreateAddressIntent {
-        @WithSideEffect
+        @TriggersSideEffect
         data object Success : SaveAddressResult
 
-        @WithSideEffect
+        @TriggersSideEffect
         data class Failure(
             val message: String,
         ) : SaveAddressResult

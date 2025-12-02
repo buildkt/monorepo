@@ -2,15 +2,15 @@ package com.buildkt.feature.restaurants.presentation
 
 import androidx.paging.PagingData
 import com.buildkt.feature.restaurants.domain.RestaurantInfo
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 import kotlinx.coroutines.flow.Flow
 
 sealed interface RestaurantsIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data object PaneLaunched : RestaurantsIntent
-    @WithSideEffect
+    @TriggersSideEffect
     class LoadRestaurants(val restaurants: Flow<PagingData<RestaurantInfo>>) : RestaurantsIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class RestaurantSelected(val restaurantId: String) : RestaurantsIntent
 }
 

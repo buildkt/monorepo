@@ -48,7 +48,7 @@ import com.buildkt.feature.product.domain.Product
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
@@ -56,7 +56,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 
-@NavigableComposable(reducer = ProductListReducer::class)
+@MviScreen(reducer = ProductListReducer::class)
 @Composable
 fun ProductListPane(
     state: ProductListUiState,
