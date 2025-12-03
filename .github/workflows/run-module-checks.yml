@@ -51,8 +51,8 @@ jobs:
             // =================================================================
             // MANUAL MODULE CONFIGURATION - The Single Source of Truth
             // =================================================================
-            const modulesWithUnitTests = [ "core/mvi/core", "core/mvi/android", "core/mvi/annotation" ];
-            const modulesWithStaticChecks = [ "core/mvi/core", "core/mvi/android", "core/mvi/annotation", "core/design-system", "samples/address", "samples/product" ];
+            const modulesWithUnitTests = [ "core/mvi/core", "core/mvi/android" ];
+            const modulesWithStaticChecks = [ "core/mvi/core", "core/mvi/android", "core/design-system", "samples/address", "samples/product" ];
             const modulesWithScreenshots = [ "core/design-system", "samples/address", "samples/product" ];
             // =================================================================
 

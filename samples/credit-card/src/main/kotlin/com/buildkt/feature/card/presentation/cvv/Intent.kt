@@ -1,15 +1,15 @@
 package com.buildkt.feature.card.cvv
 
 import com.buildkt.feature.card.domain.CvvError
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface CvvIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class CvvChanged(val cvv: String) : CvvIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class CvvValidated(val error: CvvError?): CvvIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object CvvExitWithoutSave : CvvIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object CvvCompleted : CvvIntent
 }

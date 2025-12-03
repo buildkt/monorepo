@@ -21,10 +21,10 @@ import com.buildkt.feature.card.domain.CvvError
 import com.buildkt.feature.card.presentation.component.NavButtons
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @Composable
-@NavigableComposable(reducer = CardCvvReducer::class)
+@MviScreen(reducer = CardCvvReducer::class)
 fun CardCvvPane(
     state: CvvUiState,
     onIntent: (CvvIntent) -> Unit,

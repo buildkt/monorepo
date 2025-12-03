@@ -1,18 +1,18 @@
 package com.buildkt.feature.billinginfo.presentation
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface BuyerInfoIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class FirstNameChanged(val value: String) : BuyerInfoIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class FirstNameValidationError(val error: String?) : BuyerInfoIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class LastNameChanged(val value: String) : BuyerInfoIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class LastNameValidationError(val error: String?) : BuyerInfoIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object SaveBuyerInfo : BuyerInfoIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object BuyerInfoSaved : BuyerInfoIntent
 }

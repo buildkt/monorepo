@@ -37,14 +37,17 @@ import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.components.placeholder
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 
-@NavigableComposable(reducer = AddressListReducer::class)
+@MviScreen(
+    uiState = AddressListUiState::class,
+    intent = AddressListIntent::class
+)
 @Composable
 fun AddressListPane(
     state: AddressListUiState,

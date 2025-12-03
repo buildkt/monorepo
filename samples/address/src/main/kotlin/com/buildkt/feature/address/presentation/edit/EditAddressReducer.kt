@@ -2,33 +2,32 @@ package com.buildkt.feature.address.presentation.edit
 
 import com.buildkt.mvi.Reducer
 
-class EditAddressReducer : Reducer<EditAddressUiState, EditAddressIntent>() {
-    override fun EditAddressUiState.reduce(intent: EditAddressIntent): EditAddressUiState =
-        when (intent) {
-            is EditAddressIntent.LoadAddress -> copy(isLoading = true, addressId = intent.addressId)
-            is EditAddressIntent.LoadAddressResult.Success ->
-                copy(
-                    isLoading = false,
-                    street = intent.address.street,
-                    city = intent.address.city,
-                    zip = intent.address.zip,
-                    country = intent.address.country,
+fun editAddressReducer() : Reducer<EditAddressUiState, EditAddressIntent> = Reducer { state, intent ->
+    when (intent) {
+        is EditAddressIntent.LoadAddress -> state.copy(isLoading = true, addressId = intent.addressId)
+        is EditAddressIntent.LoadAddressResult.Success ->
+            state.copy(
+                isLoading = false,
+                street = intent.address.street,
+                city = intent.address.city,
+                zip = intent.address.zip,
+                country = intent.address.country,
                 )
-            is EditAddressIntent.LoadAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
+        is EditAddressIntent.LoadAddressResult.Failure -> state.copy(isLoading = false, saveErrorMessage = intent.message)
 
-            is EditAddressIntent.StreetChanged -> copy(street = intent.value)
-            is EditAddressIntent.CityChanged -> copy(city = intent.value)
-            is EditAddressIntent.ZipChanged -> copy(zip = intent.value)
-            is EditAddressIntent.CountryChanged -> copy(country = intent.value)
+        is EditAddressIntent.StreetChanged -> state.copy(street = intent.value)
+        is EditAddressIntent.CityChanged -> state.copy(city = intent.value)
+        is EditAddressIntent.ZipChanged -> state.copy(zip = intent.value)
+        is EditAddressIntent.CountryChanged -> state.copy(country = intent.value)
 
-            is EditAddressIntent.StreetValidationError -> copy(streetError = intent.error)
-            is EditAddressIntent.CityValidationError -> copy(cityError = intent.error)
-            is EditAddressIntent.ZipValidationError -> copy(zipError = intent.error)
-            is EditAddressIntent.CountryValidationError -> copy(countryError = intent.error)
+        is EditAddressIntent.StreetValidationError -> state.copy(streetError = intent.error)
+        is EditAddressIntent.CityValidationError -> state.copy(cityError = intent.error)
+        is EditAddressIntent.ZipValidationError -> state.copy(zipError = intent.error)
+        is EditAddressIntent.CountryValidationError -> state.copy(countryError = intent.error)
 
-            is EditAddressIntent.EditAddress -> copy(isLoading = true, saveErrorMessage = null)
-            is EditAddressIntent.EditAddressResult.Success -> copy(isLoading = false)
-            is EditAddressIntent.EditAddressResult.Failure -> copy(isLoading = false, saveErrorMessage = intent.message)
-            is EditAddressIntent.BackClicked -> this
-        }
+        is EditAddressIntent.EditAddress -> state.copy(isLoading = true, saveErrorMessage = null)
+        is EditAddressIntent.EditAddressResult.Success -> state.copy(isLoading = false)
+        is EditAddressIntent.EditAddressResult.Failure -> state.copy(isLoading = false, saveErrorMessage = intent.message)
+        is EditAddressIntent.BackClicked -> state
+    }
 }

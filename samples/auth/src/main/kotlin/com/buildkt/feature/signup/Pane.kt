@@ -25,10 +25,10 @@ import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @Composable
-@NavigableComposable(reducer = SignupReducer::class)
+@MviScreen(reducer = SignupReducer::class)
 fun SignupPane(
     state: SignupUiState,
     onIntent: (SignUpIntent) -> Unit,

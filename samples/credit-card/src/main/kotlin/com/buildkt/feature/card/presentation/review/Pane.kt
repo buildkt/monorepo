@@ -16,10 +16,10 @@ import com.buildkt.feature.card.review.CardReviewIntent
 import com.buildkt.feature.card.review.CardReviewReducer
 import com.buildkt.feature.card.review.CardReviewUiState
 import com.buildkt.material3.components.Button
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @Composable
-@NavigableComposable(reducer = CardReviewReducer::class)
+@MviScreen(reducer = CardReviewReducer::class)
 fun CardReviewPane(
     state: CardReviewUiState,
     onIntent: (CardReviewIntent) -> Unit,

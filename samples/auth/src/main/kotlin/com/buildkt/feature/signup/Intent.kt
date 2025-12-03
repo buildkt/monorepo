@@ -1,36 +1,36 @@
 package com.buildkt.feature.signup
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface SignUpIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class UsernameChanged(val value: String) : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class UsernameValidationError(val error: String?) : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class EmailChanged(val value: String) : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class EmailValidationError(val error: String?) : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class PhoneNumberChanged(val value: String) : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class PhoneNumberValidationError(val error: String?) : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class PasswordChanged(val value: String) : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class PasswordValidationError(val error: String?) : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object TogglePasswordVisibility : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object SignupClicked : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object LoginWithFacebookClicked : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object LoginWithGoogleClicked : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object NavigateToLogin : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object SignupSuccess : SignUpIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class SignupFailed(val error: String) : SignUpIntent
 }

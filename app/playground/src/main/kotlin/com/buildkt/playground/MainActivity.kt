@@ -1,17 +1,20 @@
 package com.buildkt.playground
 
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.buildkt.feature.product.ProductRoutes
-import com.buildkt.feature.product.productsFlowNavigation
+import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
+import com.buildkt.feature.address.addressFlowNavigation
 import com.buildkt.material3.ExtendedMaterialTheme
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.EntryPointAccessors
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -27,10 +30,18 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun MainScreen(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    val activity = LocalActivity.current as Activity
+    val entryPoint = EntryPointAccessors.fromActivity(
+        activity = activity,
+        entryPoint = PlaygroundAppEntryPoint::class.java
+    )
 
     NavHost(
         navController = navController,
-        startDestination = ProductRoutes.route,
-        builder = { productsFlowNavigation(navController) }
+        startDestination = ADDRESS_FLOW_ROUTE,
+        modifier = modifier,
+        builder = {
+            addressFlowNavigation(navController, addressRepository = entryPoint.getAddressRepository())
+        }
     )
 }

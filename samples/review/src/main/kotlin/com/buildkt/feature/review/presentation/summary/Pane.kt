@@ -25,10 +25,10 @@ import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TopAppBar
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.feature.review.presentation.component.StarIcon
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @Composable
-@NavigableComposable(reducer = ReviewSummaryReducer::class)
+@MviScreen(reducer = ReviewSummaryReducer::class)
 fun ReviewSummaryPane(
     state: ReviewSummaryUiState,
     onIntent: (intent: ReviewSummaryIntent) -> Unit,

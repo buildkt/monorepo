@@ -1,9 +1,9 @@
 package com.buildkt.feature.review.presentation.item
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface ReviewItemIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     object StartReview : ReviewItemIntent
 
 }

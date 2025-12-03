@@ -1,15 +1,15 @@
 package com.buildkt.feature.address.presentation.edit
 
 import com.buildkt.feature.address.domain.Address
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface EditAddressIntent {
     // Pane actions
-    @WithSideEffect
+    @TriggersSideEffect
     data object BackClicked : EditAddressIntent
 
     // Load existing address
-    @WithSideEffect
+    @TriggersSideEffect
     data class LoadAddress(
         val addressId: Long,
     ) : EditAddressIntent
@@ -25,22 +25,22 @@ sealed interface EditAddressIntent {
     }
 
     // Input has changed
-    @WithSideEffect
+    @TriggersSideEffect
     data class StreetChanged(
         val value: String,
     ) : EditAddressIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class CityChanged(
         val value: String,
     ) : EditAddressIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class ZipChanged(
         val value: String,
     ) : EditAddressIntent
 
-    @WithSideEffect
+    @TriggersSideEffect
     data class CountryChanged(
         val value: String,
     ) : EditAddressIntent
@@ -63,14 +63,14 @@ sealed interface EditAddressIntent {
     ) : EditAddressIntent
 
     // Save action and results
-    @WithSideEffect
+    @TriggersSideEffect
     data object EditAddress : EditAddressIntent
 
     sealed interface EditAddressResult : EditAddressIntent {
-        @WithSideEffect
+        @TriggersSideEffect
         data object Success : EditAddressResult
 
-        @WithSideEffect
+        @TriggersSideEffect
         data class Failure(
             val message: String,
         ) : EditAddressResult

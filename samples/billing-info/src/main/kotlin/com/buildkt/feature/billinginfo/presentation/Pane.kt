@@ -10,10 +10,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.components.*
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @Composable
-@NavigableComposable(reducer = BuyerInfoReducer::class)
+@MviScreen(reducer = BuyerInfoReducer::class)
 fun BuyerInfoPane(
     state: BuyerInfoUiState,
     onIntent: (BuyerInfoIntent) -> Unit,

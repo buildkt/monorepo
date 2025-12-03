@@ -24,11 +24,11 @@ import com.buildkt.feature.card.number.CardNumberUiState
 import com.buildkt.feature.card.presentation.component.NavButtons
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 import kotlin.text.iterator
 
 @Composable
-@NavigableComposable(reducer = CardNumberReducer::class)
+@MviScreen(reducer = CardNumberReducer::class)
 fun CardNumberPane(
     state: CardNumberUiState,
     onIntent: (CardNumberIntent) -> Unit,

@@ -1,75 +1,74 @@
-# MVI Annotation Module (`:core:mvi-annotation`)
-This module provides a set of source-level annotations that are the cornerstone of the project's MVI 
-and navigation architecture. These annotations do not contain any runtime logic; instead, they serve 
-as markers for our KSP (Kotlin Symbol Processing) compilers to automate the generation of boilerplate code.
-
-By using these annotations, developers can set up new screens and navigation flows with minimal manual 
-effort, ensuring consistency and reducing errors.
+# MVI Annotation Module
+This module contains the core annotations that power the MVI framework's code generation engine. 
+By annotating your code, you provide the necessary metadata for the `:mvi:annotation-processor` to generate the required boilerplate, 
+seamlessly integrating your UI with the MVI pattern.
 
 ## Core Annotations
-### 1. `@NavigablePane`
-Associates a Composable screen with its MVI `Reducer`, enabling the automatic generation of a 
-lifecycle-aware `ViewModel` and the necessary navigation graph extensions.
--   **Target:** `@Target(AnnotationTarget.FUNCTION)`
--   **Usage:** Place this annotation on the main `@Composable` function that represents a screen (often called a "Pane").
--   **Processor:** The `:compiler:mvi-ksp` processor reads this annotation.
+1. `@MviScreen` This is the most important annotation in the framework. It designates a Composable 
+function as the main entry point for a screen, acting as the "View" in the MVI pattern. 
+Applying @MviScreen to a Composable function triggers the annotation processor to generate all the necessary components to run the MVI loop.
 
-#### Parameters:
--   `reducer: KClass<*>`: A reference to the `Reducer` class responsible for the screen's business logic. 
-The KSP processor uses the name of this class to infer the name of the `ViewModel` it generates 
-(e.g., `RestaurantDetailReducer` -> `RestaurantDetailViewModel`).
-
-#### Example:
+Usage:
 ```kotlin
-@NavigablePane(reducer = RestaurantDetailReducer::class) 
-@Composable 
-fun RestaurantDetailPane( 
-    state: RestaurantDetailUiState, 
-    onIntent: (RestaurantDetailIntent) -> Unit
-) { /* UI implementation */ }
+@MviScreen(
+    uiState = CreateAddressState::class,
+    intent = CreateAddressIntent::class
+)
+@Composable
+fun CreateAddressPane(
+    state: CreateAddressState,
+    onIntent: (CreateAddressIntent) -> Unit,
+    uiEvents: Flow<UiEvent>,
+    @NavArgument addressId: String? // Example of a navigation parameter
+) {
+// Your UI implementation here...
+}
 ```
 
-### 2. `@GenerateConfigurationDsl`
-Generates a full, type-safe DSL builder hierarchy for an annotated `Configuration` data class. 
-This generated DSL is used to construct the application's navigation graph in a clean and declarative way.
--   **Target:** `@Target(AnnotationTarget.CLASS)`
--   **Usage:** Place this annotation on a `data class` that defines the navigation structure for a simple 
-    screen or an aggregate flow of multiple screens.
--   **Processor:** The `:compiler:config-ksp` processor reads this annotation.
+Key Parameters:
+- `uiState`: The KClass of the data class representing your screen's state (e.g., CreateAddressState::class).
+- `intent`: The KClass of the sealed interface representing all possible user actions and async results for the screen (e.g., CreateAddressIntent::class).
+- `platform`: The target platform for code generation. It defaults to `Platform.ANDROID`, which generates an Android-specific ViewModel, ViewModelProvider.Factory, and a NavGraphBuilder extension function.
 
-#### Structure Rules:
-The annotated `data class` **must** follow a specific structure:
-1.  It **must** have a `route: String` as one of its parameters. This defines the navigation destination.
-2.  The remaining parameters can be one of two types:
-    -   **Simple Screen:** A single `sideEffects` property, which must be a `data class` containing the `SideEffect` definitions for that screen.
-    -   **Aggregate Screen (Flow):** A set of properties that are themselves other `Configuration` data classes. 
-        This allows you to compose multiple screens into a larger, nested flow.
+2. `@TriggersSideEffect` This annotation marks a specific sub-class of your sealed Intent interface as one 
+that should trigger an asynchronous operation (a SideEffect). The annotation processor uses this to:
+   - Generate a property for this side effect in the ...SideEffectBuilder class.
+   - Generate a branch in the when statement inside the ...SideEffectMap implementation.
+   
+This makes the relationship between an intent and its corresponding asynchronous work explicit and declarative.
+Usage:
 
-#### Example 1: Simple Screen Configuration
-For a standalone screen, the configuration defines its route and links to its specific `SideEffects` data class.
 ```kotlin
-// The configuration class for the screen 
-@GenerateConfigurationDsl 
-data class BuyerInfoConfiguration( 
-    val route: String, 
-    val sideEffects: BuyerInfoSideEffects
-)
+sealed interface CreateAddressIntent {
+    // This intent only uses the Reducer, no side effect
+    data class OnAddressLine1Changed(val value: String) : CreateAddressIntent
 
-// Defines the side effects for the BuyerInfo screen 
-data class BuyerInfoSideEffects(
-    val validateName: SideEffect<...>,
-    val saveBuyerInfo: SideEffect<...>,
-)
+    // This intent triggers a side effect (e.g., an API call)
+    @TriggersSideEffect
+    data object OnSaveClicked : CreateAddressIntent
+
+    // This intent is the result of the side effect
+    data class OnSaveSuccess(val addressId: String) : CreateAddressIntent
+}
 ```
 
-#### Example 2: Aggregate Screen Configuration
-For a flow that combines multiple screens, the configuration aggregates the configurations of its children.
+3. `@NavArgument` This annotation marks a parameter within a Composable function annotated with `@MviScreen` as a navigation argument. 
+The annotation processor uses this to identify which parameters need to be extracted from the NavBackStackEntry's arguments inside the generated NavGraphBuilder function. 
+This makes the passing of arguments from a navigation route to your screen's Pane explicit and robust.
+
+Usage:
 ```kotlin
-// BillingInfo is a flow that contains BuyerInfo and Address screens. 
-@GenerateConfigurationDsl 
-data class BillingInfoConfiguration( 
-    val route: String, 
-    val buyerInfoScreen: BuyerInfoConfiguration, 
-    /* Other children Configurations -> val addressScreen: AddressConfiguration */
-)
+@MviScreen(/* ... */)
+@Composable
+fun EditAddressPane(
+    state: EditAddressState,
+    onIntent: (EditAddressIntent) -> Unit,
+    uiEvents: Flow<UiEvent>,
+    @NavArgument addressId: String? // The processor will generate code to get "addressId" from the arguments
+) {
+}
+
 ```
+
+By using these annotations, you opt into the MVI framework's convention-over-configuration approach, 
+significantly reducing boilerplate and ensuring your screens are structured in a consistent, predictable, and robust way.

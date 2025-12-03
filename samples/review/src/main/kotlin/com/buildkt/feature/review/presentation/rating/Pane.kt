@@ -23,10 +23,10 @@ import com.buildkt.feature.review.presentation.summary.MockReviewRatingUiState
 import com.buildkt.material3.components.Button
 import com.buildkt.feature.review.presentation.component.StarButton
 import com.buildkt.material3.components.TextField
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 
 @Composable
-@NavigableComposable(reducer = ReviewRatingReducer::class)
+@MviScreen(reducer = ReviewRatingReducer::class)
 fun ReviewRatingPane(
     state: ReviewRatingUiState,
     onIntent: (intent: ReviewRatingIntent) -> Unit,

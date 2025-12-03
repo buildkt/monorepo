@@ -37,7 +37,7 @@ import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import com.valentinilk.shimmer.shimmer
@@ -45,7 +45,7 @@ import kotlinx.coroutines.flow.Flow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@NavigableComposable(reducer = RestaurantDetailReducer::class)
+@MviScreen(reducer = RestaurantDetailReducer::class)
 fun RestaurantDetailPane(
     restaurantId: String, // Injected by the KSP-generated code from the route
     state: RestaurantDetailUiState,

@@ -45,7 +45,7 @@ import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.ButtonStyle
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
@@ -53,7 +53,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
-@NavigableComposable(reducer = ProductDetailReducer::class)
+@MviScreen(reducer = ProductDetailReducer::class)
 @Composable
 fun ProductDetailPane(
     productId: Long,

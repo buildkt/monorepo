@@ -17,13 +17,13 @@ import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TopAppBar
 import com.buildkt.material3.tokens.spacers
-import com.buildkt.mvi.NavigableComposable
+import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
-@NavigableComposable(reducer = CreateProductReducer::class)
+@MviScreen(reducer = CreateProductReducer::class)
 @Composable
 fun CreateProductPane(
     state: CreateProductUiState,

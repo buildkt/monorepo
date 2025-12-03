@@ -1,12 +1,12 @@
 package com.buildkt.feature.review.presentation.rating
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface ReviewRatingIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class RatingSelected(val rating: Int) : ReviewRatingIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class DescriptionChanged(val description: String) : ReviewRatingIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object VerifyReview : ReviewRatingIntent
 }

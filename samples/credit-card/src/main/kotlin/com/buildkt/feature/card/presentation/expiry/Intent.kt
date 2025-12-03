@@ -1,15 +1,15 @@
 package com.buildkt.feature.card.expiry
 
 import com.buildkt.feature.card.domain.ExpiryCodeError
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface ExpiryIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     data class ExpiryChanged(val expiry: String) : ExpiryIntent
-    @WithSideEffect
+    @TriggersSideEffect
     data class ExpiryValidated(val error: ExpiryCodeError?): ExpiryIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object ExpiryExitWithoutSave : ExpiryIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object ExpiryCompleted : ExpiryIntent
 }

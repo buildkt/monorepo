@@ -1,12 +1,12 @@
 package com.buildkt.feature.review.presentation.summary
 
-import com.buildkt.mvi.WithSideEffect
+import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface ReviewSummaryIntent {
-    @WithSideEffect
+    @TriggersSideEffect
     object ChangeReview : ReviewSummaryIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object SubmitReview : ReviewSummaryIntent
-    @WithSideEffect
+    @TriggersSideEffect
     object ReviewSubmitted : ReviewSummaryIntent
 }
