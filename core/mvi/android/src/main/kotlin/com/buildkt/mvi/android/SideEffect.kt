@@ -65,4 +65,3 @@ fun <S, I> navigate(event: (state: S, intent: I) -> NavigationEvent): SideEffect
     SideEffect { state, intent ->
         SideEffectResult.Navigation(event = event(state, intent))
     }
-

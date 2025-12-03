@@ -23,14 +23,20 @@ sealed interface UiEvent {
      * @param context The Android [Context] required for operations like showing a `Toast`.
      * @param snackbarHostState The [SnackbarHostState] used to display `Snackbar` messages.
      */
-    suspend fun show(context: Context, snackbarHostState: SnackbarHostState)
+    suspend fun show(
+        context: Context,
+        snackbarHostState: SnackbarHostState,
+    )
 
     /** A UI event that displays a [Snackbar] message. */
     data class ShowSnackbar(
         val message: String,
         val actionLabel: String? = null,
     ) : UiEvent {
-        override suspend fun show(context: Context, snackbarHostState: SnackbarHostState) {
+        override suspend fun show(
+            context: Context,
+            snackbarHostState: SnackbarHostState,
+        ) {
             snackbarHostState.showSnackbar(message = message, actionLabel = actionLabel)
         }
     }
@@ -39,7 +45,10 @@ sealed interface UiEvent {
     data class ShowToast(
         val message: String,
     ) : UiEvent {
-        override suspend fun show(context: Context, snackbarHostState: SnackbarHostState) {
+        override suspend fun show(
+            context: Context,
+            snackbarHostState: SnackbarHostState,
+        ) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
     }
@@ -56,18 +65,20 @@ sealed interface UiEvent {
 fun <S, I> showSnackbar(
     message: String,
     actionLabel: String? = null,
-): SideEffect<S, I> = SideEffect { _, _ ->
-    SideEffectResult.ShowUiEvent(event = UiEvent.ShowSnackbar(message, actionLabel))
-}
+): SideEffect<S, I> =
+    SideEffect { _, _ ->
+        SideEffectResult.ShowUiEvent(event = UiEvent.ShowSnackbar(message, actionLabel))
+    }
 
 /**
  * Creates a [SideEffect] that results in showing a [Toast].
  *
  * @param message The text to be displayed in the Toast.
  */
-fun <S, I> showToast(message: String): SideEffect<S, I> = SideEffect { _, _ ->
-    SideEffectResult.ShowUiEvent(event = UiEvent.ShowToast(message))
-}
+fun <S, I> showToast(message: String): SideEffect<S, I> =
+    SideEffect { _, _ ->
+        SideEffectResult.ShowUiEvent(event = UiEvent.ShowToast(message))
+    }
 
 /**
  * A Composable effect handler that collects [UiEvent]s from a flow
