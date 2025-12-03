@@ -16,15 +16,23 @@ import kotlinx.coroutines.flow.onEach
  */
 sealed interface NavigationEvent {
     /** Represents a navigation action to a specific route string. */
-    data class To(val route: String) : NavigationEvent
+    data class To(
+        val route: String,
+    ) : NavigationEvent
+
     /** Represents a navigation action to pop the current back stack entry. */
     data object PopBack : NavigationEvent
+
     /**
      * Represents a navigation action that pops the back stack up to a specific route.
      * @param route The destination route to pop up to.
      * @param inclusive If true, the destination specified by [route] is also popped.
      */
-    data class PopUpTo(val route: String, val inclusive: Boolean = false) : NavigationEvent
+    data class PopUpTo(
+        val route: String,
+        val inclusive: Boolean = false,
+    ) : NavigationEvent
+
     /**
      * Represents a navigation action that pops the back stack and returns a result
      * to the previous screen.
@@ -53,7 +61,7 @@ sealed interface NavigationEvent {
 @Composable
 fun <S, I : Any> CollectNavigationEvents(
     viewModel: ViewModel<S, I>,
-    navController: NavController
+    navController: NavController,
 ) {
     LaunchedEffect(viewModel, navController) {
         viewModel.navigationEvents

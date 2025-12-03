@@ -17,7 +17,6 @@ import com.buildkt.mvi.SideEffectResult
 class LogMiddleware<S, I>(
     private val tag: String = "MVI",
 ) : Middleware<S, I>() {
-
     override suspend fun onIntent(intent: I) {
         Log.d(tag, "┌ INTENT")
         Log.d(tag, "├─ ${intent?.let { it::class.simpleName }}: $intent")
