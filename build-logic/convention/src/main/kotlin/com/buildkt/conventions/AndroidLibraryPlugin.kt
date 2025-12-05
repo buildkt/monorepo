@@ -11,6 +11,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
 
     override fun apply(project: Project) {
         project.plugins.apply("com.android.library")
+        project.plugins.apply("org.jetbrains.dokka")
         project.plugins.apply("org.jetbrains.kotlin.android")
 
         project.extensions.configure<LibraryExtension> {
@@ -25,12 +26,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
                 consumerProguardFiles("consumer-rules.pro")
             }
 
-            compileOptions {
-                sourceCompatibility = JavaVersion.VERSION_17
-                targetCompatibility = JavaVersion.VERSION_17
-            }
-
-            project.extensions.configure<KotlinAndroidProjectExtension> { jvmToolchain(jdkVersion = 17) }
+            project.extensions.configure<KotlinAndroidProjectExtension> { jvmToolchain(jdkVersion = 11) }
         }
     }
 }

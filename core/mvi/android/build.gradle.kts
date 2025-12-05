@@ -23,6 +23,18 @@ dependencies {
     implementation(libs.androidx.navigation.runtime.android)
 }
 
+tasks.register<Jar>(name = "dokkaHtmlJar") {
+    dependsOn(tasks.dokkaHtml)
+    from(tasks.dokkaHtml.flatMap { it.outputDirectory })
+    archiveClassifier.set("html-docs")
+}
+
+tasks.register<Jar>(name = "dokkaJavadocJar") {
+    dependsOn(tasks.dokkaJavadoc)
+    from(tasks.dokkaJavadoc.flatMap { it.outputDirectory })
+    archiveClassifier.set("javadoc")
+}
+
 mavenPublishing {
     publishToMavenCentral()
     signAllPublications()

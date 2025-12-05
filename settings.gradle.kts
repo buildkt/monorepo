@@ -25,7 +25,7 @@ dependencyResolutionManagement {
 
 
 include(":app:playground")
-include(":app:showcase-catalog")
+// TODO include(":app:showcase-catalog")
 include(":app:showcase-delivery")
 
 include(":core:design-system")
