@@ -82,6 +82,8 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 convention-android-library = { id = "convention.android.library", version = "" }
 convention-create-feature = { id = "convention.create.feature", version = "" }
 
+dokka = { id = "org.jetbrains.dokka", version = "2.1.0" }
+
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
