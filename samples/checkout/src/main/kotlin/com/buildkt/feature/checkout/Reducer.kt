@@ -2,12 +2,12 @@ package com.buildkt.feature.checkout
 
 import com.buildkt.mvi.Reducer
 
-class CheckoutReducer : Reducer<CheckoutUiState, CheckoutIntent>() {
+fun checkoutReducer() = Reducer<CheckoutUiState, CheckoutIntent> { state, intent ->
 
-    override fun CheckoutUiState.reduce(intent: CheckoutIntent) = when (intent) {
-        is CheckoutIntent.LoadCheckoutInfo -> copy(isLoading = true)
+    when (intent) {
+        is CheckoutIntent.LoadCheckoutInfo -> state.copy(isLoading = true)
         is CheckoutIntent.CheckoutInfoLoaded -> intent.uiState
-        is CheckoutIntent.CheckoutInfoLoadFailed -> copy(isLoading = false)
-        else -> this
+        is CheckoutIntent.CheckoutInfoLoadFailed -> state.copy(isLoading = false)
+        else -> state
     }
 }

@@ -21,19 +21,18 @@ android {
 }
 
 dependencies {
-    implementation(projects.core.designSystem)
-    implementation(projects.core.mvi.android)
-    implementation(projects.core.mvi.annotation)
+    implementation(projects.designSystem)
 
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.mvi.android)
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.core.mvi.annotationProcessor)
+    ksp(libs.mvi.annotation.processor)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

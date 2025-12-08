@@ -18,8 +18,8 @@ import com.buildkt.feature.restaurants.presentation.loadPaginatedRestaurants
 import com.buildkt.feature.restaurants.presentation.restaurantsPane
 import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigationSideEffect
-import com.buildkt.mvi.android.routeNavigationSideEffect
+import com.buildkt.mvi.android.navigate
+import com.buildkt.mvi.android.routeTo
 import com.buildkt.mvi.parallelSideEffect
 import com.buildkt.mvi.sideEffect
 import dagger.hilt.android.EntryPointAccessors
@@ -39,7 +39,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
         sideEffects {
             paneLaunched = loadPaginatedRestaurants(repository = entryPoint.getRestaurantRepository())
-            restaurantSelected = routeNavigationSideEffect { _, intent ->
+            restaurantSelected = routeTo { _, intent ->
                 intent as RestaurantsIntent.RestaurantSelected
                 RestaurantDetailPaneRoute(restaurantId = intent.restaurantId)
             }
@@ -50,12 +50,12 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         middlewares += LogMiddleware(tag = RestaurantDetailPaneRoute)
 
         sideEffects {
-            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
+            backClicked = navigate(event = NavigationEvent.PopBack)
             paneLaunched = parallelSideEffect(
                 loadRestaurantInfo(repository = entryPoint.getRestaurantRepository()),
                 loadPaginatedMenus(repository = entryPoint.getRestaurantRepository())
             )
-            menuItemSelected = routeNavigationSideEffect { state, intent ->
+            menuItemSelected = routeTo { state, intent ->
                 intent as RestaurantDetailIntent.MenuItemSelected
                 RestaurantNewOrderPaneRoute(restaurantId = state.restaurantInfo.id) // TODO use menuItemId
             }
@@ -66,8 +66,8 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         middlewares += LogMiddleware(tag = RestaurantNewOrderPaneRoute)
 
         sideEffects {
-            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
-            addressClicked = routeNavigationSideEffect { _, _ -> ADDRESS_FLOW_ROUTE }
+            backClicked = navigate(event = NavigationEvent.PopBack)
+            addressClicked = routeTo { _, _ -> ADDRESS_FLOW_ROUTE }
             loadCheckoutInfo = sideEffect { _, _ ->
                 // Simulate a network call
                 delay(timeMillis = 1000)

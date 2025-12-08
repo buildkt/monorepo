@@ -2,31 +2,31 @@ package com.buildkt.feature.signup
 
 import com.buildkt.mvi.Reducer
 
-class SignupReducer : Reducer<SignupUiState, SignUpIntent>() {
+val signupReducer = Reducer<SignupUiState, SignUpIntent> { state, intent ->
 
-    override fun SignupUiState.reduce(intent: SignUpIntent) = when (intent) {
-        is SignUpIntent.UsernameChanged -> copy(username = intent.value, usernameError = null)
-        is SignUpIntent.UsernameValidationError -> copy(usernameError = intent.error)
+    when (intent) {
+        is SignUpIntent.UsernameChanged -> state.copy(username = intent.value, usernameError = null)
+        is SignUpIntent.UsernameValidationError -> state.copy(usernameError = intent.error)
 
-        is SignUpIntent.EmailChanged -> copy(email = intent.value, emailError = null)
-        is SignUpIntent.EmailValidationError -> copy(emailError = intent.error)
+        is SignUpIntent.EmailChanged -> state.copy(email = intent.value, emailError = null)
+        is SignUpIntent.EmailValidationError -> state.copy(emailError = intent.error)
 
-        is SignUpIntent.PhoneNumberChanged -> copy(
+        is SignUpIntent.PhoneNumberChanged -> state.copy(
             phoneNumber = intent.value,
             phoneNumberError = null
         )
 
-        is SignUpIntent.PhoneNumberValidationError -> copy(phoneNumberError = intent.error)
+        is SignUpIntent.PhoneNumberValidationError -> state.copy(phoneNumberError = intent.error)
 
-        is SignUpIntent.PasswordChanged -> copy(password = intent.value, passwordError = null)
-        is SignUpIntent.PasswordValidationError -> copy(passwordError = intent.error)
+        is SignUpIntent.PasswordChanged -> state.copy(password = intent.value, passwordError = null)
+        is SignUpIntent.PasswordValidationError -> state.copy(passwordError = intent.error)
 
-        is SignUpIntent.TogglePasswordVisibility -> copy(isPasswordVisible = !isPasswordVisible)
+        is SignUpIntent.TogglePasswordVisibility -> state.copy(isPasswordVisible = !state.isPasswordVisible)
 
-        is SignUpIntent.SignupClicked -> copy(isLoading = true, signupError = null)
-        is SignUpIntent.SignupSuccess -> copy(isLoading = false)
-        is SignUpIntent.SignupFailed -> copy(isLoading = false, signupError = intent.error)
+        is SignUpIntent.SignupClicked -> state.copy(isLoading = true, signupError = null)
+        is SignUpIntent.SignupSuccess -> state.copy(isLoading = false)
+        is SignUpIntent.SignupFailed -> state.copy(isLoading = false, signupError = intent.error)
 
-        else -> this
+        else -> state
     }
 }

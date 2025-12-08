@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.room.Room
 import com.buildkt.feature.address.data.AddressRepositoryImpl
 import com.buildkt.feature.address.data.local.AddressDao
-import com.buildkt.feature.address.data.local.AddressDatabase
 import com.buildkt.feature.address.domain.AddressRepository
 import com.buildkt.feature.restaurants.data.RestaurantRepositoryImpl
 import com.buildkt.feature.restaurants.domain.RestaurantRepository

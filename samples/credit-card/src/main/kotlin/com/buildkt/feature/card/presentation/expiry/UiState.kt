@@ -1,4 +1,4 @@
-package com.buildkt.feature.card.expiry
+package com.buildkt.feature.card.presentation.expiry
 
 import com.buildkt.feature.card.domain.ExpiryCodeError
 import com.buildkt.feature.card.presentation.InputFieldValue

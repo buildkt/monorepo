@@ -28,7 +28,10 @@ import com.buildkt.feature.review.presentation.component.StarIcon
 import com.buildkt.mvi.MviScreen
 
 @Composable
-@MviScreen(reducer = ReviewSummaryReducer::class)
+@MviScreen(
+    uiState = ReviewSummaryUiState::class,
+    intent = ReviewSummaryIntent::class
+)
 fun ReviewSummaryPane(
     state: ReviewSummaryUiState,
     onIntent: (intent: ReviewSummaryIntent) -> Unit,

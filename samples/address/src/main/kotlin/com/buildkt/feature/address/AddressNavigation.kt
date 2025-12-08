@@ -31,9 +31,10 @@ import com.buildkt.mvi.android.showToast
 
 fun NavGraphBuilder.addressFlowNavigation(
     navController: NavController,
+    route: String,
     addressRepository: AddressRepository,
 ) = navigation(
-    route = ADDRESS_FLOW_ROUTE,
+    route = route,
     startDestination = LISTING_PANE_ROUTE,
 ) {
     addressListPane(navController, route = LISTING_PANE_ROUTE) {

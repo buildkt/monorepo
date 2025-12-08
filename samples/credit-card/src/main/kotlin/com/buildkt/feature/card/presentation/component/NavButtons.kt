@@ -37,7 +37,7 @@ internal fun NavButtonsPreview() {
     ExtendedMaterialTheme {
         NavButtons(
             next = { Button(text = "Next", onClick = {}) },
-            back = { Button(text = "Back", onClick = {}, style = ButtonStyle.OUTLINED) }
+            back = { Button(text = "Back", onClick = {}) }
         )
     }
 }

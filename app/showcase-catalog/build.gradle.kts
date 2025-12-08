@@ -40,30 +40,34 @@ android {
 }
 
 dependencies {
-    implementation(projects.core.designSystem)
-    implementation(projects.core.mvi.android)
+    implementation(projects.designSystem)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
-
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    implementation(libs.androidx.material3.expressive)
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.paging.compose)
+    implementation(libs.androidx.paging.runtime)
+    implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.compose.shimmer)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.mvi.android)
 
     debugImplementation(libs.androidx.ui.tooling)
 
+    ksp(libs.mvi.annotation.processor)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
 
-    debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.junit)
+    testImplementation(libs.preview.scanner.compose)
+    testImplementation(libs.preview.scanner.roborazzi)
+    testImplementation(libs.robolectric)
 }

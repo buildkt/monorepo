@@ -28,7 +28,10 @@ import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 
 @Composable
-@MviScreen(reducer = SignupReducer::class)
+@MviScreen(
+    uiState = SignupUiState::class,
+    intent = SignUpIntent::class
+)
 fun SignupPane(
     state: SignupUiState,
     onIntent: (SignUpIntent) -> Unit,

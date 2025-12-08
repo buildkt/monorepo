@@ -3,7 +3,6 @@ package com.buildkt.feature.product.data
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import com.buildkt.feature.product.data.remote.FakeProductApiService
 import com.buildkt.feature.product.data.remote.ProductApiService
 import com.buildkt.feature.product.data.remote.ProductPagingSource
 import com.buildkt.feature.product.data.remote.toDomain
@@ -11,13 +10,8 @@ import com.buildkt.feature.product.domain.Product
 import com.buildkt.feature.product.domain.repository.ProductRepository
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
-import javax.inject.Inject
 
-class ProductRepositoryImpl
-    @Inject
-    constructor(
-        private val apiService: ProductApiService = FakeProductApiService(),
-    ) : ProductRepository {
+class ProductRepositoryImpl(private val apiService: ProductApiService) : ProductRepository {
         override fun getProducts(): Flow<PagingData<Product>> =
             Pager(
                 config = PagingConfig(pageSize = 20),

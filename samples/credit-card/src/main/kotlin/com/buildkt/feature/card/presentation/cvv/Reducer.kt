@@ -1,13 +1,13 @@
-package com.buildkt.feature.card.cvv
+package com.buildkt.feature.card.presentation.cvv
 
 import com.buildkt.mvi.Reducer
 
-class CardCvvReducer: Reducer<CvvUiState, CvvIntent>() {
+val cardCvvReducer = Reducer<CvvUiState, CvvIntent> { state, intent ->
 
-    override fun CvvUiState.reduce(intent: CvvIntent) = when (intent) {
-        is CvvIntent.CvvChanged -> copy(input = input.copy(value = intent.cvv, error = null))
-        is CvvIntent.CvvValidated -> copy(input = input.copy(error = intent.error))
-        CvvIntent.CvvCompleted -> this
-        CvvIntent.CvvExitWithoutSave -> this
+    when (intent) {
+        is CvvIntent.CvvChanged -> state.copy(input = state.input.copy(value = intent.cvv, error = null))
+        is CvvIntent.CvvValidated -> state.copy(input = state.input.copy(error = intent.error))
+        CvvIntent.CvvCompleted -> state
+        CvvIntent.CvvExitWithoutSave -> state
     }
 }

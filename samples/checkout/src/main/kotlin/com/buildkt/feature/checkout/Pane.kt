@@ -41,7 +41,10 @@ import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 
-@MviScreen(reducer = CheckoutReducer::class)
+@MviScreen(
+    uiState = CheckoutUiState::class,
+    intent = CheckoutIntent::class
+)
 @Composable
 fun CheckoutPane(
     restaurantId: String,

@@ -24,16 +24,20 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TopAppBar
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
+import com.buildkt.mvi.NavArgument
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import java.math.BigDecimal
 
-@MviScreen(reducer = EditProductReducer::class)
+@MviScreen(
+    uiState = EditProductUiState::class,
+    intent = EditProductIntent::class
+)
 @Composable
 fun EditProductPane(
-    productId: Long,
+    @NavArgument productId: Long,
     state: EditProductUiState,
     onIntent: (EditProductIntent) -> Unit,
     uiEvents: Flow<UiEvent>,

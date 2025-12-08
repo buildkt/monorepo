@@ -3,53 +3,61 @@ package com.buildkt.feature.product
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
-import com.buildkt.feature.product.data.ProductRepositoryImpl
 import com.buildkt.feature.product.domain.repository.ProductRepository
 import com.buildkt.feature.product.presentation.create.createProductPane
+import com.buildkt.feature.product.presentation.create.createProductReducer
 import com.buildkt.feature.product.presentation.detail.ProductDetailIntent
 import com.buildkt.feature.product.presentation.detail.loadProduct
 import com.buildkt.feature.product.presentation.detail.productDetailPane
+import com.buildkt.feature.product.presentation.detail.productDetailReducer
 import com.buildkt.feature.product.presentation.edit.editProductPane
+import com.buildkt.feature.product.presentation.edit.editProductReducer
 import com.buildkt.feature.product.presentation.list.ProductListIntent
 import com.buildkt.feature.product.presentation.list.loadProducts
 import com.buildkt.feature.product.presentation.list.productListPane
+import com.buildkt.feature.product.presentation.list.productListReducer
 import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigationSideEffect
-import com.buildkt.mvi.android.routeNavigationSideEffect
-import com.buildkt.mvi.android.snackbarSideEffect
+import com.buildkt.mvi.android.navigate
+import com.buildkt.mvi.android.routeTo
+import com.buildkt.mvi.android.showSnackbar
 import kotlin.collections.plus
 import com.buildkt.feature.product.presentation.edit.loadProduct as loadProductOnEdition
 
 fun NavGraphBuilder.productsFlowNavigation(
     navController: NavController,
-    productRepository: ProductRepository = ProductRepositoryImpl(),
+    route: String,
+    productRepository: ProductRepository,
 ) = navigation(
-    route = ProductRoutes.route,
+    route = route,
     startDestination = ListProducts.route,
 ) {
     createProductPane(navController, route = CreateProduct.route) {
         middlewares + LogMiddleware(tag = CreateProduct.route)
 
-        sideEffects {
-             backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
+        reducer = createProductReducer
 
-            saveClicked = navigationSideEffect(event = NavigationEvent.PopBack)
+        sideEffects {
+            backClicked = navigate(event = NavigationEvent.PopBack)
+
+            saveClicked = navigate(event = NavigationEvent.PopBack)
         }
     }
 
     productDetailPane(navController, route = DetailProduct.route) {
         middlewares + LogMiddleware(tag = DetailProduct.route)
 
+        reducer = productDetailReducer
+
         sideEffects {
-            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
+            backClicked = navigate(event = NavigationEvent.PopBack)
 
             paneLaunched = loadProduct(repository = productRepository)
 
-            deleteClicked = snackbarSideEffect(message = "Not implemented yet")
+            deleteClicked = showSnackbar(message = "Not implemented yet")
 
             editClicked =
-                routeNavigationSideEffect { _, intent ->
+                routeTo { _, intent ->
                     intent as ProductDetailIntent.EditClicked
                     EditProduct(productId = intent.productId)
                 }
@@ -59,28 +67,32 @@ fun NavGraphBuilder.productsFlowNavigation(
     editProductPane(navController, route = EditProduct.route) {
         middlewares + LogMiddleware(tag = EditProduct.route)
 
+        reducer = editProductReducer
+
         sideEffects {
-            backClicked = navigationSideEffect(event = NavigationEvent.PopBack)
+            backClicked = navigate(event = NavigationEvent.PopBack)
 
             paneLaunched = loadProductOnEdition(repository = productRepository)
 
-            saveClicked = navigationSideEffect(event = NavigationEvent.PopBack)
+            saveClicked = navigate(event = NavigationEvent.PopBack)
         }
     }
 
     productListPane(navController, route = ListProducts.route) {
         middlewares + LogMiddleware(tag = ListProducts.route)
 
+        reducer = productListReducer
+
         sideEffects {
             paneLaunched = loadProducts(repository = productRepository)
 
             productClicked =
-                routeNavigationSideEffect { _, intent ->
+                routeTo { _, intent ->
                     intent as ProductListIntent.ProductClicked
                     DetailProduct(productId = intent.productId)
                 }
 
-            addProductClicked = routeNavigationSideEffect { _, _ -> CreateProduct.route }
+            addProductClicked = routeTo { _, _ -> CreateProduct.route }
         }
     }
 }

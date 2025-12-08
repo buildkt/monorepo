@@ -4,8 +4,15 @@ import android.content.Context
 import androidx.room.Room
 import com.buildkt.feature.address.data.AddressRepositoryImpl
 import com.buildkt.feature.address.data.local.AddressDao
-import com.buildkt.feature.address.data.local.AddressDatabase
 import com.buildkt.feature.address.domain.AddressRepository
+import com.buildkt.feature.product.data.ProductRepositoryImpl
+import com.buildkt.feature.product.data.remote.FakeProductApiService
+import com.buildkt.feature.product.domain.repository.ProductRepository
+import com.buildkt.feature.restaurants.data.RestaurantRepositoryImpl
+import com.buildkt.feature.restaurants.domain.RestaurantRepository
+import com.buildkt.feature.userinfo.data.UserInfoRepositoryImpl
+import com.buildkt.feature.userinfo.data.local.UserInfoDao
+import com.buildkt.feature.userinfo.domain.UserInfoRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.EntryPoint
@@ -20,24 +27,49 @@ import javax.inject.Singleton
 interface PlaygroundAppEntryPoint {
 
     fun getAddressRepository(): AddressRepository
+
+    fun getProductRepository(): ProductRepository
+
+    fun getRestaurantRepository(): RestaurantRepository
+
+    fun getUserInfoRepository(): UserInfoRepository
 }
 
 @Module
 @InstallIn(SingletonComponent::class)
-object DeliveryAppDataModule {
+object PlaygroundAppDataModule {
 
     @Provides
     @Singleton
-    fun provideAddressDatabase(@ApplicationContext context: Context): AddressDatabase = Room
-        .databaseBuilder(context, AddressDatabase::class.java, "playground_database")
+    fun provideDatabase(@ApplicationContext context: Context): MainDatabase = Room
+        .databaseBuilder(context, MainDatabase::class.java, "playground_database")
         .build()
 
     @Provides
     @Singleton
-    fun provideAddressDao(database: AddressDatabase): AddressDao = database.addressDao()
+    fun provideAddressDao(database: MainDatabase): AddressDao = database.addressDao()
+
+    @Provides
+    @Singleton
+    fun provideUserInfoDao(database: MainDatabase): UserInfoDao = database.userInfoDao()
 
     @Provides
     @Singleton
     fun provideAddressRepository(addressDao: AddressDao): AddressRepository =
         AddressRepositoryImpl(addressDao)
+
+    @Provides
+    @Singleton
+    fun provideProductRepository(): ProductRepository =
+        ProductRepositoryImpl(apiService = FakeProductApiService())
+
+    @Provides
+    @Singleton
+    fun provideRestaurantRepository(): RestaurantRepository =
+        RestaurantRepositoryImpl()
+
+    @Provides
+    @Singleton
+    fun provideUserInfoRepository(addressDao: AddressDao, userInfoDao: UserInfoDao): UserInfoRepository =
+        UserInfoRepositoryImpl(addressDao, userInfoDao)
 }

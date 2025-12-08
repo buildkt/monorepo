@@ -26,12 +26,14 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.mvi.MviScreen
 
 @Composable
-@MviScreen(reducer = ReviewRatingReducer::class)
+@MviScreen(
+    uiState = ReviewRatingUiState::class,
+    intent = ReviewRatingIntent::class
+)
 fun ReviewRatingPane(
     state: ReviewRatingUiState,
     onIntent: (intent: ReviewRatingIntent) -> Unit,
     modifier: Modifier = Modifier,
-   // errors: ReviewError? = null,
 ) {
     Scaffold(
         topBar = { TopAppBar(title = "How many starts would you give?") },

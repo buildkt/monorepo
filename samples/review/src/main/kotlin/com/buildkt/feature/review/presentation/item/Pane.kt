@@ -24,7 +24,10 @@ import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 
 @Composable
-@MviScreen(reducer = ReviewItemReducer::class)
+@MviScreen(
+    uiState = ReviewItemUiState::class,
+    intent = ReviewItemIntent::class
+)
 fun ReviewItemPane(
     state: ReviewItemUiState,
     onIntent: (ReviewItemIntent) -> Unit,

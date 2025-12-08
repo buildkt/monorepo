@@ -12,9 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.buildkt.feature.card.cvv.CardCvvReducer
-import com.buildkt.feature.card.cvv.CvvIntent
-import com.buildkt.feature.card.cvv.CvvUiState
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.feature.card.domain.CvvError
@@ -24,7 +21,10 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.mvi.MviScreen
 
 @Composable
-@MviScreen(reducer = CardCvvReducer::class)
+@MviScreen(
+    uiState = CvvUiState::class,
+    intent = CvvIntent::class
+)
 fun CardCvvPane(
     state: CvvUiState,
     onIntent: (CvvIntent) -> Unit,

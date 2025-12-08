@@ -52,7 +52,10 @@ import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.flow.Flow
 
 @Composable
-@MviScreen(reducer = RestaurantsReducer::class)
+@MviScreen(
+    uiState = RestaurantsUiState::class,
+    intent = RestaurantsIntent::class
+)
 fun RestaurantsPane(
     state: RestaurantsUiState,
     onIntent: (intent: RestaurantsIntent) -> Unit,

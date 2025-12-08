@@ -1,14 +1,13 @@
-package com.buildkt.feature.card.number
+package com.buildkt.feature.card.presentation.number
 
 import com.buildkt.mvi.Reducer
 
-class CardNumberReducer: Reducer<CardNumberUiState, CardNumberIntent>() {
-
-    override fun CardNumberUiState.reduce(intent: CardNumberIntent) = when (intent) {
-        is CardNumberIntent.CardNumberChanged -> copy(input = input.copy(value = intent.newNumber, error = null))
-        is CardNumberIntent.DetectedCardType -> this
-        is CardNumberIntent.CardNumberValidated -> copy(input = input.copy(error = intent.error))
-        is CardNumberIntent.CardNumberExitWithoutSave -> this
-        is CardNumberIntent.CardNumberCompleted -> this
+val cardNumberReducer = Reducer<CardNumberUiState, CardNumberIntent> { state, intent ->
+    when (intent) {
+        is CardNumberIntent.CardNumberChanged -> state.copy(input = state.input.copy(value = intent.newNumber, error = null))
+        is CardNumberIntent.DetectedCardType -> state
+        is CardNumberIntent.CardNumberValidated -> state.copy(input = state.input.copy(error = intent.error))
+        is CardNumberIntent.CardNumberExitWithoutSave -> state
+        is CardNumberIntent.CardNumberCompleted -> state
     }
 }

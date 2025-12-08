@@ -1,4 +1,4 @@
-package com.buildkt.feature.card.cvv
+package com.buildkt.feature.card.presentation.cvv
 
 import com.buildkt.feature.card.domain.CvvError
 import com.buildkt.feature.card.presentation.InputFieldValue

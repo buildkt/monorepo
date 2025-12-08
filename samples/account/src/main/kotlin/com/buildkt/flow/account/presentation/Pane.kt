@@ -4,17 +4,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.Text
-import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.components.TopAppBar
 import com.buildkt.mvi.MviScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@MviScreen(reducer = ProfileReducer::class)
+@MviScreen(
+    uiState = ProfileUiState::class,
+    intent = ProfileIntent::class
+)
 fun ProfilePane(
     state: ProfileUiState,
     onIntent: (ProfileIntent) -> Unit,
@@ -28,32 +28,15 @@ fun ProfilePane(
                 .fillMaxSize()
         ) {
             ListItem(
-                headlineContent = { Text(text = "My Profile", style = TextStyle.BodyLarge) },
+                headlineContent = { Text(text = "My Profile") },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnProfileTapped) }
             )
             HorizontalDivider()
             ListItem(
-                headlineContent = { Text(text = "My Addresses", style = TextStyle.BodyLarge) },
+                headlineContent = { Text(text = "My Addresses") },
                 modifier = Modifier.clickable { onIntent(ProfileIntent.OnAddressesTapped) }
             )
             HorizontalDivider()
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AddressListPlaceholderPane(onAddNewAddress: () -> Unit) {
-    Scaffold(
-        topBar = { TopAppBar(title = "My Addresses") }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Button(onClick = onAddNewAddress, text = "Add New Address")
         }
     }
 }

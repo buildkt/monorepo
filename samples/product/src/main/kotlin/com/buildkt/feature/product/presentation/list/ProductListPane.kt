@@ -56,7 +56,10 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 
-@MviScreen(reducer = ProductListReducer::class)
+@MviScreen(
+    uiState = ProductListUiState::class,
+    intent = ProductListIntent::class
+)
 @Composable
 fun ProductListPane(
     state: ProductListUiState,

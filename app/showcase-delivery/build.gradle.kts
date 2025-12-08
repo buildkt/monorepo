@@ -41,8 +41,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.core.designSystem)
-    implementation(projects.core.mvi.android)
+    implementation(projects.designSystem)
 
     implementation(projects.samples.address)
     implementation(projects.samples.checkout)
@@ -64,6 +63,7 @@ dependencies {
     implementation(libs.androidx.paging.runtime)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.mvi.android)
     implementation(libs.room.runtime)
 
     debugImplementation(libs.androidx.ui.tooling)

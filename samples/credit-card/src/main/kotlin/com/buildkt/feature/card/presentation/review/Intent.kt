@@ -1,4 +1,4 @@
-package com.buildkt.feature.card.review
+package com.buildkt.feature.card.presentation.review
 
 import com.buildkt.mvi.TriggersSideEffect
 

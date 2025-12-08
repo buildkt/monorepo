@@ -19,15 +19,15 @@ import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.feature.card.domain.ExpiryCodeError
 import com.buildkt.feature.card.presentation.component.NavButtons
-import com.buildkt.feature.card.expiry.CardExpiryReducer
-import com.buildkt.feature.card.expiry.ExpiryIntent
-import com.buildkt.feature.card.expiry.ExpiryUiState
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
 import com.buildkt.mvi.MviScreen
 
 @Composable
-@MviScreen(reducer = CardExpiryReducer::class)
+@MviScreen(
+    uiState = ExpiryUiState::class,
+    intent = ExpiryIntent::class
+)
 fun CardExpiryPane(
     state: ExpiryUiState,
     onIntent: (ExpiryIntent) -> Unit,

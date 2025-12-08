@@ -18,9 +18,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.feature.card.domain.CardNumberError
-import com.buildkt.feature.card.number.CardNumberIntent
-import com.buildkt.feature.card.number.CardNumberReducer
-import com.buildkt.feature.card.number.CardNumberUiState
 import com.buildkt.feature.card.presentation.component.NavButtons
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
@@ -28,7 +25,10 @@ import com.buildkt.mvi.MviScreen
 import kotlin.text.iterator
 
 @Composable
-@MviScreen(reducer = CardNumberReducer::class)
+@MviScreen(
+    uiState = CardNumberUiState::class,
+    intent = CardNumberIntent::class
+)
 fun CardNumberPane(
     state: CardNumberUiState,
     onIntent: (CardNumberIntent) -> Unit,
@@ -37,10 +37,11 @@ fun CardNumberPane(
     val mask = "#### #### #### ####" // TODO
 
     Column(modifier.padding(all = MaterialTheme.spacers.medium)) {
-        val error = state.input.error!!
+        val error = state.input.error
         val errorText = when (error) {
             CardNumberError.Empty -> "Card number cannot be empty"
             CardNumberError.InvalidLuhn -> "Invalid card number"
+            else -> null
         }
 
         TextField(

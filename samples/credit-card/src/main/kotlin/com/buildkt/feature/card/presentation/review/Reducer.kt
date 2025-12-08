@@ -1,11 +1,7 @@
-package com.buildkt.feature.card.review
+package com.buildkt.feature.card.presentation.review
 
 import com.buildkt.mvi.Reducer
 
-class CardReviewReducer: Reducer<CardReviewUiState, CardReviewIntent>() {
-
-    override fun CardReviewUiState.reduce(intent: CardReviewIntent) = when (intent) {
-        CardReviewIntent.Exit -> this
-        CardReviewIntent.ExitWithoutSaving -> this
-    }
+val cardReviewReducer = Reducer<CardReviewUiState, CardReviewIntent> { state, intent ->
+    state
 }

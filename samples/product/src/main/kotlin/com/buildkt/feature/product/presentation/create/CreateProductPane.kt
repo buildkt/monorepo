@@ -23,7 +23,10 @@ import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
-@MviScreen(reducer = CreateProductReducer::class)
+@MviScreen(
+    uiState = CreateProductUiState::class,
+    intent = CreateProductIntent::class
+)
 @Composable
 fun CreateProductPane(
     state: CreateProductUiState,

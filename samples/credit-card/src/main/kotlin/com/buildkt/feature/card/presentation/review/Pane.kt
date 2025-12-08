@@ -12,14 +12,14 @@ import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.feature.card.component.CreditCard
 import com.buildkt.feature.card.presentation.component.NavButtons
-import com.buildkt.feature.card.review.CardReviewIntent
-import com.buildkt.feature.card.review.CardReviewReducer
-import com.buildkt.feature.card.review.CardReviewUiState
 import com.buildkt.material3.components.Button
 import com.buildkt.mvi.MviScreen
 
 @Composable
-@MviScreen(reducer = CardReviewReducer::class)
+@MviScreen(
+    uiState = CardReviewUiState::class,
+    intent = CardReviewIntent::class
+)
 fun CardReviewPane(
     state: CardReviewUiState,
     onIntent: (CardReviewIntent) -> Unit,
