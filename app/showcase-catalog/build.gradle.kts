@@ -42,10 +42,19 @@ android {
 dependencies {
     implementation(projects.designSystem)
 
+    implementation(projects.samples.account)
+    implementation(projects.samples.address)
+    implementation(projects.samples.creditCard)
+    implementation(projects.samples.product)
+    implementation(projects.samples.restaurants)
+    implementation(projects.samples.review)
+    implementation(projects.samples.userInfo)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.material3.expressive)
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
@@ -58,12 +67,14 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.mvi.android)
+    implementation(libs.room.runtime)
 
     debugImplementation(libs.androidx.ui.tooling)
 
     ksp(libs.mvi.annotation.processor)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
+    ksp(libs.room.compiler)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

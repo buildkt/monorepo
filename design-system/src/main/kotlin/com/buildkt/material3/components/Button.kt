@@ -54,7 +54,7 @@ sealed interface ButtonStyle {
  *
  * @param onClick The callback to be invoked when this button is clicked.
  * @param modifier The [Modifier] to be applied to this button.
- * @param style The [ButtonStyle] variant to use for this button. Defaults to [ButtonStyle.PRIMARY].
+ * @param style The [ButtonStyle] variant to use for this button. Defaults to [ButtonStyle.Primary].
  * @param isLoading Whether the button is in a loading state. When `true`, it displays a
  *                  progress indicator and is disabled. Defaults to `false`.
  * @param enabled Controls the enabled state of the button. When `false`, this button will not
@@ -92,7 +92,10 @@ fun Button(
                     )
                 }
             } else {
-                content()
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = { content() }
+                )
             }
         }
     }

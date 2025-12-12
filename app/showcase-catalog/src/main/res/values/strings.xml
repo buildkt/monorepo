@@ -1,8 +1,10 @@
 <resources>
     <string name="app_name">Fabrik</string>
 
+    <string name="account_preview_title">Account</string>
+    <string name="account_preview_description">Flow that allow you to manage the user account</string>
     <string name="address_preview_title">Address</string>
-    <string name="address_preview_description">A generic address form is a structured input layout that allows users to enter their location details. It typically includes fields such as street address, city, postal code, state/province, and country.</string>
+    <string name="address_preview_description">A complete user flow for creating, viewing, and editing user addresses.</string>
 
     <string name="billing_info_preview_title">Billing Info</string>
     <string name="billing_info_preview_description">A generic billing info form is a structured input layout that allows users to enter their location details. It typically includes fields such as street address, city, postal code, state/province, and country.</string>
@@ -28,6 +30,8 @@
 
     <string name="profile_preview_title">Profile</string>
     <string name="profile_preview_description">A generic profile screen It typically includes options such as update the user profile or information, update their address and more.</string>
+    <string name="product_preview_title">Product</string>
+    <string name="product_preview_description">Allow to handle a show list of products</string>
 
     <string name="review_preview_title">Review</string>
     <string name="review_preview_description">A review product flow is a user-driven process where customers are prompted to rate and provide feedback on a product or experience, typically after usage, to help improve quality and inform other users.</string>

@@ -1,6 +1,8 @@
 package com.buildkt.feature.address.presentation.listing
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +19,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -106,7 +109,7 @@ fun AddressListPane(
                     title = "No addresses yet",
                     description = "When you add a new address, it will appear here.",
                     icon = Icons.Outlined.Inbox,
-                    modifier = Modifier.padding(paddingValues),
+                  //  modifier = Modifier.padding(paddingValues),
                 )
             }
             else -> {
@@ -114,7 +117,7 @@ fun AddressListPane(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(paddingValues),
+                        //    .padding(paddingValues),
                 ) {
                     item {
                         Text(
