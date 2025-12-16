@@ -22,6 +22,16 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+
+@EntryPoint
+@InstallIn(ActivityComponent::class)
+interface DeliveryAppEntryPoint {
+
+    fun getAddressRepository(): AddressRepository
+
+    fun getRestaurantRepository(): RestaurantRepository
+}
+
 @EntryPoint
 @InstallIn(ActivityComponent::class)
 interface ShowcaseAppEntryPoint {

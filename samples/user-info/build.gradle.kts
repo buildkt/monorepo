@@ -19,8 +19,8 @@ android {
 }
 
 dependencies {
-    implementation(projects.designSystem)
     implementation(projects.samples.address)
+    implementation(projects.samples.designSystem)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.material3)

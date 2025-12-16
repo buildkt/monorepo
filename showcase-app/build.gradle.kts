@@ -7,12 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.playground"
+    namespace = "com.buildkt.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.buildkt.playground"
-
+        applicationId = "com.buildkt.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -41,12 +40,12 @@ android {
 }
 
 dependencies {
-    implementation(projects.designSystem)
-
     implementation(projects.samples.account)
     implementation(projects.samples.address)
     implementation(projects.samples.auth)
+    implementation(projects.samples.checkout)
     implementation(projects.samples.creditCard)
+    implementation(projects.samples.designSystem)
     implementation(projects.samples.product)
     implementation(projects.samples.restaurants)
     implementation(projects.samples.review)
@@ -56,17 +55,17 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
-
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.expressive)
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.paging.compose)
     implementation(libs.androidx.paging.runtime)
+    implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.compose.shimmer)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.mvi.android)
@@ -74,10 +73,14 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
+    ksp(libs.mvi.annotation.processor)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)
 
-    debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.junit)
+    testImplementation(libs.preview.scanner.compose)
+    testImplementation(libs.preview.scanner.roborazzi)
+    testImplementation(libs.robolectric)
 }

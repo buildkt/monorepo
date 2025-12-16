@@ -20,7 +20,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.designSystem)
+    implementation(projects.samples.designSystem)
 
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons.core)

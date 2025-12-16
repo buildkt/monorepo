@@ -1,4 +1,4 @@
-package com.buildkt.delivery
+package com.buildkt.app
 
 import android.app.Activity
 import androidx.navigation.NavController

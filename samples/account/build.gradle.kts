@@ -19,9 +19,8 @@ android {
 }
 
 dependencies {
-    implementation(projects.designSystem)
-
     implementation(projects.samples.address)
+    implementation(projects.samples.designSystem)
     implementation(projects.samples.userInfo)
 
     implementation(libs.coil.compose)

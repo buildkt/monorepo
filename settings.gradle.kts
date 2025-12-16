@@ -23,18 +23,14 @@ dependencyResolutionManagement {
     }
 }
 
-
-include(":app:playground")
-include(":app:showcase-catalog")
-include(":app:showcase-delivery")
-
-include(":design-system")
+include(":showcase-app")
 
 include(":samples:account")
 include(":samples:address")
 include(":samples:auth")
 include(":samples:checkout")
 include(":samples:credit-card")
+include(":samples:design-system")
 include(":samples:product")
 include(":samples:restaurants")
 include(":samples:review")

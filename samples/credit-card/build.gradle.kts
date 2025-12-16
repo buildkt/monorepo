@@ -20,7 +20,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.designSystem)
+    implementation(projects.samples.designSystem)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
