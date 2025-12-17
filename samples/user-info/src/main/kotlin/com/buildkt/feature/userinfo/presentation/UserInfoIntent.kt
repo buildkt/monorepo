@@ -4,6 +4,8 @@ import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface UserInfoIntent {
     @TriggersSideEffect
+    object BackClicked : UserInfoIntent
+    @TriggersSideEffect
     data class FirstNameChanged(val value: String) : UserInfoIntent
     @TriggersSideEffect
     data class FirstNameValidationError(val error: String?) : UserInfoIntent

@@ -3,38 +3,22 @@ package com.buildkt.feature.product.presentation.detail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,6 +28,7 @@ import com.buildkt.feature.product.domain.Product
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.ButtonStyle
+import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
@@ -53,7 +38,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import java.math.BigDecimal
 
-@OptIn(ExperimentalMaterial3Api::class)
 @MviScreen(
     uiState = ProductDetailUiState::class,
     intent = ProductDetailIntent::class,
@@ -67,72 +51,36 @@ fun ProductDetailPane(
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val topAppBarState = rememberTopAppBarState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(topAppBarState)
-
     CollectUiEvents(uiEvents, snackbarHostState)
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(productId) {
         onIntent(ProductDetailIntent.PaneLaunched(productId))
     }
 
-    Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(state.product?.name ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = { onIntent(ProductDetailIntent.BackClicked) }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                        )
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
-        },
-        floatingActionButton = {
+    ScreenScaffold(
+        modifier = modifier,
+        title = state.product?.name ?: "",
+        isLoading = state.isLoading,
+        onBackClicked = { onIntent(ProductDetailIntent.BackClicked) },
+        snackbarHostState = snackbarHostState,
+        bottomBar = {
             state.product?.let {
-                FloatingActionButton(
-                    onClick = { onIntent(ProductDetailIntent.EditClicked(it.id)) },
-                ) {
-                    Row(
-                        verticalAlignment = CenterVertically,
-                        modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium),
-                        horizontalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "Edit Product",
-                        )
-                        Text(text = "Edit")
-                    }
-                }
-            }
-        },
-    ) { paddingValues ->
-        when {
-            state.isLoading -> {
-                Box(
-                    contentAlignment = Alignment.Center,
+                Button(
+                    onClick = { onIntent(ProductDetailIntent.EditClicked(productId = it.id)) },
+                    text = "Edit Product",
                     modifier =
                         Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues),
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-            state.product != null -> {
-                ProductContent(
-                    product = state.product,
-                    modifier = Modifier.padding(paddingValues),
-                    onDeleteClicked = { onIntent(ProductDetailIntent.DeleteClicked(productId)) },
+                            .fillMaxWidth()
+                            .padding(all = MaterialTheme.spacers.medium),
                 )
             }
-            // Optional: Handle error state here, e.g., show an error message
+        },
+    ) {
+        state.product?.let { product ->
+            ProductContent(
+                product = product,
+                onDeleteClicked = { onIntent(ProductDetailIntent.DeleteClicked(productId)) },
+            )
         }
     }
 }
@@ -145,7 +93,6 @@ private fun ProductContent(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
     ) {
         item {
             AsyncImage(
@@ -155,55 +102,58 @@ private fun ProductContent(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .aspectRatio(4 / 3f),
+                        .aspectRatio(4f / 3f),
             )
         }
 
         item {
             Column(
-                modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(MaterialTheme.spacers.medium),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
             ) {
                 Text(
                     text = product.name,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
                 Text(
                     text = "$${product.price}",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
                 Text(
                     text = "About this product",
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
                 Text(
                     text = product.description,
                     style = MaterialTheme.typography.bodyLarge,
-                    lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * 1.5,
                 )
             }
         }
 
         item {
+            HorizontalDivider(modifier = Modifier.padding(vertical = MaterialTheme.spacers.small))
             ListItem(
                 headlineContent = {
-                    Button(
-                        onClick = onDeleteClicked,
-                        text = "Delete Product",
-                        style = ButtonStyle.Text,
+                    Box(
                         modifier = Modifier.fillMaxWidth(),
-                    )
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Button(
+                            onClick = onDeleteClicked,
+                            text = "Delete Product",
+                            style = ButtonStyle.Text,
+                        )
+                    }
                 },
             )
-        }
-
-        item {
-            // Add some extra space at the bottom to ensure content is well above the FAB
+            // Add some extra space at the bottom to ensure content is well above the bottom bar
             Spacer(modifier = Modifier.height(80.dp))
         }
     }

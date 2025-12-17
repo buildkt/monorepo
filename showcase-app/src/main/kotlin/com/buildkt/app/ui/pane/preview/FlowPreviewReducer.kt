@@ -8,7 +8,6 @@ val flowPreviewReducer = Reducer<FlowPreviewUIState, FlowPreviewIntent> { state,
             review = state.review.copy(colorScheme = intent.review),
             product = state.product.copy(colorScheme = intent.product),
             creditCard = state.creditCard.copy(colorScheme = intent.creditCard),
-            address = state.address.copy(colorScheme = intent.address),
         )
 
         else -> state

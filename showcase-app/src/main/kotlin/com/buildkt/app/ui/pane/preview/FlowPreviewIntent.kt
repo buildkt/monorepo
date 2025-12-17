@@ -10,9 +10,8 @@ sealed interface FlowPreviewIntent {
     data object LoadColorSchemes : FlowPreviewIntent
 
     data class ColorSchemesLoaded(
+        val creditCard: ColorScheme,
         val review: ColorScheme,
         val product: ColorScheme,
-        val creditCard: ColorScheme,
-        val address: ColorScheme,
     ) : FlowPreviewIntent
 }

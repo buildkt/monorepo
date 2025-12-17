@@ -7,22 +7,25 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.tooling.preview.Preview
-import com.buildkt.material3.components.TopAppBar
-import com.buildkt.material3.tokens.spacers
+import androidx.core.graphics.not
 import com.buildkt.feature.review.domain.DescriptionError
-import com.buildkt.feature.review.domain.NoReviewError
 import com.buildkt.feature.review.domain.ReviewError
-import com.buildkt.feature.review.presentation.summary.MockReviewRatingUiState
-import com.buildkt.material3.components.Button
 import com.buildkt.feature.review.presentation.component.StarButton
+import com.buildkt.feature.review.presentation.summary.MockReviewRatingUiState
+import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.TextField
+import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 
 @Composable
@@ -35,19 +38,32 @@ fun ReviewRatingPane(
     onIntent: (intent: ReviewRatingIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        topBar = { TopAppBar(title = "How many starts would you give?") },
-        modifier = modifier
-    ) { contentPadding ->
+    ScreenScaffold(
+        modifier = modifier,
+        title = "How would you rate it?",
+        //isLoading = state.isSubmitting,
+        onBackClicked = { onIntent(ReviewRatingIntent.BackClicked) },
+        bottomBar = {
+            Button(
+                onClick = { onIntent(ReviewRatingIntent.VerifyReview) },
+//                enabled = state.isSubmitting.not(),
+              //  isLoading = state.isSubmitting,
+                text = "Submit Review",
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(all = MaterialTheme.spacers.medium),
+            )
+        },
+    ) {
         ReviewRatingContent(
-            modifier = Modifier
-                .padding(paddingValues = contentPadding)
-                .padding(horizontal = MaterialTheme.spacers.medium),
+            modifier =
+                Modifier
+                    .padding(all = MaterialTheme.spacers.medium)
+                    .verticalScroll(rememberScrollState()),
             state = state,
             onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
             onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
-            onReviewFinished = { onIntent(ReviewRatingIntent.VerifyReview) },
-            errors = null,
         )
     }
 }
@@ -57,65 +73,77 @@ private fun ReviewRatingContent(
     state: ReviewRatingUiState,
     onRatingSelected: (rating: Int) -> Unit,
     onDescriptionChanged: (description: String) -> Unit,
-    onReviewFinished: () -> Unit,
     modifier: Modifier = Modifier,
-    errors: ReviewError? = null,
 ) {
-    Column(modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Star Rating Section
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Absolute.SpaceEvenly
+            horizontalArrangement = Arrangement.Center
         ) {
             for (i in 1..state.maxRating) {
-                StarButton(selected = state.rating >= i, onClick = { onRatingSelected(i) })
+                StarButton(
+                    selected = state.rating >= i,
+                    onClick = { onRatingSelected(i) },
+                    modifier = Modifier.padding(horizontal = MaterialTheme.spacers.small)
+                )
             }
         }
-        if (errors?.rating != null) {
-            Text(
-                text = "Please rate the product",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
+//        if (state.error?.rating != null) {
+//            Text(
+//                text = "Please select a rating",
+//                style = MaterialTheme.typography.bodySmall,
+//                color = MaterialTheme.colorScheme.error,
+//                modifier = Modifier.padding(top = MaterialTheme.spacers.small)
+//            )
+//        }
 
-        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.medium))
+        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.large))
 
-        val errorText = when (errors?.description) {
-            DescriptionError.DescriptionTooLong -> "Description too long"
-            DescriptionError.DescriptionTooShort -> "Description too short"
-            null -> null
-        }
+        // Description Text Field Section
+//        val descriptionErrorText =
+//            when (state.error?.description) {
+//                DescriptionError.DescriptionTooLong -> "Your description is too long."
+//                DescriptionError.DescriptionTooShort -> "Please provide more details in your description."
+//                null -> null
+//            }
 
         TextField(
             value = state.description,
             onValueChange = onDescriptionChanged,
             label = "Describe your experience",
-            errorText = errorText,
-            minLines = 3,
-            modifier = Modifier
-                .padding(horizontal = MaterialTheme.spacers.medium)
-                .fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(height = MaterialTheme.spacers.large))
-
-        Button(
-            onClick = onReviewFinished,
-            enabled = errors == NoReviewError,
-            text = "Next",
-            modifier = Modifier
-                .padding(horizontal = MaterialTheme.spacers.medium)
-                .align(Alignment.End)
+            supportingText = "What did you like or dislike?",
+           // errorText = descriptionErrorText,
+            minLines = 4,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 internal fun ReviewRatingPanePreview() {
-    ReviewRatingPane(
-        state = MockReviewRatingUiState,
-        //errors /=/ NoReviewError,
-        onIntent = { }
-    )
+    ExtendedMaterialTheme {
+        ReviewRatingPane(
+            state = MockReviewRatingUiState,
+            onIntent = { }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+internal fun ReviewRatingPaneWithErrorPreview() {
+    ExtendedMaterialTheme {
+        ReviewRatingPane(
+            state =
+                MockReviewRatingUiState.copy(
+                    //error = ReviewError(rating = "Rating cannot be empty"),
+                ),
+            onIntent = { },
+        )
+    }
 }

@@ -6,13 +6,27 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Screenshot
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.buildkt.app.ui.pane.APPS_PREVIEW_ROUTE
+import com.buildkt.app.ui.pane.FLOWS_PREVIEW_ROUTE
 import com.buildkt.app.ui.pane.preview.FlowPreviewIntent
+import com.buildkt.app.ui.pane.preview.appsShowcaseLandingPane
 import com.buildkt.app.ui.pane.preview.flowPreviewReducer
-import com.buildkt.app.ui.pane.preview.flowsPreviewPane
+import com.buildkt.app.ui.pane.preview.flowsShowcaseLandingPane
 import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.address.addressFlowNavigation
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
@@ -26,6 +40,10 @@ import com.buildkt.feature.review.presentation.reviewFlowNavigation
 import com.buildkt.flow.account.ACCOUNT_FLOW_ROUTE
 import com.buildkt.flow.account.accountFlowNavigation
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.SystemBarsDefaults
+import com.buildkt.material3.components.SystemBarsEffect
+import com.buildkt.material3.components.SystemBarsStyle
+import com.buildkt.material3.components.TopAppBar
 import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.routeTo
 import dagger.hilt.android.AndroidEntryPoint
@@ -50,61 +68,126 @@ private fun MainScreen(modifier: Modifier = Modifier) {
         activity = activity,
         entryPoint = ShowcaseAppEntryPoint::class.java
     )
+    val bottomNavItems = listOf(FLOWS_PREVIEW_ROUTE, APPS_PREVIEW_ROUTE)
+    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val systemBarsStyle = when (currentRoute) {
+        in bottomNavItems -> SystemBarsStyle(
+            statusBarColor = Color.Transparent,
+            darkIcons = false
+        )
+        else -> SystemBarsDefaults.style
+    }
 
-    NavHost(
-        navController = navController,
-        modifier = modifier,
-        startDestination = "flows"
-    ) {
-        flowsPreviewPane(
-            navController = navController,
-            route = "flows",
-        ) {
-            middlewares += LogMiddleware()
+    SystemBarsEffect(systemBarsStyle)
 
-            reducer = flowPreviewReducer
-
-            sideEffects {
-                launchFlow = routeTo { _, intent ->
-                    intent as FlowPreviewIntent.LaunchFlow
-                    intent.flowRoute
+    Scaffold(
+        topBar =  {
+            TopAppBar(title = currentRoute.orEmpty())
+        },
+        bottomBar = {
+            if (currentRoute in bottomNavItems) {
+                NavigationBar {
+                    bottomNavItems.forEach { screen ->
+                        NavigationBarItem(
+                            selected = currentRoute == screen,
+                            onClick = {
+                                navController.navigate(route = screen) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Default.Screenshot,
+                                    contentDescription = screen
+                                )
+                            },
+                            label = {
+                                Text(text = screen)
+                            }
+                        )
+                    }
                 }
             }
         }
-
-        accountFlowNavigation(
+    ) { paddingValues ->
+        NavHost(
             navController = navController,
-            route = ACCOUNT_FLOW_ROUTE,
-            addressRepository = entryPoint.getAddressRepository(),
-            userInfoRepository = entryPoint.getUserInfoRepository(),
-        )
+            modifier = Modifier.padding(paddingValues),
+            startDestination = FLOWS_PREVIEW_ROUTE
+        ) {
+            appsShowcaseLandingPane(
+                navController = navController,
+                route = APPS_PREVIEW_ROUTE,
+            ) {
+                middlewares += LogMiddleware()
 
-        addressFlowNavigation(
-            navController = navController,
-            route = ADDRESS_FLOW_ROUTE,
-            addressRepository = entryPoint.getAddressRepository()
-        )
+                reducer = flowPreviewReducer
 
-        cardApplicationFlowNavigation(
-            navController = navController,
-            route = CARD_APPLICATION_ROUTE,
-        )
+                sideEffects {
+                    launchFlow = routeTo { _, intent ->
+                        intent as FlowPreviewIntent.LaunchFlow
+                        intent.flowRoute
+                    }
+                }
+            }
 
-        productsFlowNavigation(
-            navController = navController,
-            route = ProductRoutes.route,
-            productRepository = entryPoint.getProductRepository()
-        )
+            flowsShowcaseLandingPane(
+                navController = navController,
+                route = FLOWS_PREVIEW_ROUTE,
+            ) {
+                middlewares += LogMiddleware()
 
-        restaurantsFlowNavigation(
-            navController = navController,
-            route = RESTAURANTS_FLOW_ROUTE,
-            restaurantRepository = entryPoint.getRestaurantRepository()
-        )
+                reducer = flowPreviewReducer
 
-        reviewFlowNavigation(
-            navController = navController,
-            route = REVIEW_FLOW_ROUTE,
-        )
+                sideEffects {
+                    launchFlow = routeTo { _, intent ->
+                        intent as FlowPreviewIntent.LaunchFlow
+                        intent.flowRoute
+                    }
+                }
+            }
+
+            accountFlowNavigation(
+                navController = navController,
+                route = ACCOUNT_FLOW_ROUTE,
+                addressRepository = entryPoint.getAddressRepository(),
+                userInfoRepository = entryPoint.getUserInfoRepository(),
+            )
+
+            addressFlowNavigation(
+                navController = navController,
+                route = ADDRESS_FLOW_ROUTE,
+                addressRepository = entryPoint.getAddressRepository()
+            )
+
+            cardApplicationFlowNavigation(
+                navController = navController,
+                route = CARD_APPLICATION_ROUTE,
+            )
+
+            productsFlowNavigation(
+                navController = navController,
+                route = ProductRoutes.route,
+                productRepository = entryPoint.getProductRepository()
+            )
+
+            restaurantsFlowNavigation(
+                navController = navController,
+                route = RESTAURANTS_FLOW_ROUTE,
+                restaurantRepository = entryPoint.getRestaurantRepository()
+            )
+
+            reviewFlowNavigation(
+                navController = navController,
+                route = REVIEW_FLOW_ROUTE,
+            )
+
+            deliveryAppNavigation(
+                activity = activity,
+                navController = navController,
+            )
+        }
     }
 }

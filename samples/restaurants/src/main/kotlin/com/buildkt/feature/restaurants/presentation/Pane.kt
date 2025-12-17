@@ -47,9 +47,7 @@ import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.components.TopAppBar
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import com.buildkt.mvi.android.UiEvent
 import com.valentinilk.shimmer.shimmer
-import kotlinx.coroutines.flow.Flow
 
 @Composable
 @MviScreen(
@@ -59,7 +57,6 @@ import kotlinx.coroutines.flow.Flow
 fun RestaurantsPane(
     state: RestaurantsUiState,
     onIntent: (intent: RestaurantsIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(true) { onIntent(RestaurantsIntent.PaneLaunched) }

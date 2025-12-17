@@ -3,8 +3,6 @@
 
     <string name="account_preview_title">Account</string>
     <string name="account_preview_description">Flow that allow you to manage the user account</string>
-    <string name="address_preview_title">Address</string>
-    <string name="address_preview_description">A complete user flow for creating, viewing, and editing user addresses.</string>
 
     <string name="billing_info_preview_title">Billing Info</string>
     <string name="billing_info_preview_description">A generic billing info form is a structured input layout that allows users to enter their location details. It typically includes fields such as street address, city, postal code, state/province, and country.</string>
@@ -19,6 +17,9 @@
     <string name="credit_card_preview_title">Credit Card</string>
     <string name="credit_card_preview_description">A form for entering credit card information, such as card number, expiration date, and security code.</string>
     <string name="colors_selection">Select a color</string>
+
+    <string name="delivery_app_preview_title">Delivery App</string>
+    <string name="delivery_app_preview_description">Showcase common flows for a delivery app</string>
 
     <string name="expected_in_argb_format">Expected in ARGB format. Example: #FF0000</string>
 

@@ -7,5 +7,6 @@ val reviewRatingReducer = Reducer<ReviewRatingUiState, ReviewRatingIntent> { sta
         is ReviewRatingIntent.RatingSelected -> state.copy(rating = intent.rating)
         is ReviewRatingIntent.DescriptionChanged -> state.copy(description = intent.description)
         ReviewRatingIntent.VerifyReview -> state
+        ReviewRatingIntent.BackClicked -> state
     }
 }

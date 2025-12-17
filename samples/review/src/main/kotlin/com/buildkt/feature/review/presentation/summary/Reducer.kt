@@ -8,5 +8,6 @@ val reviewSummaryReducer = Reducer<ReviewSummaryUiState, ReviewSummaryIntent> { 
         ReviewSummaryIntent.ChangeReview -> state
         ReviewSummaryIntent.ReviewSubmitted -> state.copy(review = state.review.copy(synchronizing = true))
         ReviewSummaryIntent.SubmitReview -> state.copy(review = state.review.copy(synchronizing = false))
+        ReviewSummaryIntent.BackClicked -> state
     }
 }

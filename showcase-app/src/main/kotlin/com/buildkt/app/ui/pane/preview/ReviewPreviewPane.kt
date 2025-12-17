@@ -18,16 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.buildkt.app.R
 import com.buildkt.feature.review.presentation.item.ReviewItemPane
-import com.buildkt.feature.review.presentation.item.ReviewItemUiState
 import com.buildkt.feature.review.presentation.rating.ReviewRatingPane
-import com.buildkt.feature.review.presentation.rating.ReviewRatingUiState
+import com.buildkt.feature.review.presentation.summary.MockReviewItemUiState
+import com.buildkt.feature.review.presentation.summary.MockReviewRatingUiState
 import com.buildkt.feature.review.presentation.summary.ReviewSummaryPane
 import com.buildkt.feature.review.presentation.summary.ReviewSummaryUiState
 import com.buildkt.material3.ExtendedMaterialTheme
 import kotlinx.coroutines.delay
 
 @Composable
-fun ReviewPreview(
+fun ReviewPreviewPane(
     onLaunch: () -> Unit,
     onTheme: () -> Unit,
     colorScheme: ColorScheme,
@@ -45,49 +45,29 @@ fun ReviewPreview(
 
             LaunchedEffect(Unit) {
                 while (true) {
-                    delay(1800L) // Duration to show each composable
+                    delay(2000L) // Duration to show each composable
                     contentIndex = contentIndex % 3 + 1
                 }
             }
 
             AnimatedContent(
                 targetState = contentIndex,
-                transitionSpec = {
-                    fadeIn(animationSpec = tween(800)) togetherWith fadeOut(
-                        animationSpec = tween(
-                            800
-                        )
-                    )
-                },
+                transitionSpec = { fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith fadeOut(animationSpec = tween(durationMillis = 800)) },
             ) { index ->
                 when (index) {
                     1 -> ReviewItemPane(
-                        state = ReviewItemUiState(
-                            itemName = "Mechanical Keyboard",
-                            shortDescription = "A high-quality keyboard with satisfying tactile feedback.",
-                            imageUrl = "",
-                        ),
+                        state = MockReviewItemUiState,
                         onIntent = { },
                         modifier = Modifier.consumeWindowInsets(ScaffoldDefaults.contentWindowInsets)
                     )
 
                     2 -> ReviewRatingPane(
-                        state = ReviewRatingUiState(
-                            maxRating = 5,
-                            rating = 4,
-                            description = "Great product!",
-                        ),
+                        state = MockReviewRatingUiState,
                         onIntent = { },
                         modifier = Modifier.consumeWindowInsets(ScaffoldDefaults.contentWindowInsets)
                     )
                     3 -> ReviewSummaryPane(
-                        state = ReviewSummaryUiState(
-                            review = ReviewRatingUiState(
-                                maxRating = 5,
-                                rating = 4,
-                                description = "Great product!",
-                            ),
-                        ),
+                        state = ReviewSummaryUiState(review = MockReviewRatingUiState),
                         onIntent = { },
                         modifier = Modifier.consumeWindowInsets(ScaffoldDefaults.contentWindowInsets)
                     )

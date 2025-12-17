@@ -38,6 +38,7 @@ fun NavGraphBuilder.userInfoFlowNavigation(
         reducer = userInfoReducer()
 
         sideEffects {
+            backClicked = navigate(event = NavigationEvent.PopBack)
             firstNameChanged = validateName
             lastNameChanged = validateLasName
 

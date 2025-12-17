@@ -10,8 +10,7 @@ fun observeColorSchemes(repository: ColorSchemeRepository) = observableSideEffec
         flow = repository.colorScheme(appId = state.review.flowRoute),
         flow2 = repository.colorScheme(appId = state.product.flowRoute),
         flow3 = repository.colorScheme(appId = state.creditCard.flowRoute),
-        flow4 = repository.colorScheme(appId = state.address.flowRoute)
-    ) { review, billingInfo, creditCard, address ->
-        ColorSchemesLoaded(review, billingInfo, creditCard, address)
+    ) { review, billingInfo, creditCard ->
+        ColorSchemesLoaded(review, billingInfo, creditCard)
     }
 }

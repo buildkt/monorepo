@@ -63,14 +63,11 @@ fun EditAddressPane(
                         .padding(all = MaterialTheme.spacers.medium),
             )
         },
-        content = { contentPadding ->
+        content = {
             ContentAddress(
                 state = state,
                 onIntent = onIntent,
-                modifier =
-                    Modifier
-                        .padding(paddingValues = contentPadding)
-                        .padding(all = MaterialTheme.spacers.medium),
+                modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
             )
         },
     )

@@ -50,16 +50,14 @@ fun AccountPreview(
 
             LaunchedEffect(Unit) {
                 while (true) {
-                    delay(1800L) // Duration to show each composable
+                    delay(timeMillis = 2000L) // Duration to show each composable
                     contentIndex = contentIndex % 4 + 1
                 }
             }
 
             AnimatedContent(
                 targetState = contentIndex,
-                transitionSpec = {
-                    fadeIn(animationSpec = tween(durationMillis = 1000)) togetherWith fadeOut(animationSpec = tween(durationMillis = 1000))
-                },
+                transitionSpec = { fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith fadeOut(animationSpec = tween(durationMillis = 800)) },
             ) { index ->
                 when (index) {
                     1 -> ProfilePane(
@@ -71,30 +69,7 @@ fun AccountPreview(
                     2 -> AddressListPane(
                         state = AddressListUiState(
                             isLoading = false,
-                            addresses = flowOf(
-                                value = listOf(
-                                    AddressListUiState.AddressItem(
-                                        address = Address(
-                                            id = Long.MIN_VALUE,
-                                            street = "Ilpendamstraat 10",
-                                            city = "Zaandam",
-                                            zip = "1057 JZ",
-                                            country = "The Netherlands"
-                                        ),
-                                        isSelected = true,
-                                    ),
-                                    AddressListUiState.AddressItem(
-                                        address = Address(
-                                            id = Long.MAX_VALUE,
-                                            street = "Hoefweg 1",
-                                            city = "Amsterdam",
-                                            zip = "1507 AM",
-                                            country = "The Netherlands"
-                                        ),
-                                        isSelected = false,
-                                    )
-                                )
-                            )
+                            addresses = flowOf(value = AddressItemList)
                         ),
                         onIntent = { },
                         uiEvents = emptyFlow(),
@@ -102,8 +77,8 @@ fun AccountPreview(
                     )
                     3 -> CreateAddressPane(
                         state = CreateAddressUiState(
-                            street = "Ilpendamstraat 10",
-                            city = "Zaandam",
+                            street = "Corrientes 3735",
+                            city = "Cordoba",
                         ),
                         onIntent = { },
                         uiEvents = emptyFlow(),
@@ -123,3 +98,26 @@ fun AccountPreview(
         }
     }
 }
+
+private val AddressItemList = listOf(
+    AddressListUiState.AddressItem(
+        address = Address(
+            id = Long.MIN_VALUE,
+            street = "Ilpendamstraat 10",
+            city = "Zaandam",
+            zip = "1057 JZ",
+            country = "The Netherlands"
+        ),
+        isSelected = true,
+    ),
+    AddressListUiState.AddressItem(
+        address = Address(
+            id = Long.MAX_VALUE,
+            street = "Hofweg 1",
+            city = "Amsterdam",
+            zip = "1507 AM",
+            country = "The Netherlands"
+        ),
+        isSelected = false,
+    )
+)

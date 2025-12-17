@@ -1,6 +1,5 @@
 package com.buildkt.flow.account.presentation
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -33,11 +32,9 @@ fun ProfilePane(
     ScreenScaffold(
         title = "Account",
         modifier = modifier
-    ) { padding ->
+    ) {
         Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
+            modifier = Modifier.fillMaxSize()
         ) {
             ListItem(
                 content = {

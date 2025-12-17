@@ -87,7 +87,7 @@ fun FlowPreview(
                     )
                     Text(text = stringResource(R.string.theme))
                 }
-                Button(onClick = onLaunch, style = ButtonStyle.Text) {
+                Button(onClick = onLaunch, style = ButtonStyle.Primary) {
                     Icon(
                         imageVector = Icons.Filled.PlayArrow,
                         contentDescription = null,

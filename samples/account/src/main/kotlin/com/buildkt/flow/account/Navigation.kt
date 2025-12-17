@@ -28,8 +28,8 @@ fun NavGraphBuilder.accountFlowNavigation(
             reducer = profileReducer
             
             sideEffects {
-                onAddressesTapped = routeTo { _, _ -> ACCOUNT_EDIT_USER_INFO_ROUTE }
-                onProfileTapped = routeTo { _, _ -> ACCOUNT_ADDRESSES_ROUTE }
+                onAddressesTapped = routeTo { _, _ -> ACCOUNT_ADDRESSES_ROUTE }
+                onProfileTapped = routeTo { _, _ -> ACCOUNT_EDIT_USER_INFO_ROUTE }
             }
         }
 

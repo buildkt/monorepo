@@ -79,15 +79,14 @@ fun ProductListPane(
         modifier = modifier,
         title = "Products",
         snackbarHostState = snackbarHostState,
-        isLoading = lazyPagingItems.loadState.refresh is LoadState.Loading,
+        //isLoading = lazyPagingItems.loadState.refresh is LoadState.Loading,
         floatingActionButton = {
             FloatingActionButton(onClick = { onIntent(ProductListIntent.AddProductClicked) }) {
                 Icon(Icons.Default.Add, contentDescription = "Add Product")
             }
         },
-    ) { paddingValues ->
+    ) {
         ProductGrid(
-            modifier = Modifier.padding(paddingValues),
             lazyPagingItems = lazyPagingItems,
             onProductClicked = { productId -> onIntent(ProductListIntent.ProductClicked(productId)) },
         )
@@ -103,7 +102,7 @@ private fun ProductGrid(
     LazyVerticalGrid(
         modifier = modifier.fillMaxSize(),
         columns = GridCells.Adaptive(minSize = 160.dp),
-        contentPadding = PaddingValues(MaterialTheme.spacers.medium),
+        contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
     ) {

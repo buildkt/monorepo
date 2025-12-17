@@ -74,13 +74,15 @@ fun AddressListPane(
                 leadingIcon = Icons.Default.Add,
             )
         },
-    ) { paddingValues ->
+    ) {
         val addresses by state.addresses.collectAsState(initial = emptyList())
 
         when {
             state.isLoading -> {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(paddingValues),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(all = MaterialTheme.spacers.medium),
                     userScrollEnabled = false,
                 ) {
                     item {
@@ -109,21 +111,17 @@ fun AddressListPane(
                     title = "No addresses yet",
                     description = "When you add a new address, it will appear here.",
                     icon = Icons.Outlined.Inbox,
-                  //  modifier = Modifier.padding(paddingValues),
                 )
             }
             else -> {
-                LazyColumn(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                        //    .padding(paddingValues),
-                ) {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
                     item {
                         Text(
                             text = "Saved addresses",
                             style = TextStyle.Title,
-                            modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
+                            modifier = Modifier
+                                .padding(horizontal = MaterialTheme.spacers.medium)
+                                .padding(top = MaterialTheme.spacers.medium),
                         )
                     }
                     items(items = addresses) { address ->

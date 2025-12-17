@@ -35,8 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.LoadingIndicator
-import com.buildkt.material3.components.TopAppBar
+import com.buildkt.material3.components.SurfaceTopAppBar
 import com.buildkt.mvi.MviScreen
+import com.buildkt.mvi.NavArgument
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +48,7 @@ import kotlinx.coroutines.flow.Flow
 )
 @Composable
 fun CheckoutPane(
-    restaurantId: String,
+    @NavArgument restaurantId: String,
     state: CheckoutUiState,
     onIntent: (intent: CheckoutIntent) -> Unit,
     uiEvents: Flow<UiEvent>,
@@ -61,7 +62,7 @@ fun CheckoutPane(
     CollectUiEvents(uiEvents, snackbarHostState)
 
     Column(modifier = modifier.fillMaxSize()) {
-        TopAppBar(
+        SurfaceTopAppBar(
             title = "Checkout",
             onBackClicked = { onIntent(CheckoutIntent.BackClicked) }
         )

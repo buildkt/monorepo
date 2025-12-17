@@ -66,13 +66,13 @@ fun RestaurantDetailPane(
         onBackClicked = { onIntent(RestaurantDetailIntent.BackClicked) },
         snackbarHostState = snackbarHostState,
         modifier = modifier,
-    ) { paddingValues ->
+    ) {
         val menuItems = state.menuItems.collectAsLazyPagingItems()
         LazyColumn(
+            contentPadding = PaddingValues(bottom = MaterialTheme.spacers.large),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(bottom = MaterialTheme.spacers.large)
+                .padding(all = MaterialTheme.spacers.medium),
         ) {
             item {
                 RestaurantHeader(

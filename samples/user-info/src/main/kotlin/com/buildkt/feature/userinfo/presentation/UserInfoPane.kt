@@ -11,7 +11,6 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -20,8 +19,6 @@ import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.TextField
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import com.buildkt.mvi.android.UiEvent
-import kotlinx.coroutines.flow.Flow
 
 @Composable
 @MviScreen(
@@ -37,6 +34,7 @@ fun UserInfoPane(
         title = "User Information",
         modifier = modifier,
         isLoading = state.isLoading,
+        onBackClicked = { onIntent(UserInfoIntent.BackClicked) },
         bottomBar = {
             Button(
                 onClick = { onIntent(UserInfoIntent.SaveUserInfo) },
@@ -49,13 +47,11 @@ fun UserInfoPane(
                         .padding(all = MaterialTheme.spacers.medium),
             )
         },
-    ) { contentPadding ->
+    ) {
         ContentUserInfo(
             state = state,
             onIntent = onIntent,
-            modifier = Modifier
-                .padding(paddingValues = contentPadding)
-                .padding(all = MaterialTheme.spacers.medium),
+            modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
         )
     }
 }

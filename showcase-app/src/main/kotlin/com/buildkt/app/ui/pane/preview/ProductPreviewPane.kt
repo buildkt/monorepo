@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 
 @Composable
-fun ProductPreview(
+fun ProductPreviewPane(
     onLaunch: () -> Unit,
     onTheme: () -> Unit,
     colorScheme: ColorScheme,
@@ -50,20 +50,14 @@ fun ProductPreview(
 
             LaunchedEffect(Unit) {
                 while (true) {
-                    delay(1800L) // Duration to show each composable
+                    delay(2000L) // Duration to show each composable
                     contentIndex = contentIndex % 3 + 1
                 }
             }
 
             AnimatedContent(
                 targetState = contentIndex,
-                transitionSpec = {
-                    fadeIn(animationSpec = tween(800)) togetherWith fadeOut(
-                        animationSpec = tween(
-                            800
-                        )
-                    )
-                },
+                transitionSpec = { fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith fadeOut(animationSpec = tween(durationMillis = 800)) },
             ) { index ->
                 when (index) {
                     1 -> ProductListPane(
@@ -72,7 +66,7 @@ fun ProductPreview(
                                 PagingData.from(
                                     listOf(
                                         Product(
-                                            id = Long.MAX_VALUE,
+                                            id = Long.MIN_VALUE,
                                             name = "Mechanical Keyboard",
                                             description = "A high-quality keyboard with satisfying tactile feedback.",
                                             price = BigDecimal("129.99"),
@@ -106,7 +100,7 @@ fun ProductPreview(
                                 name = "Mechanical Keyboard",
                                 description = "A high-quality keyboard with satisfying tactile feedback.",
                                 price = BigDecimal("129.99"),
-                                imageUrl = "",
+                                imageUrl = "https://picsum.photos/id/1082/800/600",
                             ),
                             isLoading = false,
                         ),

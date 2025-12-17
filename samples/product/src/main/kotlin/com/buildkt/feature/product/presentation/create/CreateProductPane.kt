@@ -15,7 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
-import com.buildkt.material3.components.TopAppBar
+import com.buildkt.material3.components.SurfaceTopAppBar
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
@@ -40,7 +40,7 @@ fun CreateProductPane(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
+            SurfaceTopAppBar(
                 title = "Create Product",
                 onBackClicked = { onIntent(CreateProductIntent.BackClicked) },
             )

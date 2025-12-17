@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,8 +18,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.buildkt.feature.product.domain.Product
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.TextField
-import com.buildkt.material3.components.TopAppBar
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
@@ -51,14 +49,10 @@ fun EditProductPane(
 
     CollectUiEvents(uiEvents, snackbarHostState)
 
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = "Edit Product",
-                onBackClicked = { onIntent(EditProductIntent.BackClicked) },
-            )
-        },
+        title = "Edit Product",
+        onBackClicked = { onIntent(EditProductIntent.BackClicked) },
         bottomBar = {
             Button(
                 onClick = { onIntent(EditProductIntent.SaveClicked) },
@@ -71,15 +65,15 @@ fun EditProductPane(
                         .padding(MaterialTheme.spacers.medium),
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { paddingValues ->
+        snackbarHostState = snackbarHostState,
+    ) {
         if (state.isLoading) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
-                        .padding(paddingValues)
-                        .fillMaxSize(),
+                        .fillMaxSize()
+                        .padding(all = MaterialTheme.spacers.medium),
             ) {
                 CircularProgressIndicator()
             }
@@ -87,8 +81,7 @@ fun EditProductPane(
             LazyColumn(
                 modifier =
                     Modifier
-                        .padding(paddingValues)
-                        .padding(horizontal = MaterialTheme.spacers.medium),
+                        .padding(all = MaterialTheme.spacers.medium),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
             ) {
                 item {

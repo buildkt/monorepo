@@ -66,7 +66,7 @@ fun ListItem(
                 .clip(shape = MaterialTheme.shapes.medium)
                 .then(other = clickableModifier)
                 .padding(
-                    vertical = MaterialTheme.spacers.small,
+                    vertical = MaterialTheme.spacers.medium,
                     horizontal = MaterialTheme.spacers.medium,
                 ),
         verticalAlignment = Alignment.CenterVertically,

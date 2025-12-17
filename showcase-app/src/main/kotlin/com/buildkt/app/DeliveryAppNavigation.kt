@@ -93,7 +93,11 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
         }
     }
 
-    addressFlowNavigation(navController, addressRepository = entryPoint.getAddressRepository())
+    addressFlowNavigation(
+        navController = navController,
+        route = ADDRESS_FLOW_ROUTE,
+        addressRepository = entryPoint.getAddressRepository()
+    )
 }
 
 val DeliveryAppRoute = "delivery_app"

@@ -2,7 +2,8 @@ package com.buildkt.material3.components
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -26,28 +27,32 @@ import androidx.compose.ui.Modifier
  * `TopAppBar` is clicked. If `null`, the navigation icon is not shown.
  * @param floatingActionButton An optional composable for a floating action button.
  * @param snackbarHostState An optional state for showing snackbars.
- * @param content The main content of the screen to be displayed when not loading. It is provided
- * with a `PaddingValues` that accounts for the `TopAppBar`'s height.
+ * @param content The main content of the screen to be displayed when not loading.
  */
 @Composable
 fun ScreenScaffold(
     modifier: Modifier = Modifier,
-    title: String,
+    title: String = "",
     isLoading: Boolean = false,
     onBackClicked: (() -> Unit)? = null,
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHostState: SnackbarHostState = SnackbarHostState(),
-    content: @Composable (PaddingValues) -> Unit,
+    content: @Composable () -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = title,
-                onBackClicked = onBackClicked,
-            )
-        },
+        topBar = if (title.isNotEmpty()) {
+            {SurfaceTopAppBar(
+                    title = title,
+                    onBackClicked = onBackClicked,
+                )}
+            } else {
+            {}
+            //{}
+             //   {}
+            }
+        ,
         bottomBar = bottomBar,
         floatingActionButton = floatingActionButton,
         floatingActionButtonPosition = FabPosition.End,
@@ -61,7 +66,9 @@ fun ScreenScaffold(
             if (screenIsLoading) {
                 LoadingIndicator()
             } else {
-                content(paddingValues)
+                Box(modifier = Modifier.padding(paddingValues)) {
+                    content()
+                }
             }
         }
     }

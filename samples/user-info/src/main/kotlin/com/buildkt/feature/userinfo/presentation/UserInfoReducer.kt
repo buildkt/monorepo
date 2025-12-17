@@ -5,6 +5,7 @@ import com.buildkt.mvi.Reducer
 fun userInfoReducer() = Reducer<UserInfoUiState, UserInfoIntent> { state, intent ->
 
     when (intent) {
+        is UserInfoIntent.BackClicked -> state
         is UserInfoIntent.FirstNameChanged -> state.copy(
             firstName = intent.value, firstNameError = null
         )
