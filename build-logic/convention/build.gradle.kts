@@ -14,10 +14,5 @@ gradlePlugin {
             id = libs.plugins.convention.android.library.get().pluginId
             implementationClass = "com.buildkt.conventions.AndroidLibraryPlugin"
         }
-
-        register("createNewFeature") {
-            id = libs.plugins.convention.create.feature.get().pluginId
-            implementationClass = "com.buildkt.conventions.CreateNewFeaturePlugin"
-        }
     }
 }

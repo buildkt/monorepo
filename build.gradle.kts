@@ -1,6 +1,4 @@
 plugins {
-    alias(libs.plugins.convention.create.feature)
-
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.convention.android.library) apply false

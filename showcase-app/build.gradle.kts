@@ -49,8 +49,9 @@ dependencies {
     implementation(projects.samples.product)
     implementation(projects.samples.restaurants)
     implementation(projects.samples.review)
-    implementation(projects.samples.template)
     implementation(projects.samples.userInfo)
+
+    implementation(projects.template.bootstrap)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

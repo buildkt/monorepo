@@ -78,7 +78,6 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 
 convention-android-library = { id = "convention.android.library", version = "" }
-convention-create-feature = { id = "convention.create.feature", version = "" }
 
 dokka = { id = "org.jetbrains.dokka", version = "2.1.0" }
 
