@@ -17,7 +17,6 @@ import com.buildkt.feature.userinfo.presentation.userInfoPane
 import com.buildkt.feature.userinfo.presentation.userInfoReducer
 import com.buildkt.feature.userinfo.presentation.validateLasName
 import com.buildkt.feature.userinfo.presentation.validateName
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigate
 import com.buildkt.mvi.android.routeTo
@@ -33,8 +32,6 @@ fun NavGraphBuilder.userInfoFlowNavigation(
     startDestination = ADD_USER_INFO_ROUTE,
 ) {
     userInfoPane(navController = navController, route = ADD_USER_INFO_ROUTE) {
-        middlewares += LogMiddleware()
-
         reducer = userInfoReducer()
 
         sideEffects {
@@ -48,8 +45,6 @@ fun NavGraphBuilder.userInfoFlowNavigation(
     }
 
     createAddressPane(navController, route = ADD_ADDRESS_ROUTE) {
-        middlewares += LogMiddleware()
-
         reducer = createAddressReducer()
 
         sideEffects {

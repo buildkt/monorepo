@@ -11,7 +11,6 @@ import com.buildkt.feature.card.presentation.number.cardNumberReducer
 import com.buildkt.feature.card.presentation.number.cardNumberPane
 import com.buildkt.feature.card.presentation.review.cardReviewReducer
 import com.buildkt.feature.card.presentation.review.cardReviewPane
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.routeTo
 
 fun NavGraphBuilder.cardApplicationFlowNavigation(
@@ -23,8 +22,6 @@ fun NavGraphBuilder.cardApplicationFlowNavigation(
         startDestination = CARD_NUMBER_PANE_ROUTE,
     ) {
         cardNumberPane(navController, route = CARD_NUMBER_PANE_ROUTE) {
-            middlewares += LogMiddleware()
-
             reducer = cardNumberReducer
 
             sideEffects {
@@ -33,8 +30,6 @@ fun NavGraphBuilder.cardApplicationFlowNavigation(
         }
 
         cardExpiryPane(navController, route = CARD_EXPIRY_PANE_ROUTE) {
-            middlewares += LogMiddleware()
-
             reducer = cardExpiryReducer
 
             sideEffects {
@@ -43,8 +38,6 @@ fun NavGraphBuilder.cardApplicationFlowNavigation(
         }
 
         cardCvvPane(navController, route = CARD_CVV_PANE_ROUTE) {
-            middlewares += LogMiddleware()
-
             reducer = cardCvvReducer
 
             sideEffects {
@@ -53,8 +46,6 @@ fun NavGraphBuilder.cardApplicationFlowNavigation(
         }
 
         cardReviewPane(navController, route = CARD_REVIEW_PANE_ROUTE) {
-            middlewares += LogMiddleware()
-
             reducer = cardReviewReducer
         }
     }

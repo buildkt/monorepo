@@ -7,7 +7,6 @@ import com.buildkt.feature.featureName.presentation.createFeaturePane
 import com.buildkt.feature.featureName.presentation.createDomain
 import com.buildkt.feature.featureName.presentation.createFeatureReducer
 import com.buildkt.feature.featureName.presentation.validateDomain
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigate
 
@@ -18,7 +17,6 @@ fun NavGraphBuilder.feature(
         navController = navController,
         route = "featureA"
     ) {
-        middlewares += LogMiddleware()
 
         reducer = createFeatureReducer()
 

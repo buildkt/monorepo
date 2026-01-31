@@ -13,7 +13,6 @@ import com.buildkt.feature.restaurants.presentation.detail.restaurantDetailReduc
 import com.buildkt.feature.restaurants.presentation.loadPaginatedRestaurants
 import com.buildkt.feature.restaurants.presentation.restaurantsPane
 import com.buildkt.feature.restaurants.presentation.restaurantsReducer
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.routeTo
 import com.buildkt.mvi.parallelSideEffect
 
@@ -26,8 +25,6 @@ fun NavGraphBuilder.restaurantsFlowNavigation(
     startDestination = LISTING_PANE_ROUTE,
 ) {
     restaurantsPane(navController = navController, route = LISTING_PANE_ROUTE) {
-        middlewares += LogMiddleware()
-
         reducer = restaurantsReducer()
 
         sideEffects {
@@ -40,8 +37,6 @@ fun NavGraphBuilder.restaurantsFlowNavigation(
         }
     }
     restaurantDetailPane(navController, route = DETAIL_PANE_ROUTE) {
-        middlewares += LogMiddleware()
-
         reducer = restaurantDetailReducer()
 
         sideEffects {

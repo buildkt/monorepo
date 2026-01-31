@@ -15,8 +15,6 @@ fun NavGraphBuilder.authenticationFlowNavigation(
         startDestination = AUTH_SIGN_IN_ROUTE,
     ) {
         signupPane(navController, route = AUTH_SIGN_IN_ROUTE) {
-            middlewares += LogMiddleware()
-
             reducer = signupReducer
 
             sideEffects {

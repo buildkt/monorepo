@@ -16,7 +16,6 @@ import com.buildkt.feature.restaurants.presentation.detail.loadRestaurantInfo
 import com.buildkt.feature.restaurants.presentation.detail.restaurantDetailPane
 import com.buildkt.feature.restaurants.presentation.loadPaginatedRestaurants
 import com.buildkt.feature.restaurants.presentation.restaurantsPane
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigate
 import com.buildkt.mvi.android.routeTo
@@ -35,8 +34,6 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
     )
 
     restaurantsPane(navController, route = RestaurantsPaneRoute) {
-        middlewares += LogMiddleware(tag = RestaurantsPaneRoute)
-
         sideEffects {
             paneLaunched = loadPaginatedRestaurants(repository = entryPoint.getRestaurantRepository())
             restaurantSelected = routeTo { _, intent ->
@@ -47,8 +44,6 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
     }
 
     restaurantDetailPane(navController, route = RestaurantDetailPaneRoute) {
-        middlewares += LogMiddleware(tag = RestaurantDetailPaneRoute)
-
         sideEffects {
             backClicked = navigate(event = NavigationEvent.PopBack)
             paneLaunched = parallelSideEffect(
@@ -63,8 +58,6 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
     }
 
     checkoutPane(navController, route = RestaurantNewOrderPaneRoute) {
-        middlewares += LogMiddleware(tag = RestaurantNewOrderPaneRoute)
-
         sideEffects {
             backClicked = navigate(event = NavigationEvent.PopBack)
             addressClicked = routeTo { _, _ -> ADDRESS_FLOW_ROUTE }

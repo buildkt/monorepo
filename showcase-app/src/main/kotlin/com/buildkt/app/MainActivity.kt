@@ -123,8 +123,6 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                 navController = navController,
                 route = APPS_PREVIEW_ROUTE,
             ) {
-                middlewares += LogMiddleware()
-
                 reducer = flowPreviewReducer
 
                 sideEffects {
@@ -139,8 +137,6 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                 navController = navController,
                 route = FLOWS_PREVIEW_ROUTE,
             ) {
-                middlewares += LogMiddleware()
-
                 reducer = flowPreviewReducer
 
                 sideEffects {

@@ -1,5 +1,6 @@
 package com.buildkt.feature.habit.presentation.quickhabits
 
+import com.buildkt.feature.habit.domain.HabitType
 import com.buildkt.feature.habit.domain.PredefinedHabit
 import com.buildkt.mvi.TriggersSideEffect
 
@@ -11,7 +12,7 @@ sealed interface QuickHabitsIntent {
     data object PaneLaunched : QuickHabitsIntent
 
     @TriggersSideEffect
-    data class HabitTypeFilterChanged(val type: com.buildkt.feature.habit.domain.HabitType?) : QuickHabitsIntent
+    data class HabitTypeFilterChanged(val type: HabitType?) : QuickHabitsIntent
 
     @TriggersSideEffect
     data class SearchQueryChanged(val query: String) : QuickHabitsIntent

@@ -16,12 +16,10 @@ import com.buildkt.feature.product.presentation.list.ProductListIntent
 import com.buildkt.feature.product.presentation.list.loadProducts
 import com.buildkt.feature.product.presentation.list.productListPane
 import com.buildkt.feature.product.presentation.list.productListReducer
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigate
 import com.buildkt.mvi.android.routeTo
 import com.buildkt.mvi.android.showSnackbar
-import kotlin.collections.plus
 import com.buildkt.feature.product.presentation.edit.loadProduct as loadProductOnEdition
 
 fun NavGraphBuilder.productsFlowNavigation(
@@ -33,8 +31,6 @@ fun NavGraphBuilder.productsFlowNavigation(
     startDestination = ListProducts.route,
 ) {
     createProductPane(navController, route = CreateProduct.route) {
-        middlewares + LogMiddleware(tag = CreateProduct.route)
-
         reducer = createProductReducer
 
         sideEffects {
@@ -45,8 +41,6 @@ fun NavGraphBuilder.productsFlowNavigation(
     }
 
     productDetailPane(navController, route = DetailProduct.route) {
-        middlewares + LogMiddleware(tag = DetailProduct.route)
-
         reducer = productDetailReducer
 
         sideEffects {
@@ -65,8 +59,6 @@ fun NavGraphBuilder.productsFlowNavigation(
     }
 
     editProductPane(navController, route = EditProduct.route) {
-        middlewares + LogMiddleware(tag = EditProduct.route)
-
         reducer = editProductReducer
 
         sideEffects {
@@ -79,8 +71,6 @@ fun NavGraphBuilder.productsFlowNavigation(
     }
 
     productListPane(navController, route = ListProducts.route) {
-        middlewares + LogMiddleware(tag = ListProducts.route)
-
         reducer = productListReducer
 
         sideEffects {

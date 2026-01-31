@@ -13,7 +13,6 @@ import com.buildkt.feature.habit.presentation.addhabit.addHabitValidateName
 import com.buildkt.feature.habit.presentation.quickhabits.loadPredefinedHabits
 import com.buildkt.feature.habit.presentation.quickhabits.quickHabitsPane
 import com.buildkt.feature.habit.presentation.quickhabits.quickHabitsReducer
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigate
 import com.buildkt.mvi.android.routeTo
@@ -28,7 +27,6 @@ fun NavGraphBuilder.habitFlowNavigation(
     startDestination = QUICK_HABITS_ROUTE,
 ) {
     quickHabitsPane(navController, route = QUICK_HABITS_ROUTE) {
-        middlewares += LogMiddleware()
         reducer = quickHabitsReducer()
 
         sideEffects {
@@ -42,7 +40,6 @@ fun NavGraphBuilder.habitFlowNavigation(
     }
 
     addHabitPane(navController, route = ADD_HABIT_ROUTE) {
-        middlewares += LogMiddleware()
         reducer = addHabitReducer()
 
         sideEffects {

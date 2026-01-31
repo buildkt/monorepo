@@ -9,7 +9,6 @@ import com.buildkt.feature.userinfo.domain.UserInfoRepository
 import com.buildkt.feature.userinfo.userInfoFlowNavigation
 import com.buildkt.flow.account.presentation.profilePane
 import com.buildkt.flow.account.presentation.profileReducer
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.routeTo
 
 fun NavGraphBuilder.accountFlowNavigation(
@@ -23,8 +22,6 @@ fun NavGraphBuilder.accountFlowNavigation(
         startDestination = ACCOUNT_LANDING_ROUTE
     ) {
         profilePane(navController, route = ACCOUNT_LANDING_ROUTE) {
-            middlewares += LogMiddleware()
-
             reducer = profileReducer
             
             sideEffects {

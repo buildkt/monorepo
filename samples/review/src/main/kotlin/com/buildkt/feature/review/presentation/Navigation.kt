@@ -9,7 +9,6 @@ import com.buildkt.feature.review.presentation.rating.reviewRatingPane
 import com.buildkt.feature.review.presentation.rating.reviewRatingReducer
 import com.buildkt.feature.review.presentation.summary.reviewSummaryPane
 import com.buildkt.feature.review.presentation.summary.reviewSummaryReducer
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigate
 import com.buildkt.mvi.android.routeTo
@@ -23,8 +22,6 @@ fun NavGraphBuilder.reviewFlowNavigation(
         startDestination = REVIEW_ITEM_ROUTE,
     ) {
         reviewItemPane(navController, route = REVIEW_ITEM_ROUTE) {
-            middlewares + LogMiddleware()
-
             reducer = reviewItemReducer
 
             sideEffects {
@@ -33,8 +30,6 @@ fun NavGraphBuilder.reviewFlowNavigation(
         }
 
         reviewRatingPane(navController, route = REVIEW_RATING_ROUTE) {
-            middlewares + LogMiddleware()
-
             reducer = reviewRatingReducer
 
             sideEffects {
@@ -44,8 +39,6 @@ fun NavGraphBuilder.reviewFlowNavigation(
     }
 
     reviewSummaryPane(navController, route = REVIEW_SUMMARY_FLOW_ROUTE) {
-        middlewares + LogMiddleware()
-
         reducer = reviewSummaryReducer
 
         sideEffects {
