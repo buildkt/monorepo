@@ -16,6 +16,9 @@
     <string name="components">Components</string>
     <string name="credit_card_preview_title">Credit Card</string>
     <string name="credit_card_preview_description">A form for entering credit card information, such as card number, expiration date, and security code.</string>
+
+    <string name="habit_preview_title">Habits</string>
+    <string name="habit_preview_description">Habit creation flow: choose predefined habits or create a custom habit with name, description, streak goal, color, category, and reminders.</string>
     <string name="colors_selection">Select a color</string>
 
     <string name="delivery_app_preview_title">Delivery App</string>

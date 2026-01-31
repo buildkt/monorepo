@@ -3,7 +3,7 @@ package com.buildkt.feature.bootstrap
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import com.buildkt.feature.data.RepositoryImpl
-import com.buildkt.feature.featureName.createFeaturePane
+import com.buildkt.feature.featureName.presentation.createFeaturePane
 import com.buildkt.feature.featureName.presentation.createDomain
 import com.buildkt.feature.featureName.presentation.createFeatureReducer
 import com.buildkt.feature.featureName.presentation.validateDomain

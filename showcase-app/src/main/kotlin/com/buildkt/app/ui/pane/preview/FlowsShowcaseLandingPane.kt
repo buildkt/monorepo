@@ -30,12 +30,13 @@ fun FlowsShowcaseLandingPane(
     onIntent: (FlowPreviewIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val pagerState = rememberPagerState(pageCount = { 3 })
+    val pagerState = rememberPagerState(pageCount = { 4 })
     var openBottomSheet by remember { mutableStateOf(value = false) }
     val flowRoute = when (pagerState.currentPage) {
         0 -> state.account.flowRoute
         1 -> state.product.flowRoute
         2 -> state.review.flowRoute
+        3 -> state.habit.flowRoute
         else -> ""
     }
 
@@ -79,6 +80,12 @@ fun FlowsShowcaseLandingPane(
                 2 -> ReviewPreviewPane(
                     colorScheme = state.review.colorScheme,
                     onLaunch = { onIntent(FlowPreviewIntent.LaunchFlow(flowRoute = state.review.flowRoute)) },
+                    onTheme = { openBottomSheet = true },
+                )
+
+                3 -> HabitPreviewPane(
+                    colorScheme = state.habit.colorScheme,
+                    onLaunch = { onIntent(FlowPreviewIntent.LaunchFlow(flowRoute = state.habit.flowRoute)) },
                     onTheme = { openBottomSheet = true },
                 )
             }

@@ -29,6 +29,8 @@ import com.buildkt.app.ui.pane.preview.flowPreviewReducer
 import com.buildkt.app.ui.pane.preview.flowsShowcaseLandingPane
 import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.address.addressFlowNavigation
+import com.buildkt.feature.habit.HABIT_FLOW_ROUTE
+import com.buildkt.feature.habit.habitFlowNavigation
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
 import com.buildkt.feature.card.presentation.cardApplicationFlowNavigation
 import com.buildkt.feature.product.ProductRoutes
@@ -182,6 +184,11 @@ private fun MainScreen(modifier: Modifier = Modifier) {
             reviewFlowNavigation(
                 navController = navController,
                 route = REVIEW_FLOW_ROUTE,
+            )
+
+            habitFlowNavigation(
+                navController = navController,
+                route = HABIT_FLOW_ROUTE,
             )
 
             deliveryAppNavigation(
