@@ -13,10 +13,11 @@ You are tasked with creating a new feature by copying and adapting the template 
 5. Implement domain models and repository interfaces
 6. Implement data layer with fake/simulated API
 
-The template contains:
-- `template/domain/` - Domain layer with models, repository interfaces, and use cases
-- `template/data/` - Data layer with repository implementations and data sources
-- `template/feature-a/` - Presentation layer with MVI architecture (UI components, ViewModels, etc.)
+The template contains (see **`samples/habit`** for the reference layout):
+- `template/domain/` - Domain layer with models and repository interface
+- `template/data/` - Data layer with repository implementation
+- `template/feature/{screen-name}/` - One Android library module per screen (presentation/MVI)
+- `template/app/` - Umbrella module: navigation graph and Hilt DI; the main app depends on this
 
 ## Processing the Feature Generation Template
 
@@ -50,81 +51,77 @@ When you receive a `FEATURE_GENERATION_TEMPLATE.md` file:
    - Update project references
    - Add modules to settings.gradle.kts
 
-## Template Structure Reference
+## Template Structure Reference (see `samples/habit`)
+
+One **domain**, one **data**, one **feature module per screen** under `feature/`, and one **app (umbrella)** module:
 
 ```
 template/
 ├── domain/
 │   ├── build.gradle.kts
-│   ├── consumer-rules.pro
-│   └── src/main/kotlin/com/buildkt/feature/domain/
-│       ├── Domain.kt
-│       ├── repository/
-│       │   └── Repository.kt
-│       └── usecase/
-│           └── UseCase.kt
+│   └── src/main/kotlin/com/buildkt/feature/featureName/domain/
+│       ├── {ModelName}.kt
+│       └── {FeatureName}Repository.kt
 ├── data/
 │   ├── build.gradle.kts
-│   ├── consumer-rules.pro
-│   └── src/main/kotlin/com/buildkt/feature/data/
-│       ├── RepositoryImpl.kt
-│       ├── cache/
-│       │   └── LocalDataSource.kt
-│       └── remote/
-│           └── RemoteDataSource.kt
-└── feature-a/
+│   └── src/main/kotlin/com/buildkt/feature/featureName/data/
+│       └── {FeatureName}RepositoryImpl.kt
+├── feature/
+│   └── {screen-name}/   (one subfolder per screen, kebab-case, e.g. add-habit, habit-list)
+│       ├── build.gradle.kts
+│       └── src/main/kotlin/com/buildkt/feature/featureName/presentation/{screenname}/
+│           ├── {ScreenName}Pane.kt
+│           ├── {ScreenName}UiState.kt
+│           ├── {ScreenName}Reducer.kt
+│           ├── {ScreenName}Intent.kt
+│           └── SideEffects.kt
+└── app/   (umbrella: navigation + Hilt only)
     ├── build.gradle.kts
-    ├── consumer-rules.pro
-    └── src/main/kotlin/com/buildkt/feature/featureName/presentation/
-        ├── CreateFeaturePane.kt
-        ├── CreateFeatureUiState.kt
-        ├── CreateFeatureReducer.kt
-        ├── FeatureNameIntent.kt
-        └── SideEffects.kt
+    └── src/main/kotlin/com/buildkt/feature/featureName/
+        ├── {FeatureName}Navigation.kt
+        └── di/
+            └── {FeatureName}Module.kt
 ```
 
-## Target Structure for Multi-Screen Features
+## Target Structure for Multi-Screen Features (see `samples/habit`)
 
-For a feature named `{featureName}` with multiple screens:
+Use **separate Android library modules** and an **umbrella app module**:
 
 ```
 samples/
 └── {featureName}/
     ├── domain/
     │   ├── build.gradle.kts
-    │   ├── consumer-rules.pro
     │   └── src/main/kotlin/com/buildkt/feature/{featureName}/domain/
     │       ├── {ModelName}.kt (models as specified)
-    │       └── repository/
-    │           └── {FeatureName}Repository.kt
+    │       └── {FeatureName}Repository.kt
     ├── data/
     │   ├── build.gradle.kts
-    │   ├── consumer-rules.pro
     │   └── src/main/kotlin/com/buildkt/feature/{featureName}/data/
-    │       ├── {FeatureName}RepositoryImpl.kt
-    │       ├── cache/
-    │       │   └── LocalDataSource.kt
-    │       └── remote/
-    │           └── RemoteDataSource.kt
-    └── (presentation module)
+    │       └── {FeatureName}RepositoryImpl.kt
+    ├── feature/
+    │   ├── {screen1}/   (e.g. add-habit, habit-list) — one Gradle module per screen
+    │   │   ├── build.gradle.kts
+    │   │   └── src/main/kotlin/com/buildkt/feature/{featureName}/presentation/{screen1}/
+    │   │       ├── {Screen1Name}Pane.kt
+    │   │       ├── {Screen1Name}UiState.kt
+    │   │       ├── {Screen1Name}Reducer.kt
+    │   │       ├── {Screen1Name}Intent.kt
+    │   │       └── SideEffects.kt
+    │   ├── {screen2}/
+    │   │   └── ...
+    │   └── {screenN}/
+    │       └── ...
+    └── app/   (umbrella: depends on domain, data, all feature/*; exposes navigation + Hilt)
         ├── build.gradle.kts
-        ├── consumer-rules.pro
         └── src/main/kotlin/com/buildkt/feature/{featureName}/
-            ├── {FeatureName}Navigation.kt (navigation flow)
-            └── presentation/
-                ├── {screen1}/ (subpackage per screen)
-                │   ├── {Screen1Name}Pane.kt
-                │   ├── {Screen1Name}UiState.kt
-                │   ├── {Screen1Name}Reducer.kt
-                │   ├── {Screen1Name}Intent.kt
-                │   └── SideEffects.kt
-                └── {screen2}/
-                    ├── {Screen2Name}Pane.kt
-                    ├── {Screen2Name}UiState.kt
-                    ├── {Screen2Name}Reducer.kt
-                    ├── {Screen2Name}Intent.kt
-                    └── SideEffects.kt
+            ├── {FeatureName}Navigation.kt
+            └── di/
+                └── {FeatureName}Module.kt
 ```
+
+- **Screen module names:** kebab-case (e.g. `add-habit`, `habit-list`). Gradle project path: `:samples:{featureName}:feature:{screen-name}`; dependency: `projects.samples.{featureName}.feature.{screenNameCamelCase}` (e.g. `addHabit`, `habitList`).
+- **Umbrella (app):** Depends on `domain`, `data`, and every `feature/{screen}`. Contains only `{FeatureName}Navigation.kt` (wires panes and routes) and `di/{FeatureName}Module.kt` (Hilt `@Module` that `@Provides` the repository). The **main app** (e.g. showcase-app) depends on `samples:{featureName}:app`.
 
 ## Screen Generation Guidelines
 
@@ -164,13 +161,13 @@ For each screen defined in the feature template:
 
 ## Navigation Flow Generation
 
-Create `{FeatureName}Navigation.kt`:
+Create `{FeatureName}Navigation.kt` in the **app** module (`samples/{featureName}/app/`). The repository is provided via Hilt (see `di/{FeatureName}Module.kt`); navigation receives it as a parameter (injected where the flow is composed).
 
 ```kotlin
 fun NavGraphBuilder.{featureName}FlowNavigation(
     navController: NavController,
     route: String,
-    repository: {FeatureName}Repository = {FeatureName}RepositoryImpl(),
+    repository: {FeatureName}Repository,
 ) = navigation(
     route = route,
     startDestination = {SCREEN1}_ROUTE,
@@ -204,19 +201,25 @@ fun NavGraphBuilder.{featureName}FlowNavigation(
 ### Package Name Replacements
 - `package com.buildkt.feature.domain` → `package com.buildkt.feature.{featureName}.domain`
 - `package com.buildkt.feature.data` → `package com.buildkt.feature.{featureName}.data`
-- `package com.buildkt.feature.featureName.presentation` → `package com.buildkt.feature.{featureName}.presentation.{screenName}`
+- `package com.buildkt.feature.featureName.presentation` → `package com.buildkt.feature.{featureName}.presentation.{screenName}` (screenName = subpackage, e.g. addhabit, habitlist)
+- App module: `package com.buildkt.feature.{featureName}` for Navigation and `di.{FeatureName}Module`
 - Update all imports accordingly
 
 ### Project Reference Replacements
-- `projects.template.domain` → `projects.samples.{featureName}.domain`
-- `projects.template.data` → `projects.samples.{featureName}.data`
+- In **feature** modules: `projects.samples.{featureName}.domain`, `projects.samples.designSystem`, `projects.mvi.android`, etc.
+- In **app** module: `api(projects.samples.{featureName}.domain)`, `api(projects.samples.{featureName}.feature.{screenNameCamelCase})` for each screen, `implementation(projects.samples.{featureName}.data)`
 
 ### Settings.gradle.kts
-Add:
+Add (one line per module; feature modules use kebab-case paths):
 ```kotlin
-include(":samples:{featureName}")
-include(":samples:{featureName}:domain")
+/* region: {featureName} */
+include(":samples:{featureName}:app")
 include(":samples:{featureName}:data")
+include(":samples:{featureName}:domain")
+include(":samples:{featureName}:feature:{screen1}")   // e.g. add-habit
+include(":samples:{featureName}:feature:{screen2}")   // e.g. habit-list
+// ... one include per feature screen
+/* endregion: {featureName} */
 ```
 
 ## Output Format
@@ -230,25 +233,25 @@ For each file:
 ## Validation Checklist
 
 - [ ] Feature name extracted from template
-- [ ] All screens from template generated
-- [ ] Navigation flow matches template
+- [ ] All screens from template generated (one `feature/{screen-name}/` module per screen)
+- [ ] Domain and data modules created; app (umbrella) module with Navigation and Hilt module created
+- [ ] Navigation flow matches template; `{FeatureName}Navigation.kt` lives in app module
 - [ ] Domain models match template specifications
 - [ ] Repository interface matches template
 - [ ] Data layer implements fake/simulated API
-- [ ] All namespaces updated correctly
-- [ ] All packages updated correctly
-- [ ] All project references updated
-- [ ] Navigation connects all screens
+- [ ] All namespaces and packages updated (including `com.buildkt.feature.{featureName}.presentation.{screenname}`)
+- [ ] All project references updated (app depends on domain, data, and each feature; feature modules depend on domain, designSystem, mvi)
+- [ ] Settings.gradle.kts includes app, data, domain, and every feature submodule
 - [ ] Form validation implemented (where the screen has forms)
 - [ ] Error handling implemented
-- [ ] Settings.gradle.kts includes all modules
 
 ## Notes
 
-- Feature name: lowercase (e.g., `issue-creation`)
-- Class names: PascalCase (e.g., `IssueCreation`, `RepositoryListing`)
-- **One presentation module:** All screens live in a single module (e.g. `samples/habit`) under `presentation/{screenName}/` subpackages.
-- **Adding screens to an existing feature:** Reuse the same module; add a new subpackage under `presentation/`, extend the repository interface and implementation if needed, then register the new pane and routes in `{FeatureName}Navigation.kt` and wire tab or flow intents.
+- Feature name: lowercase (e.g., `habit`, `issue-creation`)
+- Class names: PascalCase (e.g., `AddHabit`, `HabitList`)
+- **One feature module per screen:** Each screen is its own Gradle module under `samples/{featureName}/feature/{screen-name}/` (e.g. `add-habit`, `habit-list`). Package: `com.buildkt.feature.{featureName}.presentation.{screenname}`.
+- **Umbrella app module:** `samples/{featureName}/app` contains only `{FeatureName}Navigation.kt` and `di/{FeatureName}Module.kt`. The main app depends on this module to get the flow and DI.
+- **Adding screens to an existing feature:** Add a new `feature/{new-screen}/` module, extend the repository if needed, add it to app's dependencies and to `settings.gradle.kts`, then register the pane and route in `{FeatureName}Navigation.kt`.
 - Use design system components from `samples.designSystem`
-- Navigation ready to integrate into main app
+- Navigation is integrated by including the app module in the main app and composing `{featureName}FlowNavigation(..., repository)` (repository from Hilt where the graph is built).
 - Follow MVI architecture patterns consistently

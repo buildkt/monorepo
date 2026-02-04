@@ -8,6 +8,7 @@ import com.buildkt.feature.address.domain.AddressRepository
 import com.buildkt.feature.product.data.ProductRepositoryImpl
 import com.buildkt.feature.product.data.remote.FakeProductApiService
 import com.buildkt.feature.product.domain.repository.ProductRepository
+import com.buildkt.habit.domain.repository.HabitRepository
 import com.buildkt.feature.restaurants.data.RestaurantRepositoryImpl
 import com.buildkt.feature.restaurants.domain.RestaurantRepository
 import com.buildkt.feature.userinfo.data.UserInfoRepositoryImpl
@@ -43,6 +44,8 @@ interface ShowcaseAppEntryPoint {
     fun getRestaurantRepository(): RestaurantRepository
 
     fun getUserInfoRepository(): UserInfoRepository
+
+    fun getHabitRepository(): HabitRepository
 }
 
 @Module

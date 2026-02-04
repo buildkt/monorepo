@@ -50,7 +50,7 @@ dependencies {
     implementation(projects.samples.restaurants)
     implementation(projects.samples.review)
     implementation(projects.samples.userInfo)
-    implementation(projects.samples.habit)
+    implementation(projects.samples.habit.app)
 
     implementation(projects.template.bootstrap)
 

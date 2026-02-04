@@ -1,6 +1,6 @@
 # Feature Generation: {FeatureName}
 
-Generate the complete feature module structure for **{FeatureName}** based on the attached screenshots and requirements below.
+Generate the complete feature module structure for **{FeatureName}** based on the attached screenshots and requirements below. Use **`samples/habit`** as the reference structure: one **domain**, one **data**, one **feature module per screen** under `feature/`, and one **app (umbrella)** module for navigation and Hilt.
 
 ## Feature Overview
 
@@ -158,6 +158,15 @@ interface {FeatureName}Repository {
 - {Error scenarios to handle}
 - {User-facing error messages}
 
+## Module Layout (see `samples/habit`)
+
+- **domain** – Pure Kotlin; models and `{FeatureName}Repository` interface.
+- **data** – Implements repository; depends on `domain`.
+- **feature/{screen-name}/** – One Android library per screen (e.g. `add-habit`, `habit-list`). Depends on `domain`, `designSystem`, `mvi.android`. Contains MVI: Pane, UiState, Intent, Reducer, SideEffects. Package: `com.buildkt.feature.{featureName}.presentation.{screenname}`.
+- **app** – Umbrella: depends on `domain`, `data`, and every `feature/*`. Contains only `{FeatureName}Navigation.kt` and `di/{FeatureName}Module.kt` (Hilt `@Module`). Main app depends on this module to get the flow.
+
+**Settings.gradle.kts:** Include each module: `:samples:{featureName}:app`, `:samples:{featureName}:data`, `:samples:{featureName}:domain`, `:samples:{featureName}:feature:{screen-name}` (one per screen, kebab-case).
+
 ## Integration Points
 
 **Dependencies:**
@@ -166,7 +175,7 @@ interface {FeatureName}Repository {
 
 **Navigation Integration:**
 - This feature should be integrated into: {Main app / Specific flow}
-- Navigation route prefix: `{routePrefix}` (e.g., `issues`)
+- Navigation route prefix: `{routePrefix}` (e.g., `habit`). Main app composes `{featureName}FlowNavigation(..., repository)` with repository from Hilt.
 
 ## Example: Issue Creation Feature
 

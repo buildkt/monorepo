@@ -3,9 +3,8 @@ package com.buildkt.app.ui.pane.preview
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.lightColorScheme
 import com.buildkt.app.DeliveryAppRoute
-import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
-import com.buildkt.feature.habit.HABIT_FLOW_ROUTE
+import com.buildkt.habit.app.HABIT_FLOW_ROUTE
 import com.buildkt.feature.product.ProductRoutes
 import com.buildkt.feature.restaurants.RESTAURANTS_FLOW_ROUTE
 import com.buildkt.feature.review.presentation.REVIEW_FLOW_ROUTE

@@ -17,12 +17,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.buildkt.app.R
-import com.buildkt.feature.habit.domain.HabitType
-import com.buildkt.feature.habit.domain.PredefinedHabit
-import com.buildkt.feature.habit.presentation.addhabit.AddHabitUiState
-import com.buildkt.feature.habit.presentation.addhabit.AddHabitPane
-import com.buildkt.feature.habit.presentation.quickhabits.QuickHabitsPane
-import com.buildkt.feature.habit.presentation.quickhabits.QuickHabitsUiState
+import com.buildkt.habit.domain.HabitType
+import com.buildkt.habit.domain.PredefinedHabit
+import com.buildkt.habit.feature.addhabit.AddHabitUiState
+import com.buildkt.habit.feature.addhabit.AddHabitPane
+import com.buildkt.habit.feature.quickhabits.QuickHabitsPane
+import com.buildkt.habit.feature.quickhabits.QuickHabitsUiState
+import com.buildkt.habit.domain.Category
 import com.buildkt.material3.ExtendedMaterialTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
@@ -73,8 +74,8 @@ fun HabitPreviewPane(
                             name = "Stretching",
                             description = "Daily stretch",
                             availableCategories = listOf(
-                                com.buildkt.feature.habit.domain.Category("1", "Fitness", "dumbbell"),
-                                com.buildkt.feature.habit.domain.Category("2", "Health", "heart"),
+                                Category("1", "Fitness", "dumbbell"),
+                                Category("2", "Health", "heart"),
                             ),
                         ),
                         onIntent = {},

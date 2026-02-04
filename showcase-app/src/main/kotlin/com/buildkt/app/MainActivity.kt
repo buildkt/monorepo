@@ -29,8 +29,8 @@ import com.buildkt.app.ui.pane.preview.flowPreviewReducer
 import com.buildkt.app.ui.pane.preview.flowsShowcaseLandingPane
 import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.address.addressFlowNavigation
-import com.buildkt.feature.habit.HABIT_FLOW_ROUTE
-import com.buildkt.feature.habit.habitFlowNavigation
+import com.buildkt.habit.app.HABIT_FLOW_ROUTE
+import com.buildkt.habit.app.habitFlowNavigation
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
 import com.buildkt.feature.card.presentation.cardApplicationFlowNavigation
 import com.buildkt.feature.product.ProductRoutes
@@ -46,7 +46,6 @@ import com.buildkt.material3.components.SystemBarsDefaults
 import com.buildkt.material3.components.SystemBarsEffect
 import com.buildkt.material3.components.SystemBarsStyle
 import com.buildkt.material3.components.TopAppBar
-import com.buildkt.mvi.android.LogMiddleware
 import com.buildkt.mvi.android.routeTo
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
@@ -185,6 +184,7 @@ private fun MainScreen(modifier: Modifier = Modifier) {
             habitFlowNavigation(
                 navController = navController,
                 route = HABIT_FLOW_ROUTE,
+                habitRepository = entryPoint.getHabitRepository(),
             )
 
             deliveryAppNavigation(
