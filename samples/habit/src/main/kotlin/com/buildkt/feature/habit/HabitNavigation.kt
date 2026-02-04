@@ -10,6 +10,11 @@ import com.buildkt.feature.habit.presentation.addhabit.addHabitReducer
 import com.buildkt.feature.habit.presentation.addhabit.loadCategories
 import com.buildkt.feature.habit.presentation.addhabit.saveHabit
 import com.buildkt.feature.habit.presentation.addhabit.addHabitValidateName
+import com.buildkt.feature.habit.presentation.habitlist.dismissSetup
+import com.buildkt.feature.habit.presentation.habitlist.habitListPane
+import com.buildkt.feature.habit.presentation.habitlist.habitListReducer
+import com.buildkt.feature.habit.presentation.habitlist.loadHabits
+import com.buildkt.feature.habit.presentation.habitlist.toggleHabitCompletion
 import com.buildkt.feature.habit.presentation.quickhabits.loadPredefinedHabits
 import com.buildkt.feature.habit.presentation.quickhabits.quickHabitsPane
 import com.buildkt.feature.habit.presentation.quickhabits.quickHabitsReducer
@@ -24,8 +29,20 @@ fun NavGraphBuilder.habitFlowNavigation(
     habitRepository: HabitRepository = HabitRepositoryImpl(),
 ) = navigation(
     route = route,
-    startDestination = QUICK_HABITS_ROUTE,
+    startDestination = HABIT_LIST_ROUTE,
 ) {
+    habitListPane(navController, route = HABIT_LIST_ROUTE) {
+        reducer = habitListReducer()
+
+        sideEffects {
+            paneLaunched = loadHabits(repository = habitRepository)
+            categorySelected = loadHabits(repository = habitRepository)
+            setupDismissed = dismissSetup(repository = habitRepository)
+            habitCompletionToggled = toggleHabitCompletion(repository = habitRepository)
+            addHabitClicked = routeTo { _, _ -> QUICK_HABITS_ROUTE }
+        }
+    }
+
     quickHabitsPane(navController, route = QUICK_HABITS_ROUTE) {
         reducer = quickHabitsReducer()
 
@@ -55,5 +72,6 @@ fun NavGraphBuilder.habitFlowNavigation(
 
 const val HABIT_FLOW_ROUTE = "habits"
 
+private const val HABIT_LIST_ROUTE = "habits/list"
 private const val QUICK_HABITS_ROUTE = "habits/quick"
 private const val ADD_HABIT_ROUTE = "habits/add"

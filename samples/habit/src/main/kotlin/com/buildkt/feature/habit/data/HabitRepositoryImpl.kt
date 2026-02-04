@@ -5,12 +5,14 @@ import com.buildkt.feature.habit.domain.Habit
 import com.buildkt.feature.habit.domain.HabitRepository
 import com.buildkt.feature.habit.domain.HabitType
 import com.buildkt.feature.habit.domain.PredefinedHabit
+import com.buildkt.feature.habit.domain.SetupProgress
 import com.buildkt.feature.habit.domain.StreakFrequency
 import com.buildkt.feature.habit.domain.StreakGoal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 class HabitRepositoryImpl : HabitRepository {
 
@@ -28,6 +30,9 @@ class HabitRepositoryImpl : HabitRepository {
     private val habits = mutableListOf<Habit>()
     private var categoryIdCounter = 100L
 
+    private val completions = mutableMapOf<String, MutableSet<Long>>()
+    private val setupDismissed = AtomicBoolean(false)
+
     private val predefinedHabits = listOf(
         PredefinedHabit("meditate", "MEDITATE", "Meditate to clear your mind", "lotus", HabitType.POSITIVE),
         PredefinedHabit("water", "DRINK WATER", "Drink enough water to stay hydrated", "water", HabitType.POSITIVE),
@@ -40,6 +45,50 @@ class HabitRepositoryImpl : HabitRepository {
         PredefinedHabit("yoga", "PRACTICE YOGA", "Daily yoga for flexibility", "lotus", HabitType.POSITIVE),
         PredefinedHabit("hiit", "HIIT CARDIO", "Quick high-intensity workout", "running", HabitType.POSITIVE),
     )
+
+    private val streakGoalDaily = StreakGoal(HabitType.POSITIVE, StreakFrequency.DAILY, 1)
+
+    init {
+        val pixelHabit = Habit(
+            id = "habit-pixel-streak",
+            name = "PIXEL PERFECT STREAK",
+            description = "Tap the pixel daily to keep your streak...",
+            streakGoal = streakGoalDaily,
+            colorHex = "#5EC8E6",
+            categoryIds = listOf("health"),
+            reminders = emptyList(),
+            startedAtMillis = null,
+            reminderMessage = null,
+            incrementStep = 1,
+        )
+        val stretchHabit = Habit(
+            id = "habit-stretching",
+            name = "STRETCHING",
+            description = "Daily stretch to loosen up.",
+            streakGoal = streakGoalDaily,
+            colorHex = "#5EC8E6",
+            categoryIds = listOf("health"),
+            reminders = emptyList(),
+            startedAtMillis = null,
+            reminderMessage = null,
+            incrementStep = 1,
+        )
+        habits.add(pixelHabit)
+        habits.add(stretchHabit)
+        val todayEpochDay = System.currentTimeMillis() / 86_400_000
+        completions["habit-pixel-streak"] = mutableSetOf(
+            todayEpochDay,
+            todayEpochDay - 1,
+            todayEpochDay - 2,
+            todayEpochDay - 30,
+            todayEpochDay - 31,
+            todayEpochDay - 32,
+            todayEpochDay - 33,
+            todayEpochDay - 45,
+            todayEpochDay - 46,
+        )
+        completions["habit-stretching"] = mutableSetOf(todayEpochDay)
+    }
 
     override fun getPredefinedHabits(type: HabitType?): List<PredefinedHabit> =
         if (type == null) predefinedHabits else predefinedHabits.filter { it.type == type }
@@ -70,7 +119,40 @@ class HabitRepositoryImpl : HabitRepository {
         mutex.withLock {
             val withId = habit.copy(id = UUID.randomUUID().toString())
             habits.add(withId)
+            completions[withId.id] = mutableSetOf()
             return withId
         }
+    }
+
+    override fun getUserHabits(categoryId: String?): List<Habit> =
+        if (categoryId == null) habits.toList()
+        else habits.filter { it.categoryIds.contains(categoryId) }
+
+    override fun getCompletions(habitId: String): Set<Long> =
+        completions[habitId]?.toSet() ?: emptySet()
+
+    override suspend fun setCompletion(habitId: String, epochDay: Long, completed: Boolean) {
+        delay(100)
+        mutex.withLock {
+            val set = completions.getOrPut(habitId) { mutableSetOf() }
+            if (completed) set.add(epochDay) else set.remove(epochDay)
+        }
+    }
+
+    override suspend fun toggleCompletion(habitId: String, epochDay: Long) {
+        delay(100)
+        mutex.withLock {
+            val set = completions.getOrPut(habitId) { mutableSetOf() }
+            if (set.contains(epochDay)) set.remove(epochDay) else set.add(epochDay)
+        }
+    }
+
+    override fun getSetupProgress(): SetupProgress =
+        if (setupDismissed.get()) SetupProgress(completedSteps = 2, totalSteps = 4, dismissed = true)
+        else SetupProgress(completedSteps = 2, totalSteps = 4, dismissed = false)
+
+    override suspend fun dismissSetup() {
+        delay(50)
+        setupDismissed.set(true)
     }
 }
