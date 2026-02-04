@@ -2,6 +2,7 @@ package com.buildkt.feature.habit.data
 
 import com.buildkt.feature.habit.domain.Category
 import com.buildkt.feature.habit.domain.Habit
+import com.buildkt.feature.habit.domain.HabitAnalytics
 import com.buildkt.feature.habit.domain.HabitRepository
 import com.buildkt.feature.habit.domain.HabitType
 import com.buildkt.feature.habit.domain.PredefinedHabit
@@ -154,5 +155,37 @@ class HabitRepositoryImpl : HabitRepository {
     override suspend fun dismissSetup() {
         delay(50)
         setupDismissed.set(true)
+    }
+
+    override suspend fun getAnalytics(habitId: String?): HabitAnalytics {
+        delay(500)
+        val effectiveHabitId = habitId ?: habits.firstOrNull()?.id
+        val habit = habits.find { it.id == effectiveHabitId } ?: habits.first()
+        val completedDays = effectiveHabitId?.let { completions[it]?.toSet() ?: emptySet() } ?: emptySet()
+        val todayEpoch = System.currentTimeMillis() / 86_400_000
+        val habitAgeDays = 53
+        val totalCheckIns = completedDays.size
+        val bestStreak = 2
+        val activeStreak = 0
+        val yearlyCompletedEpochDays = completedDays.filter { d -> d in (todayEpoch - 365)..todayEpoch }.toSet()
+        val monthlyFrequency = listOf(2, 1, 4, 1, 3, 2, 1, 2, 3, 5, 4, 3)
+        val weeklyFrequency = listOf(3, 5, 8, 6, 7, 8, 2)
+        val hourlyFrequency = listOf(0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 2, 1, 2, 3, 2, 1, 0, 0)
+        return HabitAnalytics(
+            habitId = effectiveHabitId,
+            habitName = habit.name,
+            habitAgeDays = habitAgeDays,
+            activeStreak = activeStreak,
+            totalCheckIns = totalCheckIns,
+            bestStreak = bestStreak,
+            healthScorePercent = 52,
+            bounceBackScorePercent = 78,
+            variabilityScorePercent = 41,
+            completionRatePercent = 8,
+            yearlyCompletedEpochDays = yearlyCompletedEpochDays,
+            monthlyFrequency = monthlyFrequency,
+            weeklyFrequency = weeklyFrequency,
+            hourlyFrequency = hourlyFrequency,
+        )
     }
 }

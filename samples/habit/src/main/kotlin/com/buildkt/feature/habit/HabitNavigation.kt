@@ -10,6 +10,9 @@ import com.buildkt.feature.habit.presentation.addhabit.addHabitReducer
 import com.buildkt.feature.habit.presentation.addhabit.loadCategories
 import com.buildkt.feature.habit.presentation.addhabit.saveHabit
 import com.buildkt.feature.habit.presentation.addhabit.addHabitValidateName
+import com.buildkt.feature.habit.presentation.analytics.analyticsPane
+import com.buildkt.feature.habit.presentation.analytics.analyticsReducer
+import com.buildkt.feature.habit.presentation.analytics.loadAnalytics
 import com.buildkt.feature.habit.presentation.habitlist.dismissSetup
 import com.buildkt.feature.habit.presentation.habitlist.habitListPane
 import com.buildkt.feature.habit.presentation.habitlist.habitListReducer
@@ -40,6 +43,17 @@ fun NavGraphBuilder.habitFlowNavigation(
             setupDismissed = dismissSetup(repository = habitRepository)
             habitCompletionToggled = toggleHabitCompletion(repository = habitRepository)
             addHabitClicked = routeTo { _, _ -> QUICK_HABITS_ROUTE }
+            analyticsTabClicked = routeTo { _, _ -> ANALYTICS_ROUTE }
+        }
+    }
+
+    analyticsPane(navController, route = ANALYTICS_ROUTE) {
+        reducer = analyticsReducer()
+
+        sideEffects {
+            paneLaunched = loadAnalytics(repository = habitRepository)
+            habitSelected = loadAnalytics(repository = habitRepository)
+            habitsTabClicked = routeTo { _, _ -> HABIT_LIST_ROUTE }
         }
     }
 
@@ -73,5 +87,6 @@ fun NavGraphBuilder.habitFlowNavigation(
 const val HABIT_FLOW_ROUTE = "habits"
 
 private const val HABIT_LIST_ROUTE = "habits/list"
+private const val ANALYTICS_ROUTE = "habits/analytics"
 private const val QUICK_HABITS_ROUTE = "habits/quick"
 private const val ADD_HABIT_ROUTE = "habits/add"

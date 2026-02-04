@@ -141,7 +141,10 @@ fun HabitListPane(
                     selectedEpochDay = state.selectedEpochDay,
                     onDateSelected = { onIntent(HabitListIntent.DateSelected(it)) },
                 )
-                BottomNav(selectedTab = "HABITS")
+                BottomNav(
+                    selectedTab = "HABITS",
+                    onAnalyticsClick = { onIntent(HabitListIntent.AnalyticsTabClicked) },
+                )
             }
         },
     )
@@ -523,7 +526,10 @@ private fun DatePickerStrip(
 }
 
 @Composable
-private fun BottomNav(selectedTab: String) {
+private fun BottomNav(
+    selectedTab: String,
+    onAnalyticsClick: () -> Unit = {},
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -531,11 +537,14 @@ private fun BottomNav(selectedTab: String) {
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         listOf(
-            "HABITS" to Icons.Outlined.Star,
-            "ANALYTICS" to Icons.Outlined.Refresh,
-            "SETTINGS" to Icons.Outlined.Settings,
-        ).forEach { (tab, icon) ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Triple("HABITS", Icons.Outlined.Star, null as (() -> Unit)?),
+            Triple("ANALYTICS", Icons.Outlined.Refresh, onAnalyticsClick),
+            Triple("SETTINGS", Icons.Outlined.Settings, null as (() -> Unit)?),
+        ).forEach { (tab, icon, onClick) ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+            ) {
                 Icon(icon, contentDescription = tab)
                 Text(
                     text = tab,

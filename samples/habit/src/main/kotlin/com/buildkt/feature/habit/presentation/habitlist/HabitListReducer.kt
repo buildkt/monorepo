@@ -31,6 +31,7 @@ fun habitListReducer(): Reducer<HabitListUiState, HabitListIntent> = Reducer { s
             state.copy(habits = updated)
         }
         is HabitListIntent.HabitCompletionToggled,
-        is HabitListIntent.AddHabitClicked -> state
+        is HabitListIntent.AddHabitClicked,
+        is HabitListIntent.AnalyticsTabClicked -> state
     }
 }

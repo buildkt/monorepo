@@ -24,4 +24,7 @@ interface HabitRepository {
 
     /** Dismiss the setup banner. */
     suspend fun dismissSetup()
+
+    /** Analytics for a specific habit or for all habits when habitId is null. */
+    suspend fun getAnalytics(habitId: String?): HabitAnalytics
 }
