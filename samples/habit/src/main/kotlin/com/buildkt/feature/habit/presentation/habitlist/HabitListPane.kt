@@ -144,6 +144,7 @@ fun HabitListPane(
                 BottomNav(
                     selectedTab = "HABITS",
                     onAnalyticsClick = { onIntent(HabitListIntent.AnalyticsTabClicked) },
+                    onSettingsClick = { onIntent(HabitListIntent.SettingsTabClicked) },
                 )
             }
         },
@@ -529,6 +530,7 @@ private fun DatePickerStrip(
 private fun BottomNav(
     selectedTab: String,
     onAnalyticsClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -539,7 +541,7 @@ private fun BottomNav(
         listOf(
             Triple("HABITS", Icons.Outlined.Star, null as (() -> Unit)?),
             Triple("ANALYTICS", Icons.Outlined.Refresh, onAnalyticsClick),
-            Triple("SETTINGS", Icons.Outlined.Settings, null as (() -> Unit)?),
+            Triple("SETTINGS", Icons.Outlined.Settings, onSettingsClick),
         ).forEach { (tab, icon, onClick) ->
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

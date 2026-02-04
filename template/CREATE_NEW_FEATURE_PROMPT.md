@@ -132,15 +132,16 @@ For each screen defined in the feature template:
 
 ### 1. UiState.kt
 - `@Immutable data class` with all state properties
-- Loading states, error states, form field values
+- Loading states, error states, form field values (when the screen has forms)
 - For lists: `List<T>` for small lists, `Flow<PagingData<T>>` for paginated
-- Validation error states for form fields
+- Validation error states for form fields (when applicable)
+- Display-only or settings screens may have minimal state (e.g. loaded config, selected language)
 
 ### 2. Intent.kt
 - Sealed interface with all user interactions
-- Form field changes, button clicks, navigation actions
-- Annotate async operations with `@TriggersSideEffect`
-- Result intents (Success/Failure) for async operations
+- Form field changes, button clicks, navigation actions (e.g. `BackClicked`, `AnalyticsTabClicked`, `SettingsTabClicked`)
+- Annotate async operations and navigation triggers with `@TriggersSideEffect`
+- Result intents (Success/Failure) for async operations; optional state-loaded intents (e.g. `SetupProgressLoaded`) for sync or async load results
 
 ### 3. Reducer.kt
 - Function: `fun {screenName}Reducer(): Reducer<{ScreenName}UiState, {ScreenName}Intent>`
@@ -159,7 +160,7 @@ For each screen defined in the feature template:
 - Side effect functions for each `@TriggersSideEffect` intent
 - Handle async operations (API calls, validation, navigation)
 - Use repository for data operations
-- Return Success/Failure intents
+- Return Success/Failure intents for async work; return state-update intents only when no navigation is needed (e.g. `SetupProgressLoaded` for a settings screen)
 
 ## Navigation Flow Generation
 
@@ -167,29 +168,31 @@ Create `{FeatureName}Navigation.kt`:
 
 ```kotlin
 fun NavGraphBuilder.{featureName}FlowNavigation(
-    navController: NavHostController,
+    navController: NavController,
     route: String,
-    // Repository dependencies
+    repository: {FeatureName}Repository = {FeatureName}RepositoryImpl(),
+) = navigation(
+    route = route,
+    startDestination = {SCREEN1}_ROUTE,
 ) {
-    navigation(
-        route = route,
-        startDestination = {START_ROUTE},
-    ) {
-        {screen1}Pane(navController, route = {SCREEN1}_ROUTE) {
-            middlewares += LogMiddleware()
-            reducer = {screen1}Reducer()
-            sideEffects {
-                {action} = routeTo { _, _ -> {SCREEN2}_ROUTE }
-                {backAction} = navigate(event = NavigationEvent.PopBack)
-            }
+    {screen1}Pane(navController, route = {SCREEN1}_ROUTE) {
+        reducer = {screen1}Reducer()
+        sideEffects {
+            backClicked = navigate(event = NavigationEvent.PopBack)
+            someAction = routeTo { _, _ -> {SCREEN2}_ROUTE }
         }
-        
-        {screen2}Pane(navController, route = {SCREEN2}_ROUTE) {
-            // Configuration...
+    }
+
+    {screen2}Pane(navController, route = {SCREEN2}_ROUTE) {
+        reducer = {screen2}Reducer()
+        sideEffects {
+            backClicked = navigate(event = NavigationEvent.PopBack)
         }
     }
 }
 ```
+
+**Tab or peer navigation:** When screens are peers (e.g. bottom nav: HABITS, ANALYTICS, SETTINGS), each screen is a route and tab taps trigger navigation. Add intents like `AnalyticsTabClicked`, `SettingsTabClicked` and wire them in side effects: `analyticsTabClicked = routeTo { _, _ -> ANALYTICS_ROUTE }`. Each pane’s bottom nav should send the corresponding intent when a different tab is tapped.
 
 ## Replacement Rules
 
@@ -236,7 +239,7 @@ For each file:
 - [ ] All packages updated correctly
 - [ ] All project references updated
 - [ ] Navigation connects all screens
-- [ ] Form validation implemented
+- [ ] Form validation implemented (where the screen has forms)
 - [ ] Error handling implemented
 - [ ] Settings.gradle.kts includes all modules
 
@@ -244,7 +247,8 @@ For each file:
 
 - Feature name: lowercase (e.g., `issue-creation`)
 - Class names: PascalCase (e.g., `IssueCreation`, `RepositoryListing`)
-- Each screen in its own subpackage under `presentation/`
+- **One presentation module:** All screens live in a single module (e.g. `samples/habit`) under `presentation/{screenName}/` subpackages.
+- **Adding screens to an existing feature:** Reuse the same module; add a new subpackage under `presentation/`, extend the repository interface and implementation if needed, then register the new pane and routes in `{FeatureName}Navigation.kt` and wire tab or flow intents.
 - Use design system components from `samples.designSystem`
 - Navigation ready to integrate into main app
 - Follow MVI architecture patterns consistently

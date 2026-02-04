@@ -13,6 +13,9 @@ sealed interface AnalyticsIntent {
     @TriggersSideEffect
     data object HabitsTabClicked : AnalyticsIntent
 
+    @TriggersSideEffect
+    data object SettingsTabClicked : AnalyticsIntent
+
     sealed interface LoadAnalyticsResult : AnalyticsIntent {
         data class Success(
             val analytics: HabitAnalytics,

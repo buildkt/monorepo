@@ -16,6 +16,7 @@ fun analyticsReducer(): Reducer<AnalyticsUiState, AnalyticsIntent> = Reducer { s
             error = intent.message,
         )
         is AnalyticsIntent.HabitSelected -> state.copy(selectedHabitId = intent.habitId)
-        is AnalyticsIntent.HabitsTabClicked -> state
+        is AnalyticsIntent.HabitsTabClicked,
+        is AnalyticsIntent.SettingsTabClicked -> state
     }
 }

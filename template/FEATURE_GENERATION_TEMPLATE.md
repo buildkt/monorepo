@@ -10,12 +10,18 @@ Generate the complete feature module structure for **{FeatureName}** based on th
 
 ## Screens & Flow
 
+### Navigation Pattern
+- **Linear flow:** Screen A → Screen B → Screen C (e.g. list → detail → form). One start destination; navigation via actions (tap item, back, submit).
+- **Tab / peer flow:** Screens are peers reachable via bottom nav or tabs (e.g. HABITS, ANALYTICS, SETTINGS). Each screen is a route; tapping another tab navigates to that route. Specify which tab is selected on each screen.
+
 ### Screen Flow
 Describe the navigation flow between screens:
 1. **{Screen1Name}** (e.g., Repository Listing) → User selects an item
 2. **{Screen2Name}** (e.g., Create Issue Form) → User fills form and submits
 
 **Start Destination:** `{screenName}` (the first screen in the flow)
+
+**Bottom navigation (if applicable):** List tab labels and icons; for each screen indicate which tab is selected and which taps navigate to which route (e.g. SETTINGS tab → `{featureName}/settings`).
 
 ### Screen 1: {Screen1Name}
 
@@ -97,6 +103,14 @@ Describe the navigation flow between screens:
 
 ---
 
+### Screen type: Display / list (no form)
+Use for listing, dashboard, or analytics screens. Omit **Form Fields** and **Validation Rules**. Specify **Data Source**, **UI Elements** (e.g. header, list/grid, cards, charts), and **User Actions** (tap to navigate, refresh, tab switch).
+
+### Screen type: Settings / menu
+Use for settings or menu screens. Describe **UI Elements** as a list of rows (icon, title, optional subtitle, chevron), optional **Section headers** (e.g. "HABITS & CATEGORIES", "DATA"). **User Actions:** tap row (navigate or placeholder). **Data Source:** repository for any displayed values (e.g. setup progress "2/4", language label). No form fields unless a row opens a form.
+
+---
+
 ## Domain Models
 
 **Primary Model:** `{ModelName}`
@@ -115,7 +129,7 @@ data class {ModelName}(
 
 ## Repository Interface
 
-Define the repository contract for this feature:
+Define the repository contract for this feature (or **Extend existing repository** when adding screens to an existing feature—list only new methods):
 
 ```kotlin
 interface {FeatureName}Repository {

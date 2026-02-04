@@ -24,6 +24,9 @@ sealed interface HabitListIntent {
     @TriggersSideEffect
     data object AnalyticsTabClicked : HabitListIntent
 
+    @TriggersSideEffect
+    data object SettingsTabClicked : HabitListIntent
+
     sealed interface LoadHabitsResult : HabitListIntent {
         data class Success(
             val habits: List<HabitWithCompletions>,

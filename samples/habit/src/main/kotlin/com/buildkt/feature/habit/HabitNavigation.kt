@@ -21,6 +21,9 @@ import com.buildkt.feature.habit.presentation.habitlist.toggleHabitCompletion
 import com.buildkt.feature.habit.presentation.quickhabits.loadPredefinedHabits
 import com.buildkt.feature.habit.presentation.quickhabits.quickHabitsPane
 import com.buildkt.feature.habit.presentation.quickhabits.quickHabitsReducer
+import com.buildkt.feature.habit.presentation.settings.loadSetupProgress
+import com.buildkt.feature.habit.presentation.settings.settingsPane
+import com.buildkt.feature.habit.presentation.settings.settingsReducer
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigate
 import com.buildkt.mvi.android.routeTo
@@ -44,6 +47,17 @@ fun NavGraphBuilder.habitFlowNavigation(
             habitCompletionToggled = toggleHabitCompletion(repository = habitRepository)
             addHabitClicked = routeTo { _, _ -> QUICK_HABITS_ROUTE }
             analyticsTabClicked = routeTo { _, _ -> ANALYTICS_ROUTE }
+            settingsTabClicked = routeTo { _, _ -> SETTINGS_ROUTE }
+        }
+    }
+
+    settingsPane(navController, route = SETTINGS_ROUTE) {
+        reducer = settingsReducer()
+
+        sideEffects {
+            paneLaunched = loadSetupProgress(repository = habitRepository)
+            habitsTabClicked = routeTo { _, _ -> HABIT_LIST_ROUTE }
+            analyticsTabClicked = routeTo { _, _ -> ANALYTICS_ROUTE }
         }
     }
 
@@ -54,6 +68,7 @@ fun NavGraphBuilder.habitFlowNavigation(
             paneLaunched = loadAnalytics(repository = habitRepository)
             habitSelected = loadAnalytics(repository = habitRepository)
             habitsTabClicked = routeTo { _, _ -> HABIT_LIST_ROUTE }
+            settingsTabClicked = routeTo { _, _ -> SETTINGS_ROUTE }
         }
     }
 
@@ -88,5 +103,6 @@ const val HABIT_FLOW_ROUTE = "habits"
 
 private const val HABIT_LIST_ROUTE = "habits/list"
 private const val ANALYTICS_ROUTE = "habits/analytics"
+private const val SETTINGS_ROUTE = "habits/settings"
 private const val QUICK_HABITS_ROUTE = "habits/quick"
 private const val ADD_HABIT_ROUTE = "habits/add"

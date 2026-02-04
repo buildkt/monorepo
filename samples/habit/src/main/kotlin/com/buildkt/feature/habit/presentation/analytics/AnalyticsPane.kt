@@ -141,7 +141,10 @@ fun AnalyticsPane(
                         )
                     }
                 }
-                AnalyticsBottomNav(onHabitsClick = { onIntent(AnalyticsIntent.HabitsTabClicked) })
+                AnalyticsBottomNav(
+                    onHabitsClick = { onIntent(AnalyticsIntent.HabitsTabClicked) },
+                    onSettingsClick = { onIntent(AnalyticsIntent.SettingsTabClicked) },
+                )
             }
         },
     )
@@ -546,33 +549,33 @@ private fun BarChartSection(
 }
 
 @Composable
-private fun AnalyticsBottomNav(onHabitsClick: () -> Unit) {
+private fun AnalyticsBottomNav(
+    onHabitsClick: () -> Unit,
+    onSettingsClick: () -> Unit = {},
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = MaterialTheme.spacers.medium),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
-        mapOf(
-            ("HABITS" to Icons.Outlined.Star) to true,
-            ("ANALYTICS" to Icons.Outlined.Refresh) to false,
-            ("SETTINGS" to Icons.Outlined.Settings) to true,
-        ).forEach {
-            val tab = it.key
-            val icon = tab.second
-            val isClickable = it.value
-            val isAnalytics = tab.first == "ANALYTICS"
+        listOf(
+            Triple("HABITS", Icons.Outlined.Star, onHabitsClick),
+            Triple("ANALYTICS", Icons.Outlined.Refresh, null as (() -> Unit)?),
+            Triple("SETTINGS", Icons.Outlined.Settings, onSettingsClick),
+        ).forEach { (tab, icon, onClick) ->
+            val isAnalytics = tab == "ANALYTICS"
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = if (tab.first == "HABITS" && isClickable) Modifier.clickable(onClick = onHabitsClick) else Modifier,
+                modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
             ) {
                 Icon(
                     icon,
-                    contentDescription = tab.first,
+                    contentDescription = tab,
                     tint = if (isAnalytics) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = tab.first,
+                    text = tab,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isAnalytics) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
