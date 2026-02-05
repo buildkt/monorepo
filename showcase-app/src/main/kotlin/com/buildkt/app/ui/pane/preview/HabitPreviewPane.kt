@@ -17,13 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.buildkt.app.R
-import com.buildkt.habit.domain.HabitType
 import com.buildkt.habit.domain.PredefinedHabit
 import com.buildkt.habit.feature.addhabit.AddHabitUiState
 import com.buildkt.habit.feature.addhabit.AddHabitPane
 import com.buildkt.habit.feature.quickhabits.QuickHabitsPane
 import com.buildkt.habit.feature.quickhabits.QuickHabitsUiState
-import com.buildkt.habit.domain.Category
 import com.buildkt.material3.ExtendedMaterialTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
@@ -61,8 +59,8 @@ fun HabitPreviewPane(
                         state = QuickHabitsUiState(
                             isLoading = false,
                             habits = listOf(
-                                PredefinedHabit("1", "MEDITATE", "Meditate to clear your mind", "lotus", HabitType.POSITIVE),
-                                PredefinedHabit("2", "DRINK WATER", "Stay hydrated", "water", HabitType.POSITIVE),
+                                PredefinedHabit("1", "MEDITATE", "Meditate to clear your mind"),
+                                PredefinedHabit("2", "DRINK WATER", "Stay hydrated"),
                             ),
                         ),
                         onIntent = {},
@@ -73,10 +71,6 @@ fun HabitPreviewPane(
                         state = AddHabitUiState(
                             name = "Stretching",
                             description = "Daily stretch",
-                            availableCategories = listOf(
-                                Category("1", "Fitness", "dumbbell"),
-                                Category("2", "Health", "heart"),
-                            ),
                         ),
                         onIntent = {},
                         uiEvents = emptyFlow(),

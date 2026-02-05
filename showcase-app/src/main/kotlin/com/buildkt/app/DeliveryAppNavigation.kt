@@ -17,8 +17,8 @@ import com.buildkt.feature.restaurants.presentation.detail.restaurantDetailPane
 import com.buildkt.feature.restaurants.presentation.loadPaginatedRestaurants
 import com.buildkt.feature.restaurants.presentation.restaurantsPane
 import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigate
-import com.buildkt.mvi.android.routeTo
+import com.buildkt.mvi.android.navigateToEvent
+import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.parallelSideEffect
 import com.buildkt.mvi.sideEffect
 import dagger.hilt.android.EntryPointAccessors
@@ -36,7 +36,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
     restaurantsPane(navController, route = RestaurantsPaneRoute) {
         sideEffects {
             paneLaunched = loadPaginatedRestaurants(repository = entryPoint.getRestaurantRepository())
-            restaurantSelected = routeTo { _, intent ->
+            restaurantSelected = navigateToRoute { _, intent ->
                 intent as RestaurantsIntent.RestaurantSelected
                 RestaurantDetailPaneRoute(restaurantId = intent.restaurantId)
             }
@@ -45,12 +45,12 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
     restaurantDetailPane(navController, route = RestaurantDetailPaneRoute) {
         sideEffects {
-            backClicked = navigate(event = NavigationEvent.PopBack)
+            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
             paneLaunched = parallelSideEffect(
                 loadRestaurantInfo(repository = entryPoint.getRestaurantRepository()),
                 loadPaginatedMenus(repository = entryPoint.getRestaurantRepository())
             )
-            menuItemSelected = routeTo { state, intent ->
+            menuItemSelected = navigateToRoute { state, intent ->
                 intent as RestaurantDetailIntent.MenuItemSelected
                 RestaurantNewOrderPaneRoute(restaurantId = state.restaurantInfo.id) // TODO use menuItemId
             }
@@ -59,8 +59,8 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
     checkoutPane(navController, route = RestaurantNewOrderPaneRoute) {
         sideEffects {
-            backClicked = navigate(event = NavigationEvent.PopBack)
-            addressClicked = routeTo { _, _ -> ADDRESS_FLOW_ROUTE }
+            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+            addressClicked = navigateToRoute { _, _ -> ADDRESS_FLOW_ROUTE }
             loadCheckoutInfo = sideEffect { _, _ ->
                 // Simulate a network call
                 delay(timeMillis = 1000)

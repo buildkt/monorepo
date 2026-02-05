@@ -9,6 +9,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.samples.habit.data)
     api(projects.samples.habit.domain)
     api(projects.samples.habit.feature.addHabit)
     api(projects.samples.habit.feature.analytics)
@@ -16,12 +17,11 @@ dependencies {
     api(projects.samples.habit.feature.quickHabits)
     api(projects.samples.habit.feature.settings)
 
-    implementation(projects.samples.habit.data)
-
     implementation(libs.androidx.navigation.compose)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.mvi.android)
+    implementation(libs.room.runtime)
 
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)

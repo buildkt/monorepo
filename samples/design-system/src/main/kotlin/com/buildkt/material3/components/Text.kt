@@ -47,6 +47,7 @@ fun Text(
     text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = TextStyle.Body,
+    maxLines: Int = 1,
     color: Color = style.defaultColor(),
     textAlign: TextAlign? = null,
 ) {
@@ -56,6 +57,7 @@ fun Text(
         style = style.toTextStyle(),
         color = color,
         textAlign = textAlign,
+        maxLines = maxLines,
     )
 }
 
@@ -85,7 +87,7 @@ private fun TextStyle.toTextStyle(): androidx.compose.ui.text.TextStyle =
  * @return The recommended default [Color] for the style.
  */
 @Composable
-private fun TextStyle.defaultColor(): Color =
+fun TextStyle.defaultColor(): Color =
     when (this) {
         TextStyle.Headline -> MaterialTheme.colorScheme.onSurface
         TextStyle.Title -> MaterialTheme.colorScheme.onSurface

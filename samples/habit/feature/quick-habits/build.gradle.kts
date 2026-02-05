@@ -12,6 +12,7 @@ android {
 dependencies {
     implementation(projects.samples.habit.domain)
     implementation(projects.samples.designSystem)
+    implementation(projects.samples.designSystemBootstrap)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)

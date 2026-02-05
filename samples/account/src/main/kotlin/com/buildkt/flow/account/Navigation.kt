@@ -9,7 +9,7 @@ import com.buildkt.feature.userinfo.domain.UserInfoRepository
 import com.buildkt.feature.userinfo.userInfoFlowNavigation
 import com.buildkt.flow.account.presentation.profilePane
 import com.buildkt.flow.account.presentation.profileReducer
-import com.buildkt.mvi.android.routeTo
+import com.buildkt.mvi.android.navigateToRoute
 
 fun NavGraphBuilder.accountFlowNavigation(
     navController: NavController,
@@ -25,8 +25,8 @@ fun NavGraphBuilder.accountFlowNavigation(
             reducer = profileReducer
             
             sideEffects {
-                onAddressesTapped = routeTo { _, _ -> ACCOUNT_ADDRESSES_ROUTE }
-                onProfileTapped = routeTo { _, _ -> ACCOUNT_EDIT_USER_INFO_ROUTE }
+                onAddressesTapped = navigateToRoute { _, _ -> ACCOUNT_ADDRESSES_ROUTE }
+                onProfileTapped = navigateToRoute { _, _ -> ACCOUNT_EDIT_USER_INFO_ROUTE }
             }
         }
 

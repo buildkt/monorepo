@@ -43,16 +43,68 @@ fun ScreenScaffold(
     Scaffold(
         modifier = modifier,
         topBar = if (title.isNotEmpty()) {
-            {SurfaceTopAppBar(
-                    title = title,
-                    onBackClicked = onBackClicked,
-                )}
+                {
+                    SurfaceTopAppBar(title = title, onBackClicked = onBackClicked)
+                }
             } else {
-            {}
-            //{}
-             //   {}
+                { }
             }
         ,
+        bottomBar = bottomBar,
+        floatingActionButton = floatingActionButton,
+        floatingActionButtonPosition = FabPosition.End,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+    ) { paddingValues ->
+        Crossfade(
+            targetState = isLoading,
+            animationSpec = tween(durationMillis = 300),
+            label = "ScreenScaffoldLoading",
+        ) { screenIsLoading ->
+            if (screenIsLoading) {
+                LoadingIndicator()
+            } else {
+                Box(modifier = Modifier.padding(paddingValues)) {
+                    content()
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A high-level, opinionated screen scaffold that provides a consistent structure for most
+ * screens within an application.
+ *
+ * This component wraps the Material 3 `Scaffold` and integrates a `TopAppBar`, a `SnackbarHost`,
+ * and a cross-fading loading state, simplifying the boilerplate required for common screen layouts.
+ * It's designed to handle loading states gracefully by displaying a full-screen
+ * [LoadingIndicator] instead of the main content.
+ *
+ * @param modifier The [Modifier] to be applied to the underlying `Scaffold`.
+ * @param topbar The `TopAppBar`.
+ * @param isLoading A boolean that controls the loading state. When `true`, a centered
+ * [LoadingIndicator] is displayed over the content area. When `false`, the main [content] is shown.
+ * Defaults to `false`.
+ * @param bottomBar An optional composable for the bottom app bar.
+ * @param floatingActionButton An optional composable for the floating action button.
+ * @param snackbarHostState The state for the `SnackbarHost`, used to show snackbars. A default
+ * `SnackbarHostState` is created if none is provided.
+ * @param content The main composable content of the screen, displayed when `isLoading` is `false`.
+ * The content is provided within a `Box` that respects the padding values from the `Scaffold`.
+ */
+@Composable
+fun ScreenScaffold(
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
+    topbar: @Composable () -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    snackbarHostState: SnackbarHostState = SnackbarHostState(),
+    content: @Composable () -> Unit,
+) {
+    Scaffold(
+        modifier = modifier,
+        topBar = topbar,
         bottomBar = bottomBar,
         floatingActionButton = floatingActionButton,
         floatingActionButtonPosition = FabPosition.End,

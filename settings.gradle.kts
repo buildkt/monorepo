@@ -31,6 +31,7 @@ include(":samples:auth")
 include(":samples:checkout")
 include(":samples:credit-card")
 include(":samples:design-system")
+include(":samples:design-system-bootstrap")
 
 /* region: habit */
 include(":samples:habit:app")

@@ -2,7 +2,6 @@ package com.buildkt.habit.feature.habitlist
 
 import androidx.compose.runtime.Immutable
 import com.buildkt.habit.domain.Habit
-import com.buildkt.habit.domain.SetupProgress
 
 @Immutable
 data class HabitWithCompletions(
@@ -16,7 +15,6 @@ data class HabitListUiState(
     val habits: List<HabitWithCompletions> = emptyList(),
     val categories: List<HabitListCategory> = emptyList(),
     val selectedCategoryId: String? = "health",
-    val setupProgress: SetupProgress? = null,
     val selectedEpochDay: Long = 0L,
     val error: String? = null,
 )

@@ -1,6 +1,5 @@
 package com.buildkt.habit.feature.quickhabits
 
-import com.buildkt.habit.domain.HabitType
 import com.buildkt.habit.domain.PredefinedHabit
 import com.buildkt.mvi.TriggersSideEffect
 
@@ -11,11 +10,16 @@ sealed interface QuickHabitsIntent {
     @TriggersSideEffect
     data object PaneLaunched : QuickHabitsIntent
 
-    @TriggersSideEffect
-    data class HabitTypeFilterChanged(val type: HabitType?) : QuickHabitsIntent
+    data object SearchClicked : QuickHabitsIntent
 
-    @TriggersSideEffect
+    data object SearchExpandedChanged : QuickHabitsIntent
+
+    /** Updates the search query in state only; actual search is triggered by [TriggerSearch] after debounce. */
     data class SearchQueryChanged(val query: String) : QuickHabitsIntent
+
+    /** Triggers the predefined-habits search side effect (called after debounce from Pane). */
+    @TriggersSideEffect
+    data object TriggerSearch : QuickHabitsIntent
 
     @TriggersSideEffect
     data class PredefinedHabitSelected(val habit: PredefinedHabit) : QuickHabitsIntent

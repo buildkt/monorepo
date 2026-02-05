@@ -14,6 +14,9 @@ import com.buildkt.feature.restaurants.domain.RestaurantRepository
 import com.buildkt.feature.userinfo.data.UserInfoRepositoryImpl
 import com.buildkt.feature.userinfo.data.local.UserInfoDao
 import com.buildkt.feature.userinfo.domain.UserInfoRepository
+import com.buildkt.habit.domain.repository.PredefinedHabitRepository
+import com.buildkt.habit.domain.repository.LanguageRepository
+import com.buildkt.habit.domain.repository.ThemeRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.EntryPoint
@@ -22,7 +25,6 @@ import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-
 
 @EntryPoint
 @InstallIn(ActivityComponent::class)
@@ -46,6 +48,12 @@ interface ShowcaseAppEntryPoint {
     fun getUserInfoRepository(): UserInfoRepository
 
     fun getHabitRepository(): HabitRepository
+
+    fun getPredefinedHabitRepository(): PredefinedHabitRepository
+
+    fun getThemeRepository(): ThemeRepository
+
+    fun getLanguageRepository(): LanguageRepository
 }
 
 @Module

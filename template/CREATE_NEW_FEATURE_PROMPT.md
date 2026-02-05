@@ -58,30 +58,33 @@ One **domain**, one **data**, one **feature module per screen** under `feature/`
 ```
 template/
 ├── domain/
-│   ├── build.gradle.kts
-│   └── src/main/kotlin/com/buildkt/feature/featureName/domain/
+│   ├── build.gradle.kts   (namespace = "com.buildkt.{featureName}.domain")
+│   └── src/main/kotlin/com/buildkt/{featureName}/domain/
 │       ├── {ModelName}.kt
-│       └── {FeatureName}Repository.kt
+│       └── repository/
+│           └── {FeatureName}Repository.kt
 ├── data/
-│   ├── build.gradle.kts
-│   └── src/main/kotlin/com/buildkt/feature/featureName/data/
+│   ├── build.gradle.kts   (namespace = "com.buildkt.{featureName}.data")
+│   └── src/main/kotlin/com/buildkt/{featureName}/data/
 │       └── {FeatureName}RepositoryImpl.kt
 ├── feature/
-│   └── {screen-name}/   (one subfolder per screen, kebab-case, e.g. add-habit, habit-list)
+│   └── {screen-name}/   (one subfolder per screen, kebab-case; namespace = "com.buildkt.{featureName}.feature.{screenname}")
 │       ├── build.gradle.kts
-│       └── src/main/kotlin/com/buildkt/feature/featureName/presentation/{screenname}/
+│       └── src/main/kotlin/com/buildkt/{featureName}/feature/{screenname}/
 │           ├── {ScreenName}Pane.kt
 │           ├── {ScreenName}UiState.kt
 │           ├── {ScreenName}Reducer.kt
 │           ├── {ScreenName}Intent.kt
 │           └── SideEffects.kt
-└── app/   (umbrella: navigation + Hilt only)
+└── app/   (umbrella: namespace = "com.buildkt.{featureName}.app")
     ├── build.gradle.kts
-    └── src/main/kotlin/com/buildkt/feature/featureName/
+    └── src/main/kotlin/com/buildkt/{featureName}/app/
         ├── {FeatureName}Navigation.kt
         └── di/
             └── {FeatureName}Module.kt
 ```
+
+**Package / namespace (habit example):** Root is `com.buildkt.{featureName}` (no `feature` segment). Habit uses: `com.buildkt.habit.domain`, `com.buildkt.habit.domain.repository`, `com.buildkt.habit.data`, `com.buildkt.habit.app`, `com.buildkt.habit.app.di`, `com.buildkt.habit.feature.addhabit`, `com.buildkt.habit.feature.habitlist`, `com.buildkt.habit.feature.analytics`, etc. Screen package = `com.buildkt.{featureName}.feature.{screenname}` (screenname = one word, e.g. addhabit, habitlist, quickhabits, analytics, settings).
 
 ## Target Structure for Multi-Screen Features (see `samples/habit`)
 
@@ -91,37 +94,36 @@ Use **separate Android library modules** and an **umbrella app module**:
 samples/
 └── {featureName}/
     ├── domain/
-    │   ├── build.gradle.kts
-    │   └── src/main/kotlin/com/buildkt/feature/{featureName}/domain/
-    │       ├── {ModelName}.kt (models as specified)
-    │       └── {FeatureName}Repository.kt
+    │   ├── build.gradle.kts   (namespace = "com.buildkt.{featureName}.domain")
+    │   └── src/main/kotlin/com/buildkt/{featureName}/domain/
+    │       ├── {ModelName}.kt
+    │       └── repository/
+    │           └── {FeatureName}Repository.kt
     ├── data/
-    │   ├── build.gradle.kts
-    │   └── src/main/kotlin/com/buildkt/feature/{featureName}/data/
+    │   ├── build.gradle.kts   (namespace = "com.buildkt.{featureName}.data")
+    │   └── src/main/kotlin/com/buildkt/{featureName}/data/
     │       └── {FeatureName}RepositoryImpl.kt
     ├── feature/
     │   ├── {screen1}/   (e.g. add-habit, habit-list) — one Gradle module per screen
-    │   │   ├── build.gradle.kts
-    │   │   └── src/main/kotlin/com/buildkt/feature/{featureName}/presentation/{screen1}/
+    │   │   ├── build.gradle.kts   (namespace = "com.buildkt.{featureName}.feature.{screenname}")
+    │   │   └── src/main/kotlin/com/buildkt/{featureName}/feature/{screenname}/
     │   │       ├── {Screen1Name}Pane.kt
-    │   │       ├── {Screen1Name}UiState.kt
-    │   │       ├── {Screen1Name}Reducer.kt
-    │   │       ├── {Screen1Name}Intent.kt
-    │   │       └── SideEffects.kt
+    │   │       ├── ...
     │   ├── {screen2}/
     │   │   └── ...
     │   └── {screenN}/
     │       └── ...
-    └── app/   (umbrella: depends on domain, data, all feature/*; exposes navigation + Hilt)
+    └── app/   (umbrella: namespace = "com.buildkt.{featureName}.app")
         ├── build.gradle.kts
-        └── src/main/kotlin/com/buildkt/feature/{featureName}/
+        └── src/main/kotlin/com/buildkt/{featureName}/app/
             ├── {FeatureName}Navigation.kt
             └── di/
                 └── {FeatureName}Module.kt
 ```
 
-- **Screen module names:** kebab-case (e.g. `add-habit`, `habit-list`). Gradle project path: `:samples:{featureName}:feature:{screen-name}`; dependency: `projects.samples.{featureName}.feature.{screenNameCamelCase}` (e.g. `addHabit`, `habitList`).
-- **Umbrella (app):** Depends on `domain`, `data`, and every `feature/{screen}`. Contains only `{FeatureName}Navigation.kt` (wires panes and routes) and `di/{FeatureName}Module.kt` (Hilt `@Module` that `@Provides` the repository). The **main app** (e.g. showcase-app) depends on `samples:{featureName}:app`.
+- **Package root:** `com.buildkt.{featureName}` (habit: `com.buildkt.habit`). No `feature` in the root.
+- **Screen module names:** kebab-case (e.g. `add-habit`, `habit-list`). Gradle path: `:samples:{featureName}:feature:{screen-name}`; dependency: `projects.samples.{featureName}.feature.{screenNameCamelCase}`. Package: `com.buildkt.{featureName}.feature.{screenname}` (screenname = one word: addhabit, habitlist, quickhabits, analytics, settings).
+- **Umbrella (app):** Depends on `domain`, `data`, and every `feature/{screen}`. Contains only `{FeatureName}Navigation.kt` and `di/{FeatureName}Module.kt`. The **main app** depends on `samples:{featureName}:app`.
 
 ## Screen Generation Guidelines
 
@@ -191,19 +193,29 @@ fun NavGraphBuilder.{featureName}FlowNavigation(
 
 **Tab or peer navigation:** When screens are peers (e.g. bottom nav: HABITS, ANALYTICS, SETTINGS), each screen is a route and tab taps trigger navigation. Add intents like `AnalyticsTabClicked`, `SettingsTabClicked` and wire them in side effects: `analyticsTabClicked = routeTo { _, _ -> ANALYTICS_ROUTE }`. Each pane’s bottom nav should send the corresponding intent when a different tab is tapped.
 
-## Replacement Rules
+## Replacement Rules (habit-style package names)
 
-### Namespace Replacements
-- `com.buildkt.feature.domain` → `com.buildkt.feature.{featureName}.domain`
-- `com.buildkt.feature.data` → `com.buildkt.feature.{featureName}.data`
-- `com.buildkt.feature.featureName` → `com.buildkt.feature.{featureName}`
+**Convention:** Root package is `com.buildkt.{featureName}` (e.g. `com.buildkt.habit`). There is no `com.buildkt.feature` prefix.
 
-### Package Name Replacements
-- `package com.buildkt.feature.domain` → `package com.buildkt.feature.{featureName}.domain`
-- `package com.buildkt.feature.data` → `package com.buildkt.feature.{featureName}.data`
-- `package com.buildkt.feature.featureName.presentation` → `package com.buildkt.feature.{featureName}.presentation.{screenName}` (screenName = subpackage, e.g. addhabit, habitlist)
-- App module: `package com.buildkt.feature.{featureName}` for Navigation and `di.{FeatureName}Module`
-- Update all imports accordingly
+### Namespace (build.gradle.kts `android { namespace = "..." }`)
+| Module | Namespace (habit example) |
+|--------|---------------------------|
+| domain | `com.buildkt.{featureName}.domain` → `com.buildkt.habit.domain` |
+| data   | `com.buildkt.{featureName}.data` → `com.buildkt.habit.data` |
+| app    | `com.buildkt.{featureName}.app` → `com.buildkt.habit.app` |
+| feature/{screen} | `com.buildkt.{featureName}.feature.{screenname}` → e.g. `com.buildkt.habit.feature.addhabit`, `com.buildkt.habit.feature.habitlist` |
+
+### Package (source files)
+| Layer | Package (habit example) |
+|-------|--------------------------|
+| domain (models) | `com.buildkt.{featureName}.domain` → `com.buildkt.habit.domain` |
+| domain (repository) | `com.buildkt.{featureName}.domain.repository` → `com.buildkt.habit.domain.repository` |
+| data | `com.buildkt.{featureName}.data` → `com.buildkt.habit.data` |
+| app (navigation) | `com.buildkt.{featureName}.app` → `com.buildkt.habit.app` |
+| app (DI) | `com.buildkt.{featureName}.app.di` → `com.buildkt.habit.app.di` |
+| feature screen | `com.buildkt.{featureName}.feature.{screenname}` → e.g. `com.buildkt.habit.feature.addhabit`, `com.buildkt.habit.feature.habitlist`, `com.buildkt.habit.feature.analytics`, `com.buildkt.habit.feature.settings` |
+
+{screenname} = one word, lowercase (addhabit, habitlist, quickhabits, analytics, settings). Update all imports to use these packages.
 
 ### Project Reference Replacements
 - In **feature** modules: `projects.samples.{featureName}.domain`, `projects.samples.designSystem`, `projects.mvi.android`, etc.
@@ -239,7 +251,7 @@ For each file:
 - [ ] Domain models match template specifications
 - [ ] Repository interface matches template
 - [ ] Data layer implements fake/simulated API
-- [ ] All namespaces and packages updated (including `com.buildkt.feature.{featureName}.presentation.{screenname}`)
+- [ ] All namespaces and packages follow habit convention: `com.buildkt.{featureName}.domain`, `.data`, `.app`, `.app.di`, `.feature.{screenname}` (no `feature` in root)
 - [ ] All project references updated (app depends on domain, data, and each feature; feature modules depend on domain, designSystem, mvi)
 - [ ] Settings.gradle.kts includes app, data, domain, and every feature submodule
 - [ ] Form validation implemented (where the screen has forms)
@@ -249,7 +261,7 @@ For each file:
 
 - Feature name: lowercase (e.g., `habit`, `issue-creation`)
 - Class names: PascalCase (e.g., `AddHabit`, `HabitList`)
-- **One feature module per screen:** Each screen is its own Gradle module under `samples/{featureName}/feature/{screen-name}/` (e.g. `add-habit`, `habit-list`). Package: `com.buildkt.feature.{featureName}.presentation.{screenname}`.
+- **One feature module per screen:** Each screen is its own Gradle module under `samples/{featureName}/feature/{screen-name}/`. Package and namespace: `com.buildkt.{featureName}.feature.{screenname}` (e.g. `com.buildkt.habit.feature.addhabit`, `com.buildkt.habit.feature.habitlist`).
 - **Umbrella app module:** `samples/{featureName}/app` contains only `{FeatureName}Navigation.kt` and `di/{FeatureName}Module.kt`. The main app depends on this module to get the flow and DI.
 - **Adding screens to an existing feature:** Add a new `feature/{new-screen}/` module, extend the repository if needed, add it to app's dependencies and to `settings.gradle.kts`, then register the pane and route in `{FeatureName}Navigation.kt`.
 - Use design system components from `samples.designSystem`

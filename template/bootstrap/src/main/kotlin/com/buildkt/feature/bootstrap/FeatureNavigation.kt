@@ -8,7 +8,7 @@ import com.buildkt.feature.featureName.presentation.createDomain
 import com.buildkt.feature.featureName.presentation.createFeatureReducer
 import com.buildkt.feature.featureName.presentation.validateDomain
 import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigate
+import com.buildkt.mvi.android.navigateToEvent
 
 fun NavGraphBuilder.feature(
     navController: NavHostController,
@@ -21,7 +21,7 @@ fun NavGraphBuilder.feature(
         reducer = createFeatureReducer()
 
         sideEffects {
-            backClicked = navigate(event = NavigationEvent.PopBack)
+            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
             paneLaunched = TODO()
 
             field1Changed = validateDomain

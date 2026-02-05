@@ -2,7 +2,7 @@ package com.buildkt.habit.feature.analytics
 
 import com.buildkt.mvi.Reducer
 
-fun analyticsReducer(): Reducer<AnalyticsUiState, AnalyticsIntent> = Reducer { state, intent ->
+val AnalyticsReducer: Reducer<AnalyticsUiState, AnalyticsIntent> = Reducer { state, intent ->
     when (intent) {
         is AnalyticsIntent.PaneLaunched -> state.copy(isLoading = true)
         is AnalyticsIntent.LoadAnalyticsResult.Success -> state.copy(

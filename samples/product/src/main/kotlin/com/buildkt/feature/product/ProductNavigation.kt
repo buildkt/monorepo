@@ -7,6 +7,8 @@ import com.buildkt.feature.product.domain.repository.ProductRepository
 import com.buildkt.feature.product.presentation.create.createProductPane
 import com.buildkt.feature.product.presentation.create.createProductReducer
 import com.buildkt.feature.product.presentation.detail.ProductDetailIntent
+import com.buildkt.feature.product.presentation.detail.ProductDetailIntent.EditClicked
+import com.buildkt.feature.product.presentation.detail.ProductDetailUiState
 import com.buildkt.feature.product.presentation.detail.loadProduct
 import com.buildkt.feature.product.presentation.detail.productDetailPane
 import com.buildkt.feature.product.presentation.detail.productDetailReducer
@@ -17,8 +19,8 @@ import com.buildkt.feature.product.presentation.list.loadProducts
 import com.buildkt.feature.product.presentation.list.productListPane
 import com.buildkt.feature.product.presentation.list.productListReducer
 import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigate
-import com.buildkt.mvi.android.routeTo
+import com.buildkt.mvi.android.navigateToEvent
+import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.android.showSnackbar
 import com.buildkt.feature.product.presentation.edit.loadProduct as loadProductOnEdition
 
@@ -34,9 +36,9 @@ fun NavGraphBuilder.productsFlowNavigation(
         reducer = createProductReducer
 
         sideEffects {
-            backClicked = navigate(event = NavigationEvent.PopBack)
+            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
 
-            saveClicked = navigate(event = NavigationEvent.PopBack)
+            saveClicked = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
@@ -44,15 +46,14 @@ fun NavGraphBuilder.productsFlowNavigation(
         reducer = productDetailReducer
 
         sideEffects {
-            backClicked = navigate(event = NavigationEvent.PopBack)
+            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
 
             paneLaunched = loadProduct(repository = productRepository)
 
             deleteClicked = showSnackbar(message = "Not implemented yet")
 
             editClicked =
-                routeTo { _, intent ->
-                    intent as ProductDetailIntent.EditClicked
+                navigateToRoute<ProductDetailUiState, ProductDetailIntent, EditClicked> { _, intent ->
                     EditProduct(productId = intent.productId)
                 }
         }
@@ -62,11 +63,11 @@ fun NavGraphBuilder.productsFlowNavigation(
         reducer = editProductReducer
 
         sideEffects {
-            backClicked = navigate(event = NavigationEvent.PopBack)
+            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
 
             paneLaunched = loadProductOnEdition(repository = productRepository)
 
-            saveClicked = navigate(event = NavigationEvent.PopBack)
+            saveClicked = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
@@ -77,12 +78,12 @@ fun NavGraphBuilder.productsFlowNavigation(
             paneLaunched = loadProducts(repository = productRepository)
 
             productClicked =
-                routeTo { _, intent ->
+                navigateToRoute { _, intent ->
                     intent as ProductListIntent.ProductClicked
                     DetailProduct(productId = intent.productId)
                 }
 
-            addProductClicked = routeTo { _, _ -> CreateProduct.route }
+            addProductClicked = navigateToRoute { _, _ -> CreateProduct.route }
         }
     }
 }

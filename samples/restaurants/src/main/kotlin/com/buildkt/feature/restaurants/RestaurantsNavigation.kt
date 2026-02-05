@@ -13,7 +13,7 @@ import com.buildkt.feature.restaurants.presentation.detail.restaurantDetailReduc
 import com.buildkt.feature.restaurants.presentation.loadPaginatedRestaurants
 import com.buildkt.feature.restaurants.presentation.restaurantsPane
 import com.buildkt.feature.restaurants.presentation.restaurantsReducer
-import com.buildkt.mvi.android.routeTo
+import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.parallelSideEffect
 
 fun NavGraphBuilder.restaurantsFlowNavigation(
@@ -30,7 +30,7 @@ fun NavGraphBuilder.restaurantsFlowNavigation(
         sideEffects {
             paneLaunched = loadPaginatedRestaurants(repository = restaurantRepository)
 
-            restaurantSelected = routeTo { _, intent ->
+            restaurantSelected = navigateToRoute { _, intent ->
                 intent as RestaurantsIntent.RestaurantSelected
                 detailPaneRoute(restaurantId = intent.restaurantId)
             }

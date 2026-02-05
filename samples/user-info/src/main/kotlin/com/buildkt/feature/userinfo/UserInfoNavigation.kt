@@ -18,8 +18,8 @@ import com.buildkt.feature.userinfo.presentation.userInfoReducer
 import com.buildkt.feature.userinfo.presentation.validateLasName
 import com.buildkt.feature.userinfo.presentation.validateName
 import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigate
-import com.buildkt.mvi.android.routeTo
+import com.buildkt.mvi.android.navigateToEvent
+import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.android.showToast
 
 fun NavGraphBuilder.userInfoFlowNavigation(
@@ -35,12 +35,12 @@ fun NavGraphBuilder.userInfoFlowNavigation(
         reducer = userInfoReducer()
 
         sideEffects {
-            backClicked = navigate(event = NavigationEvent.PopBack)
+            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
             firstNameChanged = validateName
             lastNameChanged = validateLasName
 
             saveUserInfo = saveUserInfo(userInfoRepository)
-            userInfoSaved = routeTo { _, _ -> ADD_ADDRESS_ROUTE }
+            userInfoSaved = navigateToRoute { _, _ -> ADD_ADDRESS_ROUTE }
         }
     }
 
@@ -48,7 +48,7 @@ fun NavGraphBuilder.userInfoFlowNavigation(
         reducer = createAddressReducer()
 
         sideEffects {
-            backClicked = navigate(event = NavigationEvent.PopBack)
+            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
 
             streetChanged = createAddressValidateStreet
             cityChanged = createAddressValidateCity
@@ -56,7 +56,7 @@ fun NavGraphBuilder.userInfoFlowNavigation(
             countryChanged = createAddressValidateCountry
 
             saveAddress = createAddress(repository = addressRepository)
-            saveAddressResultSuccess = navigate(event = NavigationEvent.PopUpTo(route = ADD_USER_INFO_ROUTE, inclusive = true))
+            saveAddressResultSuccess = navigateToEvent(event = NavigationEvent.PopUpTo(route = ADD_USER_INFO_ROUTE, inclusive = true))
             saveAddressResultFailure = showToast(message = "Ops! Something went wrong")
         }
     }

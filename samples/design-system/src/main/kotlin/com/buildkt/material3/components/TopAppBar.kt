@@ -1,16 +1,21 @@
 package com.buildkt.material3.components
 
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
@@ -24,7 +29,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopAppBar(
+fun PrimaryTopAppBar(
     title: String,
     modifier: Modifier = Modifier,
     navigationIcon: @Composable () -> Unit = {},
@@ -38,7 +43,7 @@ fun TopAppBar(
     )
 
     TopAppBar(
-        title = { Text(text = title, style = TextStyle.Headline, color = colors.titleContentColor) },
+        title = { SurfaceTopAppBarTitle(title = title, color = colors.titleContentColor) },
         modifier = modifier,
         navigationIcon = navigationIcon,
         actions = actions,
@@ -67,7 +72,7 @@ fun SurfaceTopAppBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
-        title = { Text(text = title, style = TextStyle.Headline) },
+        title = { SurfaceTopAppBarTitle(title) },
         modifier = modifier,
         navigationIcon = {
             if (onBackClicked != null) {
@@ -80,5 +85,88 @@ fun SurfaceTopAppBar(
             }
         },
         actions = actions,
+    )
+}
+
+/**
+ * A convenience overload of [TopAppBar] that simplifies the common use case of
+ * displaying a back arrow as the navigation icon in a surface background. This overload
+ * accepts a composable lambda for the title, offering more flexibility than the `String` version.
+ *
+ * @param title The composable slot for the title to be displayed in the app bar.
+ * @param onBackClicked The lambda to be invoked when the back arrow is clicked. If this
+ *                      is null, the back arrow will not be displayed.
+ * @param modifier The [Modifier] to be applied to this app bar.
+ * @param backArrowIcon The [ImageVector] to use for the back arrow icon. Defaults to
+ *                      [Icons.AutoMirrored.Filled.ArrowBack].
+ * @param actions A composable slot for actions to be displayed at the end of the app bar.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SurfaceTopAppBar(
+    title: @Composable () -> Unit,
+    onBackClicked: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    backArrowIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    TopAppBar(
+        title = title,
+        modifier = modifier,
+        navigationIcon = {
+            if (onBackClicked != null) {
+                IconButton(onClick = onBackClicked) {
+                    Icon(
+                        imageVector = backArrowIcon,
+                        contentDescription = "Back",
+                    )
+                }
+            }
+        },
+        actions = actions,
+    )
+}
+
+/**
+ * A composable function that renders a standardized text title for a `TopAppBar`.
+ * This is primarily intended for use within the `title` slot of a `TopAppBar`.
+ *
+ * @param title The string to be displayed as the title.
+ * @param textStyle The [TextStyle] to apply to the title text. Defaults to a headline style.
+ * @param color The [Color] to apply to the title text. It defaults to a color appropriate for the
+ *              provided [textStyle].
+ */
+@Composable
+fun SurfaceTopAppBarTitle(
+    title: String,
+    textStyle: TextStyle = TextStyle.Headline,
+    color: Color = textStyle.defaultColor(),
+) {
+    Text(text = title, style = textStyle, color = color)
+}
+
+@Composable
+fun SurfaceTopAppBarSearch(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+) {
+    androidx.compose.material3.TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(text = placeholder) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent
+        ),
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(imageVector = Icons.Default.Clear, contentDescription = "Clear")
+                }
+            }
+        }
     )
 }

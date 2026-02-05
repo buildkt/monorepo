@@ -2,10 +2,11 @@ package com.buildkt.app
 
 import android.app.Activity
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Screenshot
@@ -15,6 +16,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -29,7 +32,6 @@ import com.buildkt.app.ui.pane.preview.flowPreviewReducer
 import com.buildkt.app.ui.pane.preview.flowsShowcaseLandingPane
 import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.address.addressFlowNavigation
-import com.buildkt.habit.app.HABIT_FLOW_ROUTE
 import com.buildkt.habit.app.habitFlowNavigation
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
 import com.buildkt.feature.card.presentation.cardApplicationFlowNavigation
@@ -41,23 +43,40 @@ import com.buildkt.feature.review.presentation.REVIEW_FLOW_ROUTE
 import com.buildkt.feature.review.presentation.reviewFlowNavigation
 import com.buildkt.flow.account.ACCOUNT_FLOW_ROUTE
 import com.buildkt.flow.account.accountFlowNavigation
+import com.buildkt.habit.app.HabitRoute
+import com.buildkt.habit.domain.repository.LanguageRepository
+import com.buildkt.habit.domain.repository.ThemeMode
+import com.buildkt.habit.domain.repository.ThemeRepository
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.SystemBarsDefaults
 import com.buildkt.material3.components.SystemBarsEffect
 import com.buildkt.material3.components.SystemBarsStyle
-import com.buildkt.material3.components.TopAppBar
-import com.buildkt.mvi.android.routeTo
+import com.buildkt.material3.components.PrimaryTopAppBar
+import com.buildkt.mvi.android.navigateToRoute
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var themeRepository: ThemeRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
-        setContent { ExtendedMaterialTheme { MainScreen() } }
+        setContent {
+            val themeMode by themeRepository.themeMode.collectAsState(initial = ThemeMode.Auto)
+            
+            val darkTheme = when (themeMode) {
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+                ThemeMode.Auto -> isSystemInDarkTheme()
+            }
+            ExtendedMaterialTheme(darkTheme = darkTheme) { Playground() }
+        }
     }
 }
 
@@ -83,7 +102,7 @@ private fun MainScreen(modifier: Modifier = Modifier) {
 
     Scaffold(
         topBar =  {
-            TopAppBar(title = currentRoute.orEmpty())
+            PrimaryTopAppBar(title = currentRoute.orEmpty())
         },
         bottomBar = {
             if (currentRoute in bottomNavItems) {
@@ -125,7 +144,7 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                 reducer = flowPreviewReducer
 
                 sideEffects {
-                    launchFlow = routeTo { _, intent ->
+                    launchFlow = navigateToRoute { _, intent ->
                         intent as FlowPreviewIntent.LaunchFlow
                         intent.flowRoute
                     }
@@ -139,9 +158,10 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                 reducer = flowPreviewReducer
 
                 sideEffects {
-                    launchFlow = routeTo { _, intent ->
+                    launchFlow = navigateToRoute { _, intent ->
                         intent as FlowPreviewIntent.LaunchFlow
                         intent.flowRoute
+
                     }
                 }
             }
@@ -183,8 +203,10 @@ private fun MainScreen(modifier: Modifier = Modifier) {
 
             habitFlowNavigation(
                 navController = navController,
-                route = HABIT_FLOW_ROUTE,
                 habitRepository = entryPoint.getHabitRepository(),
+                predefinedHabitRepository = entryPoint.getPredefinedHabitRepository(),
+                themeRepository = entryPoint.getThemeRepository(),
+                languageRepository = entryPoint.getLanguageRepository(),
             )
 
             deliveryAppNavigation(
@@ -192,5 +214,29 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                 navController = navController,
             )
         }
+    }
+}
+
+@Composable
+private fun Playground(modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+    val activity = LocalActivity.current as Activity
+    val entryPoint = EntryPointAccessors.fromActivity(
+        activity = activity,
+        entryPoint = ShowcaseAppEntryPoint::class.java
+    )
+
+    NavHost(
+        modifier = modifier,
+        navController = navController,
+        startDestination = HabitRoute.navGraphRoute
+    ) {
+        habitFlowNavigation(
+            navController = navController,
+            habitRepository = entryPoint.getHabitRepository(),
+            predefinedHabitRepository = entryPoint.getPredefinedHabitRepository(),
+            themeRepository = entryPoint.getThemeRepository(),
+            languageRepository = entryPoint.getLanguageRepository(),
+        )
     }
 }

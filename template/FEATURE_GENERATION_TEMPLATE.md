@@ -158,12 +158,14 @@ interface {FeatureName}Repository {
 - {Error scenarios to handle}
 - {User-facing error messages}
 
-## Module Layout (see `samples/habit`)
+## Module Layout and package names (see `samples/habit`)
 
-- **domain** – Pure Kotlin; models and `{FeatureName}Repository` interface.
-- **data** – Implements repository; depends on `domain`.
-- **feature/{screen-name}/** – One Android library per screen (e.g. `add-habit`, `habit-list`). Depends on `domain`, `designSystem`, `mvi.android`. Contains MVI: Pane, UiState, Intent, Reducer, SideEffects. Package: `com.buildkt.feature.{featureName}.presentation.{screenname}`.
-- **app** – Umbrella: depends on `domain`, `data`, and every `feature/*`. Contains only `{FeatureName}Navigation.kt` and `di/{FeatureName}Module.kt` (Hilt `@Module`). Main app depends on this module to get the flow.
+- **domain** – Pure Kotlin; models in `com.buildkt.{featureName}.domain`, repository interface in `com.buildkt.{featureName}.domain.repository`. Namespace: `com.buildkt.{featureName}.domain`.
+- **data** – Implements repository; depends on `domain`. Package: `com.buildkt.{featureName}.data`. Namespace: `com.buildkt.{featureName}.data`.
+- **feature/{screen-name}/** – One Android library per screen (e.g. `add-habit`, `habit-list`). Depends on `domain`, `designSystem`, `mvi.android`. Contains MVI: Pane, UiState, Intent, Reducer, SideEffects. Package and namespace: `com.buildkt.{featureName}.feature.{screenname}` (e.g. habit: `com.buildkt.habit.feature.addhabit`, `com.buildkt.habit.feature.habitlist`, `com.buildkt.habit.feature.analytics`, `com.buildkt.habit.feature.settings`). {screenname} = one word, lowercase (addhabit, habitlist, quickhabits, analytics, settings).
+- **app** – Umbrella: depends on `domain`, `data`, and every `feature/*`. Contains only `{FeatureName}Navigation.kt` (`com.buildkt.{featureName}.app`) and `di/{FeatureName}Module.kt` (`com.buildkt.{featureName}.app.di`). Namespace: `com.buildkt.{featureName}.app`. Main app depends on this module to get the flow.
+
+**Package root:** `com.buildkt.{featureName}` (habit: `com.buildkt.habit`). There is no `feature` segment in the root.
 
 **Settings.gradle.kts:** Include each module: `:samples:{featureName}:app`, `:samples:{featureName}:data`, `:samples:{featureName}:domain`, `:samples:{featureName}:feature:{screen-name}` (one per screen, kebab-case).
 

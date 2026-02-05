@@ -1,6 +1,5 @@
 package com.buildkt.habit.feature.habitlist
 
-import com.buildkt.habit.domain.SetupProgress
 import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface HabitListIntent {
@@ -9,9 +8,6 @@ sealed interface HabitListIntent {
 
     @TriggersSideEffect
     data class CategorySelected(val categoryId: String?) : HabitListIntent
-
-    @TriggersSideEffect
-    data object SetupDismissed : HabitListIntent
 
     @TriggersSideEffect
     data class DateSelected(val epochDay: Long) : HabitListIntent
@@ -31,8 +27,6 @@ sealed interface HabitListIntent {
     sealed interface LoadHabitsResult : HabitListIntent {
         data class Success(
             val habits: List<HabitWithCompletions>,
-            val categories: List<HabitListCategory>,
-            val setupProgress: SetupProgress?,
             val currentEpochDay: Long,
         ) : LoadHabitsResult
 

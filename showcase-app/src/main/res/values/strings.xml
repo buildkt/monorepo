@@ -1,6 +1,29 @@
 <resources>
     <string name="app_name">Fabrik</string>
 
+    <!-- Habit Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_select_theme">Select Theme</string>
+    <string name="settings_select_language">Select Language</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_auto">Auto (System)</string>
+    <string name="settings_language_device_default">Device Default</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_spanish">Español</string>
+    <string name="settings_habits">Habits</string>
+    <string name="settings_archived_habits">Archived Habits</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_export_data">Export data</string>
+    
+    <!-- Habit Navigation -->
+    <string name="nav_habits">Habits</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_settings">Settings</string>
+
     <string name="account_preview_title">Account</string>
     <string name="account_preview_description">Flow that allow you to manage the user account</string>
 

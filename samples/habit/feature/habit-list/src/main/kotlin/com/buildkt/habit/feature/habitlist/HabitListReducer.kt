@@ -2,14 +2,12 @@ package com.buildkt.habit.feature.habitlist
 
 import com.buildkt.mvi.Reducer
 
-fun habitListReducer(): Reducer<HabitListUiState, HabitListIntent> = Reducer { state, intent ->
+val HabitListReducer: Reducer<HabitListUiState, HabitListIntent> = Reducer { state, intent ->
     when (intent) {
         is HabitListIntent.PaneLaunched -> state.copy(isLoading = true)
         is HabitListIntent.LoadHabitsResult.Success -> state.copy(
             isLoading = false,
             habits = intent.habits,
-            categories = intent.categories,
-            setupProgress = intent.setupProgress,
             selectedEpochDay = intent.currentEpochDay,
             error = null,
         )
@@ -18,9 +16,6 @@ fun habitListReducer(): Reducer<HabitListUiState, HabitListIntent> = Reducer { s
             error = intent.message,
         )
         is HabitListIntent.CategorySelected -> state.copy(selectedCategoryId = intent.categoryId)
-        is HabitListIntent.SetupDismissed -> state.copy(
-            setupProgress = state.setupProgress?.copy(dismissed = true),
-        )
         is HabitListIntent.DateSelected -> state.copy(selectedEpochDay = intent.epochDay)
         is HabitListIntent.CompletionsUpdated -> {
             val updated = state.habits.map { item ->

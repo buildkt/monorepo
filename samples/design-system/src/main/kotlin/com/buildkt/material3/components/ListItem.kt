@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -21,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
@@ -64,11 +63,7 @@ fun ListItem(
             modifier
                 .fillMaxWidth()
                 .clip(shape = MaterialTheme.shapes.medium)
-                .then(other = clickableModifier)
-                .padding(
-                    vertical = MaterialTheme.spacers.medium,
-                    horizontal = MaterialTheme.spacers.medium,
-                ),
+                .then(other = clickableModifier),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingContent != null) {
@@ -91,10 +86,10 @@ fun ListItem(
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
-private fun ListItemPreview() =
-    ExtendedMaterialTheme {
+private fun ListItemPreview() = ExtendedMaterialTheme {
+    Column {
         ListItem(
             leadingContent = {
                 Icon(
@@ -126,4 +121,29 @@ private fun ListItemPreview() =
                 )
             },
         )
+
+        ListItem(
+            trailingContent = {
+                IconButton(onClick = { }) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit address",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            content = {
+                Text(
+                    text = "Ilpendamstraat 10",
+                    style = TextStyle.Body,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Zaandam",
+                    style = TextStyle.BodySubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
     }
+}

@@ -1,7 +1,6 @@
 package com.buildkt.habit.feature.addhabit
 
-import com.buildkt.habit.domain.Category
-import com.buildkt.habit.domain.Reminder
+import com.buildkt.habit.domain.PredefinedHabit
 import com.buildkt.habit.domain.StreakGoal
 import com.buildkt.mvi.TriggersSideEffect
 
@@ -10,7 +9,14 @@ sealed interface AddHabitIntent {
     data object BackClicked : AddHabitIntent
 
     @TriggersSideEffect
-    data object PaneLaunched : AddHabitIntent
+    data class PaneLaunched(val predefinedHabitId: String?) : AddHabitIntent
+
+    sealed interface PredefinedHabitLoadedResult : AddHabitIntent {
+
+        data class Success(val predefinedHabit: PredefinedHabit) : SaveHabitResult
+
+        data class Failure(val message: String) : SaveHabitResult
+    }
 
     @TriggersSideEffect
     data class NameChanged(val value: String) : AddHabitIntent
@@ -25,22 +31,9 @@ sealed interface AddHabitIntent {
     data class ColorSelected(val colorHex: String) : AddHabitIntent
 
     @TriggersSideEffect
-    data class CategoryToggled(val category: Category) : AddHabitIntent
-
-    @TriggersSideEffect
-    data object AddReminderClicked : AddHabitIntent
-
-    data class ReminderAdded(val reminder: Reminder) : AddHabitIntent
-
-    data class ReminderRemoved(val reminder: Reminder) : AddHabitIntent
-
-    @TriggersSideEffect
     data class AdvancedExpandedChanged(val expanded: Boolean) : AddHabitIntent
 
     data class StartedAtChanged(val millis: Long?) : AddHabitIntent
-
-    @TriggersSideEffect
-    data class ReminderMessageChanged(val value: String) : AddHabitIntent
 
     data class IncrementStepChanged(val step: Int) : AddHabitIntent
 
@@ -48,8 +41,6 @@ sealed interface AddHabitIntent {
 
     @TriggersSideEffect
     data object SaveHabit : AddHabitIntent
-
-    data class CategoriesLoaded(val categories: List<Category>) : AddHabitIntent
 
     sealed interface SaveHabitResult : AddHabitIntent {
         @TriggersSideEffect

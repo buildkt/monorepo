@@ -10,8 +10,8 @@ import com.buildkt.feature.review.presentation.rating.reviewRatingReducer
 import com.buildkt.feature.review.presentation.summary.reviewSummaryPane
 import com.buildkt.feature.review.presentation.summary.reviewSummaryReducer
 import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigate
-import com.buildkt.mvi.android.routeTo
+import com.buildkt.mvi.android.navigateToEvent
+import com.buildkt.mvi.android.navigateToRoute
 
 fun NavGraphBuilder.reviewFlowNavigation(
     navController: NavHostController,
@@ -25,7 +25,7 @@ fun NavGraphBuilder.reviewFlowNavigation(
             reducer = reviewItemReducer
 
             sideEffects {
-                startReview = routeTo { _, _ -> REVIEW_RATING_ROUTE }
+                startReview = navigateToRoute { _, _ -> REVIEW_RATING_ROUTE }
             }
         }
 
@@ -33,7 +33,7 @@ fun NavGraphBuilder.reviewFlowNavigation(
             reducer = reviewRatingReducer
 
             sideEffects {
-                verifyReview = routeTo { _, _ -> REVIEW_SUMMARY_FLOW_ROUTE }
+                verifyReview = navigateToRoute { _, _ -> REVIEW_SUMMARY_FLOW_ROUTE }
             }
         }
     }
@@ -42,8 +42,8 @@ fun NavGraphBuilder.reviewFlowNavigation(
         reducer = reviewSummaryReducer
 
         sideEffects {
-            changeReview = navigate(event = NavigationEvent.PopUpTo(route = REVIEW_ITEM_ROUTE))
-            reviewSubmitted = navigate(event = NavigationEvent.PopUpTo(route = REVIEW_ITEM_ROUTE, inclusive = true))
+            changeReview = navigateToEvent(event = NavigationEvent.PopUpTo(route = REVIEW_ITEM_ROUTE))
+            reviewSubmitted = navigateToEvent(event = NavigationEvent.PopUpTo(route = REVIEW_ITEM_ROUTE, inclusive = true))
         }
     }
 }

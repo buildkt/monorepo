@@ -44,7 +44,7 @@ import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.LoadingIndicator
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
-import com.buildkt.material3.components.TopAppBar
+import com.buildkt.material3.components.PrimaryTopAppBar
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.valentinilk.shimmer.shimmer
@@ -65,7 +65,7 @@ fun RestaurantsPane(
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = "Restaurants") },
+        topBar = { PrimaryTopAppBar(title = "Restaurants") },
     ) { contentPadding ->
         LazyColumn(
             modifier = Modifier

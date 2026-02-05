@@ -4,11 +4,11 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.lightColorScheme
 import com.buildkt.app.DeliveryAppRoute
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
-import com.buildkt.habit.app.HABIT_FLOW_ROUTE
 import com.buildkt.feature.product.ProductRoutes
 import com.buildkt.feature.restaurants.RESTAURANTS_FLOW_ROUTE
 import com.buildkt.feature.review.presentation.REVIEW_FLOW_ROUTE
 import com.buildkt.flow.account.ACCOUNT_FLOW_ROUTE
+import com.buildkt.habit.app.HabitRoute
 
 data class FlowPreviewUIState(
     val account: PreviewUiState = PreviewUiState(flowRoute = ACCOUNT_FLOW_ROUTE),
@@ -16,7 +16,7 @@ data class FlowPreviewUIState(
     val product: PreviewUiState = PreviewUiState(flowRoute = ProductRoutes.route),
     val restaurants: PreviewUiState = PreviewUiState(flowRoute = RESTAURANTS_FLOW_ROUTE),
     val review: PreviewUiState = PreviewUiState(flowRoute = REVIEW_FLOW_ROUTE),
-    val habit: PreviewUiState = PreviewUiState(flowRoute = HABIT_FLOW_ROUTE),
+    val habit: PreviewUiState = PreviewUiState(flowRoute = HabitRoute.navGraphRoute),
     // TODO
     val deliveryApp: PreviewUiState = PreviewUiState(flowRoute = DeliveryAppRoute),
 )

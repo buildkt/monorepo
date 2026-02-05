@@ -6,3 +6,7 @@ plugins {
 android {
     namespace = "com.buildkt.habit.domain"
 }
+
+dependencies {
+    implementation(libs.kotlinx.coroutines.core)
+}
