@@ -20,6 +20,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.mvi.android)
     implementation(projects.samples.designSystem)
 
     implementation(libs.androidx.material3)
@@ -28,14 +29,13 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.hilt.navigation.compose)
-    implementation(libs.mvi.android)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
 
     debugImplementation(libs.androidx.ui.tooling)
 
     ksp(libs.room.compiler)
-    ksp(libs.mvi.annotation.processor)
+    ksp(projects.mvi.annotationProcessor)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

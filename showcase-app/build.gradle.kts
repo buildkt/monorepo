@@ -40,6 +40,8 @@ android {
 }
 
 dependencies {
+    implementation(projects.mvi.android)
+
     implementation(projects.samples.account)
     implementation(projects.samples.address)
     implementation(projects.samples.auth)
@@ -71,12 +73,11 @@ dependencies {
     implementation(libs.compose.shimmer)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
-    implementation(libs.mvi.android)
     implementation(libs.room.runtime)
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(libs.mvi.annotation.processor)
+    ksp(projects.mvi.annotationProcessor)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)

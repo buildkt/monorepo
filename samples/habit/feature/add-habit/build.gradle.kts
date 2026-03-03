@@ -1,3 +1,5 @@
+import org.gradle.kotlin.dsl.projects
+
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
@@ -10,6 +12,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.mvi.android)
     implementation(projects.samples.habit.domain)
     implementation(projects.samples.designSystem)
 
@@ -18,9 +21,8 @@ dependencies {
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.mvi.android)
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(libs.mvi.annotation.processor)
+    ksp(projects.mvi.annotationProcessor)
 }

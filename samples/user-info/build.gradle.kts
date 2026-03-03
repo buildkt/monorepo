@@ -19,6 +19,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.mvi.android)
     implementation(projects.samples.address)
     implementation(projects.samples.designSystem)
 
@@ -31,16 +32,15 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.hilt.android)
-    implementation(libs.mvi.android)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
 
     debugImplementation(libs.androidx.ui.tooling)
 
+    ksp(projects.mvi.annotationProcessor)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)
-    ksp(libs.mvi.annotation.processor)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

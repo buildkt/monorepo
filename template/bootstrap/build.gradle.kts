@@ -10,6 +10,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.mvi.android)
     api(projects.template.data)
     api(projects.template.domain)
     api(projects.template.featureA)
@@ -25,9 +26,8 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.compose.shimmer)
     implementation(libs.hilt.navigation.compose)
-    implementation(libs.mvi.android)
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(libs.mvi.annotation.processor)
+    ksp(projects.mvi.annotationProcessor)
 }
