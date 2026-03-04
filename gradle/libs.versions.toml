@@ -80,7 +80,7 @@ androidx-compose-foundation-layout = { group = "androidx.compose.foundation", na
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 
-convention-android-library = { id = "convention.android.library", version = "" }
+convention-android-library = { id = "convention.android.library" }
 
 dokka = { id = "org.jetbrains.dokka", version = "2.1.0" }
 
