@@ -44,9 +44,9 @@ fun ErrorState(
     val spacers = MaterialTheme.spacers
     Column(
         modifier =
-            modifier
-                .fillMaxSize()
-                .padding(spacers.large),
+        modifier
+            .fillMaxSize()
+            .padding(spacers.large),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

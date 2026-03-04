@@ -1,8 +1,6 @@
 package com.buildkt.feature.address.presentation.listing
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,7 +17,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -88,13 +85,13 @@ fun AddressListPane(
                     item {
                         Box(
                             modifier =
-                                Modifier
-                                    .padding(
-                                        horizontal = MaterialTheme.spacers.medium,
-                                        vertical = MaterialTheme.spacers.medium,
-                                    ).fillMaxWidth(fraction = 0.4f)
-                                    .height(height = 24.dp)
-                                    .placeholder(),
+                            Modifier
+                                .padding(
+                                    horizontal = MaterialTheme.spacers.medium,
+                                    vertical = MaterialTheme.spacers.medium,
+                                ).fillMaxWidth(fraction = 0.4f)
+                                .height(height = 24.dp)
+                                .placeholder(),
                         )
                     }
                     items(count = 4) {
@@ -128,7 +125,9 @@ fun AddressListPane(
                         // TODO key = { it.address.id }
                         AddressItemRow(
                             address = address,
-                            onAddressClicked = { onIntent(AddressListIntent.AddressSelected(addressId = address.address.id)) },
+                            onAddressClicked = {
+                                onIntent(AddressListIntent.AddressSelected(addressId = address.address.id))
+                            },
                             onEditClicked = { onIntent(AddressListIntent.EditAddress(addressId = address.address.id)) },
                         )
                         HorizontalDivider(
@@ -193,30 +192,30 @@ private fun AddressListPanePreview() =
     ExtendedMaterialTheme {
         AddressListPane(
             state =
-                AddressListUiState(
-                    isLoading = false,
-                    addresses =
-                        flowOf(
-                            listOf(
-                                AddressListUiState.AddressItem(
-                                    address = Address(1, "Main Street 123", "Berlin, 10115", "", ""),
-                                    isSelected = true,
-                                ),
-                                AddressListUiState.AddressItem(
-                                    address = Address(2, "Alexanderplatz 1", "Berlin, 10178", "", ""),
-                                    isSelected = false,
-                                ),
-                                AddressListUiState.AddressItem(
-                                    address = Address(3, "Side Alley 45", "Hamburg, 20457", "", ""),
-                                    isSelected = false,
-                                ),
-                                AddressListUiState.AddressItem(
-                                    address = Address(4, "Ilpendamstraat 10", "Zaandam, 1507 JZ", "", ""),
-                                    isSelected = false,
-                                ),
-                            ),
+            AddressListUiState(
+                isLoading = false,
+                addresses =
+                flowOf(
+                    listOf(
+                        AddressListUiState.AddressItem(
+                            address = Address(1, "Main Street 123", "Berlin, 10115", "", ""),
+                            isSelected = true,
                         ),
+                        AddressListUiState.AddressItem(
+                            address = Address(2, "Alexanderplatz 1", "Berlin, 10178", "", ""),
+                            isSelected = false,
+                        ),
+                        AddressListUiState.AddressItem(
+                            address = Address(3, "Side Alley 45", "Hamburg, 20457", "", ""),
+                            isSelected = false,
+                        ),
+                        AddressListUiState.AddressItem(
+                            address = Address(4, "Ilpendamstraat 10", "Zaandam, 1507 JZ", "", ""),
+                            isSelected = false,
+                        ),
+                    ),
                 ),
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )
@@ -239,10 +238,10 @@ private fun AddressListPaneEmptyPreview() =
     ExtendedMaterialTheme {
         AddressListPane(
             state =
-                AddressListUiState(
-                    isLoading = false,
-                    addresses = flowOf(value = emptyList()),
-                ),
+            AddressListUiState(
+                isLoading = false,
+                addresses = flowOf(value = emptyList()),
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )

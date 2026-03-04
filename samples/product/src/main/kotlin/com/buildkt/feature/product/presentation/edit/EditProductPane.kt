@@ -25,9 +25,9 @@ import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import java.math.BigDecimal
 
 @MviScreen(
     uiState = EditProductUiState::class,
@@ -60,9 +60,9 @@ fun EditProductPane(
                 isLoading = state.isSaving,
                 enabled = state.canSubmit,
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(MaterialTheme.spacers.medium),
             )
         },
         snackbarHostState = snackbarHostState,
@@ -71,17 +71,17 @@ fun EditProductPane(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(all = MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxSize()
+                    .padding(all = MaterialTheme.spacers.medium),
             ) {
                 CircularProgressIndicator()
             }
         } else {
             LazyColumn(
                 modifier =
-                    Modifier
-                        .padding(all = MaterialTheme.spacers.medium),
+                Modifier
+                    .padding(all = MaterialTheme.spacers.medium),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
             ) {
                 item {
@@ -136,13 +136,13 @@ private fun EditProductPanePreview() {
         EditProductPane(
             productId = 1L,
             state =
-                EditProductUiState(
-                    isLoading = false,
-                    originalProduct = sampleProduct,
-                    name = sampleProduct.name,
-                    description = sampleProduct.description,
-                    price = sampleProduct.price.toPlainString(),
-                ),
+            EditProductUiState(
+                isLoading = false,
+                originalProduct = sampleProduct,
+                name = sampleProduct.name,
+                description = sampleProduct.description,
+                price = sampleProduct.price.toPlainString(),
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )
@@ -164,13 +164,13 @@ private fun EditProductPaneWithChangesPreview() {
         EditProductPane(
             productId = 1L,
             state =
-                EditProductUiState(
-                    isLoading = false,
-                    originalProduct = sampleProduct,
-                    name = "Mechanical Keyboard (Gen 2)",
-                    description = sampleProduct.description,
-                    price = "149.99",
-                ),
+            EditProductUiState(
+                isLoading = false,
+                originalProduct = sampleProduct,
+                name = "Mechanical Keyboard (Gen 2)",
+                description = sampleProduct.description,
+                price = "149.99",
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )

@@ -14,14 +14,7 @@ import androidx.compose.ui.unit.dp
  * ensuring visual rhythm and harmony. Marked as [Immutable] for Compose performance optimizations.
  */
 @Immutable
-data class Spacers(
-    val none: Dp,
-    val extraSmall: Dp,
-    val small: Dp,
-    val medium: Dp,
-    val large: Dp,
-    val extraLarge: Dp,
-)
+data class Spacers(val none: Dp, val extraSmall: Dp, val small: Dp, val medium: Dp, val large: Dp, val extraLarge: Dp,)
 
 /**
  * An extension property on [MaterialTheme] that provides convenient access to the current [Spacers]

@@ -46,9 +46,9 @@ fun EmptyState(
     val spacers = MaterialTheme.spacers
     Column(
         modifier =
-            modifier
-                .fillMaxSize()
-                .padding(all = spacers.large),
+        modifier
+            .fillMaxSize()
+            .padding(all = spacers.large),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

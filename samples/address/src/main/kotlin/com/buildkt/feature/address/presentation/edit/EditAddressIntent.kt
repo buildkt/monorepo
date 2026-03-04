@@ -10,57 +10,35 @@ sealed interface EditAddressIntent {
 
     // Load existing address
     @TriggersSideEffect
-    data class LoadAddress(
-        val addressId: Long,
-    ) : EditAddressIntent
+    data class LoadAddress(val addressId: Long,) : EditAddressIntent
 
     sealed interface LoadAddressResult : EditAddressIntent {
-        data class Success(
-            val address: Address,
-        ) : LoadAddressResult
+        data class Success(val address: Address,) : LoadAddressResult
 
-        data class Failure(
-            val message: String,
-        ) : LoadAddressResult
+        data class Failure(val message: String,) : LoadAddressResult
     }
 
     // Input has changed
     @TriggersSideEffect
-    data class StreetChanged(
-        val value: String,
-    ) : EditAddressIntent
+    data class StreetChanged(val value: String,) : EditAddressIntent
 
     @TriggersSideEffect
-    data class CityChanged(
-        val value: String,
-    ) : EditAddressIntent
+    data class CityChanged(val value: String,) : EditAddressIntent
 
     @TriggersSideEffect
-    data class ZipChanged(
-        val value: String,
-    ) : EditAddressIntent
+    data class ZipChanged(val value: String,) : EditAddressIntent
 
     @TriggersSideEffect
-    data class CountryChanged(
-        val value: String,
-    ) : EditAddressIntent
+    data class CountryChanged(val value: String,) : EditAddressIntent
 
     // Validation results
-    data class StreetValidationError(
-        val error: String?,
-    ) : EditAddressIntent
+    data class StreetValidationError(val error: String?,) : EditAddressIntent
 
-    data class CityValidationError(
-        val error: String?,
-    ) : EditAddressIntent
+    data class CityValidationError(val error: String?,) : EditAddressIntent
 
-    data class ZipValidationError(
-        val error: String?,
-    ) : EditAddressIntent
+    data class ZipValidationError(val error: String?,) : EditAddressIntent
 
-    data class CountryValidationError(
-        val error: String?,
-    ) : EditAddressIntent
+    data class CountryValidationError(val error: String?,) : EditAddressIntent
 
     // Save action and results
     @TriggersSideEffect
@@ -71,8 +49,6 @@ sealed interface EditAddressIntent {
         data object Success : EditAddressResult
 
         @TriggersSideEffect
-        data class Failure(
-            val message: String,
-        ) : EditAddressResult
+        data class Failure(val message: String,) : EditAddressResult
     }
 }

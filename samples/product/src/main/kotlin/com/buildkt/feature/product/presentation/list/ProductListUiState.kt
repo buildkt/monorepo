@@ -7,6 +7,4 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @Immutable
-data class ProductListUiState(
-    val products: Flow<PagingData<Product>> = emptyFlow(),
-)
+data class ProductListUiState(val products: Flow<PagingData<Product>> = emptyFlow(),)

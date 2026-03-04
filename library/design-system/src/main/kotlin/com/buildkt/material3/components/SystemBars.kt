@@ -19,10 +19,7 @@ import androidx.core.view.WindowCompat
  * notifications) should be drawn in a dark color. This should be `true` for light status bar
  * backgrounds and `false` for dark backgrounds.
  */
-data class SystemBarsStyle(
-    val statusBarColor: Color,
-    val darkIcons: Boolean,
-)
+data class SystemBarsStyle(val statusBarColor: Color, val darkIcons: Boolean,)
 
 /**
  * A collection of predefined default styles for the system bars.

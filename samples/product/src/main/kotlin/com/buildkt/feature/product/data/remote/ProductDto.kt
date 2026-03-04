@@ -3,13 +3,7 @@ package com.buildkt.feature.product.data.remote
 import com.buildkt.feature.product.domain.Product
 import java.math.BigDecimal
 
-data class ProductDto(
-    val id: Long,
-    val name: String,
-    val description: String,
-    val price: Double,
-    val imageUrl: String,
-)
+data class ProductDto(val id: Long, val name: String, val description: String, val price: Double, val imageUrl: String,)
 
 fun ProductDto.toDomain(): Product =
     Product(

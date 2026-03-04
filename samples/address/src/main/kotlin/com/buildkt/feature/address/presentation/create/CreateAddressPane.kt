@@ -58,9 +58,9 @@ fun CreateAddressPane(
                 isLoading = false, // TODO
                 text = "Save Address",
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(all = MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(all = MaterialTheme.spacers.medium),
             )
         },
         content = {
@@ -68,7 +68,7 @@ fun CreateAddressPane(
                 state = state,
                 onIntent = onIntent,
                 modifier =
-                    Modifier.padding(all = MaterialTheme.spacers.medium),
+                Modifier.padding(all = MaterialTheme.spacers.medium),
             )
         },
     )
@@ -83,9 +83,9 @@ private fun ContentAddress(
     Column(
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
         modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(state = rememberScrollState()),
+        modifier
+            .fillMaxWidth()
+            .verticalScroll(state = rememberScrollState()),
     ) {
         TextField(
             value = state.street,

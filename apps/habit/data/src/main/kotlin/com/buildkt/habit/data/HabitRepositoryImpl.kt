@@ -8,9 +8,7 @@ import com.buildkt.habit.domain.HabitAnalytics
 import com.buildkt.habit.domain.repository.HabitRepository
 import java.util.UUID
 
-class HabitRepositoryImpl(
-    private val habitDao: HabitDao,
-) : HabitRepository {
+class HabitRepositoryImpl(private val habitDao: HabitDao,) : HabitRepository {
 
     override suspend fun createHabit(habit: Habit): Habit {
         val withId = habit.copy(id = UUID.randomUUID().toString())
@@ -19,17 +17,13 @@ class HabitRepositoryImpl(
         return withId
     }
 
-    override suspend fun getUserHabits(categoryId: String?): List<Habit> {
-        return if (categoryId == null) {
-            habitDao.getAll().map { it.toDomain() }
-        } else {
-            habitDao.getByCategoryId(categoryId).map { it.toDomain() }
-        }
+    override suspend fun getUserHabits(categoryId: String?): List<Habit> = if (categoryId == null) {
+        habitDao.getAll().map { it.toDomain() }
+    } else {
+        habitDao.getByCategoryId(categoryId).map { it.toDomain() }
     }
 
-    override suspend fun getCompletions(habitId: String): Set<Long> {
-        return habitDao.getCompletions(habitId).toSet()
-    }
+    override suspend fun getCompletions(habitId: String): Set<Long> = habitDao.getCompletions(habitId).toSet()
 
     override suspend fun setCompletion(habitId: String, epochDay: Long, completed: Boolean) {
         if (completed) {

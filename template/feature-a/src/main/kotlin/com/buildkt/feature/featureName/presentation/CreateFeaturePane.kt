@@ -54,9 +54,9 @@ fun CreateFeaturePane(
                 isLoading = false, // TODO
                 text = "Save",
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(all = MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(all = MaterialTheme.spacers.medium),
             )
         },
         content = {
@@ -64,7 +64,7 @@ fun CreateFeaturePane(
                 state = state,
                 onIntent = onIntent,
                 modifier =
-                    Modifier.padding(all = MaterialTheme.spacers.medium),
+                Modifier.padding(all = MaterialTheme.spacers.medium),
             )
         },
     )
@@ -79,9 +79,9 @@ private fun ContentFeatureName(
     Column(
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
         modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(state = rememberScrollState()),
+        modifier
+            .fillMaxWidth()
+            .verticalScroll(state = rememberScrollState()),
     ) {
         TextField(
             value = state.field1,

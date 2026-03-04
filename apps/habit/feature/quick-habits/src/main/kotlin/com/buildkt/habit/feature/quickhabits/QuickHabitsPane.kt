@@ -18,7 +18,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.buildkt.habit.domain.PredefinedHabit
@@ -35,6 +34,7 @@ import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -201,7 +201,6 @@ private fun QuickHabitsPaneLoadingPreview() {
         )
     }
 }
-
 
 @Preview(name = "Quick Habits - Empty Lit")
 @Composable

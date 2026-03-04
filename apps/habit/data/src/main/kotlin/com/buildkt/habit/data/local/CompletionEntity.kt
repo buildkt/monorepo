@@ -17,7 +17,4 @@ import androidx.room.Index
     ],
     indices = [Index("habitId")],
 )
-data class CompletionEntity(
-    val habitId: String,
-    val epochDay: Long,
-)
+data class CompletionEntity(val habitId: String, val epochDay: Long,)

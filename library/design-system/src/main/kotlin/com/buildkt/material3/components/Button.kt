@@ -107,10 +107,10 @@ fun Button(
                 modifier = modifier,
                 enabled = isEffectivelyEnabled,
                 colors =
-                    ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
                 content = buttonContent,
             )
         }
@@ -120,9 +120,9 @@ fun Button(
                 modifier = modifier,
                 enabled = isEffectivelyEnabled,
                 colors =
-                    ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.primary,
-                    ),
+                ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
                 content = buttonContent,
             )
         }
@@ -132,9 +132,9 @@ fun Button(
                 modifier = modifier,
                 enabled = isEffectivelyEnabled,
                 colors =
-                    ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.primary,
-                    ),
+                ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
                 content = buttonContent,
             )
         }

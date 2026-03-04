@@ -1,11 +1,11 @@
 package com.buildkt.mvi
 
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 
 class TimeTravelMiddlewareTest {
     @Test
@@ -195,9 +195,7 @@ class TimeTravelMiddlewareTest {
             assertEquals(2, history.size)
         }
 
-    private data class TestState(
-        val value: Int,
-    )
+    private data class TestState(val value: Int,)
 
     private sealed interface TestIntent {
         data object Increment : TestIntent

@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
-import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.SurfaceTopAppBar
+import com.buildkt.material3.components.TextField
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
@@ -52,18 +52,18 @@ fun CreateProductPane(
                 isLoading = state.isSaving,
                 enabled = state.canSubmit,
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(MaterialTheme.spacers.medium),
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         LazyColumn(
             modifier =
-                Modifier
-                    .padding(paddingValues)
-                    .padding(horizontal = MaterialTheme.spacers.medium),
+            Modifier
+                .padding(paddingValues)
+                .padding(horizontal = MaterialTheme.spacers.medium),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
         ) {
             item {
@@ -117,11 +117,11 @@ private fun CreateProductPaneWithInputPreview() {
     ExtendedMaterialTheme {
         CreateProductPane(
             state =
-                CreateProductUiState(
-                    name = "New Wireless Mouse",
-                    description = "An ergonomic mouse with long battery life.",
-                    price = "49.99",
-                ),
+            CreateProductUiState(
+                name = "New Wireless Mouse",
+                description = "An ergonomic mouse with long battery life.",
+                price = "49.99",
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )
@@ -134,13 +134,13 @@ private fun CreateProductPaneWithErrorPreview() {
     ExtendedMaterialTheme {
         CreateProductPane(
             state =
-                CreateProductUiState(
-                    name = "",
-                    description = "A valid description.",
-                    price = "invalid-price",
-                    nameError = "Product name cannot be empty.",
-                    priceError = "Please enter a valid price.",
-                ),
+            CreateProductUiState(
+                name = "",
+                description = "A valid description.",
+                price = "invalid-price",
+                nameError = "Product name cannot be empty.",
+                priceError = "Please enter a valid price.",
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )
@@ -153,12 +153,12 @@ private fun CreateProductPaneSavingPreview() {
     ExtendedMaterialTheme {
         CreateProductPane(
             state =
-                CreateProductUiState(
-                    name = "New Wireless Mouse",
-                    description = "An ergonomic mouse with long battery life.",
-                    price = "49.99",
-                    isSaving = true,
-                ),
+            CreateProductUiState(
+                name = "New Wireless Mouse",
+                description = "An ergonomic mouse with long battery life.",
+                price = "49.99",
+                isSaving = true,
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )

@@ -3,15 +3,15 @@ package com.buildkt.habit.app.di
 import android.content.Context
 import androidx.room.Room
 import com.buildkt.habit.data.HabitRepositoryImpl
-import com.buildkt.habit.data.PredefinedHabitRepositoryImpl
 import com.buildkt.habit.data.LanguageRepositoryImpl
+import com.buildkt.habit.data.PredefinedHabitRepositoryImpl
 import com.buildkt.habit.data.ThemeRepositoryImpl
 import com.buildkt.habit.data.local.HabitDao
 import com.buildkt.habit.data.local.HabitDatabase
 import com.buildkt.habit.data.local.PredefinedHabitDao
 import com.buildkt.habit.domain.repository.HabitRepository
-import com.buildkt.habit.domain.repository.PredefinedHabitRepository
 import com.buildkt.habit.domain.repository.LanguageRepository
+import com.buildkt.habit.domain.repository.PredefinedHabitRepository
 import com.buildkt.habit.domain.repository.ThemeRepository
 import dagger.Module
 import dagger.Provides
@@ -43,7 +43,7 @@ internal object DataModule {
     @Singleton
     fun providePredefinedHabitDao(database: HabitDatabase): PredefinedHabitDao =
         database.predefinedHabitDao()
-    
+
     @Provides
     @Singleton
     fun provideHabitRepository(habitDao: HabitDao): HabitRepository =

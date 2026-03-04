@@ -25,11 +25,11 @@ Describe the navigation flow between screens:
 
 ### Screen 1: {Screen1Name}
 
-**Image:** `{imagePath1}` (e.g., `listing.jpeg`)
+**Image:** `{imagePath1}` (e.g., `prompt-res/listing.jpeg`)
 
 **Route:** `{route1}` (e.g., `{featureName}/listing`)
 
-**Description:** 
+**Description:**
 {Brief description of the screen and its purpose}
 
 **UI Elements:**
@@ -58,7 +58,7 @@ Describe the navigation flow between screens:
 
 ### Screen 2: {Screen2Name}
 
-**Image:** `{imagePath2}` (e.g., `form.jpeg`)
+**Image:** `{imagePath2}` (e.g., `prompt-res/form.jpeg`)
 
 **Route:** `{route2}` (e.g., `{featureName}/create`)
 
@@ -135,10 +135,10 @@ Define the repository contract for this feature (or **Extend existing repository
 interface {FeatureName}Repository {
     // List/Get operations
     {method signature} // e.g., suspend fun getRepositories(): List<Repository>
-    
+
     // Create operations
     {method signature} // e.g., suspend fun createIssue(repositoryId: String, title: String, comment: String): Issue
-    
+
     // Update/Delete operations (if needed)
     {method signature}
 }
@@ -193,11 +193,11 @@ Here's how this template would be filled for an issue creation feature:
 
 ### Screen 1: Repository Listing
 
-**Image:** `listing.jpeg`
+**Image:** `prompt-res/listing.jpeg`
 
 **Route:** `issue/repository-selection`
 
-**Description:** 
+**Description:**
 Display a list of repositories that the user can select. Each repository shows an avatar/logo and name.
 
 **UI Elements:**
@@ -221,7 +221,7 @@ Display a list of repositories that the user can select. Each repository shows a
 
 ### Screen 2: Create Issue Form
 
-**Image:** `form.jpeg`
+**Image:** `prompt-res/form.jpeg`
 
 **Route:** `issue/create`
 

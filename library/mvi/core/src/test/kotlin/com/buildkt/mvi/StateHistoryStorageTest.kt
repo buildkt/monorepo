@@ -1,11 +1,11 @@
 package com.buildkt.mvi
 
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 
 class StateHistoryStorageTest {
     @Test
@@ -195,9 +195,7 @@ class StateHistoryStorageTest {
             assertEquals(TestState(value = 1000), loaded[1000].state)
         }
 
-    private data class TestState(
-        val value: Int,
-    )
+    private data class TestState(val value: Int,)
 
     private sealed interface TestIntent {
         data object Increment : TestIntent

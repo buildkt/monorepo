@@ -43,13 +43,12 @@ fun ScreenScaffold(
     Scaffold(
         modifier = modifier,
         topBar = if (title.isNotEmpty()) {
-                {
-                    SurfaceTopAppBar(title = title, onBackClicked = onBackClicked)
-                }
-            } else {
-                { }
+            {
+                SurfaceTopAppBar(title = title, onBackClicked = onBackClicked)
             }
-        ,
+        } else {
+            { }
+        },
         bottomBar = bottomBar,
         floatingActionButton = floatingActionButton,
         floatingActionButtonPosition = FabPosition.End,

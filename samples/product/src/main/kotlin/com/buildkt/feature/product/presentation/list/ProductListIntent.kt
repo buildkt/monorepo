@@ -9,14 +9,10 @@ sealed interface ProductListIntent {
     @TriggersSideEffect
     data object PaneLaunched : ProductListIntent
 
-    data class ProductsLoaded(
-        val products: Flow<PagingData<Product>>,
-    ) : ProductListIntent
+    data class ProductsLoaded(val products: Flow<PagingData<Product>>,) : ProductListIntent
 
     @TriggersSideEffect
-    data class ProductClicked(
-        val productId: Long,
-    ) : ProductListIntent
+    data class ProductClicked(val productId: Long,) : ProductListIntent
 
     @TriggersSideEffect
     data object AddProductClicked : ProductListIntent

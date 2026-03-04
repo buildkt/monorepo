@@ -2,7 +2,7 @@ package com.buildkt.feature.address.presentation.edit
 
 import com.buildkt.mvi.Reducer
 
-fun editAddressReducer() : Reducer<EditAddressUiState, EditAddressIntent> = Reducer { state, intent ->
+fun editAddressReducer(): Reducer<EditAddressUiState, EditAddressIntent> = Reducer { state, intent ->
     when (intent) {
         is EditAddressIntent.LoadAddress -> state.copy(isLoading = true, addressId = intent.addressId)
         is EditAddressIntent.LoadAddressResult.Success ->
@@ -12,8 +12,11 @@ fun editAddressReducer() : Reducer<EditAddressUiState, EditAddressIntent> = Redu
                 city = intent.address.city,
                 zip = intent.address.zip,
                 country = intent.address.country,
-                )
-        is EditAddressIntent.LoadAddressResult.Failure -> state.copy(isLoading = false, saveErrorMessage = intent.message)
+            )
+        is EditAddressIntent.LoadAddressResult.Failure -> state.copy(
+            isLoading = false,
+            saveErrorMessage = intent.message
+        )
 
         is EditAddressIntent.StreetChanged -> state.copy(street = intent.value)
         is EditAddressIntent.CityChanged -> state.copy(city = intent.value)
@@ -27,7 +30,10 @@ fun editAddressReducer() : Reducer<EditAddressUiState, EditAddressIntent> = Redu
 
         is EditAddressIntent.EditAddress -> state.copy(isLoading = true, saveErrorMessage = null)
         is EditAddressIntent.EditAddressResult.Success -> state.copy(isLoading = false)
-        is EditAddressIntent.EditAddressResult.Failure -> state.copy(isLoading = false, saveErrorMessage = intent.message)
+        is EditAddressIntent.EditAddressResult.Failure -> state.copy(
+            isLoading = false,
+            saveErrorMessage = intent.message
+        )
         is EditAddressIntent.BackClicked -> state
     }
 }

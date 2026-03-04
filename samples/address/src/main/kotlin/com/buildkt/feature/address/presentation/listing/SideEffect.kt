@@ -11,9 +11,9 @@ fun loadAddresses(repository: AddressRepository) =
 
             AddressListIntent.LoadAddressesResult.Success(
                 addresses =
-                    addresses.map { addresses ->
-                        addresses.map { address -> AddressListUiState.AddressItem(address, isSelected = false) }
-                    },
+                addresses.map { addresses ->
+                    addresses.map { address -> AddressListUiState.AddressItem(address, isSelected = false) }
+                },
             )
         } catch (e: Exception) {
             AddressListIntent.LoadAddressesResult.Failure(message = e.message.orEmpty())

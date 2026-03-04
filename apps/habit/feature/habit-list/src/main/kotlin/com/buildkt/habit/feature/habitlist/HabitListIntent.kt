@@ -25,10 +25,7 @@ sealed interface HabitListIntent {
     data object SettingsTabClicked : HabitListIntent
 
     sealed interface LoadHabitsResult : HabitListIntent {
-        data class Success(
-            val habits: List<HabitWithCompletions>,
-            val currentEpochDay: Long,
-        ) : LoadHabitsResult
+        data class Success(val habits: List<HabitWithCompletions>, val currentEpochDay: Long,) : LoadHabitsResult
 
         data class Failure(val message: String) : LoadHabitsResult
     }

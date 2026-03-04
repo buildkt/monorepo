@@ -36,10 +36,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.buildkt.habit.domain.Language
+import com.buildkt.habit.domain.repository.ThemeMode
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.BottomNavigationBar
 import com.buildkt.material3.components.IconBox
 import com.buildkt.material3.components.ListItem
+import com.buildkt.material3.components.NavigationBarItem
 import com.buildkt.material3.components.ScreenScaffold
+import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
@@ -47,11 +52,6 @@ import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import com.buildkt.material3.components.Text
-import com.buildkt.habit.domain.Language
-import com.buildkt.habit.domain.repository.ThemeMode
-import com.buildkt.material3.components.BottomNavigationBar
-import com.buildkt.material3.components.NavigationBarItem
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,7 +78,11 @@ fun SettingsPane(
             sheetState = sheetState,
             selectedMode = state.selectedThemeMode,
             onModeSelected = { onIntent(SettingsIntent.ThemeModeSelected(mode = it)) },
-            onDismiss = { scope.launch { sheetState.hide() }.invokeOnCompletion { onIntent(SettingsIntent.ThemeBottomSheetDismissed) } },
+            onDismiss = {
+                scope.launch {
+                    sheetState.hide()
+                }.invokeOnCompletion { onIntent(SettingsIntent.ThemeBottomSheetDismissed) }
+            },
         )
     }
 
@@ -186,7 +190,10 @@ private fun SettingsListItem(
             if (comingSoon) {
                 Box(
                     modifier = Modifier
-                        .background(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.small)
+                        .background(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = MaterialTheme.shapes.small
+                        )
                         .padding(all = MaterialTheme.spacers.extraSmall)
                 ) {
                     Text(

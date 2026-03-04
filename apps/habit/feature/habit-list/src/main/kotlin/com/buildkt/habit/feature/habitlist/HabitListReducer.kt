@@ -21,7 +21,9 @@ val HabitListReducer: Reducer<HabitListUiState, HabitListIntent> = Reducer { sta
             val updated = state.habits.map { item ->
                 if (item.habit.id == intent.habitId) {
                     item.copy(completedEpochDays = intent.completedEpochDays)
-                } else item
+                } else {
+                    item
+                }
             }
             state.copy(habits = updated)
         }

@@ -21,11 +21,7 @@ import kotlin.reflect.KClass
  */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.SOURCE)
-annotation class MviScreen(
-    val uiState: KClass<*>,
-    val intent: KClass<*>,
-    val platform: Platform = Platform.ANDROID,
-)
+annotation class MviScreen(val uiState: KClass<*>, val intent: KClass<*>, val platform: Platform = Platform.ANDROID,)
 
 /**
  * An enumeration of the supported target platforms for code generation.

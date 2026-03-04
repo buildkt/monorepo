@@ -58,9 +58,9 @@ fun EditAddressPane(
                 isLoading = false, // TODO
                 text = "Update Address",
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(all = MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(all = MaterialTheme.spacers.medium),
             )
         },
         content = {
@@ -82,9 +82,9 @@ private fun ContentAddress(
     Column(
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
         modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(state = rememberScrollState()),
+        modifier
+            .fillMaxWidth()
+            .verticalScroll(state = rememberScrollState()),
     ) {
         TextField(
             value = state.street,
@@ -143,13 +143,13 @@ private fun Preview() =
         EditAddressPane(
             addressId = 123,
             state =
-                EditAddressUiState(
-                    addressId = 123,
-                    street = "Keizersgracht 42",
-                    city = "Amsterdam",
-                    zip = "1015 CA",
-                    country = "Netherlands",
-                ),
+            EditAddressUiState(
+                addressId = 123,
+                street = "Keizersgracht 42",
+                city = "Amsterdam",
+                zip = "1015 CA",
+                country = "Netherlands",
+            ),
             onIntent = { },
             uiEvents = emptyFlow(),
         )

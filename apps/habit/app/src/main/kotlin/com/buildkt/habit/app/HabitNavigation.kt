@@ -4,9 +4,11 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
 import com.buildkt.habit.domain.repository.HabitRepository
+import com.buildkt.habit.domain.repository.LanguageRepository
 import com.buildkt.habit.domain.repository.PredefinedHabitRepository
-import com.buildkt.habit.feature.addhabit.addHabitPane
+import com.buildkt.habit.domain.repository.ThemeRepository
 import com.buildkt.habit.feature.addhabit.AddHabitReducer
+import com.buildkt.habit.feature.addhabit.addHabitPane
 import com.buildkt.habit.feature.addhabit.addHabitValidateName
 import com.buildkt.habit.feature.addhabit.loadPredefinedHabit
 import com.buildkt.habit.feature.addhabit.saveHabit
@@ -19,19 +21,17 @@ import com.buildkt.habit.feature.habitlist.loadHabits
 import com.buildkt.habit.feature.habitlist.toggleHabitCompletion
 import com.buildkt.habit.feature.quickhabits.QuickHabitsIntent
 import com.buildkt.habit.feature.quickhabits.QuickHabitsIntent.PredefinedHabitSelected
-import com.buildkt.habit.feature.quickhabits.loadPredefinedHabits
-import com.buildkt.habit.feature.quickhabits.quickHabitsPane
 import com.buildkt.habit.feature.quickhabits.QuickHabitsReducer
 import com.buildkt.habit.feature.quickhabits.QuickHabitsUiState
+import com.buildkt.habit.feature.quickhabits.loadPredefinedHabits
+import com.buildkt.habit.feature.quickhabits.quickHabitsPane
 import com.buildkt.habit.feature.quickhabits.searchInPredefinedHabits
+import com.buildkt.habit.feature.settings.observeLanguage
+import com.buildkt.habit.feature.settings.observeThemeMode
+import com.buildkt.habit.feature.settings.saveLanguage
+import com.buildkt.habit.feature.settings.saveThemeMode
 import com.buildkt.habit.feature.settings.settingsPane
 import com.buildkt.habit.feature.settings.settingsReducer
-import com.buildkt.habit.feature.settings.observeThemeMode
-import com.buildkt.habit.feature.settings.saveThemeMode
-import com.buildkt.habit.feature.settings.observeLanguage
-import com.buildkt.habit.feature.settings.saveLanguage
-import com.buildkt.habit.domain.repository.LanguageRepository
-import com.buildkt.habit.domain.repository.ThemeRepository
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
@@ -100,9 +100,10 @@ fun NavGraphBuilder.habitFlowNavigation(
             paneLaunched = loadPredefinedHabits(repository = predefinedHabitRepository)
             triggerSearch = searchInPredefinedHabits(repository = predefinedHabitRepository)
             createCustomHabit = navigateToRoute { _, _ -> HabitRoute.AddHabit.route }
-            predefinedHabitSelected = navigateToRoute<QuickHabitsUiState, QuickHabitsIntent, PredefinedHabitSelected> { _, intent ->
-                HabitRoute.AddHabit(predefinedHabitId = intent.habit.id)
-            }
+            predefinedHabitSelected =
+                navigateToRoute<QuickHabitsUiState, QuickHabitsIntent, PredefinedHabitSelected> { _, intent ->
+                    HabitRoute.AddHabit(predefinedHabitId = intent.habit.id)
+                }
         }
     }
 
@@ -114,7 +115,8 @@ fun NavGraphBuilder.habitFlowNavigation(
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
             nameChanged = addHabitValidateName
             saveHabit = saveHabit(repository = habitRepository)
-            saveHabitResultSuccess = navigateToEvent(event = NavigationEvent.PopUpTo(route = HabitRoute.HabitList.route))
+            saveHabitResultSuccess =
+                navigateToEvent(event = NavigationEvent.PopUpTo(route = HabitRoute.HabitList.route))
             saveHabitResultFailure = showSnackbar(message = "Something went wrong. Please try again.")
         }
     }

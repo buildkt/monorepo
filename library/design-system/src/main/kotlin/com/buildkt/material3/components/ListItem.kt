@@ -60,10 +60,10 @@ fun ListItem(
 
     Row(
         modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(shape = MaterialTheme.shapes.medium)
-                .then(other = clickableModifier),
+        modifier
+            .fillMaxWidth()
+            .clip(shape = MaterialTheme.shapes.medium)
+            .then(other = clickableModifier),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingContent != null) {

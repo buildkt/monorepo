@@ -67,10 +67,21 @@ fun editAddress(repository: AddressRepository) =
     sideEffect<EditAddressUiState, EditAddressIntent> { state, _ ->
         try {
             if (state.addressId == null) {
-                repository.insertAddress(street = state.street, city = state.city, zip = state.zip, country = state.country)
+                repository.insertAddress(
+                    street = state.street,
+                    city = state.city,
+                    zip = state.zip,
+                    country = state.country
+                )
             } else {
                 val address =
-                    Address(id = state.addressId, street = state.street, city = state.city, zip = state.zip, country = state.country)
+                    Address(
+                        id = state.addressId,
+                        street = state.street,
+                        city = state.city,
+                        zip = state.zip,
+                        country = state.country
+                    )
                 repository.updateAddress(address)
             }
             EditAddressIntent.EditAddressResult.Success

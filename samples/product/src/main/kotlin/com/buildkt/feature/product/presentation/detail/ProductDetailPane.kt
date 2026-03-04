@@ -34,9 +34,9 @@ import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import java.math.BigDecimal
 
 @MviScreen(
     uiState = ProductDetailUiState::class,
@@ -69,9 +69,9 @@ fun ProductDetailPane(
                     onClick = { onIntent(ProductDetailIntent.EditClicked(productId = it.id)) },
                     text = "Edit Product",
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(all = MaterialTheme.spacers.medium),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(all = MaterialTheme.spacers.medium),
                 )
             }
         },
@@ -100,18 +100,18 @@ private fun ProductContent(
                 contentDescription = "Image for ${product.name}",
                 contentScale = ContentScale.Crop,
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(4f / 3f),
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(4f / 3f),
             )
         }
 
         item {
             Column(
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(MaterialTheme.spacers.medium),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
             ) {
                 Text(
@@ -167,10 +167,10 @@ private fun ProductDetailPanePreview() {
             id = 1L,
             name = "Modern Wireless Headphones",
             description =
-                """
+            """
                 Experience crystal clear audio with these stylish over-ear headphones. Features active noise cancellation, a 
                 20-hour battery life, and seamless bluetooth connectivity. Perfect for music lovers and professionals alike.
-                """.trimIndent(),
+            """.trimIndent(),
             price = BigDecimal("199.99"),
             imageUrl = "https://picsum.photos/id/1082/800/600",
         )
@@ -178,10 +178,10 @@ private fun ProductDetailPanePreview() {
         ProductDetailPane(
             productId = 1L,
             state =
-                ProductDetailUiState(
-                    product = sampleProduct,
-                    isLoading = false,
-                ),
+            ProductDetailUiState(
+                product = sampleProduct,
+                isLoading = false,
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )

@@ -56,7 +56,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import com.buildkt.habit.domain.Habit
 import com.buildkt.habit.domain.StreakFrequency
 import com.buildkt.habit.domain.StreakGoal
@@ -65,13 +64,13 @@ import com.buildkt.material3.bootstrap.components.ListItem
 import com.buildkt.material3.components.BottomNavigationBar
 import com.buildkt.material3.components.NavigationBarItem
 import com.buildkt.material3.components.ScreenScaffold
-import com.buildkt.material3.components.Text as DSText
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 
 @Composable
 @MviScreen(
@@ -191,7 +190,9 @@ private fun HabitCard(
     ListItem(
         modifier = modifier,
         // onClick = onClick,
-        trailingContent = if (completed) null else {
+        trailingContent = if (completed) {
+            null
+        } else {
             {
                 IconButton(onClick = { }) {
                     Icon(
@@ -218,11 +219,11 @@ private fun DatePickerStrip(
     val todayEpoch = remember { System.currentTimeMillis() / 86_400_000 }
     val centerIndex = INFINITE_SCROLL_DAYS
     val scope = rememberCoroutineScope()
-    
+
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = centerIndex - 3,
     )
-    
+
     val isNotCenteredOnToday by remember {
         derivedStateOf {
             val firstVisibleIndex = listState.firstVisibleItemIndex
@@ -231,12 +232,12 @@ private fun DatePickerStrip(
             kotlin.math.abs(centerVisibleIndex - centerIndex) > 1
         }
     }
-    
+
     val selectedDayOffset = (selectedEpochDay - todayEpoch).toInt()
     val isSelectedNotToday = selectedDayOffset != 0
-    
+
     var hasScrolledOnce by remember { mutableStateOf(false) }
-    
+
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }
             .collect { isScrolling ->
@@ -261,7 +262,7 @@ private fun DatePickerStrip(
                     val dayOffset = index - centerIndex
                     val epochDay = todayEpoch + dayOffset
                     val isToday = dayOffset == 0
-                    
+
                     DateItem(
                         epochDay = epochDay,
                         isSelected = epochDay == selectedEpochDay,
@@ -270,7 +271,7 @@ private fun DatePickerStrip(
                     )
                 }
             }
-            
+
             AnimatedVisibility(
                 visible = hasScrolledOnce && (isNotCenteredOnToday || isSelectedNotToday),
                 enter = slideInVertically { -it } + fadeIn(),
@@ -313,7 +314,7 @@ private fun DatePickerStrip(
                             )
                         }
                     }
-                    
+
                     FilledTonalIconButton(
                         onClick = { },
                     ) {
@@ -345,7 +346,7 @@ private fun DateItem(
         6 -> "SAT"
         else -> "?"
     }
-    
+
     val (dayOfMonth, month, year) = epochDayToDate(epochDay)
     val monthName = when (month) {
         1 -> "JAN"
@@ -362,19 +363,19 @@ private fun DateItem(
         12 -> "DEC"
         else -> "???"
     }
-    
+
     val backgroundColor = when {
         isSelected -> MaterialTheme.colorScheme.primary
         isToday -> MaterialTheme.colorScheme.secondaryContainer
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
-    
+
     val contentColor = when {
         isSelected -> MaterialTheme.colorScheme.onPrimary
         isToday -> MaterialTheme.colorScheme.onSecondaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    
+
     Surface(
         modifier = Modifier
             .width(DATE_ITEM_WIDTH_DP.dp)
@@ -476,4 +477,3 @@ private val pixelColors = listOf(
     Color(0xFFE91E63),
     Color(0xFF388E3C),
 )
-

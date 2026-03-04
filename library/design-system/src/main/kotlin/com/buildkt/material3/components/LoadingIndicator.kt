@@ -48,10 +48,10 @@ fun LoadingIndicator(
         ) {
             Column(
                 modifier =
-                    Modifier.padding(
-                        horizontal = MaterialTheme.spacers.large,
-                        vertical = MaterialTheme.spacers.medium,
-                    ),
+                Modifier.padding(
+                    horizontal = MaterialTheme.spacers.large,
+                    vertical = MaterialTheme.spacers.medium,
+                ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
             ) {

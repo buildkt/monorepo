@@ -4,10 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.buildkt.habit.domain.Habit
 
 @Immutable
-data class HabitWithCompletions(
-    val habit: Habit,
-    val completedEpochDays: Set<Long>,
-)
+data class HabitWithCompletions(val habit: Habit, val completedEpochDays: Set<Long>,)
 
 @Immutable
 data class HabitListUiState(
@@ -20,8 +17,4 @@ data class HabitListUiState(
 )
 
 @Immutable
-data class HabitListCategory(
-    val id: String,
-    val name: String,
-    val iconName: String,
-)
+data class HabitListCategory(val id: String, val name: String, val iconName: String,)

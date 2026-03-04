@@ -1,4 +1,3 @@
 package com.buildkt.feature.data.remote
 
-interface RemoteDataSource {
-}
+interface RemoteDataSource

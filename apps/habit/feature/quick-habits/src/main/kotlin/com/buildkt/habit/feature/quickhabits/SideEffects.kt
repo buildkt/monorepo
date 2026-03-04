@@ -31,7 +31,9 @@ fun loadPredefinedHabits(repository: PredefinedHabitRepository) = searchInPredef
  * @param repository The repository for accessing predefined habit data.
  * @return A [sideEffect] that encapsulates the search logic.
  */
-fun searchInPredefinedHabits(repository: PredefinedHabitRepository) = sideEffect<QuickHabitsUiState, QuickHabitsIntent> { state, _ ->
+fun searchInPredefinedHabits(
+    repository: PredefinedHabitRepository
+) = sideEffect<QuickHabitsUiState, QuickHabitsIntent> { state, _ ->
     try {
         val habits = when {
             state.query.isBlank() -> repository.getHabits()

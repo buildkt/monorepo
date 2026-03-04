@@ -21,11 +21,18 @@ fun loadPredefinedHabit(repository: PredefinedHabitRepository) =
 
         val predefinedHabitId = intent
             .predefinedHabitId
-            ?: return@sideEffect AddHabitIntent.PredefinedHabitLoadedResult.Failure(message = "No parent habit ID provided")
+            ?: return@sideEffect AddHabitIntent.PredefinedHabitLoadedResult.Failure(
+                message = "No parent habit ID provided"
+            )
         val predefinedHabit = repository.getHabit(id = predefinedHabitId)
 
-        if (predefinedHabit == null) AddHabitIntent.PredefinedHabitLoadedResult.Failure(message = "Invalid parent habit ID.")
-        else AddHabitIntent.PredefinedHabitLoadedResult.Success(predefinedHabit = predefinedHabit)
+        if (predefinedHabit ==
+            null
+        ) {
+            AddHabitIntent.PredefinedHabitLoadedResult.Failure(message = "Invalid parent habit ID.")
+        } else {
+            AddHabitIntent.PredefinedHabitLoadedResult.Success(predefinedHabit = predefinedHabit)
+        }
     }
 
 fun saveHabit(repository: HabitRepository) =

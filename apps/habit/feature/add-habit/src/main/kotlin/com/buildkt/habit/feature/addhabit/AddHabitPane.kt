@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.core.graphics.toColorInt
 import com.buildkt.habit.domain.StreakFrequency
 import com.buildkt.habit.domain.StreakGoal
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -48,12 +49,11 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
+import com.buildkt.mvi.NavArgument
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import androidx.core.graphics.toColorInt
-import com.buildkt.mvi.NavArgument
 
 @MviScreen(
     uiState = AddHabitUiState::class,

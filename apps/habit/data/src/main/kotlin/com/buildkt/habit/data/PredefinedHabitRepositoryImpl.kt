@@ -2,8 +2,8 @@ package com.buildkt.habit.data
 
 import com.buildkt.habit.data.local.PredefinedHabitDao
 import com.buildkt.habit.data.local.toEntity
-import com.buildkt.habit.domain.PredefinedHabits
 import com.buildkt.habit.domain.PredefinedHabit
+import com.buildkt.habit.domain.PredefinedHabits
 import com.buildkt.habit.domain.repository.PredefinedHabitRepository
 
 class PredefinedHabitRepositoryImpl(

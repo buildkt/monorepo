@@ -14,6 +14,7 @@ import com.buildkt.feature.product.presentation.detail.productDetailPane
 import com.buildkt.feature.product.presentation.detail.productDetailReducer
 import com.buildkt.feature.product.presentation.edit.editProductPane
 import com.buildkt.feature.product.presentation.edit.editProductReducer
+import com.buildkt.feature.product.presentation.edit.loadProduct as loadProductOnEdition
 import com.buildkt.feature.product.presentation.list.ProductListIntent
 import com.buildkt.feature.product.presentation.list.loadProducts
 import com.buildkt.feature.product.presentation.list.productListPane
@@ -22,7 +23,6 @@ import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.android.showSnackbar
-import com.buildkt.feature.product.presentation.edit.loadProduct as loadProductOnEdition
 
 fun NavGraphBuilder.productsFlowNavigation(
     navController: NavController,

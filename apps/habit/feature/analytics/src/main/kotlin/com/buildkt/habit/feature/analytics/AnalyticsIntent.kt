@@ -1,7 +1,7 @@
 package com.buildkt.habit.feature.analytics
 
-import com.buildkt.habit.domain.HabitAnalytics
 import com.buildkt.habit.domain.Habit
+import com.buildkt.habit.domain.HabitAnalytics
 import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface AnalyticsIntent {
@@ -18,10 +18,7 @@ sealed interface AnalyticsIntent {
     data object SettingsTabClicked : AnalyticsIntent
 
     sealed interface LoadAnalyticsResult : AnalyticsIntent {
-        data class Success(
-            val analytics: HabitAnalytics,
-            val habits: List<Habit>,
-        ) : LoadAnalyticsResult
+        data class Success(val analytics: HabitAnalytics, val habits: List<Habit>,) : LoadAnalyticsResult
 
         data class Failure(val message: String) : LoadAnalyticsResult
     }

@@ -51,10 +51,10 @@ import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
-import java.math.BigDecimal
 
 @MviScreen(
     uiState = ProductListUiState::class,
@@ -79,7 +79,7 @@ fun ProductListPane(
         modifier = modifier,
         title = "Products",
         snackbarHostState = snackbarHostState,
-        //isLoading = lazyPagingItems.loadState.refresh is LoadState.Loading,
+        // isLoading = lazyPagingItems.loadState.refresh is LoadState.Loading,
         floatingActionButton = {
             FloatingActionButton(onClick = { onIntent(ProductListIntent.AddProductClicked) }) {
                 Icon(Icons.Default.Add, contentDescription = "Add Product")
@@ -123,9 +123,9 @@ private fun ProductGrid(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = MaterialTheme.spacers.large),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = MaterialTheme.spacers.large),
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     CircularProgressIndicator()
@@ -156,21 +156,21 @@ private fun ProductCard(
                     contentDescription = "Image for ${product.name}",
                     contentScale = ContentScale.Crop,
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.large),
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large),
                 )
                 // Scrim for better text readability
                 Box(
                     modifier =
-                        Modifier
-                            .matchParentSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
-                                    startY = 200f,
-                                ),
+                    Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
+                                startY = 200f,
                             ),
+                        ),
                 )
                 Text(
                     text = "$${product.price}",
@@ -182,12 +182,12 @@ private fun ProductCard(
 
             Column(
                 modifier =
-                    Modifier.padding(
-                        start = MaterialTheme.spacers.medium,
-                        end = MaterialTheme.spacers.medium,
-                        top = MaterialTheme.spacers.small,
-                        bottom = MaterialTheme.spacers.medium,
-                    ),
+                Modifier.padding(
+                    start = MaterialTheme.spacers.medium,
+                    end = MaterialTheme.spacers.medium,
+                    top = MaterialTheme.spacers.small,
+                    bottom = MaterialTheme.spacers.medium,
+                ),
             ) {
                 Text(
                     text = product.name,
@@ -226,9 +226,9 @@ private fun ProductListPanePreview() {
     ExtendedMaterialTheme {
         ProductListPane(
             state =
-                ProductListUiState(
-                    products = flowOf(PagingData.from(sampleProducts)),
-                ),
+            ProductListUiState(
+                products = flowOf(PagingData.from(sampleProducts)),
+            ),
             onIntent = {},
             uiEvents = emptyFlow(),
         )

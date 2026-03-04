@@ -4,9 +4,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.buildkt.feature.product.domain.Product
 
-class ProductPagingSource(
-    private val apiService: ProductApiService,
-) : PagingSource<Int, Product>() {
+class ProductPagingSource(private val apiService: ProductApiService,) : PagingSource<Int, Product>() {
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Product> =
         try {
             val page = params.key ?: 1

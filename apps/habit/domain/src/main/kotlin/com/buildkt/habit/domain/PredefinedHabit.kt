@@ -1,10 +1,6 @@
 package com.buildkt.habit.domain
 
-data class PredefinedHabit(
-    val id: String,
-    val name: String,
-    val description: String,
-)
+data class PredefinedHabit(val id: String, val name: String, val description: String,)
 
 val PredefinedHabits = listOf(
     PredefinedHabit(
