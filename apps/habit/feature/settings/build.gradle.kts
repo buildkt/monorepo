@@ -10,9 +10,9 @@ android {
 }
 
 dependencies {
-    implementation(projects.mvi.android)
-    implementation(projects.samples.habit.domain)
-    implementation(projects.samples.designSystem)
+    implementation(projects.library.mvi.android)
+    implementation(projects.apps.habit.domain)
+    implementation(projects.library.designSystem)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -24,5 +24,5 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.mvi.annotationProcessor)
+    ksp(projects.library.mvi.annotationProcessor)
 }

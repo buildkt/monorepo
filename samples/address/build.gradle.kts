@@ -20,8 +20,8 @@ android {
 }
 
 dependencies {
-    implementation(projects.mvi.android)
-    implementation(projects.samples.designSystem)
+    implementation(projects.library.mvi.android)
+    implementation(projects.library.designSystem)
 
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons.core)
@@ -35,7 +35,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
 
     ksp(libs.room.compiler)
-    ksp(projects.mvi.annotationProcessor)
+    ksp(projects.library.mvi.annotationProcessor)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

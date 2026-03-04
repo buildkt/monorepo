@@ -14,8 +14,8 @@ android {
 }
 
 dependencies {
-    api(projects.mvi.annotation)
-    api(projects.mvi.core)
+    api(projects.library.mvi.annotation)
+    api(projects.library.mvi.core)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.lifecycle.viewmodel.ktx)

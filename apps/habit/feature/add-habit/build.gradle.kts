@@ -1,3 +1,5 @@
+import org.gradle.kotlin.dsl.projects
+
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
@@ -6,14 +8,13 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.habit.feature.quickhabits"
+    namespace = "com.buildkt.habit.feature.addhabit"
 }
 
 dependencies {
-    implementation(projects.mvi.android)
-    implementation(projects.samples.habit.domain)
-    implementation(projects.samples.designSystem)
-    implementation(projects.samples.designSystemBootstrap)
+    implementation(projects.library.mvi.android)
+    implementation(projects.apps.habit.domain)
+    implementation(projects.library.designSystem)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)
@@ -23,5 +24,5 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.mvi.annotationProcessor)
+    ksp(projects.library.mvi.annotationProcessor)
 }

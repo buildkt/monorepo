@@ -19,10 +19,10 @@ android {
 }
 
 dependencies {
-    implementation(projects.mvi.android)
-    
+    implementation(projects.library.designSystem)
+    implementation(projects.library.mvi.android)
+
     implementation(projects.samples.address)
-    implementation(projects.samples.designSystem)
     implementation(projects.samples.userInfo)
 
     implementation(libs.coil.compose)
@@ -39,7 +39,7 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.mvi.annotationProcessor)
+    ksp(projects.library.mvi.annotationProcessor)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

@@ -3,39 +3,44 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ktlint)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.roborazzi)
 }
 
 android {
-    namespace = "com.buildkt.material3.bootstrap"
+    namespace = "com.buildkt.feature.restaurants"
 
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            all { it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
+    android {
+        testOptions {
+            unitTests {
+                isIncludeAndroidResources = true
+                all { it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
+            }
         }
     }
 }
 
 dependencies {
-    implementation(projects.samples.designSystem)
+    implementation(projects.library.mvi.android)
+    implementation(projects.library.designSystem)
 
-    implementation(platform(libs.androidx.compose.bom))
-
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.material3.icons.extended)
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.paging.compose)
+    implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.compose.shimmer)
+    implementation(libs.hilt.navigation.compose)
 
     debugImplementation(libs.androidx.ui.tooling)
 
+    ksp(projects.library.mvi.annotationProcessor)
+
+    testImplementation(libs.androidx.paging.common)
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)
     testImplementation(libs.preview.scanner.compose)
@@ -47,8 +52,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        includePrivatePreviews = true
-        packages = listOf("com.buildkt.material3.bootstrap.components")
+        packages = listOf("com.buildkt.feature.restaurants")
     }
     outputDir.set(file("screenshots"))
 }

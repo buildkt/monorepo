@@ -19,9 +19,10 @@ android {
 }
 
 dependencies {
-    implementation(projects.mvi.android)
+    implementation(projects.library.designSystem)
+    implementation(projects.library.mvi.android)
+
     implementation(projects.samples.address)
-    implementation(projects.samples.designSystem)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.material3)
@@ -37,7 +38,7 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.mvi.annotationProcessor)
+    ksp(projects.library.mvi.annotationProcessor)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)

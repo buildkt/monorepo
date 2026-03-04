@@ -10,7 +10,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.mvi.android)
+    implementation(projects.library.mvi.android)
     api(projects.template.data)
     api(projects.template.domain)
     api(projects.template.featureA)
@@ -29,5 +29,5 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.mvi.annotationProcessor)
+    ksp(projects.library.mvi.annotationProcessor)
 }

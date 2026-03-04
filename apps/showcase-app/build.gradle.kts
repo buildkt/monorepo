@@ -40,19 +40,19 @@ android {
 }
 
 dependencies {
-    implementation(projects.mvi.android)
+    implementation(projects.library.mvi.android)
 
     implementation(projects.samples.account)
     implementation(projects.samples.address)
     implementation(projects.samples.auth)
     implementation(projects.samples.checkout)
     implementation(projects.samples.creditCard)
-    implementation(projects.samples.designSystem)
+    implementation(projects.library.designSystem)
     implementation(projects.samples.product)
-    implementation(projects.samples.restaurants)
+    implementation(projects.apps.restaurants)
     implementation(projects.samples.review)
     implementation(projects.samples.userInfo)
-    implementation(projects.samples.habit.app)
+    implementation(projects.apps.habit.app)
 
     implementation(projects.template.bootstrap)
 
@@ -77,7 +77,7 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.mvi.annotationProcessor)
+    ksp(projects.library.mvi.annotationProcessor)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)

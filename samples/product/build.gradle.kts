@@ -22,8 +22,8 @@ android {
 }
 
 dependencies {
-    implementation(projects.mvi.android)
-    implementation(projects.samples.designSystem)
+    implementation(projects.library.designSystem)
+    implementation(projects.library.mvi.android)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
@@ -39,7 +39,7 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.mvi.annotationProcessor)
+    ksp(projects.library.mvi.annotationProcessor)
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

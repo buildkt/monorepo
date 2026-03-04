@@ -12,7 +12,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(projects.mvi.annotation)
+    implementation(projects.library.mvi.annotation)
 
     implementation(libs.ksp.poet)
     implementation(libs.ksp.symbol.processing.api)
