@@ -37,6 +37,9 @@ include(":library:design-system-bootstrap")
 /* showcase app */
 include(":apps:showcase-app")
 
+/* playground app */
+include(":apps:playground")
+
 /* region: habit app */
 include(":apps:habit:app")
 include(":apps:habit:data")
