@@ -68,8 +68,8 @@ include(":samples:user-info")
 /* endregion: samples */
 
 /* region: template */
-include(":template:bootstrap")
+include(":template:app")
 include(":template:data")
 include(":template:domain")
-include(":template:feature-a")
+include(":template:feature:feature-a")
 /* endregion: template */

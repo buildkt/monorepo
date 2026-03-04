@@ -11,5 +11,8 @@ android {
 dependencies {
     implementation(projects.template.domain)
 
-    implementation(libs.androidx.paging.runtime)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
 }
