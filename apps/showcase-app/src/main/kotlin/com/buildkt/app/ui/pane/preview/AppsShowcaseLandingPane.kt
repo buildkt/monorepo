@@ -30,7 +30,7 @@ fun AppsShowcaseLandingPane(
     onIntent: (FlowPreviewIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val pagerState = rememberPagerState(pageCount = { 3 })
+    val pagerState = rememberPagerState(pageCount = { 4 })
     var openBottomSheet by remember { mutableStateOf(value = false) }
 
     if (openBottomSheet) {
@@ -64,6 +64,17 @@ fun AppsShowcaseLandingPane(
                     onTheme = { openBottomSheet = true },
                 )
 
+                1 -> HabitPreviewPane(
+                    colorScheme = state.habit.colorScheme,
+                    onLaunch = { onIntent(FlowPreviewIntent.LaunchFlow(flowRoute = state.habit.flowRoute)) },
+                    onTheme = { openBottomSheet = true },
+                )
+
+                2 -> RailGuidePreviewPane(
+                    colorScheme = state.railGuide.colorScheme,
+                    onLaunch = { onIntent(FlowPreviewIntent.LaunchFlow(flowRoute = state.railGuide.flowRoute)) },
+                    onTheme = { openBottomSheet = true },
+                )
             }
         }
     }

@@ -53,8 +53,9 @@ dependencies {
     implementation(projects.samples.review)
     implementation(projects.samples.userInfo)
     implementation(projects.apps.habit.app)
+    implementation(projects.apps.railguide.app)
 
-    implementation(projects.template.bootstrap)
+    implementation(projects.template.app)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)

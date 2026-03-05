@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_list_title">Habits</string>
+    <string name="habit_list_loading">Loading…</string>
+    <string name="habit_list_add_habit">Habit</string>
+    <string name="habit_list_add_habit_content_description">Add habit</string>
+    <string name="habit_list_back_to_today">Back to Today</string>
+    <string name="habit_list_open_calendar">Open calendar</string>
+
+    <string name="tab_habits">Habits</string>
+    <string name="tab_analytics">Analytics</string>
+    <string name="tab_settings">Settings</string>
+</resources>

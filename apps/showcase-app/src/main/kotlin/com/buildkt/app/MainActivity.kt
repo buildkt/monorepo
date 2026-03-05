@@ -33,6 +33,8 @@ import com.buildkt.app.ui.pane.preview.flowsShowcaseLandingPane
 import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.address.addressFlowNavigation
 import com.buildkt.habit.app.habitFlowNavigation
+import com.buildkt.railguide.app.RailGuideRoutes
+import com.buildkt.railguide.app.railGuideNavigation
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
 import com.buildkt.feature.card.presentation.cardApplicationFlowNavigation
 import com.buildkt.feature.product.ProductRoutes
@@ -69,7 +71,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             val themeMode by themeRepository.themeMode.collectAsState(initial = ThemeMode.Auto)
-            
+
             val darkTheme = when (themeMode) {
                 ThemeMode.Light -> false
                 ThemeMode.Dark -> true
@@ -101,6 +103,7 @@ private fun MainScreen(modifier: Modifier = Modifier) {
     SystemBarsEffect(systemBarsStyle)
 
     Scaffold(
+        modifier = modifier,
         topBar =  {
             PrimaryTopAppBar(title = currentRoute.orEmpty())
         },
@@ -135,7 +138,7 @@ private fun MainScreen(modifier: Modifier = Modifier) {
         NavHost(
             navController = navController,
             modifier = Modifier.padding(paddingValues),
-            startDestination = FLOWS_PREVIEW_ROUTE
+            startDestination = APPS_PREVIEW_ROUTE
         ) {
             appsShowcaseLandingPane(
                 navController = navController,
@@ -207,6 +210,11 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                 predefinedHabitRepository = entryPoint.getPredefinedHabitRepository(),
                 themeRepository = entryPoint.getThemeRepository(),
                 languageRepository = entryPoint.getLanguageRepository(),
+            )
+
+            railGuideNavigation(
+                navController = navController,
+                repository = entryPoint.getArticleRepository(),
             )
 
             deliveryAppNavigation(

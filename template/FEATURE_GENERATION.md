@@ -765,6 +765,274 @@ class {FeatureName}RepositoryImpl(
 
 ---
 
+## In-Memory Cache Pattern
+
+For apps that need to cache data locally (e.g., offline-first, reduce API calls), implement the following pattern:
+
+### Cache Model and Interface
+
+```kotlin
+package com.buildkt.{featureName}.data.cache
+
+data class Cached{ModelName}(
+    val id: String,
+    val name: String,
+    // Mirror domain fields with serializable types (e.g., String instead of LocalDateTime)
+)
+
+data class CacheEntry<T>(
+    val data: T,
+    val cachedAtMillis: Long = System.currentTimeMillis(),
+) {
+    fun isFresh(): Boolean = age() == CacheAge.FRESH
+    
+    fun age(): CacheAge {
+        val ageMillis = System.currentTimeMillis() - cachedAtMillis
+        return when {
+            ageMillis < FRESH_DURATION_MILLIS -> CacheAge.FRESH
+            ageMillis < STALE_DURATION_MILLIS -> CacheAge.STALE
+            else -> CacheAge.EXPIRED
+        }
+    }
+    
+    companion object {
+        private const val FRESH_DURATION_MILLIS = 5 * 60 * 1000L // 5 minutes
+        private const val STALE_DURATION_MILLIS = 60 * 60 * 1000L // 1 hour
+    }
+}
+
+enum class CacheAge { FRESH, STALE, EXPIRED }
+
+interface {FeatureName}Cache {
+    fun getList(): CacheEntry<List<Cached{ModelName}>>?
+    fun cacheList(items: List<Cached{ModelName}>)
+    fun getById(id: String): CacheEntry<Cached{ModelName}>?
+    fun cacheItem(item: Cached{ModelName})
+    fun observeList(): Flow<CacheEntry<List<Cached{ModelName}>>?>
+    fun clear()
+}
+```
+
+### In-Memory Cache Implementation
+
+```kotlin
+class InMemory{FeatureName}Cache : {FeatureName}Cache {
+    
+    private val listFlow = MutableStateFlow<CacheEntry<List<Cached{ModelName}>>?>(null)
+    private val itemCache = mutableMapOf<String, CacheEntry<Cached{ModelName}>>()
+    
+    override fun getList(): CacheEntry<List<Cached{ModelName}>>? = listFlow.value
+    
+    override fun cacheList(items: List<Cached{ModelName}>) {
+        val entry = CacheEntry(items)
+        listFlow.value = entry
+        items.forEach { itemCache[it.id] = CacheEntry(it, entry.cachedAtMillis) }
+    }
+    
+    override fun getById(id: String): CacheEntry<Cached{ModelName}>? = itemCache[id]
+    
+    override fun cacheItem(item: Cached{ModelName}) {
+        itemCache[item.id] = CacheEntry(item)
+    }
+    
+    override fun observeList(): Flow<CacheEntry<List<Cached{ModelName}>>?> = listFlow
+    
+    override fun clear() {
+        listFlow.value = null
+        itemCache.clear()
+    }
+}
+```
+
+### Repository with Cache-First Strategy
+
+```kotlin
+class {FeatureName}RepositoryImpl(
+    private val remoteDataSource: {FeatureName}RemoteDataSource,
+    private val cache: {FeatureName}Cache,
+) : {FeatureName}Repository {
+    
+    override suspend fun getAll(forceRefresh: Boolean): Result<List<{ModelName}>> {
+        val cachedEntry = cache.getList()
+        
+        // Return fresh cache immediately
+        if (!forceRefresh && cachedEntry != null && cachedEntry.isFresh()) {
+            return Result.Success(
+                data = cachedEntry.data.map { it.toDomain() },
+                source = DataSource.CACHE_FRESH,
+            )
+        }
+        
+        // Try network, fallback to stale cache on error
+        return when (val result = remoteDataSource.fetchAll()) {
+            is RemoteResult.Success -> {
+                cache.cacheList(result.data.map { it.toCached() })
+                Result.Success(
+                    data = result.data.map { it.toDomain() },
+                    source = DataSource.NETWORK,
+                )
+            }
+            is RemoteResult.Error -> {
+                if (cachedEntry != null) {
+                    val source = when (cachedEntry.age()) {
+                        CacheAge.FRESH -> DataSource.CACHE_FRESH
+                        CacheAge.STALE -> DataSource.CACHE_STALE
+                        CacheAge.EXPIRED -> DataSource.CACHE_EXPIRED
+                    }
+                    Result.Success(
+                        data = cachedEntry.data.map { it.toDomain() },
+                        source = source,
+                    )
+                } else {
+                    Result.Error(result.error)
+                }
+            }
+        }
+    }
+}
+```
+
+---
+
+## Mock Remote Data Source Pattern
+
+For development and testing without a real backend, implement a mock data source:
+
+### Remote Data Source Interface
+
+```kotlin
+package com.buildkt.{featureName}.data.remote
+
+interface {FeatureName}RemoteDataSource {
+    suspend fun fetchAll(): RemoteResult<List<{ModelName}Dto>>
+    suspend fun fetchById(id: String): RemoteResult<{ModelName}Dto>
+}
+
+sealed class RemoteResult<out T> {
+    data class Success<T>(val data: T) : RemoteResult<T>()
+    data class Error(val error: {FeatureName}Error) : RemoteResult<Nothing>()
+}
+```
+
+### Mock Implementation
+
+```kotlin
+class Mock{FeatureName}RemoteDataSource(
+    private val errorProbability: Float = 0.15f,
+    private val simulateNetworkDelay: Boolean = true,
+) : {FeatureName}RemoteDataSource {
+    
+    override suspend fun fetchAll(): RemoteResult<List<{ModelName}Dto>> {
+        simulateNetworkConditions()
+        
+        if (shouldSimulateError()) {
+            return createRandomError()
+        }
+        
+        return RemoteResult.Success(MockData.items)
+    }
+    
+    override suspend fun fetchById(id: String): RemoteResult<{ModelName}Dto> {
+        simulateNetworkConditions()
+        
+        if (shouldSimulateError()) {
+            return createRandomError()
+        }
+        
+        val item = MockData.items.find { it.id == id }
+        return if (item != null) {
+            RemoteResult.Success(item)
+        } else {
+            RemoteResult.Error(
+                {FeatureName}Error.RemoteError(
+                    errorCode = "NOT_FOUND",
+                    errorTitle = "Not Found",
+                    message = "Item with ID '$id' could not be found.",
+                )
+            )
+        }
+    }
+    
+    private suspend fun simulateNetworkConditions() {
+        if (simulateNetworkDelay) {
+            delay(Random.nextLong(300, 1200))
+        }
+    }
+    
+    private fun shouldSimulateError(): Boolean = Random.nextFloat() < errorProbability
+    
+    private fun <T> createRandomError(): RemoteResult.Error {
+        val error = when (Random.nextInt(4)) {
+            0 -> {FeatureName}Error.NetworkError({FeatureName}Error.NetworkError.Type.SERVER_ERROR)
+            1 -> {FeatureName}Error.NetworkError({FeatureName}Error.NetworkError.Type.TIMEOUT)
+            2 -> {FeatureName}Error.NetworkError({FeatureName}Error.NetworkError.Type.SERVER_ERROR)
+            else -> {FeatureName}Error.RemoteError(
+                errorCode = "RATE_LIMIT_EXCEEDED",
+                errorTitle = "Too Many Requests",
+                message = "Please wait a moment before trying again.",
+            )
+        }
+        return RemoteResult.Error(error)
+    }
+}
+
+private object MockData {
+    val items = listOf(
+        {ModelName}Dto(
+            id = "1",
+            name = "Sample Item 1",
+            // ... other fields with realistic sample data
+        ),
+        {ModelName}Dto(
+            id = "2",
+            name = "Sample Item 2",
+            // ... other fields
+        ),
+        // Add 4-6 sample items with varied data
+    )
+}
+```
+
+### DI Module with Mock Data Source
+
+```kotlin
+@Module
+@InstallIn(SingletonComponent::class)
+object DataModule {
+    
+    @Provides
+    @Singleton
+    fun provideCache(): {FeatureName}Cache = InMemory{FeatureName}Cache()
+    
+    @Provides
+    @Singleton
+    fun provideRemoteDataSource(): {FeatureName}RemoteDataSource =
+        Mock{FeatureName}RemoteDataSource(
+            errorProbability = 0.15f,
+            simulateNetworkDelay = true,
+        )
+    
+    @Provides
+    @Singleton
+    fun provideRepository(
+        remoteDataSource: {FeatureName}RemoteDataSource,
+        cache: {FeatureName}Cache,
+    ): {FeatureName}Repository = {FeatureName}RepositoryImpl(
+        remoteDataSource = remoteDataSource,
+        cache = cache,
+    )
+}
+```
+
+---
+
+## Reference Implementation
+
+For a complete example of this architecture with caching and mocking, see:
+- `@apps/railguide` - Article help system with cache-first data loading and mock API
+
+---
+
 ## Validation Checklist
 
 Before completing feature generation, verify:

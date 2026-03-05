@@ -9,6 +9,7 @@ import com.buildkt.feature.restaurants.RESTAURANTS_FLOW_ROUTE
 import com.buildkt.feature.review.presentation.REVIEW_FLOW_ROUTE
 import com.buildkt.flow.account.ACCOUNT_FLOW_ROUTE
 import com.buildkt.habit.app.HabitRoute
+import com.buildkt.railguide.app.RailGuideRoutes
 
 data class FlowPreviewUIState(
     val account: PreviewUiState = PreviewUiState(flowRoute = ACCOUNT_FLOW_ROUTE),
@@ -17,7 +18,7 @@ data class FlowPreviewUIState(
     val restaurants: PreviewUiState = PreviewUiState(flowRoute = RESTAURANTS_FLOW_ROUTE),
     val review: PreviewUiState = PreviewUiState(flowRoute = REVIEW_FLOW_ROUTE),
     val habit: PreviewUiState = PreviewUiState(flowRoute = HabitRoute.navGraphRoute),
-    // TODO
+    val railGuide: PreviewUiState = PreviewUiState(flowRoute = RailGuideRoutes.GRAPH),
     val deliveryApp: PreviewUiState = PreviewUiState(flowRoute = DeliveryAppRoute),
 )
 

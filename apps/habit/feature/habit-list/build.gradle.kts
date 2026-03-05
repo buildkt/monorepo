@@ -7,6 +7,10 @@ plugins {
 
 android {
     namespace = "com.buildkt.habit.feature.habitlist"
+
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
 }
 
 dependencies {
@@ -24,4 +28,6 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
 
     ksp(projects.library.mvi.annotationProcessor)
+
+    testImplementation(libs.kotlin.test.junit5)
 }

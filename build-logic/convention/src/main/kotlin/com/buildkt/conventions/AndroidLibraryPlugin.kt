@@ -1,7 +1,6 @@
 package com.buildkt.conventions
 
 import com.android.build.gradle.LibraryExtension
-import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -15,18 +14,24 @@ class AndroidLibraryPlugin : Plugin<Project> {
         project.plugins.apply("org.jetbrains.kotlin.android")
 
         project.extensions.configure<LibraryExtension> {
-            compileSdk = 36
+            compileSdk = SDK_COMPILE
 
             buildTypes { release { isMinifyEnabled = false } }
 
             defaultConfig {
-                minSdk = 26
+                minSdk = SDK_MIN
 
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 consumerProguardFiles("consumer-rules.pro")
             }
 
-            project.extensions.configure<KotlinAndroidProjectExtension> { jvmToolchain(jdkVersion = 11) }
+            project.extensions.configure<KotlinAndroidProjectExtension> { jvmToolchain(jdkVersion = JDK_VERSION) }
         }
+    }
+
+    companion object {
+        const val SDK_COMPILE = 36
+        const val SDK_MIN = 26
+        const val JDK_VERSION = 17
     }
 }

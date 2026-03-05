@@ -52,9 +52,9 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             .filterIsInstance<KSFunctionDeclaration>()
             .forEach { paneFunction ->
                 try {
-                    val (uiStateDeclaration, intentDeclaration) = getMviDeclarationsFromAnnotation(
-                        paneFunction
-                    )
+                    val mviConfig = getMviDeclarationsFromAnnotation(paneFunction)
+                    val uiStateDeclaration = mviConfig.uiStateDeclaration
+                    val intentDeclaration = mviConfig.intentDeclaration
 
                     validatePaneFunction(paneFunction, uiStateDeclaration, intentDeclaration)
 
@@ -89,7 +89,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                             intentDeclaration,
                             sideEffectBuilderClassName,
                             sideEffectMapClassName,
-                            relevantIntents
+                            relevantIntents,
+                            mviConfig.requiresInitialState
                         )
                     val (viewModelClassName, factoryClassName) =
                         generateViewModel(
@@ -106,7 +107,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                         configClassName,
                         uiStateDeclaration,
                         intentDeclaration,
-                        navArguments
+                        navArguments,
+                        mviConfig.requiresInitialState
                     )
                 } catch (e: Exception) {
                     logger.error(
@@ -139,22 +141,31 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             }.toList()
     }
 
+    private data class MviScreenConfig(
+        val uiStateDeclaration: KSClassDeclaration,
+        val intentDeclaration: KSClassDeclaration,
+        val requiresInitialState: Boolean,
+    )
+
     private fun getMviDeclarationsFromAnnotation(
         paneFunction: KSFunctionDeclaration
-    ): Pair<KSClassDeclaration, KSClassDeclaration> {
+    ): MviScreenConfig {
         val annotation = paneFunction.annotations.first {
             it.shortName.asString() ==
                 MviScreen::class.simpleName
         }
         val uiStateArgument = annotation.arguments.first { it.name?.asString() == "uiState" }
         val intentArgument = annotation.arguments.first { it.name?.asString() == "intent" }
+        val requiresInitialStateArgument = annotation.arguments.find { it.name?.asString() == "requiresInitialState" }
 
         val uiStateType = uiStateArgument.value as KSType
         val intentType = intentArgument.value as KSType
+        val requiresInitialState = (requiresInitialStateArgument?.value as? Boolean) ?: false
 
-        return Pair(
-            uiStateType.declaration as KSClassDeclaration,
-            intentType.declaration as KSClassDeclaration
+        return MviScreenConfig(
+            uiStateDeclaration = uiStateType.declaration as KSClassDeclaration,
+            intentDeclaration = intentType.declaration as KSClassDeclaration,
+            requiresInitialState = requiresInitialState,
         )
     }
 
@@ -329,7 +340,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         intentDeclaration: KSClassDeclaration,
         sideEffectBuilderClassName: ClassName,
         sideEffectMapClassName: ClassName,
-        annotatedIntents: List<KSClassDeclaration>
+        annotatedIntents: List<KSClassDeclaration>,
+        requiresInitialState: Boolean
     ): ClassName {
         val packageName = paneFunction.packageName.asString()
         val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
@@ -575,7 +587,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         configClassName: ClassName,
         uiStateDeclaration: KSClassDeclaration,
         intentDeclaration: KSClassDeclaration,
-        navArguments: List<NavArgumentInfo>
+        navArguments: List<NavArgumentInfo>,
+        requiresInitialState: Boolean
     ) {
         val packageName = paneFunction.packageName.asString()
         val paneName = paneFunction.simpleName.asString()
@@ -599,19 +612,26 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                 .addImport("com.buildkt.mvi.android", "UiEvent")
                 .addImport("kotlinx.coroutines", "launch")
 
+        val uiStateTypeName = uiStateDeclaration.toClassName()
+
         val navFunBuilder =
             FunSpec
                 .builder(navFunName)
                 .receiver(MEMBER_NAV_GRAPH_BUILDER)
                 .addParameter("navController", MEMBER_NAV_CONTROLLER)
                 .addParameter("route", String::class)
-                .addParameter(
-                    "config",
-                    LambdaTypeName.get(
-                        receiver = configClassName,
-                        returnType = UNIT
-                    )
-                )
+
+        if (requiresInitialState) {
+            navFunBuilder.addParameter("initialState", uiStateTypeName)
+        }
+
+        navFunBuilder.addParameter(
+            "config",
+            LambdaTypeName.get(
+                receiver = configClassName,
+                returnType = UNIT
+            )
+        )
 
         val argumentExtractionBlock =
             navArguments.joinToString("\n") { navArg ->
@@ -680,16 +700,20 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             composableArgs.add("$argName = $argName")
         }
         val composableArgsString = composableArgs.joinToString(separator = ",\n        ")
-        val uiStateTypeName = uiStateDeclaration.toClassName()
 
         val paneFunctionName = paneFunction.simpleName.asString()
 
-        navFunBuilder.addCode(
-            """
+        val initialStateCode = if (requiresInitialState) {
+            "val resolvedInitialState = config.initialState ?: initialState"
+        } else {
+            "val resolvedInitialState = config.initialState ?: %T()"
+        }
+
+        val codeTemplate = """
             |composable(route = route) { backStackEntry ->
             |   val config = %T().apply(config)
-            |   val initialState = %T()
-            |   val viewModel: %T = viewModel(factory = %T(initialState = initialState, reducer = config.reducer, sideEffects = config.getSideEffects(), middlewares = config.middlewares))
+            |   $initialStateCode
+            |   val viewModel: %T = viewModel(factory = %T(initialState = resolvedInitialState, reducer = config.reducer, sideEffects = config.getSideEffects(), middlewares = config.middlewares))
             |   val state by viewModel.uiState.collectAsState()
             |
             |   CollectNavigationEvents(viewModel, navController)
@@ -717,12 +741,24 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             |       }
             |   }
             |}
-            """.trimMargin(),
-            configClassName,
-            uiStateTypeName,
-            viewModelClassName,
-            factoryClassName
-        )
+            """.trimMargin()
+
+        if (requiresInitialState) {
+            navFunBuilder.addCode(
+                codeTemplate,
+                configClassName,
+                viewModelClassName,
+                factoryClassName
+            )
+        } else {
+            navFunBuilder.addCode(
+                codeTemplate,
+                configClassName,
+                uiStateTypeName,
+                viewModelClassName,
+                factoryClassName
+            )
+        }
 
         fileBuilder
             .addFunction(navFunBuilder.build())

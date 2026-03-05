@@ -17,6 +17,10 @@ import com.buildkt.feature.userinfo.domain.UserInfoRepository
 import com.buildkt.habit.domain.repository.PredefinedHabitRepository
 import com.buildkt.habit.domain.repository.LanguageRepository
 import com.buildkt.habit.domain.repository.ThemeRepository
+import com.buildkt.railguide.data.ArticleRepositoryImpl
+import com.buildkt.railguide.data.cache.InMemoryArticleCache
+import com.buildkt.railguide.data.remote.MockArticleRemoteDataSource
+import com.buildkt.railguide.domain.repository.ArticleRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.EntryPoint
@@ -54,6 +58,8 @@ interface ShowcaseAppEntryPoint {
     fun getThemeRepository(): ThemeRepository
 
     fun getLanguageRepository(): LanguageRepository
+
+    fun getArticleRepository(): ArticleRepository
 }
 
 @Module
@@ -93,4 +99,15 @@ object ShowcaseAppDataModule {
     @Singleton
     fun provideUserInfoRepository(addressDao: AddressDao, userInfoDao: UserInfoDao): UserInfoRepository =
         UserInfoRepositoryImpl(addressDao, userInfoDao)
+
+    @Provides
+    @Singleton
+    fun provideArticleRepository(): ArticleRepository =
+        ArticleRepositoryImpl(
+            remoteDataSource = MockArticleRemoteDataSource(
+                errorProbability = 0.15f,
+                simulateNetworkDelay = true,
+            ),
+            cache = InMemoryArticleCache(),
+        )
 }

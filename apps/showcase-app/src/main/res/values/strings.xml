@@ -42,6 +42,9 @@
 
     <string name="habit_preview_title">Habits</string>
     <string name="habit_preview_description">Habit creation flow: choose predefined habits or create a custom habit with name, description, streak goal, color, category, and reminders.</string>
+
+    <string name="railguide_preview_title">Rail Guide</string>
+    <string name="railguide_preview_description">Help articles for European rail travel with offline caching and mock API</string>
     <string name="colors_selection">Select a color</string>
 
     <string name="delivery_app_preview_title">Delivery App</string>

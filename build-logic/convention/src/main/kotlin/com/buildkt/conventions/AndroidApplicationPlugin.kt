@@ -1,0 +1,51 @@
+package com.buildkt.conventions
+
+import com.android.build.api.dsl.ApplicationExtension
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.kotlin.dsl.configure
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+
+class AndroidApplicationPlugin : Plugin<Project> {
+
+    override fun apply(project: Project) {
+        project.plugins.apply("com.android.application")
+        project.plugins.apply("org.jetbrains.kotlin.android")
+
+        project.extensions.configure<ApplicationExtension> {
+            compileSdk = AndroidLibraryPlugin.SDK_COMPILE
+
+            defaultConfig {
+                minSdk = AndroidLibraryPlugin.SDK_MIN
+                targetSdk = AndroidLibraryPlugin.SDK_COMPILE
+
+                testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+                vectorDrawables {
+                    useSupportLibrary = true
+                }
+            }
+
+            buildTypes {
+                release {
+                    isMinifyEnabled = true
+                    isShrinkResources = true
+                    proguardFiles(
+                        getDefaultProguardFile("proguard-android-optimize.txt"),
+                        "proguard-rules.pro"
+                    )
+                }
+            }
+
+            packaging {
+                resources {
+                    excludes += "/META-INF/{AL2.0,LGPL2.1}"
+                }
+            }
+        }
+
+        project.extensions.configure<KotlinAndroidProjectExtension> {
+            jvmToolchain(jdkVersion = AndroidLibraryPlugin.JDK_VERSION)
+        }
+    }
+}

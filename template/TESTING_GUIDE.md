@@ -1,0 +1,240 @@
+# Testing Guide
+
+This guide explains how to write tests for the BuildKT monorepo.
+
+## Testing Pyramid
+
+```
+         ┌───────────────┐
+         │  UI Tests     │  ← Roborazzi screenshot tests
+         │  (Few)        │
+         └───────┬───────┘
+                 │
+       ┌─────────┴─────────┐
+       │  Integration      │  ← Repository + Database tests
+       │  Tests (Some)     │
+       └─────────┬─────────┘
+                 │
+    ┌────────────┴────────────┐
+    │     Unit Tests          │  ← Reducers, Domain logic
+    │     (Many)              │
+    └─────────────────────────┘
+```
+
+## Unit Testing
+
+### Testing Reducers
+
+Reducers are pure functions, making them ideal for unit testing.
+
+```kotlin
+class MyFeatureReducerTest {
+
+    @Test
+    fun `PaneLaunched should set isLoading to true`() {
+        val initialState = MyFeatureUiState(isLoading = false)
+
+        val newState = MyFeatureReducer.reduce(initialState, MyFeatureIntent.PaneLaunched)
+
+        assertTrue(newState.isLoading)
+    }
+
+    @Test
+    fun `LoadResult Success should clear loading and set data`() {
+        val initialState = MyFeatureUiState(isLoading = true)
+        val intent = MyFeatureIntent.LoadResult.Success(items = listOf("A", "B"))
+
+        val newState = MyFeatureReducer.reduce(initialState, intent)
+
+        assertFalse(newState.isLoading)
+        assertEquals(2, newState.items.size)
+    }
+}
+```
+
+### Testing SideEffects
+
+Use coroutines test library for async testing.
+
+```kotlin
+class MySideEffectsTest {
+
+    @Test
+    fun `loadItems should return Success with data from repository`() = runTest {
+        val mockRepository = mockk<MyRepository> {
+            coEvery { getAll() } returns listOf(testItem)
+        }
+        val sideEffect = loadItems(mockRepository)
+
+        val result = sideEffect(MyFeatureUiState(), MyFeatureIntent.PaneLaunched)
+
+        assertTrue(result is SideEffectResult.NewIntent)
+        val intent = (result as SideEffectResult.NewIntent).intent
+        assertTrue(intent is MyFeatureIntent.LoadResult.Success)
+    }
+
+    @Test
+    fun `loadItems should return Failure on exception`() = runTest {
+        val mockRepository = mockk<MyRepository> {
+            coEvery { getAll() } throws RuntimeException("Network error")
+        }
+        val sideEffect = loadItems(mockRepository)
+
+        val result = sideEffect(MyFeatureUiState(), MyFeatureIntent.PaneLaunched)
+
+        assertTrue(result is SideEffectResult.NewIntent)
+        val intent = (result as SideEffectResult.NewIntent).intent
+        assertTrue(intent is MyFeatureIntent.LoadResult.Failure)
+    }
+}
+```
+
+### Testing Domain Logic
+
+Domain models with business logic should have unit tests.
+
+```kotlin
+class StreakGoalTest {
+
+    @Test
+    fun `displaySummary should format daily goal correctly`() {
+        val goal = StreakGoal(StreakFrequency.DAILY, completionsPerDay = 3)
+
+        assertEquals("3 x daily", goal.displaySummary())
+    }
+}
+```
+
+## Integration Testing
+
+### Testing Repositories with Room
+
+Use in-memory database for repository tests.
+
+```kotlin
+@RunWith(AndroidJUnit4::class)
+class MyRepositoryImplTest {
+
+    private lateinit var database: MyDatabase
+    private lateinit var dao: MyDao
+    private lateinit var repository: MyRepository
+
+    @Before
+    fun setup() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        database = Room.inMemoryDatabaseBuilder(context, MyDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        dao = database.myDao()
+        repository = MyRepositoryImpl(dao)
+    }
+
+    @After
+    fun teardown() {
+        database.close()
+    }
+
+    @Test
+    fun `create should insert and return item with id`() = runTest {
+        val item = MyItem(id = "", name = "Test")
+
+        val created = repository.create(item)
+
+        assertNotEquals("", created.id)
+        assertEquals("Test", created.name)
+    }
+}
+```
+
+## Screenshot Testing
+
+The design system uses Roborazzi for screenshot testing.
+
+### Recording Baselines
+
+```bash
+./gradlew :library:design-system:recordRoborazziDebug
+```
+
+### Verifying Screenshots
+
+```bash
+./gradlew :library:design-system:verifyRoborazziDebug
+```
+
+### Adding New Screenshot Tests
+
+Components with `@Preview` annotations are automatically tested.
+
+```kotlin
+@Preview(name = "Default")
+@Composable
+private fun MyButtonPreview() {
+    ExtendedMaterialTheme {
+        MyButton(text = "Click me", onClick = {})
+    }
+}
+
+@Preview(name = "Disabled")
+@Composable
+private fun MyButtonDisabledPreview() {
+    ExtendedMaterialTheme {
+        MyButton(text = "Click me", onClick = {}, enabled = false)
+    }
+}
+```
+
+## Test Dependencies
+
+Add to your module's `build.gradle.kts`:
+
+```kotlin
+dependencies {
+    // Unit testing
+    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
+    testImplementation(libs.turbine)
+
+    // Android instrumentation testing
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+}
+```
+
+Configure JUnit 5:
+
+```kotlin
+android {
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
+}
+```
+
+## Best Practices
+
+1. **Test Reducers First** - They're pure functions and easy to test
+2. **Use Descriptive Names** - Use backticks for readable test names
+3. **One Assert Per Test** - Each test should verify one behavior
+4. **Arrange-Act-Assert** - Structure tests clearly
+5. **Test Edge Cases** - Empty lists, null values, error states
+6. **Mock External Dependencies** - Use MockK for repositories
+7. **Use Test Fixtures** - Create reusable test data objects
+
+## Running Tests
+
+```bash
+# All unit tests
+./gradlew test
+
+# Specific module
+./gradlew :apps:habit:feature:habit-list:test
+
+# With coverage report
+./gradlew testDebugUnitTestCoverage
+
+# Screenshot tests
+./gradlew :library:design-system:verifyRoborazziDebug
+```

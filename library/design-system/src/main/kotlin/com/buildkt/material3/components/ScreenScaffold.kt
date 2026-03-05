@@ -3,6 +3,7 @@ package com.buildkt.material3.components
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Scaffold
@@ -37,6 +38,7 @@ fun ScreenScaffold(
     onBackClicked: (() -> Unit)? = null,
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
     snackbarHostState: SnackbarHostState = SnackbarHostState(),
     content: @Composable () -> Unit,
 ) {
@@ -44,7 +46,7 @@ fun ScreenScaffold(
         modifier = modifier,
         topBar = if (title.isNotEmpty()) {
             {
-                SurfaceTopAppBar(title = title, onBackClicked = onBackClicked)
+                SurfaceTopAppBar(title = title, onBackClicked = onBackClicked, actions = actions)
             }
         } else {
             { }

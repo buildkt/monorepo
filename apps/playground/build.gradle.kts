@@ -50,6 +50,10 @@ dependencies {
     implementation(projects.samples.review)
     implementation(projects.samples.userInfo)
 
+    implementation(projects.apps.electronics.app)
+    implementation(projects.apps.railguide.app)
+    implementation(projects.apps.supermarket.app)
+
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -54,9 +54,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.buildkt.habit.domain.Habit
+import com.buildkt.habit.feature.habitlist.R
 import com.buildkt.habit.domain.StreakFrequency
 import com.buildkt.habit.domain.StreakGoal
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -89,7 +91,7 @@ fun HabitListPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = "Habits",
+        title = stringResource(R.string.habit_list_title),
         onBackClicked = null,
         snackbarHostState = snackbarHostState,
         bottomBar = {
@@ -97,7 +99,7 @@ fun HabitListPane(
                 navigationBarItem1 = {
                     NavigationBarItem(
                         onClick = { },
-                        label = "Habits",
+                        label = stringResource(R.string.tab_habits),
                         icon = Icons.Outlined.Home,
                         selected = true
                     )
@@ -105,7 +107,7 @@ fun HabitListPane(
                 navigationBarItem2 = {
                     NavigationBarItem(
                         onClick = { onIntent(HabitListIntent.AnalyticsTabClicked) },
-                        label = "Analytics",
+                        label = stringResource(R.string.tab_analytics),
                         icon = Icons.Outlined.Analytics,
                         selected = false
                     )
@@ -113,7 +115,7 @@ fun HabitListPane(
                 navigationBarItem3 = {
                     NavigationBarItem(
                         onClick = { onIntent(HabitListIntent.SettingsTabClicked) },
-                        label = "Settings",
+                        label = stringResource(R.string.tab_settings),
                         icon = Icons.Outlined.Settings,
                         selected = false
                     )
@@ -126,9 +128,9 @@ fun HabitListPane(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add habit",
+                    contentDescription = stringResource(R.string.habit_list_add_habit_content_description),
                 )
-                Text("Habit")
+                Text(stringResource(R.string.habit_list_add_habit))
             }
         },
         content = {
@@ -147,7 +149,7 @@ fun HabitListPane(
                             .height(120.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("Loading...", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.habit_list_loading), style = MaterialTheme.typography.bodyMedium)
                     }
                 } else {
                     LazyColumn(
@@ -209,6 +211,7 @@ private fun HabitCard(
 
 private const val INFINITE_SCROLL_DAYS = 1000
 private const val DATE_ITEM_WIDTH_DP = 64
+private const val MILLIS_PER_DAY = 86_400_000L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -216,7 +219,7 @@ private fun DatePickerStrip(
     selectedEpochDay: Long,
     onDateSelected: (Long) -> Unit,
 ) {
-    val todayEpoch = remember { System.currentTimeMillis() / 86_400_000 }
+    val todayEpoch = remember { System.currentTimeMillis() / MILLIS_PER_DAY }
     val centerIndex = INFINITE_SCROLL_DAYS
     val scope = rememberCoroutineScope()
 
@@ -307,7 +310,7 @@ private fun DatePickerStrip(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                             Text(
-                                text = "Back to Today",
+                                text = stringResource(R.string.habit_list_back_to_today),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(start = 8.dp),
@@ -320,7 +323,7 @@ private fun DatePickerStrip(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.CalendarMonth,
-                            contentDescription = "Open calendar",
+                            contentDescription = stringResource(R.string.habit_list_open_calendar),
                         )
                     }
                 }
@@ -445,7 +448,7 @@ private fun HabitListPanePreview() {
             reminderMessage = null,
             incrementStep = 1,
         )
-        val today = System.currentTimeMillis() / 86_400_000
+        val today = System.currentTimeMillis() / MILLIS_PER_DAY
         HabitListPane(
             state = HabitListUiState(
                 isLoading = false,

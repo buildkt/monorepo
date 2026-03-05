@@ -51,8 +51,41 @@ include(":apps:habit:feature:quick-habits")
 include(":apps:habit:feature:settings")
 /* endregion: habit app */
 
+/* region: electronics app */
+include(":apps:electronics:app")
+include(":apps:electronics:data")
+include(":apps:electronics:domain")
+include(":apps:electronics:feature:auth")
+include(":apps:electronics:feature:checkout")
+include(":apps:electronics:feature:create-publication")
+include(":apps:electronics:feature:detail")
+include(":apps:electronics:feature:listing")
+include(":apps:electronics:feature:profile")
+/* endregion: electronics app */
+
+/* region: supermarket app */
+include(":apps:supermarket:app")
+include(":apps:supermarket:data")
+include(":apps:supermarket:domain")
+include(":apps:supermarket:feature:auth")
+include(":apps:supermarket:feature:cart")
+include(":apps:supermarket:feature:checkout")
+include(":apps:supermarket:feature:home")
+include(":apps:supermarket:feature:orders")
+include(":apps:supermarket:feature:products")
+include(":apps:supermarket:feature:profile")
+/* endregion: supermarket app */
+
 /* restaurants app */
 include(":apps:restaurants")
+
+/* region: railguide app */
+include(":apps:railguide:app")
+include(":apps:railguide:data")
+include(":apps:railguide:domain")
+include(":apps:railguide:feature:article-list")
+include(":apps:railguide:feature:article-detail")
+/* endregion: railguide app */
 
 /* endregion: apps */
 

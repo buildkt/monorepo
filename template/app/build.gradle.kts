@@ -11,6 +11,7 @@ android {
 dependencies {
     implementation(projects.library.mvi.android)
     implementation(projects.template.data)
+
     api(projects.template.domain)
     api(projects.template.feature.featureA)
 
