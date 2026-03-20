@@ -5,7 +5,7 @@ plugins {
 }
 val artifactId = "annotation-processor"
 group = "com.buildkt.mvi"
-version = libs.versions.mvi.get()
+version = "0.2.2"
 
 kotlin {
     jvmToolchain(jdkVersion = 17)
