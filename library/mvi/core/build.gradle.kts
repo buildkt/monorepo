@@ -6,7 +6,7 @@ plugins {
 
 val artifactId = "core"
 group = "com.buildkt.mvi"
-version = libs.versions.mvi.get()
+version = "0.3.0"
 
 android {
     namespace = "com.buildkt.mvi"
