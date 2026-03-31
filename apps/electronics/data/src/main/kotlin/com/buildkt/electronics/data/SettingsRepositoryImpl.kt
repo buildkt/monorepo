@@ -14,9 +14,7 @@ import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings_prefs")
 
-class SettingsRepositoryImpl(
-    private val context: Context,
-) : SettingsRepository {
+class SettingsRepositoryImpl(private val context: Context,) : SettingsRepository {
 
     private val themeModeKey = stringPreferencesKey("theme_mode")
     private val languageKey = stringPreferencesKey("language")

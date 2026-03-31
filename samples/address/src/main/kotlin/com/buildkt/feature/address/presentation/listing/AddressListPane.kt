@@ -152,7 +152,11 @@ private fun AddressItemRow(
         modifier = modifier,
         onClick = onAddressClicked,
         leadingContent = {
-            val tint = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            val tint = if (address.isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
             Icon(
                 imageVector = Icons.Default.LocationOn,
                 contentDescription = "Address",
@@ -170,8 +174,16 @@ private fun AddressItemRow(
             }
         },
         content = {
-            val primaryColor = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            val secondaryColor = if (address.isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            val primaryColor = if (address.isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+            val secondaryColor = if (address.isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
             Text(
                 text = address.address.street,
                 style = TextStyle.Body,

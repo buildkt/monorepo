@@ -139,7 +139,10 @@ fun AnalyticsPane(
                         )
                         BarChartSection(
                             title = "MONTHLY FREQUENCY",
-                            labels = listOf("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"),
+                            labels = listOf(
+                                "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                                "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+                            ),
                             values = analytics.monthlyFrequency,
                         )
                         BarChartSection(

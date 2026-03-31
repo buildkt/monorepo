@@ -2,8 +2,8 @@ package com.buildkt.railguide.data.remote
 
 import com.buildkt.railguide.data.remote.dto.ArticleDto
 import com.buildkt.railguide.domain.ArticleError
-import kotlinx.coroutines.delay
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 class MockArticleRemoteDataSource(
     private val errorProbability: Float = 0.15f,

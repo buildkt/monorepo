@@ -17,8 +17,5 @@ sealed interface ArticleDetailUiState {
     ) : ArticleDetailUiState
 
     @Immutable
-    data class Error(
-        val title: String,
-        val message: String,
-    ) : ArticleDetailUiState
+    data class Error(val title: String, val message: String,) : ArticleDetailUiState
 }

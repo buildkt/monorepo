@@ -5,9 +5,7 @@ import com.buildkt.supermarket.domain.Promotion
 import com.buildkt.supermarket.domain.PromotionType
 import com.buildkt.supermarket.domain.repository.PromotionRepository
 
-class PromotionRepositoryImpl(
-    private val promotionDao: PromotionDao,
-) : PromotionRepository {
+class PromotionRepositoryImpl(private val promotionDao: PromotionDao,) : PromotionRepository {
 
     override suspend fun getActivePromotions(): List<Promotion> =
         promotionDao.getActive().map { it.toDomain() }

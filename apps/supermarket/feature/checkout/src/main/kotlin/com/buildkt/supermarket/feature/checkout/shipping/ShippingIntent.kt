@@ -37,10 +37,7 @@ sealed interface ShippingIntent {
     data object ContinueClicked : ShippingIntent
 
     sealed interface LoadResult : ShippingIntent {
-        data class Success(
-            val addresses: List<AddressUiModel>,
-            val defaultAddressId: String?,
-        ) : LoadResult
+        data class Success(val addresses: List<AddressUiModel>, val defaultAddressId: String?,) : LoadResult
 
         data class Failure(val message: String) : LoadResult
     }

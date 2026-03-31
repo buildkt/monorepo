@@ -30,10 +30,7 @@ sealed interface ProductsIntent {
     data class CartCountUpdated(val count: Int) : ProductsIntent
 
     sealed interface LoadResult : ProductsIntent {
-        data class Success(
-            val products: List<ProductListItem>,
-            val categories: List<CategoryChip>,
-        ) : LoadResult
+        data class Success(val products: List<ProductListItem>, val categories: List<CategoryChip>,) : LoadResult
 
         data class Failure(val message: String) : LoadResult
     }

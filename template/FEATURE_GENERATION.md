@@ -140,6 +140,34 @@ Each feature screen follows MVI with 5 files:
 4. **SideEffects.kt** - Async operations and business logic
 5. **Pane.kt** - Composable UI
 
+### 4. Design System Dependencies
+
+Feature modules should depend on the design system for consistent UI components:
+
+```kotlin
+dependencies {
+    implementation(projects.library.designSystem)
+}
+```
+
+The **`designSystem`** module provides:
+- Material 3 themed components (`ScreenScaffold`, `Button`, `TextField`, etc.)
+- Custom theme tokens (`spacers`, etc.)
+- Reusable UI components (`ListItem`, `Text`, `IconBox`, etc.)
+
+The **`designSystemBootstrap`** module provides convenience wrappers that build on top of `designSystem`:
+- Extended components with simplified APIs (e.g., `ListItem` with `firstLine`, `secondLine`, `thirdLine` string parameters)
+- Use when you need these extended convenience components
+
+```kotlin
+dependencies {
+    implementation(projects.library.designSystem)
+    implementation(projects.library.designSystemBootstrap)  // Only if using bootstrap components
+}
+```
+
+**Note:** `designSystemBootstrap` depends on `designSystem` transitively, but it's recommended to explicitly declare both dependencies when using components from both for clarity and maintainability.
+
 ---
 
 ## Module Structure

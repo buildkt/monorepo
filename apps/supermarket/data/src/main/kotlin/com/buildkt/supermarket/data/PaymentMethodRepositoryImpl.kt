@@ -6,9 +6,7 @@ import com.buildkt.supermarket.domain.PaymentMethod
 import com.buildkt.supermarket.domain.repository.PaymentMethodRepository
 import java.util.UUID
 
-class PaymentMethodRepositoryImpl(
-    private val paymentMethodDao: PaymentMethodDao,
-) : PaymentMethodRepository {
+class PaymentMethodRepositoryImpl(private val paymentMethodDao: PaymentMethodDao,) : PaymentMethodRepository {
 
     override suspend fun getPaymentMethods(): List<PaymentMethod> =
         paymentMethodDao.getAll().map { it.toDomain() }

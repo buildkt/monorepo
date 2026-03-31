@@ -39,18 +39,14 @@ val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent -
     }
 }
 
-private fun validateEmail(email: String): String? {
-    return when {
-        email.isBlank() -> null
-        !email.contains("@") -> "Invalid email format"
-        else -> null
-    }
+private fun validateEmail(email: String): String? = when {
+    email.isBlank() -> null
+    !email.contains("@") -> "Invalid email format"
+    else -> null
 }
 
-private fun validatePassword(password: String): String? {
-    return when {
-        password.isBlank() -> null
-        password.length < 8 -> "Password must be at least 8 characters"
-        else -> null
-    }
+private fun validatePassword(password: String): String? = when {
+    password.isBlank() -> null
+    password.length < 8 -> "Password must be at least 8 characters"
+    else -> null
 }

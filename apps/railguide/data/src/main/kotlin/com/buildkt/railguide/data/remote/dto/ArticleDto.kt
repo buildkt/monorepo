@@ -32,19 +32,13 @@ data class ArticleDto(
         category = category,
     )
 
-    private fun parseIsoDate(isoDate: String): Long {
-        return try {
-            val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
-            format.timeZone = TimeZone.getTimeZone("UTC")
-            format.parse(isoDate)?.time ?: 0L
-        } catch (_: Exception) {
-            0L
-        }
+    private fun parseIsoDate(isoDate: String): Long = try {
+        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        format.timeZone = TimeZone.getTimeZone("UTC")
+        format.parse(isoDate)?.time ?: 0L
+    } catch (_: Exception) {
+        0L
     }
 }
 
-data class ErrorDto(
-    val errorCode: String,
-    val errorTitle: String,
-    val errorMessage: String,
-)
+data class ErrorDto(val errorCode: String, val errorTitle: String, val errorMessage: String,)

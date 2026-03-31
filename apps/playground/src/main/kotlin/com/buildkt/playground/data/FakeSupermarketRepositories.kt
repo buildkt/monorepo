@@ -3,9 +3,7 @@ package com.buildkt.playground.data
 import com.buildkt.supermarket.domain.Address
 import com.buildkt.supermarket.domain.CardType
 import com.buildkt.supermarket.domain.CartItem
-import com.buildkt.supermarket.domain.DeliveryMethod
 import com.buildkt.supermarket.domain.Order
-import com.buildkt.supermarket.domain.OrderItem
 import com.buildkt.supermarket.domain.OrderStatus
 import com.buildkt.supermarket.domain.PaymentMethod
 import com.buildkt.supermarket.domain.Product
@@ -20,10 +18,10 @@ import com.buildkt.supermarket.domain.repository.PaymentMethodRepository
 import com.buildkt.supermarket.domain.repository.ProductRepository
 import com.buildkt.supermarket.domain.repository.PromotionRepository
 import com.buildkt.supermarket.domain.repository.UserRepository
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import java.util.UUID
 
 class FakeSupermarketProductRepository : ProductRepository {
 

@@ -7,9 +7,7 @@ import com.buildkt.supermarket.domain.OrderStatus
 import com.buildkt.supermarket.domain.repository.OrderRepository
 import java.util.UUID
 
-class OrderRepositoryImpl(
-    private val orderDao: OrderDao,
-) : OrderRepository {
+class OrderRepositoryImpl(private val orderDao: OrderDao,) : OrderRepository {
 
     override suspend fun getOrders(): List<Order> =
         orderDao.getAll().map { it.toDomain() }

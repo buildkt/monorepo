@@ -18,12 +18,7 @@ interface ArticleRepository {
 
 sealed class ArticleResult<out T> {
 
-    data class Success<T>(
-        val data: T,
-        val source: DataSource,
-    ) : ArticleResult<T>()
+    data class Success<T>(val data: T, val source: DataSource,) : ArticleResult<T>()
 
-    data class Error(
-        val error: ArticleError,
-    ) : ArticleResult<Nothing>()
+    data class Error(val error: ArticleError,) : ArticleResult<Nothing>()
 }

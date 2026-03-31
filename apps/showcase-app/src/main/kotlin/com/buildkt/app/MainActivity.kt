@@ -32,9 +32,6 @@ import com.buildkt.app.ui.pane.preview.flowPreviewReducer
 import com.buildkt.app.ui.pane.preview.flowsShowcaseLandingPane
 import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.address.addressFlowNavigation
-import com.buildkt.habit.app.habitFlowNavigation
-import com.buildkt.railguide.app.RailGuideRoutes
-import com.buildkt.railguide.app.railGuideNavigation
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
 import com.buildkt.feature.card.presentation.cardApplicationFlowNavigation
 import com.buildkt.feature.product.ProductRoutes
@@ -43,18 +40,19 @@ import com.buildkt.feature.restaurants.RESTAURANTS_FLOW_ROUTE
 import com.buildkt.feature.restaurants.restaurantsFlowNavigation
 import com.buildkt.feature.review.presentation.REVIEW_FLOW_ROUTE
 import com.buildkt.feature.review.presentation.reviewFlowNavigation
-import com.buildkt.flow.account.ACCOUNT_FLOW_ROUTE
-import com.buildkt.flow.account.accountFlowNavigation
+import com.buildkt.feature.account.ACCOUNT_FLOW_ROUTE
+import com.buildkt.feature.account.accountFlowNavigation
 import com.buildkt.habit.app.HabitRoute
-import com.buildkt.habit.domain.repository.LanguageRepository
+import com.buildkt.habit.app.habitFlowNavigation
 import com.buildkt.habit.domain.repository.ThemeMode
 import com.buildkt.habit.domain.repository.ThemeRepository
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.PrimaryTopAppBar
 import com.buildkt.material3.components.SystemBarsDefaults
 import com.buildkt.material3.components.SystemBarsEffect
 import com.buildkt.material3.components.SystemBarsStyle
-import com.buildkt.material3.components.PrimaryTopAppBar
 import com.buildkt.mvi.android.navigateToRoute
+import com.buildkt.railguide.app.railGuideNavigation
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import javax.inject.Inject
@@ -104,7 +102,7 @@ private fun MainScreen(modifier: Modifier = Modifier) {
 
     Scaffold(
         modifier = modifier,
-        topBar =  {
+        topBar = {
             PrimaryTopAppBar(title = currentRoute.orEmpty())
         },
         bottomBar = {
@@ -164,7 +162,6 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                     launchFlow = navigateToRoute { _, intent ->
                         intent as FlowPreviewIntent.LaunchFlow
                         intent.flowRoute
-
                     }
                 }
             }

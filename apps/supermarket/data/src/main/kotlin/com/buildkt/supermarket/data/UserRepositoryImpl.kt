@@ -4,13 +4,11 @@ import com.buildkt.supermarket.data.local.UserDao
 import com.buildkt.supermarket.data.local.toEntity
 import com.buildkt.supermarket.domain.User
 import com.buildkt.supermarket.domain.repository.UserRepository
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.util.UUID
 
-class UserRepositoryImpl(
-    private val userDao: UserDao,
-) : UserRepository {
+class UserRepositoryImpl(private val userDao: UserDao,) : UserRepository {
 
     override fun getCurrentUser(): Flow<User?> =
         userDao.getCurrentUser().map { it?.toDomain() }

@@ -31,11 +31,16 @@ data class ShippingUiState(
 
     val isFormValid: Boolean
         get() = if (showAddressForm) {
-            fullName.isNotBlank() && fullNameError == null &&
-                phone.isNotBlank() && phoneError == null &&
-                streetAddress.isNotBlank() && streetAddressError == null &&
-                city.isNotBlank() && cityError == null &&
-                postalCode.isNotBlank() && postalCodeError == null
+            fullName.isNotBlank() &&
+                fullNameError == null &&
+                phone.isNotBlank() &&
+                phoneError == null &&
+                streetAddress.isNotBlank() &&
+                streetAddressError == null &&
+                city.isNotBlank() &&
+                cityError == null &&
+                postalCode.isNotBlank() &&
+                postalCodeError == null
         } else {
             selectedAddressId != null
         }

@@ -2,8 +2,6 @@ package com.buildkt.supermarket.app
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
@@ -19,30 +17,23 @@ import com.buildkt.supermarket.domain.repository.PaymentMethodRepository
 import com.buildkt.supermarket.domain.repository.ProductRepository
 import com.buildkt.supermarket.domain.repository.PromotionRepository
 import com.buildkt.supermarket.domain.repository.UserRepository
-import com.buildkt.supermarket.feature.auth.LoginIntent
 import com.buildkt.supermarket.feature.auth.LoginReducer
 import com.buildkt.supermarket.feature.auth.loginPane
 import com.buildkt.supermarket.feature.auth.performLogin
-import com.buildkt.supermarket.feature.cart.CartIntent
 import com.buildkt.supermarket.feature.cart.CartReducer
 import com.buildkt.supermarket.feature.cart.cartPane
 import com.buildkt.supermarket.feature.cart.decreaseQuantity
 import com.buildkt.supermarket.feature.cart.increaseQuantity
 import com.buildkt.supermarket.feature.cart.observeCart
 import com.buildkt.supermarket.feature.cart.removeItem
-import com.buildkt.supermarket.feature.checkout.confirmation.ConfirmationIntent
 import com.buildkt.supermarket.feature.checkout.confirmation.ConfirmationReducer
 import com.buildkt.supermarket.feature.checkout.confirmation.confirmationPane
 import com.buildkt.supermarket.feature.checkout.confirmation.loadOrderDetails
-import com.buildkt.supermarket.feature.checkout.payment.PaymentIntent
 import com.buildkt.supermarket.feature.checkout.payment.PaymentReducer
 import com.buildkt.supermarket.feature.checkout.payment.loadPaymentMethods
 import com.buildkt.supermarket.feature.checkout.payment.paymentPane
-import com.buildkt.supermarket.feature.checkout.payment.saveNewCard
-import com.buildkt.supermarket.feature.checkout.shipping.ShippingIntent
 import com.buildkt.supermarket.feature.checkout.shipping.ShippingReducer
 import com.buildkt.supermarket.feature.checkout.shipping.loadAddresses
-import com.buildkt.supermarket.feature.checkout.shipping.saveNewAddress
 import com.buildkt.supermarket.feature.checkout.shipping.shippingPane
 import com.buildkt.supermarket.feature.checkout.summary.SummaryIntent
 import com.buildkt.supermarket.feature.checkout.summary.SummaryReducer
@@ -54,17 +45,14 @@ import com.buildkt.supermarket.feature.home.HomeIntent
 import com.buildkt.supermarket.feature.home.HomeReducer
 import com.buildkt.supermarket.feature.home.homePane
 import com.buildkt.supermarket.feature.home.loadHomeContent
-import com.buildkt.supermarket.feature.orders.OrdersIntent
 import com.buildkt.supermarket.feature.orders.OrdersReducer
 import com.buildkt.supermarket.feature.orders.loadOrders
 import com.buildkt.supermarket.feature.orders.ordersPane
-import com.buildkt.supermarket.feature.products.ProductsIntent
 import com.buildkt.supermarket.feature.products.ProductsReducer
 import com.buildkt.supermarket.feature.products.addToCart
 import com.buildkt.supermarket.feature.products.loadProductDetail
 import com.buildkt.supermarket.feature.products.loadProducts
 import com.buildkt.supermarket.feature.products.productsPane
-import com.buildkt.supermarket.feature.profile.ProfileIntent
 import com.buildkt.supermarket.feature.profile.ProfileReducer
 import com.buildkt.supermarket.feature.profile.loadUserProfile
 import com.buildkt.supermarket.feature.profile.performLogout
@@ -90,6 +78,7 @@ class CheckoutState {
     var selectedAddress: Address? = null
     var selectedDeliveryMethod: DeliveryMethod = DeliveryMethod.STANDARD
     var selectedPaymentMethod: PaymentMethod? = null
+    var lastOrderId: String = ""
 }
 
 fun NavGraphBuilder.supermarketNavigation(
@@ -118,7 +107,9 @@ fun NavGraphBuilder.supermarketNavigation(
                 productClicked = navigateToRoute { _, intent ->
                     if (intent is HomeIntent.ProductClicked) {
                         SupermarketRoutes.PRODUCTS
-                    } else "null"
+                    } else {
+                        "null"
+                    }
                 }
                 seeAllClicked = navigateToRoute { _, _ -> SupermarketRoutes.PRODUCTS }
             }
@@ -218,22 +209,19 @@ fun NavGraphBuilder.supermarketNavigation(
                 editPaymentClicked = navigateToRoute { _, _ -> SupermarketRoutes.PAYMENT }
                 applyPromoCode = applyPromoCode()
                 placeOrderClicked = placeOrder(orderRepository, cartRepository, userRepository)
+                placeOrderResultSuccess = navigateToRoute { _, intent ->
+                    intent as SummaryIntent.PlaceOrderResult.Success
+                    checkoutState.lastOrderId = intent.orderId
+                    SupermarketRoutes.CONFIRMATION
+                }
             }
         }
 
-        confirmationPane(
-            navController,
-            route = SupermarketRoutes.CONFIRMATION,
-            arguments = listOf(
-                navArgument("orderId") { type = NavType.StringType }
-            ),
-        ) { backStackEntry ->
-            val orderId = backStackEntry.arguments?.getString("orderId") ?: ""
-
+        confirmationPane(navController, route = SupermarketRoutes.CONFIRMATION) {
             reducer = ConfirmationReducer
 
             sideEffects {
-                paneLaunched = loadOrderDetails(orderRepository, orderId)
+                paneLaunched = loadOrderDetails(orderRepository, checkoutState.lastOrderId)
                 continueShoppingClicked = navigateToRoute { _, _ -> SupermarketRoutes.HOME }
                 trackOrderClicked = navigateToRoute { _, _ -> SupermarketRoutes.ORDERS }
                 viewOrderDetailsClicked = navigateToRoute { _, _ -> SupermarketRoutes.ORDERS }

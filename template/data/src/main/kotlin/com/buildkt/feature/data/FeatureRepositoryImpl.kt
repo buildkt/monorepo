@@ -6,9 +6,7 @@ import com.buildkt.feature.domain.Domain
 import com.buildkt.feature.domain.repository.FeatureRepository
 import java.util.UUID
 
-class FeatureRepositoryImpl(
-    private val dao: FeatureDao,
-) : FeatureRepository {
+class FeatureRepositoryImpl(private val dao: FeatureDao,) : FeatureRepository {
 
     override suspend fun getAll(): List<Domain> =
         dao.getAll().map { it.toDomain() }

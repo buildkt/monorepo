@@ -21,27 +21,16 @@ sealed interface ArticleListIntent {
 
     sealed interface LoadResult : ArticleListIntent {
 
-        data class Success(
-            val articles: List<ArticleUiModel>,
-            val categories: List<String>,
-            val source: DataSource,
-        ) : LoadResult
+        data class Success(val articles: List<ArticleUiModel>, val categories: List<String>, val source: DataSource,) :
+            LoadResult
 
-        data class Failure(
-            val title: String,
-            val message: String,
-        ) : LoadResult
+        data class Failure(val title: String, val message: String,) : LoadResult
     }
 
     sealed interface RefreshResult : ArticleListIntent {
 
-        data class Success(
-            val articles: List<ArticleUiModel>,
-            val categories: List<String>,
-        ) : RefreshResult
+        data class Success(val articles: List<ArticleUiModel>, val categories: List<String>,) : RefreshResult
 
-        data class Failure(
-            val message: String,
-        ) : RefreshResult
+        data class Failure(val message: String,) : RefreshResult
     }
 }

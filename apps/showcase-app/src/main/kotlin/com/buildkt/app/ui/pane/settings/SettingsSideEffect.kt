@@ -7,7 +7,10 @@ import com.buildkt.mvi.observableSideEffect
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
-fun ObserveColorScheme(repository: ColorSchemeRepository, appId: String) = observableSideEffect<SettingsUIState, SettingsIntent> {
+fun observeColorScheme(
+    repository: ColorSchemeRepository,
+    appId: String,
+) = observableSideEffect<SettingsUIState, SettingsIntent> {
     repository
         .colorScheme(appId)
         .map { colorScheme -> ColorSchemeLoaded(colorScheme) }

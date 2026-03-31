@@ -18,7 +18,9 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE category = :category AND isAvailable = 1 ORDER BY title ASC")
     suspend fun getByCategory(category: ProductCategory): List<ProductEntity>
 
-    @Query("SELECT * FROM products WHERE (title LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%') AND isAvailable = 1 ORDER BY title ASC")
+    @Query(
+        "SELECT * FROM products WHERE (title LIKE '%' || :query || '%' OR description LIKE '%' || :query || '%') AND isAvailable = 1 ORDER BY title ASC"
+    )
     suspend fun search(query: String): List<ProductEntity>
 
     @Query("SELECT * FROM products WHERE originalPrice IS NOT NULL AND isAvailable = 1 ORDER BY title ASC")

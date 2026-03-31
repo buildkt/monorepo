@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.buildkt.app.R
 import com.buildkt.habit.domain.PredefinedHabit
-import com.buildkt.habit.feature.addhabit.AddHabitUiState
 import com.buildkt.habit.feature.addhabit.AddHabitPane
+import com.buildkt.habit.feature.addhabit.AddHabitUiState
 import com.buildkt.habit.feature.quickhabits.QuickHabitsPane
 import com.buildkt.habit.feature.quickhabits.QuickHabitsUiState
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -52,7 +52,10 @@ fun HabitPreviewPane(
 
             AnimatedContent(
                 targetState = contentIndex,
-                transitionSpec = { fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith fadeOut(animationSpec = tween(durationMillis = 800)) },
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith
+                        fadeOut(animationSpec = tween(durationMillis = 800))
+                },
             ) { index ->
                 when (index) {
                     1 -> QuickHabitsPane(

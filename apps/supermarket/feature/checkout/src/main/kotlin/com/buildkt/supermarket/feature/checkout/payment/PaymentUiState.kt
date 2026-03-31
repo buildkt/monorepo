@@ -24,10 +24,14 @@ data class PaymentUiState(
 ) {
     val isFormValid: Boolean
         get() = if (showCardForm) {
-            cardNumber.length >= 15 && cardNumberError == null &&
-                cardholderName.isNotBlank() && cardholderNameError == null &&
-                expiryDate.length == 5 && expiryDateError == null &&
-                cvv.length >= 3 && cvvError == null
+            cardNumber.length >= 15 &&
+                cardNumberError == null &&
+                cardholderName.isNotBlank() &&
+                cardholderNameError == null &&
+                expiryDate.length == 5 &&
+                expiryDateError == null &&
+                cvv.length >= 3 &&
+                cvvError == null
         } else {
             selectedPaymentMethodId != null
         }

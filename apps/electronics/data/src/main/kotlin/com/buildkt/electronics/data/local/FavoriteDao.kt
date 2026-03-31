@@ -11,7 +11,9 @@ interface FavoriteDao {
     @Query("SELECT * FROM favorites WHERE userId = :userId ORDER BY addedAtMillis DESC")
     suspend fun getByUserId(userId: String): List<FavoriteEntity>
 
-    @Query("SELECT p.* FROM products p INNER JOIN favorites f ON p.id = f.productId WHERE f.userId = :userId ORDER BY f.addedAtMillis DESC")
+    @Query(
+        "SELECT p.* FROM products p INNER JOIN favorites f ON p.id = f.productId WHERE f.userId = :userId ORDER BY f.addedAtMillis DESC"
+    )
     suspend fun getFavoriteProducts(userId: String): List<ProductEntity>
 
     @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE userId = :userId AND productId = :productId)")

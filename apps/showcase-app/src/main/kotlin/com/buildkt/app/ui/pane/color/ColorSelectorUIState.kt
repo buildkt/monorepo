@@ -1,8 +1,8 @@
 package com.buildkt.app.ui.pane.color
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.input.TextFieldValue
 
 data class ColorSelectorUIState(
     val appId: String,

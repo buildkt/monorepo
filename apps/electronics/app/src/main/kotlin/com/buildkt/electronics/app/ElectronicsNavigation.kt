@@ -9,8 +9,8 @@ import com.buildkt.electronics.domain.repository.ProductRepository
 import com.buildkt.electronics.domain.repository.SettingsRepository
 import com.buildkt.electronics.domain.repository.UserRepository
 import com.buildkt.electronics.feature.auth.AuthReducer
-import com.buildkt.electronics.feature.auth.authenticate
 import com.buildkt.electronics.feature.auth.authPane
+import com.buildkt.electronics.feature.auth.authenticate
 import com.buildkt.electronics.feature.auth.validateConfirmPassword
 import com.buildkt.electronics.feature.auth.validateEmail
 import com.buildkt.electronics.feature.auth.validateName
@@ -24,6 +24,7 @@ import com.buildkt.electronics.feature.createpublication.checkAuthForPublication
 import com.buildkt.electronics.feature.createpublication.createPublicationPane
 import com.buildkt.electronics.feature.createpublication.publishProduct
 import com.buildkt.electronics.feature.createpublication.validateDescription
+import com.buildkt.electronics.feature.createpublication.validateName as validatePublicationName
 import com.buildkt.electronics.feature.createpublication.validatePrice
 import com.buildkt.electronics.feature.detail.DetailReducer
 import com.buildkt.electronics.feature.detail.detailPane
@@ -45,7 +46,6 @@ import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.parallelSideEffect
-import com.buildkt.electronics.feature.createpublication.validateName as validatePublicationName
 
 sealed class ElectronicsRoute(val route: String) {
 

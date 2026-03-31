@@ -12,10 +12,8 @@ import com.buildkt.railguide.domain.repository.ArticleResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class ArticleRepositoryImpl(
-    private val remoteDataSource: ArticleRemoteDataSource,
-    private val cache: ArticleCache,
-) : ArticleRepository {
+class ArticleRepositoryImpl(private val remoteDataSource: ArticleRemoteDataSource, private val cache: ArticleCache,) :
+    ArticleRepository {
 
     override suspend fun getArticles(forceRefresh: Boolean): ArticleResult<List<Article>> {
         val cachedEntry = cache.getArticleList()
@@ -91,8 +89,8 @@ class ArticleRepositoryImpl(
         }
     }
 
-    override suspend fun refreshArticles(): ArticleResult<List<Article>> {
-        return when (val result = remoteDataSource.getArticles()) {
+    override suspend fun refreshArticles(): ArticleResult<List<Article>> =
+        when (val result = remoteDataSource.getArticles()) {
             is RemoteResult.Success -> {
                 val articles = result.data
                 cache.cacheArticleList(articles.map { it.toCached() })
@@ -105,12 +103,9 @@ class ArticleRepositoryImpl(
                 ArticleResult.Error(result.error)
             }
         }
-    }
 
-    override fun observeArticles(): Flow<List<Article>?> {
-        return cache.observeArticleList().map { entry ->
-            entry?.data?.articles?.map { it.toDomain() }
-        }
+    override fun observeArticles(): Flow<List<Article>?> = cache.observeArticleList().map { entry ->
+        entry?.data?.articles?.map { it.toDomain() }
     }
 
     private fun CachedArticle.toDomain(): Article = Article(

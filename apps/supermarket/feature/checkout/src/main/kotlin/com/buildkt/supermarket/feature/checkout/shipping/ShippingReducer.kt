@@ -44,7 +44,14 @@ val ShippingReducer: Reducer<ShippingUiState, ShippingIntent> = Reducer { state,
 
         is ShippingIntent.PostalCodeChanged -> state.copy(
             postalCode = intent.value,
-            postalCodeError = if (!intent.value.matches(Regex("^[0-9]{5}(-[0-9]{4})?$"))) "Invalid postal code" else null,
+            postalCodeError = if (!intent.value.matches(
+                    Regex("^[0-9]{5}(-[0-9]{4})?$")
+                )
+            ) {
+                "Invalid postal code"
+            } else {
+                null
+            },
         )
 
         is ShippingIntent.CountryChanged -> state.copy(country = intent.value)

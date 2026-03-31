@@ -741,7 +741,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             |       }
             |   }
             |}
-            """.trimMargin()
+        """.trimMargin()
 
         if (requiresInitialState) {
             navFunBuilder.addCode(

@@ -10,17 +10,14 @@ import com.buildkt.electronics.data.local.UserDao
 import com.buildkt.electronics.data.local.UserEntity
 import com.buildkt.electronics.domain.User
 import com.buildkt.electronics.domain.repository.UserRepository
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.util.UUID
 
 private val Context.userDataStore: DataStore<Preferences> by preferencesDataStore(name = "user_prefs")
 
-class UserRepositoryImpl(
-    private val context: Context,
-    private val userDao: UserDao,
-) : UserRepository {
+class UserRepositoryImpl(private val context: Context, private val userDao: UserDao,) : UserRepository {
 
     private val currentUserIdKey = stringPreferencesKey("current_user_id")
 

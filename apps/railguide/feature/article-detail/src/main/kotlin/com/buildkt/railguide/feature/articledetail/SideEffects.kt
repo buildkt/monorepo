@@ -60,19 +60,20 @@ fun refreshArticleDetail(repository: ArticleRepository) =
         }
     }
 
-private fun formatDate(millis: Long): String {
-    return try {
-        val format = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
-        format.format(Date(millis))
-    } catch (_: Exception) {
-        ""
-    }
+private fun formatDate(millis: Long): String = try {
+    val format = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+    format.format(Date(millis))
+} catch (_: Exception) {
+    ""
 }
 
 private fun ArticleError.toUiError(): Pair<String, String> = when (this) {
     is ArticleError.NetworkError -> type.defaultMessage.split(".").let { parts ->
-        if (parts.size >= 2) parts[0] to parts[1].trim()
-        else "Network Error" to message
+        if (parts.size >= 2) {
+            parts[0] to parts[1].trim()
+        } else {
+            "Network Error" to message
+        }
     }
     is ArticleError.RemoteError -> errorTitle to message
     is ArticleError.UnknownError -> "Error" to message

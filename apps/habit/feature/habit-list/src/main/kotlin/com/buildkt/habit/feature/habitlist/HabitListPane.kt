@@ -58,9 +58,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.buildkt.habit.domain.Habit
-import com.buildkt.habit.feature.habitlist.R
 import com.buildkt.habit.domain.StreakFrequency
 import com.buildkt.habit.domain.StreakGoal
+import com.buildkt.habit.feature.habitlist.R
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.bootstrap.components.ListItem
 import com.buildkt.material3.components.BottomNavigationBar

@@ -5,10 +5,7 @@ import androidx.room.PrimaryKey
 import com.buildkt.feature.domain.Domain
 
 @Entity(tableName = "domains")
-data class DomainEntity(
-    @PrimaryKey val id: String,
-    val field1: String,
-) {
+data class DomainEntity(@PrimaryKey val id: String, val field1: String,) {
     fun toDomain(): Domain = Domain(
         id = id,
         field1 = field1,

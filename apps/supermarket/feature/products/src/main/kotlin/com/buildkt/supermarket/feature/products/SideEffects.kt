@@ -1,6 +1,5 @@
 package com.buildkt.supermarket.feature.products
 
-import com.buildkt.mvi.android.UiEvent
 import com.buildkt.mvi.sideEffect
 import com.buildkt.supermarket.domain.ProductCategory
 import com.buildkt.supermarket.domain.repository.CartRepository

@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Person
@@ -14,22 +13,17 @@ import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.buildkt.electronics.app.ElectronicsRoute
-import com.buildkt.railguide.app.RailGuideRoutes
-import com.buildkt.supermarket.app.SupermarketRoutes
 import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
 import com.buildkt.feature.product.ProductRoutes
 import com.buildkt.feature.review.presentation.REVIEW_FLOW_ROUTE
 import com.buildkt.feature.signup.AUTH_FLOW_ROUTE
 import com.buildkt.feature.userinfo.USER_INFO_FLOW_ROUTE
-import com.buildkt.flow.account.ACCOUNT_FLOW_ROUTE
+import com.buildkt.feature.account.ACCOUNT_FLOW_ROUTE
+import com.buildkt.railguide.app.RailGuideRoutes
+import com.buildkt.supermarket.app.SupermarketRoutes
 
-enum class FlowSample(
-    val title: String,
-    val description: String,
-    val route: String,
-    val icon: ImageVector,
-) {
+enum class FlowSample(val title: String, val description: String, val route: String, val icon: ImageVector,) {
     Account(
         title = "Account",
         description = "User account management with profile and addresses",

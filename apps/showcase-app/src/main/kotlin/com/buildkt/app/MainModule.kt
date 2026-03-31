@@ -8,18 +8,15 @@ import com.buildkt.feature.address.domain.AddressRepository
 import com.buildkt.feature.product.data.ProductRepositoryImpl
 import com.buildkt.feature.product.data.remote.FakeProductApiService
 import com.buildkt.feature.product.domain.repository.ProductRepository
-import com.buildkt.habit.domain.repository.HabitRepository
 import com.buildkt.feature.restaurants.data.RestaurantRepositoryImpl
 import com.buildkt.feature.restaurants.domain.RestaurantRepository
 import com.buildkt.feature.userinfo.data.UserInfoRepositoryImpl
 import com.buildkt.feature.userinfo.data.local.UserInfoDao
 import com.buildkt.feature.userinfo.domain.UserInfoRepository
-import com.buildkt.habit.domain.repository.PredefinedHabitRepository
+import com.buildkt.habit.domain.repository.HabitRepository
 import com.buildkt.habit.domain.repository.LanguageRepository
+import com.buildkt.habit.domain.repository.PredefinedHabitRepository
 import com.buildkt.habit.domain.repository.ThemeRepository
-import com.buildkt.railguide.data.ArticleRepositoryImpl
-import com.buildkt.railguide.data.cache.InMemoryArticleCache
-import com.buildkt.railguide.data.remote.MockArticleRemoteDataSource
 import com.buildkt.railguide.domain.repository.ArticleRepository
 import dagger.Module
 import dagger.Provides
@@ -100,14 +97,4 @@ object ShowcaseAppDataModule {
     fun provideUserInfoRepository(addressDao: AddressDao, userInfoDao: UserInfoDao): UserInfoRepository =
         UserInfoRepositoryImpl(addressDao, userInfoDao)
 
-    @Provides
-    @Singleton
-    fun provideArticleRepository(): ArticleRepository =
-        ArticleRepositoryImpl(
-            remoteDataSource = MockArticleRemoteDataSource(
-                errorProbability = 0.15f,
-                simulateNetworkDelay = true,
-            ),
-            cache = InMemoryArticleCache(),
-        )
 }

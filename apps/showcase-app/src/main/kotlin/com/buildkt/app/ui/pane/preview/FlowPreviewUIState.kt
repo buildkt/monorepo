@@ -7,7 +7,7 @@ import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
 import com.buildkt.feature.product.ProductRoutes
 import com.buildkt.feature.restaurants.RESTAURANTS_FLOW_ROUTE
 import com.buildkt.feature.review.presentation.REVIEW_FLOW_ROUTE
-import com.buildkt.flow.account.ACCOUNT_FLOW_ROUTE
+import com.buildkt.feature.account.ACCOUNT_FLOW_ROUTE
 import com.buildkt.habit.app.HabitRoute
 import com.buildkt.railguide.app.RailGuideRoutes
 
@@ -22,7 +22,4 @@ data class FlowPreviewUIState(
     val deliveryApp: PreviewUiState = PreviewUiState(flowRoute = DeliveryAppRoute),
 )
 
-data class PreviewUiState(
-    val flowRoute: String,
-    val colorScheme: ColorScheme = lightColorScheme(),
-)
+data class PreviewUiState(val flowRoute: String, val colorScheme: ColorScheme = lightColorScheme(),)

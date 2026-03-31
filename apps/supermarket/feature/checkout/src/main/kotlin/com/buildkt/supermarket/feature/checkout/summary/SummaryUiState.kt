@@ -33,18 +33,10 @@ data class SummaryUiState(
 }
 
 @Immutable
-data class AddressSummary(
-    val fullName: String,
-    val formattedAddress: String,
-    val address: Address,
-)
+data class AddressSummary(val fullName: String, val formattedAddress: String, val address: Address,)
 
 @Immutable
-data class PaymentSummary(
-    val cardType: String,
-    val maskedNumber: String,
-    val paymentMethod: PaymentMethod,
-)
+data class PaymentSummary(val cardType: String, val maskedNumber: String, val paymentMethod: PaymentMethod,)
 
 @Immutable
 data class OrderItemSummary(

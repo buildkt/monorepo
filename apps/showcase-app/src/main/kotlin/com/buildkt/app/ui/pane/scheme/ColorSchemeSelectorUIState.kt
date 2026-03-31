@@ -9,10 +9,7 @@ data class ColorSchemeSelectorUIState(
     val thirdColor: ColorUiState = ColorUiState.Default,
 )
 
-data class ColorUiState(
-    val color: Color,
-    val name: String,
-) {
+data class ColorUiState(val color: Color, val name: String,) {
 
     companion object {
         val Default = ColorUiState(

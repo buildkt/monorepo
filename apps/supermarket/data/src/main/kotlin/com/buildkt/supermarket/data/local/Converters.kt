@@ -61,10 +61,8 @@ class Converters {
     }
 
     @TypeConverter
-    fun toOrderItemsJson(items: List<OrderItemData>): String {
-        return items.joinToString("|") { item ->
-            "${item.productId};${item.productTitle};${item.productImageUrl};${item.quantity};${item.unitPrice}"
-        }
+    fun toOrderItemsJson(items: List<OrderItemData>): String = items.joinToString("|") { item ->
+        "${item.productId};${item.productTitle};${item.productImageUrl};${item.quantity};${item.unitPrice}"
     }
 }
 

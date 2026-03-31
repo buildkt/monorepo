@@ -3,9 +3,9 @@ package com.buildkt.playground.data
 import androidx.paging.PagingData
 import com.buildkt.feature.product.domain.Product
 import com.buildkt.feature.product.domain.repository.ProductRepository
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import java.math.BigDecimal
 
 class FakeProductRepository : ProductRepository {
 

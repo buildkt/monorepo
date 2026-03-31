@@ -26,10 +26,10 @@ import com.buildkt.feature.product.presentation.edit.EditProductUiState
 import com.buildkt.feature.product.presentation.list.ProductListPane
 import com.buildkt.feature.product.presentation.list.ProductListUiState
 import com.buildkt.material3.ExtendedMaterialTheme
+import java.math.BigDecimal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
-import java.math.BigDecimal
 
 @Composable
 fun ProductPreviewPane(
@@ -57,7 +57,10 @@ fun ProductPreviewPane(
 
             AnimatedContent(
                 targetState = contentIndex,
-                transitionSpec = { fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith fadeOut(animationSpec = tween(durationMillis = 800)) },
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith
+                        fadeOut(animationSpec = tween(durationMillis = 800))
+                },
             ) { index ->
                 when (index) {
                     1 -> ProductListPane(

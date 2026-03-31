@@ -1,7 +1,6 @@
 package com.buildkt.railguide.feature.articlelist
 
 import com.buildkt.mvi.Reducer
-import com.buildkt.railguide.domain.Article
 import com.buildkt.railguide.domain.DataSource
 
 val ArticleListReducer: Reducer<ArticleListUiState, ArticleListIntent> =
@@ -67,10 +66,10 @@ val ArticleListReducer: Reducer<ArticleListUiState, ArticleListIntent> =
         }
     }
 
-private fun filterArticles(articles: List<ArticleUiModel>, category: String?): List<ArticleUiModel> {
-    return if (category == "All") {
-        articles
-    } else {
-        articles.filter { it.category == category }
-    }
+private fun filterArticles(articles: List<ArticleUiModel>, category: String?): List<ArticleUiModel> = if (category ==
+    "All"
+) {
+    articles
+} else {
+    articles.filter { it.category == category }
 }

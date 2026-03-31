@@ -12,14 +12,9 @@ data class CachedArticle(
     val category: String,
 )
 
-data class CachedArticleList(
-    val articles: List<CachedArticle>,
-)
+data class CachedArticleList(val articles: List<CachedArticle>,)
 
-data class CacheEntry<T>(
-    val data: T,
-    val cachedAtMillis: Long = System.currentTimeMillis(),
-) {
+data class CacheEntry<T>(val data: T, val cachedAtMillis: Long = System.currentTimeMillis(),) {
     fun isFresh(): Boolean = age() == CacheAge.FRESH
 
     fun age(): CacheAge {

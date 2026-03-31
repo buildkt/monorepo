@@ -30,7 +30,4 @@ data class ArticleUiModel(
 )
 
 @Immutable
-data class ErrorUiModel(
-    val title: String,
-    val message: String,
-)
+data class ErrorUiModel(val title: String, val message: String,)

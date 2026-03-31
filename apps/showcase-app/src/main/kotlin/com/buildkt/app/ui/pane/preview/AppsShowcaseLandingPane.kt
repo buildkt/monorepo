@@ -41,8 +41,8 @@ fun AppsShowcaseLandingPane(
                 navController = bottomSheetNavController,
                 startDestination = ""
             ) {
-                //settings(bottomSheetNavController)
-                //colorSchemeSelector(bottomSheetNavController)
+                // settings(bottomSheetNavController)
+                // colorSchemeSelector(bottomSheetNavController)
                 // colorSelector(bottomSheetNavController)
             }
         }

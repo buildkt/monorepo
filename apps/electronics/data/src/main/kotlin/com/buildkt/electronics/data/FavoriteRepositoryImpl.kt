@@ -6,9 +6,7 @@ import com.buildkt.electronics.domain.Favorite
 import com.buildkt.electronics.domain.Product
 import com.buildkt.electronics.domain.repository.FavoriteRepository
 
-class FavoriteRepositoryImpl(
-    private val favoriteDao: FavoriteDao,
-) : FavoriteRepository {
+class FavoriteRepositoryImpl(private val favoriteDao: FavoriteDao,) : FavoriteRepository {
 
     override suspend fun getFavorites(userId: String): List<Favorite> =
         favoriteDao.getByUserId(userId).map { it.toDomain() }

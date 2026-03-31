@@ -5,13 +5,11 @@ import com.buildkt.mvi.TriggersSideEffect
 
 sealed interface FlowPreviewIntent {
     @TriggersSideEffect
-    data class LaunchFlow(val flowRoute: String): FlowPreviewIntent
+    data class LaunchFlow(val flowRoute: String) : FlowPreviewIntent
+
     @TriggersSideEffect
     data object LoadColorSchemes : FlowPreviewIntent
 
-    data class ColorSchemesLoaded(
-        val creditCard: ColorScheme,
-        val review: ColorScheme,
-        val product: ColorScheme,
-    ) : FlowPreviewIntent
+    data class ColorSchemesLoaded(val creditCard: ColorScheme, val review: ColorScheme, val product: ColorScheme,) :
+        FlowPreviewIntent
 }

@@ -18,11 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.paging.PagingData
 import com.buildkt.app.R
-import com.buildkt.feature.address.domain.Address
-import com.buildkt.feature.address.presentation.create.CreateAddressPane
-import com.buildkt.feature.address.presentation.create.CreateAddressUiState
-import com.buildkt.feature.address.presentation.listing.AddressListPane
-import com.buildkt.feature.address.presentation.listing.AddressListUiState
 import com.buildkt.feature.checkout.CheckoutPane
 import com.buildkt.feature.checkout.CheckoutUiState
 import com.buildkt.feature.restaurants.domain.MenuItem
@@ -31,10 +26,6 @@ import com.buildkt.feature.restaurants.presentation.RestaurantsPane
 import com.buildkt.feature.restaurants.presentation.RestaurantsUiState
 import com.buildkt.feature.restaurants.presentation.detail.RestaurantDetailPane
 import com.buildkt.feature.restaurants.presentation.detail.RestaurantDetailUiState
-import com.buildkt.feature.userinfo.presentation.UserInfoPane
-import com.buildkt.feature.userinfo.presentation.UserInfoUiState
-import com.buildkt.flow.account.presentation.ProfilePane
-import com.buildkt.flow.account.presentation.ProfileUiState
 import com.buildkt.material3.ExtendedMaterialTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
@@ -66,18 +57,38 @@ fun DeliveryAppPreviewPane(
 
             AnimatedContent(
                 targetState = contentIndex,
-                transitionSpec = { fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith fadeOut(animationSpec = tween(durationMillis = 800)) },
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith
+                        fadeOut(animationSpec = tween(durationMillis = 800))
+                },
             ) { index ->
                 when (index) {
                     1 -> RestaurantsPane(
-                        state = RestaurantsUiState(restaurants = flowOf(
-                            PagingData.from(
-                        listOf(
-                            RestaurantInfo("1", "Subway", "url", "€0.99 Delivery Fee", "4.4 (490+)", "10 min"),
-                            RestaurantInfo("2", "Bubble House", "url", "€1.49 Delivery Fee", "4.0 (10)", "18 min")
+                        state = RestaurantsUiState(
+                            restaurants = flowOf(
+                                PagingData.from(
+                                    listOf(
+                                        RestaurantInfo(
+                                            "1",
+                                            "Subway",
+                                            "url",
+                                            "€0.99 Delivery Fee",
+                                            "4.4 (490+)",
+                                            "10 min"
+                                        ),
+                                        RestaurantInfo(
+                                            "2",
+                                            "Bubble House",
+                                            "url",
+                                            "€1.49 Delivery Fee",
+                                            "4.0 (10)",
+                                            "18 min"
+                                        )
 
-                        ))
-                        )),
+                                    )
+                                )
+                            )
+                        ),
                         onIntent = { },
                         modifier = Modifier.consumeWindowInsets(ScaffoldDefaults.contentWindowInsets)
                     )
@@ -86,17 +97,21 @@ fun DeliveryAppPreviewPane(
                         restaurantId = "123",
                         state = RestaurantDetailUiState(
                             isRestaurantInfoLoading = false,
-                            menuItems = flowOf(PagingData.from(listOf(
-                                MenuItem(
-                                    "1",
-                                    "Fried mandu veggies",
-                                    "Delicious crispy Korean dumplings with a vegetable filling. 6 pieces.",
-                                    "€4.96",
-                                    "€6.20",
-                                    "url",
-                                    listOf("20% OFF")
+                            menuItems = flowOf(
+                                PagingData.from(
+                                    listOf(
+                                        MenuItem(
+                                            "1",
+                                            "Fried mandu veggies",
+                                            "Delicious crispy Korean dumplings with a vegetable filling. 6 pieces.",
+                                            "€4.96",
+                                            "€6.20",
+                                            "url",
+                                            listOf("20% OFF")
+                                        )
+                                    )
                                 )
-                            ))),
+                            ),
                             restaurantInfo = RestaurantInfo(
                                 name = "Gochu Gang | Korean Fried Chicken",
                                 rating = "3.3",

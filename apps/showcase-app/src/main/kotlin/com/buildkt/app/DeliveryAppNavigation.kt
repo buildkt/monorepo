@@ -38,7 +38,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
             paneLaunched = loadPaginatedRestaurants(repository = entryPoint.getRestaurantRepository())
             restaurantSelected = navigateToRoute { _, intent ->
                 intent as RestaurantsIntent.RestaurantSelected
-                RestaurantDetailPaneRoute(restaurantId = intent.restaurantId)
+                restaurantDetailPaneRoute(restaurantId = intent.restaurantId)
             }
         }
     }
@@ -52,7 +52,10 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
             )
             menuItemSelected = navigateToRoute { state, intent ->
                 intent as RestaurantDetailIntent.MenuItemSelected
-                RestaurantNewOrderPaneRoute(restaurantId = state.restaurantInfo.id, menuItemId = intent.menuItemId)
+                restaurantNewOrderPaneRoute(
+                    restaurantId = state.restaurantInfo.id,
+                    menuItemId = intent.menuItemId,
+                )
             }
         }
     }
@@ -98,9 +101,15 @@ val DeliveryAppRoute = "delivery_app"
 private val RestaurantsPaneRoute = "delivery_app/restaurants"
 
 private val RestaurantDetailPaneRoute = "delivery_app/restaurant/{restaurantId}"
-fun RestaurantDetailPaneRoute(restaurantId: String) = RestaurantDetailPaneRoute.replace(oldValue = "{restaurantId}", newValue = restaurantId)
+fun restaurantDetailPaneRoute(
+    restaurantId: String,
+) = RestaurantDetailPaneRoute.replace(oldValue = "{restaurantId}", newValue = restaurantId)
 
 private val RestaurantNewOrderPaneRoute = "delivery_app/restaurant/{restaurantId}/order?menuItemId={menuItemId}"
-private fun RestaurantNewOrderPaneRoute(restaurantId: String, menuItemId: String) = RestaurantNewOrderPaneRoute
+
+private fun restaurantNewOrderPaneRoute(
+    restaurantId: String,
+    menuItemId: String,
+) = RestaurantNewOrderPaneRoute
     .replace(oldValue = "{restaurantId}", newValue = restaurantId)
     .replace(oldValue = "{menuItemId}", newValue = menuItemId)

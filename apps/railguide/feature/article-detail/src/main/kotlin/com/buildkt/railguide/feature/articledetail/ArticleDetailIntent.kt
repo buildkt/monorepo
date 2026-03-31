@@ -26,10 +26,7 @@ sealed interface ArticleDetailIntent {
             val updatedAt: String,
         ) : LoadResult
 
-        data class Failure(
-            val title: String,
-            val message: String,
-        ) : LoadResult
+        data class Failure(val title: String, val message: String,) : LoadResult
     }
 
     sealed interface RefreshResult : ArticleDetailIntent {
@@ -42,8 +39,6 @@ sealed interface ArticleDetailIntent {
             val updatedAt: String,
         ) : RefreshResult
 
-        data class Failure(
-            val message: String,
-        ) : RefreshResult
+        data class Failure(val message: String,) : RefreshResult
     }
 }

@@ -5,9 +5,7 @@ import com.buildkt.supermarket.domain.Product
 import com.buildkt.supermarket.domain.ProductCategory
 import com.buildkt.supermarket.domain.repository.ProductRepository
 
-class ProductRepositoryImpl(
-    private val productDao: ProductDao,
-) : ProductRepository {
+class ProductRepositoryImpl(private val productDao: ProductDao,) : ProductRepository {
 
     override suspend fun getAll(): List<Product> =
         productDao.getAll().map { it.toDomain() }

@@ -7,9 +7,7 @@ import com.buildkt.electronics.domain.OrderStatus
 import com.buildkt.electronics.domain.repository.OrderRepository
 import java.util.UUID
 
-class OrderRepositoryImpl(
-    private val orderDao: OrderDao,
-) : OrderRepository {
+class OrderRepositoryImpl(private val orderDao: OrderDao,) : OrderRepository {
 
     override suspend fun getByBuyerId(buyerId: String): List<Order> =
         orderDao.getByBuyerId(buyerId).map { it.toDomain() }

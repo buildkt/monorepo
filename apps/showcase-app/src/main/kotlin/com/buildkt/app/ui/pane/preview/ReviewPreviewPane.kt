@@ -52,7 +52,10 @@ fun ReviewPreviewPane(
 
             AnimatedContent(
                 targetState = contentIndex,
-                transitionSpec = { fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith fadeOut(animationSpec = tween(durationMillis = 800)) },
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith
+                        fadeOut(animationSpec = tween(durationMillis = 800))
+                },
             ) { index ->
                 when (index) {
                     1 -> ReviewItemPane(

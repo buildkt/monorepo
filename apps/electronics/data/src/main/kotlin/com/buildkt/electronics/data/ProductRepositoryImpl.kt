@@ -7,9 +7,7 @@ import com.buildkt.electronics.domain.ProductCategory
 import com.buildkt.electronics.domain.repository.ProductRepository
 import java.util.UUID
 
-class ProductRepositoryImpl(
-    private val productDao: ProductDao,
-) : ProductRepository {
+class ProductRepositoryImpl(private val productDao: ProductDao,) : ProductRepository {
 
     override suspend fun getAll(): List<Product> =
         productDao.getAll().map { it.toDomain() }

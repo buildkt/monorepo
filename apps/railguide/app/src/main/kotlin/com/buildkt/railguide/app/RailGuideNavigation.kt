@@ -3,20 +3,20 @@ package com.buildkt.railguide.app
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
+import com.buildkt.mvi.android.NavigationEvent
+import com.buildkt.mvi.android.navigateToEvent
+import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.railguide.domain.repository.ArticleRepository
 import com.buildkt.railguide.feature.articledetail.ArticleDetailReducer
 import com.buildkt.railguide.feature.articledetail.ArticleDetailUiState
 import com.buildkt.railguide.feature.articledetail.articleDetailPane
 import com.buildkt.railguide.feature.articledetail.loadArticleDetail
 import com.buildkt.railguide.feature.articledetail.refreshArticleDetail
+import com.buildkt.railguide.feature.articlelist.ArticleListIntent
 import com.buildkt.railguide.feature.articlelist.ArticleListReducer
 import com.buildkt.railguide.feature.articlelist.articleListPane
 import com.buildkt.railguide.feature.articlelist.loadArticles
 import com.buildkt.railguide.feature.articlelist.refreshArticles
-import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigateToEvent
-import com.buildkt.mvi.android.navigateToRoute
-import com.buildkt.railguide.feature.articlelist.ArticleListIntent
 
 object RailGuideRoutes {
     const val GRAPH = "railguide"

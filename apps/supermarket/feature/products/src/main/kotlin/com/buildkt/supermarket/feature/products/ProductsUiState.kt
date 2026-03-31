@@ -68,8 +68,4 @@ data class ProductDetail(
 }
 
 @Immutable
-data class CategoryChip(
-    val category: ProductCategory,
-    val displayName: String,
-    val isSelected: Boolean,
-)
+data class CategoryChip(val category: ProductCategory, val displayName: String, val isSelected: Boolean,)

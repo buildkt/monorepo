@@ -2,10 +2,8 @@ package com.buildkt.railguide.domain
 
 sealed class ArticleError(open val message: String) {
 
-    data class NetworkError(
-        val type: Type,
-        override val message: String = type.defaultMessage,
-    ) : ArticleError(message) {
+    data class NetworkError(val type: Type, override val message: String = type.defaultMessage,) :
+        ArticleError(message) {
 
         enum class Type(val defaultMessage: String) {
             NO_INTERNET("No internet connection. Please check your network settings."),
@@ -15,13 +13,8 @@ sealed class ArticleError(open val message: String) {
         }
     }
 
-    data class RemoteError(
-        val errorCode: String,
-        val errorTitle: String,
-        override val message: String,
-    ) : ArticleError(message)
+    data class RemoteError(val errorCode: String, val errorTitle: String, override val message: String,) :
+        ArticleError(message)
 
-    data class UnknownError(
-        override val message: String,
-    ) : ArticleError(message)
+    data class UnknownError(override val message: String,) : ArticleError(message)
 }

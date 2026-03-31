@@ -50,9 +50,9 @@ fun SettingsPane(
                 .clickable(onClick = onTypography)
         ) {
             SettingRow(
-            title = stringResource(R.string.typographies),
-            description = stringResource(R.string.select_the_typography),
-            modifier = Modifier.weight(weight = 0.8f)
+                title = stringResource(R.string.typographies),
+                description = stringResource(R.string.select_the_typography),
+                modifier = Modifier.weight(weight = 0.8f)
             )
 
             Box(

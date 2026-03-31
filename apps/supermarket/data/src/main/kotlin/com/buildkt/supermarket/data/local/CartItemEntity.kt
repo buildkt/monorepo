@@ -6,11 +6,7 @@ import androidx.room.PrimaryKey
 import com.buildkt.supermarket.domain.CartItem
 
 @Entity(tableName = "cart_items")
-data class CartItemEntity(
-    @PrimaryKey val id: String,
-    val productId: String,
-    val quantity: Int,
-)
+data class CartItemEntity(@PrimaryKey val id: String, val productId: String, val quantity: Int,)
 
 data class CartItemWithProduct(
     @Embedded val cartItem: CartItemEntity,

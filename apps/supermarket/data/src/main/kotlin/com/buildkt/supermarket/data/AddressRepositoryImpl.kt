@@ -6,9 +6,7 @@ import com.buildkt.supermarket.domain.Address
 import com.buildkt.supermarket.domain.repository.AddressRepository
 import java.util.UUID
 
-class AddressRepositoryImpl(
-    private val addressDao: AddressDao,
-) : AddressRepository {
+class AddressRepositoryImpl(private val addressDao: AddressDao,) : AddressRepository {
 
     override suspend fun getAddresses(): List<Address> =
         addressDao.getAll().map { it.toDomain() }

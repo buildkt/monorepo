@@ -7,14 +7,11 @@ import com.buildkt.supermarket.data.local.toEntity
 import com.buildkt.supermarket.domain.CartItem
 import com.buildkt.supermarket.domain.Product
 import com.buildkt.supermarket.domain.repository.CartRepository
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.util.UUID
 
-class CartRepositoryImpl(
-    private val cartDao: CartDao,
-    private val productDao: ProductDao,
-) : CartRepository {
+class CartRepositoryImpl(private val cartDao: CartDao, private val productDao: ProductDao,) : CartRepository {
 
     override fun getCartItems(): Flow<List<CartItem>> =
         cartDao.getCartItemsWithProducts().map { items ->

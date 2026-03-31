@@ -33,10 +33,8 @@ sealed interface PaymentIntent {
     data object ContinueClicked : PaymentIntent
 
     sealed interface LoadResult : PaymentIntent {
-        data class Success(
-            val paymentMethods: List<PaymentMethodUiModel>,
-            val defaultPaymentMethodId: String?,
-        ) : LoadResult
+        data class Success(val paymentMethods: List<PaymentMethodUiModel>, val defaultPaymentMethodId: String?,) :
+            LoadResult
 
         data class Failure(val message: String) : LoadResult
     }

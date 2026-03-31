@@ -84,22 +84,18 @@ val PaymentReducer: Reducer<PaymentUiState, PaymentIntent> = Reducer { state, in
     }
 }
 
-private fun detectCardType(cardNumber: String): CardType? {
-    return when {
-        cardNumber.startsWith("4") -> CardType.VISA
-        cardNumber.startsWith("5") || cardNumber.startsWith("2") -> CardType.MASTERCARD
-        cardNumber.startsWith("34") || cardNumber.startsWith("37") -> CardType.AMEX
-        cardNumber.startsWith("6") -> CardType.DISCOVER
-        else -> null
-    }
+private fun detectCardType(cardNumber: String): CardType? = when {
+    cardNumber.startsWith("4") -> CardType.VISA
+    cardNumber.startsWith("5") || cardNumber.startsWith("2") -> CardType.MASTERCARD
+    cardNumber.startsWith("34") || cardNumber.startsWith("37") -> CardType.AMEX
+    cardNumber.startsWith("6") -> CardType.DISCOVER
+    else -> null
 }
 
-private fun validateCardNumber(cardNumber: String): String? {
-    return when {
-        cardNumber.length < 15 -> "Card number must be at least 15 digits"
-        !isValidLuhn(cardNumber) -> "Invalid card number"
-        else -> null
-    }
+private fun validateCardNumber(cardNumber: String): String? = when {
+    cardNumber.length < 15 -> "Card number must be at least 15 digits"
+    !isValidLuhn(cardNumber) -> "Invalid card number"
+    else -> null
 }
 
 private fun isValidLuhn(number: String): Boolean {

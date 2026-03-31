@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.buildkt.electronics.app.ElectronicsRoute
 import com.buildkt.electronics.app.electronicsNavigation
 import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
 import com.buildkt.feature.address.addressFlowNavigation
@@ -27,10 +26,9 @@ import com.buildkt.feature.signup.AUTH_FLOW_ROUTE
 import com.buildkt.feature.signup.authenticationFlowNavigation
 import com.buildkt.feature.userinfo.USER_INFO_FLOW_ROUTE
 import com.buildkt.feature.userinfo.userInfoFlowNavigation
-import com.buildkt.flow.account.ACCOUNT_FLOW_ROUTE
-import com.buildkt.flow.account.accountFlowNavigation
+import com.buildkt.feature.account.ACCOUNT_FLOW_ROUTE
+import com.buildkt.feature.account.accountFlowNavigation
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.railguide.app.railGuideNavigation
 import com.buildkt.playground.data.FakeAddressRepository
 import com.buildkt.playground.data.FakeElectronicsFavoriteRepository
 import com.buildkt.playground.data.FakeElectronicsOrderRepository
@@ -47,6 +45,7 @@ import com.buildkt.playground.data.FakeSupermarketPromotionRepository
 import com.buildkt.playground.data.FakeSupermarketUserRepository
 import com.buildkt.playground.data.FakeUserInfoRepository
 import com.buildkt.playground.presentation.SampleLauncherScreen
+import com.buildkt.railguide.app.railGuideNavigation
 import com.buildkt.railguide.data.ArticleRepositoryImpl
 import com.buildkt.railguide.data.cache.InMemoryArticleCache
 import com.buildkt.railguide.data.remote.MockArticleRemoteDataSource

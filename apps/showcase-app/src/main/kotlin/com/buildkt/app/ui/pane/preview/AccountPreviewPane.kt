@@ -24,8 +24,8 @@ import com.buildkt.feature.address.presentation.listing.AddressListPane
 import com.buildkt.feature.address.presentation.listing.AddressListUiState
 import com.buildkt.feature.userinfo.presentation.UserInfoPane
 import com.buildkt.feature.userinfo.presentation.UserInfoUiState
-import com.buildkt.flow.account.presentation.ProfilePane
-import com.buildkt.flow.account.presentation.ProfileUiState
+import com.buildkt.feature.account.presentation.ProfilePane
+import com.buildkt.feature.account.presentation.ProfileUiState
 import com.buildkt.material3.ExtendedMaterialTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
@@ -57,7 +57,10 @@ fun AccountPreview(
 
             AnimatedContent(
                 targetState = contentIndex,
-                transitionSpec = { fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith fadeOut(animationSpec = tween(durationMillis = 800)) },
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(durationMillis = 600)) togetherWith
+                        fadeOut(animationSpec = tween(durationMillis = 800))
+                },
             ) { index ->
                 when (index) {
                     1 -> ProfilePane(

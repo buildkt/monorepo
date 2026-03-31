@@ -3,11 +3,11 @@ package com.buildkt.app.data
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.collections.set
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @Singleton
 class ColorSchemeRepository @Inject constructor() {
@@ -22,7 +22,7 @@ class ColorSchemeRepository @Inject constructor() {
 
     fun updateOnSurfaceColor(appId: String, color: Color) = updateColor(appId) { it.copy(onSurface = color) }
 
-    fun colorScheme(appId: String) : Flow<ColorScheme> = schemeFlow(appId)
+    fun colorScheme(appId: String): Flow<ColorScheme> = schemeFlow(appId)
 
     private fun schemeFlow(appId: String): MutableStateFlow<ColorScheme> =
         appColorSchemes.getOrPut(key = appId) { MutableStateFlow(value = defaultColorScheme) }

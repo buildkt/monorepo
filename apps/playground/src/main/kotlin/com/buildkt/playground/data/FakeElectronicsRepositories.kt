@@ -13,10 +13,10 @@ import com.buildkt.electronics.domain.repository.OrderRepository
 import com.buildkt.electronics.domain.repository.ProductRepository
 import com.buildkt.electronics.domain.repository.SettingsRepository
 import com.buildkt.electronics.domain.repository.UserRepository
+import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import java.util.UUID
 
 class FakeElectronicsProductRepository : ProductRepository {
 
@@ -24,7 +24,8 @@ class FakeElectronicsProductRepository : ProductRepository {
         Product(
             id = "1",
             name = "Samsung 55\" 4K Smart TV",
-            description = "Experience stunning 4K resolution with HDR support. Smart features include built-in streaming apps, voice control, and seamless connectivity.",
+            description = "Experience stunning 4K resolution with HDR support. " +
+                "Smart features include built-in streaming apps, voice control, and seamless connectivity.",
             price = 699.99,
             imageUrl = "https://picsum.photos/seed/tv1/400",
             category = ProductCategory.TV,
@@ -34,7 +35,8 @@ class FakeElectronicsProductRepository : ProductRepository {
         Product(
             id = "2",
             name = "MacBook Pro 14\"",
-            description = "Apple M3 Pro chip, 18GB RAM, 512GB SSD. Perfect for professionals who need power and portability.",
+            description = "Apple M3 Pro chip, 18GB RAM, 512GB SSD. " +
+                "Perfect for professionals who need power and portability.",
             price = 1999.99,
             imageUrl = "https://picsum.photos/seed/laptop1/400",
             category = ProductCategory.LAPTOP,
@@ -44,7 +46,8 @@ class FakeElectronicsProductRepository : ProductRepository {
         Product(
             id = "3",
             name = "iPhone 15 Pro Max",
-            description = "A17 Pro chip, 256GB storage, Titanium design. The most powerful iPhone ever with advanced camera system.",
+            description = "A17 Pro chip, 256GB storage, Titanium design. " +
+                "The most powerful iPhone ever with advanced camera system.",
             price = 1199.99,
             imageUrl = "https://picsum.photos/seed/phone1/400",
             category = ProductCategory.PHONE,
@@ -54,7 +57,8 @@ class FakeElectronicsProductRepository : ProductRepository {
         Product(
             id = "4",
             name = "iPad Pro 12.9\"",
-            description = "M2 chip, Liquid Retina XDR display, 256GB. Perfect for creative professionals and productivity.",
+            description = "M2 chip, Liquid Retina XDR display, 256GB. " +
+                "Perfect for creative professionals and productivity.",
             price = 1099.99,
             imageUrl = "https://picsum.photos/seed/tablet1/400",
             category = ProductCategory.TABLET,

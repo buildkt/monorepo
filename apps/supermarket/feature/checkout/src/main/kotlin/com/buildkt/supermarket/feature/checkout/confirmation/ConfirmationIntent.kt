@@ -16,9 +16,6 @@ sealed interface ConfirmationIntent {
     @TriggersSideEffect
     data object ViewOrderDetailsClicked : ConfirmationIntent
 
-    data class OrderLoaded(
-        val orderNumber: String,
-        val estimatedDelivery: String,
-        val total: String,
-    ) : ConfirmationIntent
+    data class OrderLoaded(val orderNumber: String, val estimatedDelivery: String, val total: String,) :
+        ConfirmationIntent
 }
