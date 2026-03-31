@@ -26,8 +26,8 @@ This directory contains actionable milestone files for cleaning up and standardi
 
 ## Completion Tracking
 
-- [ ] Milestone 1: Critical Code Fixes
-- [ ] Milestone 2: Build Script Fixes
+- [x] Milestone 1: Critical Code Fixes
+- [x] Milestone 2: Build Script Fixes
 - [ ] Milestone 3: Samples Standardization
 - [ ] Milestone 4: Apps Consistency
 - [ ] Milestone 5: Documentation Update

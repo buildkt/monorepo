@@ -10,12 +10,10 @@ plugins {
 android {
     namespace = "com.buildkt.feature.checkout"
 
-    android {
-        testOptions {
-            unitTests {
-                isIncludeAndroidResources = true
-                all { it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
-            }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all { it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
         }
     }
 }

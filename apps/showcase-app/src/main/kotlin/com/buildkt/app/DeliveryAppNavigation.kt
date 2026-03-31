@@ -52,7 +52,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
             )
             menuItemSelected = navigateToRoute { state, intent ->
                 intent as RestaurantDetailIntent.MenuItemSelected
-                RestaurantNewOrderPaneRoute(restaurantId = state.restaurantInfo.id) // TODO use menuItemId
+                RestaurantNewOrderPaneRoute(restaurantId = state.restaurantInfo.id, menuItemId = intent.menuItemId)
             }
         }
     }
@@ -100,5 +100,7 @@ private val RestaurantsPaneRoute = "delivery_app/restaurants"
 private val RestaurantDetailPaneRoute = "delivery_app/restaurant/{restaurantId}"
 fun RestaurantDetailPaneRoute(restaurantId: String) = RestaurantDetailPaneRoute.replace(oldValue = "{restaurantId}", newValue = restaurantId)
 
-private val RestaurantNewOrderPaneRoute = "delivery_app/restaurant/{restaurantId}/order"
-private fun RestaurantNewOrderPaneRoute(restaurantId: String) = RestaurantNewOrderPaneRoute.replace(oldValue = "{restaurantId}", newValue = restaurantId)
+private val RestaurantNewOrderPaneRoute = "delivery_app/restaurant/{restaurantId}/order?menuItemId={menuItemId}"
+private fun RestaurantNewOrderPaneRoute(restaurantId: String, menuItemId: String) = RestaurantNewOrderPaneRoute
+    .replace(oldValue = "{restaurantId}", newValue = restaurantId)
+    .replace(oldValue = "{menuItemId}", newValue = menuItemId)

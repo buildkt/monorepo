@@ -286,7 +286,7 @@ private fun ProfileListItem(
             .fillMaxWidth()
             .padding(horizontal = MaterialTheme.spacers.medium),
         onClick = onClick,
-        leadingContent = { IconBox(icon = icon) /* TODO , tint = tint */ },
+        leadingContent = { IconBox(icon = icon) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 trailingText?.let {

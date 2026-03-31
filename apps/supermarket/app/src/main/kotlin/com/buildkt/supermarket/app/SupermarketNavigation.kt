@@ -190,15 +190,7 @@ fun NavGraphBuilder.supermarketNavigation(
             sideEffects {
                 paneLaunched = loadAddresses(addressRepository)
                 backClicked = navigateToEvent(NavigationEvent.PopBack)
-//                continueClicked = { state, _ ->
-//                    checkoutState.selectedAddress = state.selectedAddress?.address
-//                    checkoutState.selectedDeliveryMethod = state.deliveryMethod
-//                    if (state.showAddressForm && state.isFormValid) {
-//                        saveNewAddress(addressRepository).invoke(state, ShippingIntent.ContinueClicked)
-//                    } else {
-//                        navigateToRoute<ShippingIntent> { _, _ -> SupermarketRoutes.PAYMENT }.invoke(state, ShippingIntent.ContinueClicked)
-//                    }
-//                }
+                // TODO: Implement checkout flow
             }
         }
 
@@ -208,15 +200,6 @@ fun NavGraphBuilder.supermarketNavigation(
             sideEffects {
                 paneLaunched = loadPaymentMethods(paymentMethodRepository)
                 backClicked = navigateToEvent(NavigationEvent.PopBack)
-//                continueClicked = { state, _ ->
-//                    val selectedMethod = state.savedPaymentMethods.find { it.id == state.selectedPaymentMethodId }
-//                    checkoutState.selectedPaymentMethod = selectedMethod?.paymentMethod
-//                    if (state.showCardForm && state.isFormValid && state.saveCard) {
-//                        saveNewCard(paymentMethodRepository).invoke(state, PaymentIntent.ContinueClicked)
-//                    } else {
-//                        navigateToRoute<PaymentIntent> { _, _ -> SupermarketRoutes.SUMMARY }.invoke(state, PaymentIntent.ContinueClicked)
-//                    }
-//                }
             }
         }
 
@@ -235,22 +218,17 @@ fun NavGraphBuilder.supermarketNavigation(
                 editPaymentClicked = navigateToRoute { _, _ -> SupermarketRoutes.PAYMENT }
                 applyPromoCode = applyPromoCode()
                 placeOrderClicked = placeOrder(orderRepository, cartRepository, userRepository)
-//                placeOrderResultSuccess = navigateToRoute { _, intent ->
-//                    if (intent is SummaryIntent.PlaceOrderResult.Success) {
-//                        SupermarketRoutes.confirmation(intent.orderId)
-//                    } else null
-//                }
             }
         }
 
         confirmationPane(
             navController,
             route = SupermarketRoutes.CONFIRMATION,
-//            arguments = listOf(
-//                navArgument("orderId") { type = NavType.StringType }
-//            ),
-        ) { //backStackEntry ->
-            val orderId = "12"// backStackEntry.arguments?.getString("orderId") ?: ""
+            arguments = listOf(
+                navArgument("orderId") { type = NavType.StringType }
+            ),
+        ) { backStackEntry ->
+            val orderId = backStackEntry.arguments?.getString("orderId") ?: ""
 
             reducer = ConfirmationReducer
 

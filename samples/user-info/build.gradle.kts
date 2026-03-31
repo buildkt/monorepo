@@ -54,7 +54,7 @@ roborazzi {
     @OptIn(ExperimentalRoborazziApi::class)
     generateComposePreviewRobolectricTests {
         enable = true
-        packages = listOf("com.buildkt.form.userinfo.presentation")
+        packages = listOf("com.buildkt.feature.userinfo.presentation")
     }
     outputDir.set(file("screenshots"))
 }

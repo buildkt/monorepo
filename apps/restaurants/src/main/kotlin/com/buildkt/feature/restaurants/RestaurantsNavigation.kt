@@ -3,7 +3,6 @@ package com.buildkt.feature.restaurants
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
-import com.buildkt.feature.restaurants.data.RestaurantRepositoryImpl
 import com.buildkt.feature.restaurants.domain.RestaurantRepository
 import com.buildkt.feature.restaurants.presentation.RestaurantsIntent
 import com.buildkt.feature.restaurants.presentation.detail.loadPaginatedMenus
@@ -41,8 +40,8 @@ fun NavGraphBuilder.restaurantsFlowNavigation(
 
         sideEffects {
             paneLaunched = parallelSideEffect(
-                loadRestaurantInfo(repository = RestaurantRepositoryImpl()),
-                loadPaginatedMenus(repository = RestaurantRepositoryImpl())
+                loadRestaurantInfo(repository = restaurantRepository),
+                loadPaginatedMenus(repository = restaurantRepository)
             )
         }
     }
