@@ -3,8 +3,6 @@ package com.buildkt.feature.signup
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.navigation
-import com.buildkt.mvi.android.LogMiddleware
-
 
 fun NavGraphBuilder.authenticationFlowNavigation(
     navController: NavController,
@@ -15,7 +13,7 @@ fun NavGraphBuilder.authenticationFlowNavigation(
         startDestination = AUTH_SIGN_IN_ROUTE,
     ) {
         signupPane(navController, route = AUTH_SIGN_IN_ROUTE) {
-            reducer = signupReducer
+            reducer = SignupReducer
 
             sideEffects {
                 usernameChanged = ValidateUsername

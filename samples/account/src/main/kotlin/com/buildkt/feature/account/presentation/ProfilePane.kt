@@ -1,4 +1,4 @@
-package com.buildkt.flow.account.presentation
+package com.buildkt.feature.account.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

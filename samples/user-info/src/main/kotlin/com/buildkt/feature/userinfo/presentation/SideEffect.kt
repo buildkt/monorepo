@@ -18,7 +18,7 @@ val validateName = sideEffect<UserInfoUiState, UserInfoIntent> { state, _ ->
     else null
 }
 
-fun saveUserInfo(userInfoRepository: UserInfoRepository) = sideEffect<UserInfoUiState, UserInfoIntent> { state, intent ->
+fun performSaveUserInfo(userInfoRepository: UserInfoRepository) = sideEffect<UserInfoUiState, UserInfoIntent> { state, intent ->
     userInfoRepository.upsertUser(
         buyer = UserInfo(
             name = state.firstName,

@@ -2,7 +2,7 @@ package com.buildkt.feature.review.presentation.summary
 
 import com.buildkt.mvi.Reducer
 
-val reviewSummaryReducer = Reducer<ReviewSummaryUiState, ReviewSummaryIntent> { state, intent ->
+val ReviewSummaryReducer = Reducer<ReviewSummaryUiState, ReviewSummaryIntent> { state, intent ->
 
     when (intent) {
         ReviewSummaryIntent.ChangeReview -> state

@@ -1,4 +1,4 @@
-package com.buildkt.flow.account
+package com.buildkt.feature.account
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -7,8 +7,8 @@ import com.buildkt.feature.address.addressFlowNavigation
 import com.buildkt.feature.address.domain.AddressRepository
 import com.buildkt.feature.userinfo.domain.UserInfoRepository
 import com.buildkt.feature.userinfo.userInfoFlowNavigation
-import com.buildkt.flow.account.presentation.profilePane
-import com.buildkt.flow.account.presentation.profileReducer
+import com.buildkt.feature.account.presentation.profilePane
+import com.buildkt.feature.account.presentation.ProfileReducer
 import com.buildkt.mvi.android.navigateToRoute
 
 fun NavGraphBuilder.accountFlowNavigation(
@@ -22,7 +22,7 @@ fun NavGraphBuilder.accountFlowNavigation(
         startDestination = ACCOUNT_LANDING_ROUTE
     ) {
         profilePane(navController, route = ACCOUNT_LANDING_ROUTE) {
-            reducer = profileReducer
+            reducer = ProfileReducer
             
             sideEffects {
                 onAddressesTapped = navigateToRoute { _, _ -> ACCOUNT_ADDRESSES_ROUTE }

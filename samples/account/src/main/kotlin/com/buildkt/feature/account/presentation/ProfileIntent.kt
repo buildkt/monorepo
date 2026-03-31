@@ -1,4 +1,4 @@
-package com.buildkt.flow.account.presentation
+package com.buildkt.feature.account.presentation
 
 import com.buildkt.mvi.TriggersSideEffect
 

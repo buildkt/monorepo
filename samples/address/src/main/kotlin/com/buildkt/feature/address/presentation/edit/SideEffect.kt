@@ -63,7 +63,7 @@ val editAddressValidateCountry =
  * A simulated side effect for saving the address.
  * It introduces a delay to mimic a network request and can return a success or error result.
  */
-fun editAddress(repository: AddressRepository) =
+fun saveEditedAddress(repository: AddressRepository) =
     sideEffect<EditAddressUiState, EditAddressIntent> { state, _ ->
         try {
             if (state.addressId == null) {

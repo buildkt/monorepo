@@ -2,7 +2,7 @@ package com.buildkt.feature.address.presentation.create
 
 import com.buildkt.mvi.Reducer
 
-fun createAddressReducer(): Reducer<CreateAddressUiState, CreateAddressIntent> = Reducer { state, intent ->
+val CreateAddressReducer: Reducer<CreateAddressUiState, CreateAddressIntent> = Reducer { state, intent ->
     when (intent) {
         is CreateAddressIntent.BackClicked -> state
 

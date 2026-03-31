@@ -2,7 +2,7 @@ package com.buildkt.feature.address.presentation.edit
 
 import com.buildkt.mvi.Reducer
 
-fun editAddressReducer(): Reducer<EditAddressUiState, EditAddressIntent> = Reducer { state, intent ->
+val EditAddressReducer: Reducer<EditAddressUiState, EditAddressIntent> = Reducer { state, intent ->
     when (intent) {
         is EditAddressIntent.LoadAddress -> state.copy(isLoading = true, addressId = intent.addressId)
         is EditAddressIntent.LoadAddressResult.Success ->

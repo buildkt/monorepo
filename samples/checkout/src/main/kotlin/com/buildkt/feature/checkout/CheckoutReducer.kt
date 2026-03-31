@@ -2,7 +2,7 @@ package com.buildkt.feature.checkout
 
 import com.buildkt.mvi.Reducer
 
-fun checkoutReducer() = Reducer<CheckoutUiState, CheckoutIntent> { state, intent ->
+val CheckoutReducer = Reducer<CheckoutUiState, CheckoutIntent> { state, intent ->
 
     when (intent) {
         is CheckoutIntent.LoadCheckoutInfo -> state.copy(isLoading = true)

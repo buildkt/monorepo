@@ -4,11 +4,11 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.navigation
 import com.buildkt.feature.review.presentation.item.reviewItemPane
-import com.buildkt.feature.review.presentation.item.reviewItemReducer
+import com.buildkt.feature.review.presentation.item.ReviewItemReducer
 import com.buildkt.feature.review.presentation.rating.reviewRatingPane
-import com.buildkt.feature.review.presentation.rating.reviewRatingReducer
+import com.buildkt.feature.review.presentation.rating.ReviewRatingReducer
 import com.buildkt.feature.review.presentation.summary.reviewSummaryPane
-import com.buildkt.feature.review.presentation.summary.reviewSummaryReducer
+import com.buildkt.feature.review.presentation.summary.ReviewSummaryReducer
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
@@ -22,7 +22,7 @@ fun NavGraphBuilder.reviewFlowNavigation(
         startDestination = REVIEW_ITEM_ROUTE,
     ) {
         reviewItemPane(navController, route = REVIEW_ITEM_ROUTE) {
-            reducer = reviewItemReducer
+            reducer = ReviewItemReducer
 
             sideEffects {
                 startReview = navigateToRoute { _, _ -> REVIEW_RATING_ROUTE }
@@ -30,7 +30,7 @@ fun NavGraphBuilder.reviewFlowNavigation(
         }
 
         reviewRatingPane(navController, route = REVIEW_RATING_ROUTE) {
-            reducer = reviewRatingReducer
+            reducer = ReviewRatingReducer
 
             sideEffects {
                 verifyReview = navigateToRoute { _, _ -> REVIEW_SUMMARY_FLOW_ROUTE }
@@ -39,7 +39,7 @@ fun NavGraphBuilder.reviewFlowNavigation(
     }
 
     reviewSummaryPane(navController, route = REVIEW_SUMMARY_FLOW_ROUTE) {
-        reducer = reviewSummaryReducer
+        reducer = ReviewSummaryReducer
 
         sideEffects {
             changeReview = navigateToEvent(event = NavigationEvent.PopUpTo(route = REVIEW_ITEM_ROUTE))

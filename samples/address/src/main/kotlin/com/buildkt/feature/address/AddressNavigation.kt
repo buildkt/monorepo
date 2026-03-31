@@ -6,14 +6,14 @@ import androidx.navigation.navigation
 import com.buildkt.feature.address.domain.AddressRepository
 import com.buildkt.feature.address.presentation.create.createAddress
 import com.buildkt.feature.address.presentation.create.createAddressPane
-import com.buildkt.feature.address.presentation.create.createAddressReducer
+import com.buildkt.feature.address.presentation.create.CreateAddressReducer
 import com.buildkt.feature.address.presentation.create.createAddressValidateCity
 import com.buildkt.feature.address.presentation.create.createAddressValidateCountry
 import com.buildkt.feature.address.presentation.create.createAddressValidateStreet
 import com.buildkt.feature.address.presentation.create.createAddressValidateZip
-import com.buildkt.feature.address.presentation.edit.editAddress
+import com.buildkt.feature.address.presentation.edit.saveEditedAddress
 import com.buildkt.feature.address.presentation.edit.editAddressPane
-import com.buildkt.feature.address.presentation.edit.editAddressReducer
+import com.buildkt.feature.address.presentation.edit.EditAddressReducer
 import com.buildkt.feature.address.presentation.edit.editAddressValidateCity
 import com.buildkt.feature.address.presentation.edit.editAddressValidateCountry
 import com.buildkt.feature.address.presentation.edit.editAddressValidateStreet
@@ -23,7 +23,7 @@ import com.buildkt.feature.address.presentation.listing.AddressListIntent
 import com.buildkt.feature.address.presentation.listing.AddressListIntent.EditAddress
 import com.buildkt.feature.address.presentation.listing.AddressListUiState
 import com.buildkt.feature.address.presentation.listing.addressListPane
-import com.buildkt.feature.address.presentation.listing.addressListReducer
+import com.buildkt.feature.address.presentation.listing.AddressListReducer
 import com.buildkt.feature.address.presentation.listing.loadAddresses
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
@@ -39,7 +39,7 @@ fun NavGraphBuilder.addressFlowNavigation(
     startDestination = LISTING_PANE_ROUTE,
 ) {
     addressListPane(navController, route = LISTING_PANE_ROUTE) {
-        reducer = addressListReducer()
+        reducer = AddressListReducer
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
@@ -61,7 +61,7 @@ fun NavGraphBuilder.addressFlowNavigation(
     }
 
     createAddressPane(navController, route = CREATE_PANE_ROUTE) {
-        reducer = createAddressReducer()
+        reducer = CreateAddressReducer
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
@@ -78,7 +78,7 @@ fun NavGraphBuilder.addressFlowNavigation(
     }
 
     editAddressPane(navController, route = EDIT_PANE_ROUTE) {
-        reducer = editAddressReducer()
+        reducer = EditAddressReducer
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
@@ -90,7 +90,7 @@ fun NavGraphBuilder.addressFlowNavigation(
             zipChanged = editAddressValidateZip
             countryChanged = editAddressValidateCountry
 
-            editAddress = editAddress(repository = addressRepository)
+            editAddress = saveEditedAddress(repository = addressRepository)
             editAddressResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
             editAddressResultFailure = showToast(message = "Ops! Something went wrong")
         }

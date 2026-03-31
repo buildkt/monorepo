@@ -2,7 +2,7 @@ package com.buildkt.feature.signup
 
 import com.buildkt.mvi.Reducer
 
-val signupReducer = Reducer<SignupUiState, SignUpIntent> { state, intent ->
+val SignupReducer = Reducer<SignupUiState, SignUpIntent> { state, intent ->
 
     when (intent) {
         is SignUpIntent.UsernameChanged -> state.copy(username = intent.value, usernameError = null)
