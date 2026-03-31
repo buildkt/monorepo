@@ -134,11 +134,22 @@ fun FeaturePane(state: UiState, onIntent: (Intent) -> Unit, ...) {
 ### 3. MVI Pattern
 Each feature screen follows MVI with 5 files:
 
-1. **UiState.kt** - Immutable state with derived properties
-2. **Intent.kt** - Sealed interface of user actions
-3. **Reducer.kt** - Pure state transformation
-4. **SideEffects.kt** - Async operations and business logic
-5. **Pane.kt** - Composable UI
+1. **{ScreenName}UiState.kt** - Immutable state with derived properties
+2. **{ScreenName}Intent.kt** - Sealed interface of user actions
+3. **{ScreenName}Reducer.kt** - Pure state transformation (PascalCase `val` property)
+4. **SideEffect.kt** - Async operations and business logic (singular, not "SideEffects")
+5. **{ScreenName}Pane.kt** - Composable UI
+
+**File Naming Convention:** Always prefix files with the screen name for clarity (e.g., `ProfilePane.kt`, not `Pane.kt`). This makes it easier to identify files in search results and prevents ambiguity in larger codebases.
+
+**Reducer Definition:** Define reducers as PascalCase `val` properties, not functions:
+```kotlin
+// ✅ Correct
+val ProfileReducer: Reducer<ProfileUiState, ProfileIntent> = Reducer { state, intent -> ... }
+
+// ❌ Incorrect
+fun profileReducer(): Reducer<ProfileUiState, ProfileIntent> = Reducer { state, intent -> ... }
+```
 
 ### 4. Design System Dependencies
 

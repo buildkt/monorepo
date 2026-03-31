@@ -90,6 +90,79 @@ displaying helper and error text.
 TextField( value = state.email, onValueChange = {  }, label = "Email", errorText = "Invalid email" )
 ```
 
+#### `ScreenScaffold`
+A pre-configured scaffold for screens that combines a `TopAppBar`, loading state, and content area.
+
+*   **Features:**
+    *   Built-in loading overlay with `LoadingIndicator`
+    *   Integrated `SnackbarHost` support
+    *   Automatic back button handling
+
+**Usage:**
+```kotlin
+ScreenScaffold(
+    title = "Profile",
+    isLoading = state.isLoading,
+    onBackClicked = { onIntent(Intent.BackClicked) },
+    snackbarHostState = snackbarHostState,
+) {
+    // Screen content
+}
+```
+
+#### `ListItem`
+A customizable list item component with support for leading/trailing content.
+
+**Usage:**
+```kotlin
+ListItem(
+    onClick = { /* handle click */ },
+    leadingContent = { Icon(...) },
+    trailingContent = { Icon(...) },
+) {
+    Text(text = "Item title")
+}
+```
+
+#### `EmptyState` / `ErrorState`
+Components for displaying empty or error states with icons and messages.
+
+**Usage:**
+```kotlin
+EmptyState(
+    icon = Icons.Default.Inbox,
+    title = "No items",
+    message = "Add your first item to get started"
+)
+```
+
+#### `LoadingIndicator`
+A centered loading indicator for use during data loading.
+
+#### `BottomNavigationBar`
+A pre-configured bottom navigation bar using Material 3 styling.
+
+#### `IconBox`
+A container for icons with consistent sizing and styling.
+
+## All Components
+
+| Component | Description |
+|-----------|-------------|
+| `Button` | Primary, outlined, and text button variants with loading state |
+| `Text` | Semantic text with predefined styles (Headline, Title, Body, Subtle) |
+| `TextField` | Outlined text field with error state support |
+| `TopAppBar` | Themed top app bar with back button support |
+| `ScreenScaffold` | Full screen scaffold with loading overlay |
+| `ListItem` | Customizable list item with leading/trailing slots |
+| `EmptyState` | Empty state display with icon and message |
+| `ErrorState` | Error state display with retry action |
+| `LoadingIndicator` | Centered circular progress indicator |
+| `BottomNavigationBar` | Material 3 bottom navigation |
+| `IconBox` | Consistent icon container |
+| `ListItemPlaceholder` | Shimmer placeholder for list items |
+| `SystemBars` | System bar color management |
+
 ## Contribution
 When adding a new component to the design system, follow these principles:
 1.  **Wrap, Don't Reinvent:** Create a wrapper around an existing Material 3 component.

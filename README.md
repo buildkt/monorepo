@@ -7,7 +7,7 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 - **Clean Architecture** - Clear separation between domain, data, and presentation layers
 - **Custom MVI Framework** - Type-safe, annotation-driven state management with KSP code generation
 - **AI-Ready Templates** - Structured templates for generating new apps and features with AI assistance
-- **Modern Stack** - Kotlin 2.2+, Jetpack Compose, Hilt, Room, Coroutines
+- **Modern Stack** - Kotlin 2.2.x, Jetpack Compose, Hilt, Room, Coroutines
 - **Screenshot Testing** - Roborazzi integration for visual regression testing
 - **Publishable Libraries** - MVI framework and Design System ready for Maven Central
 
@@ -31,7 +31,7 @@ monorepo/
 │   │   └── annotation-processor/
 │   ├── design-system/      # Material 3 components
 │   └── design-system-bootstrap/
-├── samples/                 # Standalone feature samples
+├── samples/                 # Standalone feature samples (8 modules)
 ├── template/                # Templates for new apps
 ├── build-logic/             # Gradle convention plugins
 └── gradle/                  # Version catalog
@@ -185,11 +185,26 @@ The MVI library is configured for Maven Central publishing:
 ./gradlew :library:mvi:core:publish
 ```
 
+## Samples
+
+The `samples/` directory contains standalone feature implementations demonstrating MVI patterns:
+
+- **account** - User profile management
+- **address** - Address CRUD operations
+- **auth** - Authentication/signup flow
+- **checkout** - Checkout process
+- **credit-card** - Credit card form wizard
+- **product** - Product display
+- **review** - Multi-step review flow
+- **user-info** - User information form
+
+These serve as reference implementations for common UI patterns and can be composed into larger applications.
+
 ## Tech Stack
 
 | Category | Technology |
 |----------|------------|
-| Language | Kotlin 2.2 |
+| Language | Kotlin 2.2.x |
 | UI | Jetpack Compose |
 | Architecture | Clean Architecture + MVI |
 | DI | Hilt |
@@ -199,6 +214,29 @@ The MVI library is configured for Maven Central publishing:
 | Build | Gradle 8.x with Version Catalogs |
 | Testing | JUnit 5, Roborazzi, Coroutines Test |
 | Code Quality | ktlint, Dokka |
+
+## Troubleshooting
+
+### Build Issues
+
+```bash
+# Clear Gradle cache
+./gradlew clean
+
+# Force dependency refresh
+./gradlew build --refresh-dependencies
+```
+
+If builds fail after changing MVI annotations, rebuild the affected module:
+
+```bash
+./gradlew :module:kspDebugKotlin
+```
+
+### Android Studio Issues
+
+- **Unresolved references after refactoring:** Invalidate Caches and Restart
+- **KSP generated code not recognized:** Sync Gradle and rebuild
 
 ## License
 

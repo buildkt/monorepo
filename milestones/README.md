@@ -30,7 +30,7 @@ This directory contains actionable milestone files for cleaning up and standardi
 - [x] Milestone 2: Build Script Fixes
 - [x] Milestone 3: Samples Standardization
 - [x] Milestone 4: Apps Consistency
-- [ ] Milestone 5: Documentation Update
+- [x] Milestone 5: Documentation Update
 - [ ] Milestone 6: Samples Polish
 - [ ] Milestone 7: Test Coverage
 - [ ] Milestone 8: Build Cleanup
