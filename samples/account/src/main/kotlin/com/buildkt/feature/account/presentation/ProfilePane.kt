@@ -55,7 +55,7 @@ fun ProfilePane(
                 trailingContent = {
                     Icon(Icons.Outlined.ChevronRight, contentDescription = null)
                 },
-                onClick = { onIntent(ProfileIntent.OnProfileTapped)},
+                onClick = { onIntent(ProfileIntent.OnProfileTapped) },
             )
 
             HorizontalDivider(
@@ -82,7 +82,7 @@ fun ProfilePane(
                 trailingContent = {
                     Icon(imageVector = Icons.Outlined.ChevronRight, contentDescription = null)
                 },
-                onClick = { onIntent(ProfileIntent.OnAddressesTapped)},
+                onClick = { onIntent(ProfileIntent.OnAddressesTapped) },
             )
 
             HorizontalDivider(

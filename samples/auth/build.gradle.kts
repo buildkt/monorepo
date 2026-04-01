@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.convention.android.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.ktlint)
     alias(libs.plugins.roborazzi)
 }
 

@@ -10,15 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.error
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.graphics.not
-import com.buildkt.feature.review.domain.DescriptionError
-import com.buildkt.feature.review.domain.ReviewError
 import com.buildkt.feature.review.presentation.component.StarButton
 import com.buildkt.feature.review.presentation.summary.MockReviewRatingUiState
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -41,26 +37,26 @@ fun ReviewRatingPane(
     ScreenScaffold(
         modifier = modifier,
         title = "How would you rate it?",
-        //isLoading = state.isSubmitting,
+        // isLoading = state.isSubmitting,
         onBackClicked = { onIntent(ReviewRatingIntent.BackClicked) },
         bottomBar = {
             Button(
                 onClick = { onIntent(ReviewRatingIntent.VerifyReview) },
 //                enabled = state.isSubmitting.not(),
-              //  isLoading = state.isSubmitting,
+                //  isLoading = state.isSubmitting,
                 text = "Submit Review",
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(all = MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(all = MaterialTheme.spacers.medium),
             )
         },
     ) {
         ReviewRatingContent(
             modifier =
-                Modifier
-                    .padding(all = MaterialTheme.spacers.medium)
-                    .verticalScroll(rememberScrollState()),
+            Modifier
+                .padding(all = MaterialTheme.spacers.medium)
+                .verticalScroll(rememberScrollState()),
             state = state,
             onRatingSelected = { onIntent(ReviewRatingIntent.RatingSelected(rating = it)) },
             onDescriptionChanged = { onIntent(ReviewRatingIntent.DescriptionChanged(description = it)) },
@@ -116,7 +112,7 @@ private fun ReviewRatingContent(
             onValueChange = onDescriptionChanged,
             label = "Describe your experience",
             supportingText = "What did you like or dislike?",
-           // errorText = descriptionErrorText,
+            // errorText = descriptionErrorText,
             minLines = 4,
             modifier = Modifier.fillMaxWidth()
         )
@@ -140,9 +136,9 @@ internal fun ReviewRatingPaneWithErrorPreview() {
     ExtendedMaterialTheme {
         ReviewRatingPane(
             state =
-                MockReviewRatingUiState.copy(
-                    //error = ReviewError(rating = "Rating cannot be empty"),
-                ),
+            MockReviewRatingUiState.copy(
+                // error = ReviewError(rating = "Rating cannot be empty"),
+            ),
             onIntent = { },
         )
     }

@@ -42,9 +42,9 @@ fun UserInfoPane(
                 isLoading = state.isLoading,
                 text = "Save",
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(all = MaterialTheme.spacers.medium),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(all = MaterialTheme.spacers.medium),
             )
         },
     ) {

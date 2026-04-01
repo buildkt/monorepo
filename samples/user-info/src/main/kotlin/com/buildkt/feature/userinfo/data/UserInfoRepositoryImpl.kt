@@ -8,10 +8,8 @@ import com.buildkt.feature.userinfo.data.local.toDto
 import com.buildkt.feature.userinfo.domain.UserInfo
 import com.buildkt.feature.userinfo.domain.UserInfoRepository
 
-class UserInfoRepositoryImpl(
-    private val addressDao: AddressDao,
-    private val userInfoDao: UserInfoDao,
-) : UserInfoRepository {
+class UserInfoRepositoryImpl(private val addressDao: AddressDao, private val userInfoDao: UserInfoDao,) :
+    UserInfoRepository {
 
     override suspend fun upsertAddress(address: Address) {
         addressDao.upsertAddress(address = address.toDto())

@@ -58,10 +58,10 @@ The data layer implements an **offline-first** pattern:
 class FeatureRepositoryImpl(
     private val featureDao: FeatureDao,
 ) : FeatureRepository {
-    
+
     override suspend fun getAll(): List<DomainModel> =
         featureDao.getAll().map { it.toDomain() }
-    
+
     override suspend fun create(model: DomainModel): DomainModel {
         val withId = model.copy(id = UUID.randomUUID().toString())
         featureDao.insert(withId.toEntity())
@@ -74,7 +74,7 @@ class FeatureRepositoryImpl(
     private val featureDao: FeatureDao,
     private val remoteDataSource: FeatureRemoteDataSource? = null, // Optional
 ) : FeatureRepository {
-    
+
     override suspend fun getAll(): List<DomainModel> {
         // Try remote sync, fallback to local
         remoteDataSource?.let { remote ->
@@ -236,6 +236,71 @@ apps/{featureName}/
 
 **Note:** `{screenname}` is a single lowercase word (e.g., `habitlist`, `addhabit`, `analytics`).
 
+### Navigation Routes
+
+Use sealed interfaces for type-safe navigation routes:
+
+```kotlin
+sealed interface FeatureRoutes {
+    val route: String
+
+    companion object : FeatureRoutes {
+        override val route = "feature"
+    }
+
+    data object List : FeatureRoutes {
+        override val route = "feature/list"
+    }
+
+    data object Detail : FeatureRoutes {
+        override val route = "feature/detail?id={id}"
+
+        operator fun invoke(id: String) = route.replace("{id}", id)
+    }
+}
+```
+
+This pattern provides:
+- **Type safety:** Compile-time verification of route existence
+- **IDE autocompletion:** Easy discovery of available routes
+- **Centralized routes:** All routes for a feature in one place
+- **Parameter handling:** Type-safe route arguments via `invoke` operator
+
+**Usage in Navigation:**
+
+```kotlin
+fun NavGraphBuilder.featureFlowNavigation(
+    navController: NavController,
+    route: String,
+) = navigation(
+    route = route,
+    startDestination = FeatureRoutes.List.route,
+) {
+    listPane(navController, route = FeatureRoutes.List.route) {
+        reducer = ListReducer
+        sideEffects {
+            itemClicked = navigateToRoute { _, intent ->
+                FeatureRoutes.Detail(id = intent.itemId)
+            }
+        }
+    }
+
+    detailPane(navController, route = FeatureRoutes.Detail.route) {
+        reducer = DetailReducer
+    }
+}
+```
+
+**External Usage:**
+
+```kotlin
+// In app module
+featureFlowNavigation(
+    navController = navController,
+    route = FeatureRoutes.route,  // Use companion object for flow route
+)
+```
+
 ---
 
 ## File Templates
@@ -299,25 +364,25 @@ import androidx.room.Update
 
 @Dao
 interface {FeatureName}Dao {
-    
+
     @Query("SELECT * FROM {table_name} ORDER BY name ASC")
     suspend fun getAll(): List<{ModelName}Entity>
-    
+
     @Query("SELECT * FROM {table_name} WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): {ModelName}Entity?
-    
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: {ModelName}Entity)
-    
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(entities: List<{ModelName}Entity>)
-    
+
     @Update
     suspend fun update(entity: {ModelName}Entity)
-    
+
     @Query("DELETE FROM {table_name} WHERE id = :id")
     suspend fun deleteById(id: String)
-    
+
     @Query("SELECT COUNT(*) FROM {table_name}")
     suspend fun count(): Int
 }
@@ -362,23 +427,23 @@ import java.util.UUID
 class {FeatureName}RepositoryImpl(
     private val dao: {FeatureName}Dao,
 ) : {FeatureName}Repository {
-    
+
     override suspend fun getAll(): List<{ModelName}> =
         dao.getAll().map { it.toDomain() }
-    
+
     override suspend fun getById(id: String): {ModelName}? =
         dao.getById(id)?.toDomain()
-    
+
     override suspend fun create(model: {ModelName}): {ModelName} {
         val withId = model.copy(id = UUID.randomUUID().toString())
         dao.insert(withId.toEntity())
         return withId
     }
-    
+
     override suspend fun update(model: {ModelName}) {
         dao.update(model.toEntity())
     }
-    
+
     override suspend fun delete(id: String) {
         dao.deleteById(id)
     }
@@ -423,32 +488,32 @@ sealed interface {ScreenName}Intent {
     // Lifecycle
     @TriggersSideEffect
     data object PaneLaunched : {ScreenName}Intent
-    
+
     // Navigation
     @TriggersSideEffect
     data object BackClicked : {ScreenName}Intent
-    
+
     // User input (triggers validation side effect)
     @TriggersSideEffect
     data class FieldChanged(val value: String) : {ScreenName}Intent
-    
+
     // Validation result (from side effect)
     data class FieldValidationResult(val error: String?) : {ScreenName}Intent
-    
+
     // Async action
     @TriggersSideEffect
     data object SubmitClicked : {ScreenName}Intent
-    
+
     // Async results
     sealed interface LoadResult : {ScreenName}Intent {
         data class Success(val items: List<ItemUiModel>) : LoadResult
         data class Failure(val message: String) : LoadResult
     }
-    
+
     sealed interface SubmitResult : {ScreenName}Intent {
         @TriggersSideEffect
         data object Success : SubmitResult
-        
+
         data class Failure(val message: String) : SubmitResult
     }
 }
@@ -460,36 +525,36 @@ package com.buildkt.{featureName}.feature.{screenname}
 
 import com.buildkt.mvi.Reducer
 
-val {ScreenName}Reducer: Reducer<{ScreenName}UiState, {ScreenName}Intent> = 
+val {ScreenName}Reducer: Reducer<{ScreenName}UiState, {ScreenName}Intent> =
     Reducer { state, intent ->
         when (intent) {
             {ScreenName}Intent.PaneLaunched -> state.copy(isLoading = true)
             {ScreenName}Intent.BackClicked -> state
-            
+
             is {ScreenName}Intent.FieldChanged -> state.copy(
                 fieldValue = intent.value,
                 fieldError = null, // Clear error while typing
             )
-            
+
             is {ScreenName}Intent.FieldValidationResult -> state.copy(
                 fieldError = intent.error,
             )
-            
+
             {ScreenName}Intent.SubmitClicked -> state.copy(isLoading = true)
-            
+
             is {ScreenName}Intent.LoadResult.Success -> state.copy(
                 isLoading = false,
                 items = intent.items,
                 error = null,
             )
-            
+
             is {ScreenName}Intent.LoadResult.Failure -> state.copy(
                 isLoading = false,
                 error = intent.message,
             )
-            
+
             {ScreenName}Intent.SubmitResult.Success -> state.copy(isLoading = false)
-            
+
             is {ScreenName}Intent.SubmitResult.Failure -> state.copy(
                 isLoading = false,
                 error = intent.message,
@@ -506,7 +571,7 @@ import com.buildkt.{featureName}.domain.repository.{FeatureName}Repository
 import com.buildkt.mvi.sideEffect
 
 // Load data from repository
-fun loadItems(repository: {FeatureName}Repository) = 
+fun loadItems(repository: {FeatureName}Repository) =
     sideEffect<{ScreenName}UiState, {ScreenName}Intent> { _, _ ->
         try {
             val items = repository.getAll().map { domain ->
@@ -534,7 +599,7 @@ val validateField = sideEffect<{ScreenName}UiState, {ScreenName}Intent> { state,
 }
 
 // Submit action
-fun submitForm(repository: {FeatureName}Repository) = 
+fun submitForm(repository: {FeatureName}Repository) =
     sideEffect<{ScreenName}UiState, {ScreenName}Intent> { state, _ ->
         try {
             repository.create(/* build domain model from state */)
@@ -575,11 +640,11 @@ fun {ScreenName}Pane(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     CollectUiEvents(uiEvents, snackbarHostState)
-    
+
     LaunchedEffect(Unit) {
         onIntent({ScreenName}Intent.PaneLaunched)
     }
-    
+
     ScreenScaffold(
         modifier = modifier,
         title = "{Screen Title}",
@@ -642,17 +707,17 @@ fun NavGraphBuilder.{featureName}Navigation(
 ) {
     {screen1name}Pane(navController, route = {FeatureName}Routes.SCREEN_1) {
         reducer = {Screen1Name}Reducer
-        
+
         sideEffects {
             paneLaunched = loadItems(repository)
             backClicked = navigateToEvent(NavigationEvent.PopBack)
             // Map other intents to side effects
         }
     }
-    
+
     {screen2name}Pane(navController, route = {FeatureName}Routes.SCREEN_2) {
         reducer = {Screen2Name}Reducer
-        
+
         sideEffects {
             paneLaunched = loadData(repository)
             backClicked = navigateToEvent(NavigationEvent.PopBack)
@@ -682,7 +747,7 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
-    
+
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): {FeatureName}Database =
@@ -691,12 +756,12 @@ object DataModule {
             {FeatureName}Database::class.java,
             "{featureName}.db"
         ).build()
-    
+
     @Provides
     @Singleton
     fun provideDao(database: {FeatureName}Database): {FeatureName}Dao =
         database.{featureName}Dao()
-    
+
     @Provides
     @Singleton
     fun provideRepository(dao: {FeatureName}Dao): {FeatureName}Repository =
@@ -787,7 +852,7 @@ class {FeatureName}RepositoryImpl(
     private val dao: {FeatureName}Dao,
     private val remote: {FeatureName}RemoteDataSource? = null,
 ) : {FeatureName}Repository {
-    
+
     override suspend fun getAll(): List<{ModelName}> {
         // Sync from remote if available
         remote?.let { source ->
@@ -824,7 +889,7 @@ data class CacheEntry<T>(
     val cachedAtMillis: Long = System.currentTimeMillis(),
 ) {
     fun isFresh(): Boolean = age() == CacheAge.FRESH
-    
+
     fun age(): CacheAge {
         val ageMillis = System.currentTimeMillis() - cachedAtMillis
         return when {
@@ -833,7 +898,7 @@ data class CacheEntry<T>(
             else -> CacheAge.EXPIRED
         }
     }
-    
+
     companion object {
         private const val FRESH_DURATION_MILLIS = 5 * 60 * 1000L // 5 minutes
         private const val STALE_DURATION_MILLIS = 60 * 60 * 1000L // 1 hour
@@ -856,26 +921,26 @@ interface {FeatureName}Cache {
 
 ```kotlin
 class InMemory{FeatureName}Cache : {FeatureName}Cache {
-    
+
     private val listFlow = MutableStateFlow<CacheEntry<List<Cached{ModelName}>>?>(null)
     private val itemCache = mutableMapOf<String, CacheEntry<Cached{ModelName}>>()
-    
+
     override fun getList(): CacheEntry<List<Cached{ModelName}>>? = listFlow.value
-    
+
     override fun cacheList(items: List<Cached{ModelName}>) {
         val entry = CacheEntry(items)
         listFlow.value = entry
         items.forEach { itemCache[it.id] = CacheEntry(it, entry.cachedAtMillis) }
     }
-    
+
     override fun getById(id: String): CacheEntry<Cached{ModelName}>? = itemCache[id]
-    
+
     override fun cacheItem(item: Cached{ModelName}) {
         itemCache[item.id] = CacheEntry(item)
     }
-    
+
     override fun observeList(): Flow<CacheEntry<List<Cached{ModelName}>>?> = listFlow
-    
+
     override fun clear() {
         listFlow.value = null
         itemCache.clear()
@@ -890,10 +955,10 @@ class {FeatureName}RepositoryImpl(
     private val remoteDataSource: {FeatureName}RemoteDataSource,
     private val cache: {FeatureName}Cache,
 ) : {FeatureName}Repository {
-    
+
     override suspend fun getAll(forceRefresh: Boolean): Result<List<{ModelName}>> {
         val cachedEntry = cache.getList()
-        
+
         // Return fresh cache immediately
         if (!forceRefresh && cachedEntry != null && cachedEntry.isFresh()) {
             return Result.Success(
@@ -901,7 +966,7 @@ class {FeatureName}RepositoryImpl(
                 source = DataSource.CACHE_FRESH,
             )
         }
-        
+
         // Try network, fallback to stale cache on error
         return when (val result = remoteDataSource.fetchAll()) {
             is RemoteResult.Success -> {
@@ -960,24 +1025,24 @@ class Mock{FeatureName}RemoteDataSource(
     private val errorProbability: Float = 0.15f,
     private val simulateNetworkDelay: Boolean = true,
 ) : {FeatureName}RemoteDataSource {
-    
+
     override suspend fun fetchAll(): RemoteResult<List<{ModelName}Dto>> {
         simulateNetworkConditions()
-        
+
         if (shouldSimulateError()) {
             return createRandomError()
         }
-        
+
         return RemoteResult.Success(MockData.items)
     }
-    
+
     override suspend fun fetchById(id: String): RemoteResult<{ModelName}Dto> {
         simulateNetworkConditions()
-        
+
         if (shouldSimulateError()) {
             return createRandomError()
         }
-        
+
         val item = MockData.items.find { it.id == id }
         return if (item != null) {
             RemoteResult.Success(item)
@@ -991,15 +1056,15 @@ class Mock{FeatureName}RemoteDataSource(
             )
         }
     }
-    
+
     private suspend fun simulateNetworkConditions() {
         if (simulateNetworkDelay) {
             delay(Random.nextLong(300, 1200))
         }
     }
-    
+
     private fun shouldSimulateError(): Boolean = Random.nextFloat() < errorProbability
-    
+
     private fun <T> createRandomError(): RemoteResult.Error {
         val error = when (Random.nextInt(4)) {
             0 -> {FeatureName}Error.NetworkError({FeatureName}Error.NetworkError.Type.SERVER_ERROR)
@@ -1038,11 +1103,11 @@ private object MockData {
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
-    
+
     @Provides
     @Singleton
     fun provideCache(): {FeatureName}Cache = InMemory{FeatureName}Cache()
-    
+
     @Provides
     @Singleton
     fun provideRemoteDataSource(): {FeatureName}RemoteDataSource =
@@ -1050,7 +1115,7 @@ object DataModule {
             errorProbability = 0.15f,
             simulateNetworkDelay = true,
         )
-    
+
     @Provides
     @Singleton
     fun provideRepository(

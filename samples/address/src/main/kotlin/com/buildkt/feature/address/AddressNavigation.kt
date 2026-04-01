@@ -36,9 +36,9 @@ fun NavGraphBuilder.addressFlowNavigation(
     addressRepository: AddressRepository,
 ) = navigation(
     route = route,
-    startDestination = LISTING_PANE_ROUTE,
+    startDestination = AddressRoutes.Listing.route,
 ) {
-    addressListPane(navController, route = LISTING_PANE_ROUTE) {
+    addressListPane(navController, route = AddressRoutes.Listing.route) {
         reducer = AddressListReducer
 
         sideEffects {
@@ -48,19 +48,19 @@ fun NavGraphBuilder.addressFlowNavigation(
             addressSelected =
                 navigateToEvent { _, intent ->
                     intent as AddressListIntent.AddressSelected
-                    NavigationEvent.PopBackWithResult(key = ADDRESS_FLOW_RESULT, result = intent.addressId)
+                    NavigationEvent.PopBackWithResult(key = AddressRoutes.RESULT_KEY, result = intent.addressId)
                 }
 
-            addNewAddress = navigateToRoute { _, _ -> CREATE_PANE_ROUTE }
+            addNewAddress = navigateToRoute { _, _ -> AddressRoutes.Create.route }
 
             editAddress =
                 navigateToRoute<AddressListUiState, AddressListIntent, EditAddress> { _, intent ->
-                    editAddressRoute(addressId = intent.addressId)
+                    AddressRoutes.Edit(addressId = intent.addressId)
                 }
         }
     }
 
-    createAddressPane(navController, route = CREATE_PANE_ROUTE) {
+    createAddressPane(navController, route = AddressRoutes.Create.route) {
         reducer = CreateAddressReducer
 
         sideEffects {
@@ -77,7 +77,7 @@ fun NavGraphBuilder.addressFlowNavigation(
         }
     }
 
-    editAddressPane(navController, route = EDIT_PANE_ROUTE) {
+    editAddressPane(navController, route = AddressRoutes.Edit.route) {
         reducer = EditAddressReducer
 
         sideEffects {
@@ -97,11 +97,26 @@ fun NavGraphBuilder.addressFlowNavigation(
     }
 }
 
-const val ADDRESS_FLOW_ROUTE = "addresses"
-const val ADDRESS_FLOW_RESULT = "addresses/result"
+sealed interface AddressRoutes {
+    val route: String
 
-private const val LISTING_PANE_ROUTE = "addresses/listing"
-private const val CREATE_PANE_ROUTE = "addresses/create"
-private const val EDIT_PANE_ROUTE = "addresses/edit?addressId={addressId}"
+    companion object : AddressRoutes {
+        override val route = "addresses"
+        const val RESULT_KEY = "addresses/result"
+    }
 
-private fun editAddressRoute(addressId: Long) = EDIT_PANE_ROUTE.replace("{addressId}", addressId.toString())
+    data object Listing : AddressRoutes {
+        override val route = "addresses/listing"
+    }
+
+    data object Create : AddressRoutes {
+        override val route = "addresses/create"
+    }
+
+    data object Edit : AddressRoutes {
+        override val route = "addresses/edit?addressId={addressId}"
+
+        operator fun invoke(addressId: Long) =
+            route.replace("{addressId}", addressId.toString())
+    }
+}

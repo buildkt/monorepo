@@ -5,5 +5,4 @@ import com.buildkt.mvi.TriggersSideEffect
 sealed interface ReviewItemIntent {
     @TriggersSideEffect
     object StartReview : ReviewItemIntent
-
 }

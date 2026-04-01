@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.buildkt.app.R
+import com.buildkt.feature.account.presentation.ProfilePane
+import com.buildkt.feature.account.presentation.ProfileUiState
 import com.buildkt.feature.address.domain.Address
 import com.buildkt.feature.address.presentation.create.CreateAddressPane
 import com.buildkt.feature.address.presentation.create.CreateAddressUiState
@@ -24,8 +26,6 @@ import com.buildkt.feature.address.presentation.listing.AddressListPane
 import com.buildkt.feature.address.presentation.listing.AddressListUiState
 import com.buildkt.feature.userinfo.presentation.UserInfoPane
 import com.buildkt.feature.userinfo.presentation.UserInfoUiState
-import com.buildkt.feature.account.presentation.ProfilePane
-import com.buildkt.feature.account.presentation.ProfileUiState
 import com.buildkt.material3.ExtendedMaterialTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow

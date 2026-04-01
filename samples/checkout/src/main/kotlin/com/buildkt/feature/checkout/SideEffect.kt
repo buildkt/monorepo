@@ -1,7 +1,7 @@
 package com.buildkt.feature.checkout
 
-import com.buildkt.mvi.sideEffect
 import com.buildkt.mvi.SideEffect
+import com.buildkt.mvi.sideEffect
 import kotlinx.coroutines.delay
 
 fun loadCheckoutData(restaurantId: String): SideEffect<CheckoutUiState, CheckoutIntent> = sideEffect { _, _ ->

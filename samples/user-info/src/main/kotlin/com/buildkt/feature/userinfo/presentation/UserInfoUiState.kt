@@ -7,5 +7,10 @@ data class UserInfoUiState(
     val lastNameError: String? = null,
     val isLoading: Boolean = false,
 ) {
-    val isSaveEnabled: Boolean = !firstName.isBlank() && firstNameError.isNullOrBlank() && !lastName.isBlank() && lastNameError.isNullOrBlank()  && !isLoading
+    val isSaveEnabled: Boolean =
+        !firstName.isBlank() &&
+            firstNameError.isNullOrBlank() &&
+            !lastName.isBlank() &&
+            lastNameError.isNullOrBlank() &&
+            !isLoading
 }

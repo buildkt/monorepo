@@ -3,12 +3,12 @@ package com.buildkt.feature.review.presentation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.navigation
-import com.buildkt.feature.review.presentation.item.reviewItemPane
 import com.buildkt.feature.review.presentation.item.ReviewItemReducer
-import com.buildkt.feature.review.presentation.rating.reviewRatingPane
+import com.buildkt.feature.review.presentation.item.reviewItemPane
 import com.buildkt.feature.review.presentation.rating.ReviewRatingReducer
-import com.buildkt.feature.review.presentation.summary.reviewSummaryPane
+import com.buildkt.feature.review.presentation.rating.reviewRatingPane
 import com.buildkt.feature.review.presentation.summary.ReviewSummaryReducer
+import com.buildkt.feature.review.presentation.summary.reviewSummaryPane
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
@@ -19,37 +19,52 @@ fun NavGraphBuilder.reviewFlowNavigation(
 ) {
     navigation(
         route = route,
-        startDestination = REVIEW_ITEM_ROUTE,
+        startDestination = ReviewRoutes.Item.route,
     ) {
-        reviewItemPane(navController, route = REVIEW_ITEM_ROUTE) {
+        reviewItemPane(navController, route = ReviewRoutes.Item.route) {
             reducer = ReviewItemReducer
 
             sideEffects {
-                startReview = navigateToRoute { _, _ -> REVIEW_RATING_ROUTE }
+                startReview = navigateToRoute { _, _ -> ReviewRoutes.Rating.route }
             }
         }
 
-        reviewRatingPane(navController, route = REVIEW_RATING_ROUTE) {
+        reviewRatingPane(navController, route = ReviewRoutes.Rating.route) {
             reducer = ReviewRatingReducer
 
             sideEffects {
-                verifyReview = navigateToRoute { _, _ -> REVIEW_SUMMARY_FLOW_ROUTE }
+                verifyReview = navigateToRoute { _, _ -> ReviewRoutes.Summary.route }
             }
         }
     }
 
-    reviewSummaryPane(navController, route = REVIEW_SUMMARY_FLOW_ROUTE) {
+    reviewSummaryPane(navController, route = ReviewRoutes.Summary.route) {
         reducer = ReviewSummaryReducer
 
         sideEffects {
-            changeReview = navigateToEvent(event = NavigationEvent.PopUpTo(route = REVIEW_ITEM_ROUTE))
-            reviewSubmitted = navigateToEvent(event = NavigationEvent.PopUpTo(route = REVIEW_ITEM_ROUTE, inclusive = true))
+            changeReview = navigateToEvent(event = NavigationEvent.PopUpTo(route = ReviewRoutes.Item.route))
+            reviewSubmitted =
+                navigateToEvent(event = NavigationEvent.PopUpTo(route = ReviewRoutes.Item.route, inclusive = true))
         }
     }
 }
 
-const val REVIEW_FLOW_ROUTE = "reviews"
+sealed interface ReviewRoutes {
+    val route: String
 
-private const val REVIEW_ITEM_ROUTE = "reviews/item"
-private const val REVIEW_RATING_ROUTE = "reviews/rating"
-private const val REVIEW_SUMMARY_FLOW_ROUTE = "reviews/summary"
+    companion object : ReviewRoutes {
+        override val route = "reviews"
+    }
+
+    data object Item : ReviewRoutes {
+        override val route = "reviews/item"
+    }
+
+    data object Rating : ReviewRoutes {
+        override val route = "reviews/rating"
+    }
+
+    data object Summary : ReviewRoutes {
+        override val route = "reviews/summary"
+    }
+}

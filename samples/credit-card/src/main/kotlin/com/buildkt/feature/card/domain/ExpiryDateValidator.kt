@@ -15,7 +15,7 @@ class ExpiryDateValidator {
         val year = expiry.substring(2, 4).toIntOrNull() ?: return ExpiryCodeError.Malformed
 
         if (month !in 1..12) {
-            return  ExpiryCodeError.InvalidMonth
+            return ExpiryCodeError.InvalidMonth
         }
 
         val currentYear = Year.now().value % 100

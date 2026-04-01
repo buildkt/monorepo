@@ -15,12 +15,12 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.tokens.spacers
 import com.buildkt.feature.card.domain.ExpiryCodeError
 import com.buildkt.feature.card.presentation.component.NavButtons
+import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
+import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 
 @Composable
@@ -65,7 +65,7 @@ fun CardExpiryPane(
             next = {
                 Button(
                     text = "Next",
-                    onClick = {  onIntent(ExpiryIntent.ExpiryCompleted) },
+                    onClick = { onIntent(ExpiryIntent.ExpiryCompleted) },
                     enabled = state.input.isValid,
                 )
             }
@@ -116,12 +116,10 @@ private class ExpiryDateVisualTransformation : VisualTransformation {
             }
         }
 
-        override fun transformedToOriginal(offset: Int): Int {
-            return when {
-                offset <= 2 -> offset
-                offset in 3..5 -> offset - 1
-                else -> digits.length
-            }
+        override fun transformedToOriginal(offset: Int): Int = when {
+            offset <= 2 -> offset
+            offset in 3..5 -> offset - 1
+            else -> digits.length
         }
     }
 }

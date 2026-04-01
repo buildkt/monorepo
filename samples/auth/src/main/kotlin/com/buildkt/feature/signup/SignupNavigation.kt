@@ -10,9 +10,9 @@ fun NavGraphBuilder.authenticationFlowNavigation(
 ) {
     navigation(
         route = route,
-        startDestination = AUTH_SIGN_IN_ROUTE,
+        startDestination = AuthRoutes.SignIn.route,
     ) {
-        signupPane(navController, route = AUTH_SIGN_IN_ROUTE) {
+        signupPane(navController, route = AuthRoutes.SignIn.route) {
             reducer = SignupReducer
 
             sideEffects {
@@ -24,6 +24,14 @@ fun NavGraphBuilder.authenticationFlowNavigation(
     }
 }
 
-const val AUTH_FLOW_ROUTE = "auth"
+sealed interface AuthRoutes {
+    val route: String
 
-private const val AUTH_SIGN_IN_ROUTE = "sign_in"
+    companion object : AuthRoutes {
+        override val route = "auth"
+    }
+
+    data object SignIn : AuthRoutes {
+        override val route = "auth/sign_in"
+    }
+}

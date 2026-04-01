@@ -15,12 +15,12 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.tokens.spacers
 import com.buildkt.feature.card.domain.CardNumberError
 import com.buildkt.feature.card.presentation.component.NavButtons
+import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.TextField
+import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import kotlin.text.iterator
 
@@ -49,7 +49,13 @@ fun CardNumberPane(
             supportingText = "Ex. 4444 4444 4444 4444",
             value = state.input.value,
             onValueChange = { newValue ->
-                onIntent(CardNumberIntent.CardNumberChanged(newValue.filter { it.isDigit() }.take(mask.count({ it == '#'}))))
+                onIntent(
+                    CardNumberIntent.CardNumberChanged(
+                        newValue.filter {
+                            it.isDigit()
+                        }.take(mask.count({ it == '#' }))
+                    )
+                )
             },
             errorText = errorText,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -108,10 +114,7 @@ class CardNumberVisualTransformation(private val mask: String) : VisualTransform
         return TransformedText(AnnotatedString(formatted), offsetMapping)
     }
 
-    private class CardNumberOffsetMapping(
-        private val mask: String,
-        private val digits: String
-    ) : OffsetMapping {
+    private class CardNumberOffsetMapping(private val mask: String, private val digits: String) : OffsetMapping {
 
         private val maskCharIndexes = mask.withIndex()
             .filter { it.value == '#' }

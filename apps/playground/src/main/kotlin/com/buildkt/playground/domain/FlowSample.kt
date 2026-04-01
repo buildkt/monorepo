@@ -13,13 +13,13 @@ import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.buildkt.electronics.app.ElectronicsRoute
-import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
-import com.buildkt.feature.card.presentation.CARD_APPLICATION_ROUTE
+import com.buildkt.feature.account.AccountRoutes
+import com.buildkt.feature.address.AddressRoutes
+import com.buildkt.feature.card.presentation.CardRoutes
 import com.buildkt.feature.product.ProductRoutes
-import com.buildkt.feature.review.presentation.REVIEW_FLOW_ROUTE
-import com.buildkt.feature.signup.AUTH_FLOW_ROUTE
-import com.buildkt.feature.userinfo.USER_INFO_FLOW_ROUTE
-import com.buildkt.feature.account.ACCOUNT_FLOW_ROUTE
+import com.buildkt.feature.review.presentation.ReviewRoutes
+import com.buildkt.feature.signup.AuthRoutes
+import com.buildkt.feature.userinfo.UserInfoRoutes
 import com.buildkt.railguide.app.RailGuideRoutes
 import com.buildkt.supermarket.app.SupermarketRoutes
 
@@ -27,25 +27,25 @@ enum class FlowSample(val title: String, val description: String, val route: Str
     Account(
         title = "Account",
         description = "User account management with profile and addresses",
-        route = ACCOUNT_FLOW_ROUTE,
+        route = AccountRoutes.route,
         icon = Icons.Default.AccountCircle,
     ),
     Address(
         title = "Address",
         description = "Address management flow with CRUD operations",
-        route = ADDRESS_FLOW_ROUTE,
+        route = AddressRoutes.route,
         icon = Icons.Default.Home,
     ),
     Auth(
         title = "Authentication",
         description = "Sign in and sign up flow",
-        route = AUTH_FLOW_ROUTE,
+        route = AuthRoutes.route,
         icon = Icons.Default.Login,
     ),
     CreditCard(
         title = "Credit Card",
         description = "Credit card application form flow",
-        route = CARD_APPLICATION_ROUTE,
+        route = CardRoutes.route,
         icon = Icons.Default.CreditCard,
     ),
     Electronics(
@@ -75,13 +75,13 @@ enum class FlowSample(val title: String, val description: String, val route: Str
     Review(
         title = "Review",
         description = "Product review submission flow",
-        route = REVIEW_FLOW_ROUTE,
+        route = ReviewRoutes.route,
         icon = Icons.Default.RateReview,
     ),
     UserInfo(
         title = "User Info",
         description = "User information collection flow",
-        route = USER_INFO_FLOW_ROUTE,
+        route = UserInfoRoutes.route,
         icon = Icons.Default.Person,
     ),
 }

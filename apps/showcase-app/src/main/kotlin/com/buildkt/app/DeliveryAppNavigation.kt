@@ -4,7 +4,7 @@ import android.app.Activity
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
-import com.buildkt.feature.address.ADDRESS_FLOW_ROUTE
+import com.buildkt.feature.address.AddressRoutes
 import com.buildkt.feature.address.addressFlowNavigation
 import com.buildkt.feature.checkout.CheckoutIntent
 import com.buildkt.feature.checkout.CheckoutUiState
@@ -63,7 +63,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
     checkoutPane(navController, route = RestaurantNewOrderPaneRoute) {
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
-            addressClicked = navigateToRoute { _, _ -> ADDRESS_FLOW_ROUTE }
+            addressClicked = navigateToRoute { _, _ -> AddressRoutes.route }
             loadCheckoutInfo = sideEffect { _, _ ->
                 // Simulate a network call
                 delay(timeMillis = 1000)
@@ -91,7 +91,7 @@ fun NavGraphBuilder.deliveryAppNavigation(activity: Activity, navController: Nav
 
     addressFlowNavigation(
         navController = navController,
-        route = ADDRESS_FLOW_ROUTE,
+        route = AddressRoutes.route,
         addressRepository = entryPoint.getAddressRepository()
     )
 }

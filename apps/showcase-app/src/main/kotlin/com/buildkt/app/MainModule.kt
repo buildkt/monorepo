@@ -96,5 +96,4 @@ object ShowcaseAppDataModule {
     @Singleton
     fun provideUserInfoRepository(addressDao: AddressDao, userInfoDao: UserInfoDao): UserInfoRepository =
         UserInfoRepositoryImpl(addressDao, userInfoDao)
-
 }

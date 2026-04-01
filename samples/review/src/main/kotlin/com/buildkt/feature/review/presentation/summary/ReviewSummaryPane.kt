@@ -45,7 +45,7 @@ fun ReviewSummaryPane(
             Column(modifier = Modifier.padding(MaterialTheme.spacers.medium)) {
                 Button(
                     onClick = { onIntent(ReviewSummaryIntent.SubmitReview) },
-                    //enabled = !state.review.isSubmitting,
+                    // enabled = !state.review.isSubmitting,
                     // isLoading = state.review.isSubmitting,
                     text = "Confirm & Submit",
                     modifier = Modifier.fillMaxWidth()
@@ -114,7 +114,7 @@ private fun ReviewSummaryPanePreview() {
     ExtendedMaterialTheme {
         ReviewSummaryPane(
             state = ReviewSummaryUiState(
-                review = MockReviewRatingUiState// .copy(isSubmitting = false)
+                review = MockReviewRatingUiState // .copy(isSubmitting = false)
             ),
             onIntent = { },
         )
@@ -127,7 +127,7 @@ private fun ReviewSummaryPaneLoadingPreview() {
     ExtendedMaterialTheme {
         ReviewSummaryPane(
             state = ReviewSummaryUiState(
-                review = MockReviewRatingUiState //.copy(isSubmitting = true)
+                review = MockReviewRatingUiState // .copy(isSubmitting = true)
             ),
             onIntent = { },
         )

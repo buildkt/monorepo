@@ -1,10 +1,6 @@
 package com.buildkt.feature.card.domain
 
-sealed class CardType(
-    val pattern: Regex,
-    val mask: String,
-    val ccvLength: Int
-) {
+sealed class CardType(val pattern: Regex, val mask: String, val ccvLength: Int) {
 
     object Amex : CardType(
         pattern = Regex("^3[47]\\d*"),

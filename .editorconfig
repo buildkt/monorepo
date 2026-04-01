@@ -29,3 +29,6 @@ ktlint_standard_function-signature = disabled
 
 # Disable property naming rule (conflicts with common Android patterns)
 ktlint_standard_property-naming = disabled
+
+# Disable filename rule (some samples use generic names like Intent.kt)
+ktlint_standard_filename = disabled

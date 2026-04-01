@@ -16,8 +16,14 @@ data class SignupUiState(
     val isLoading: Boolean = false,
     val signupError: String? = null,
 ) {
-    val isFormValid: Boolean = username.isNotBlank() && email.isNotBlank() && password.isNotBlank() &&
-            usernameError == null && emailError == null && phoneNumberError == null && passwordError == null
+    val isFormValid: Boolean =
+        username.isNotBlank() &&
+            email.isNotBlank() &&
+            password.isNotBlank() &&
+            usernameError == null &&
+            emailError == null &&
+            phoneNumberError == null &&
+            passwordError == null
 
     val passwordVisualTransformation: VisualTransformation =
         if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()

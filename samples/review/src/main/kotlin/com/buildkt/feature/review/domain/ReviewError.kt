@@ -1,9 +1,6 @@
 package com.buildkt.feature.review.domain
 
-data class ReviewError(
-    val rating: RatingError? = null,
-    val description: DescriptionError? = null,
-)
+data class ReviewError(val rating: RatingError? = null, val description: DescriptionError? = null,)
 
 object RatingError
 

@@ -5,6 +5,7 @@ import com.buildkt.mvi.TriggersSideEffect
 sealed interface CardReviewIntent {
     @TriggersSideEffect
     object ExitWithoutSaving : CardReviewIntent
+
     @TriggersSideEffect
     object Exit : CardReviewIntent
 }

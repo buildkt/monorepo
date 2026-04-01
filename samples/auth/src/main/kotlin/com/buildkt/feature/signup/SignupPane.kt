@@ -1,6 +1,13 @@
 package com.buildkt.feature.signup
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.text.KeyboardOptions
@@ -8,7 +15,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.*
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,10 +103,17 @@ fun SignupPane(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             trailingIcon = {
                 IconButton(onClick = { onIntent(SignUpIntent.TogglePasswordVisibility) }) {
-                    Icon(
-                        imageVector = if (state.isPasswordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = if (state.isPasswordVisible) "Hide password" else "Show password"
-                    )
+                    val icon = if (state.isPasswordVisible) {
+                        Icons.Filled.VisibilityOff
+                    } else {
+                        Icons.Filled.Visibility
+                    }
+                    val description = if (state.isPasswordVisible) {
+                        "Hide password"
+                    } else {
+                        "Show password"
+                    }
+                    Icon(imageVector = icon, contentDescription = description)
                 }
             }
         )
@@ -146,7 +163,7 @@ fun SignupPane(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)
         ) {
             HorizontalDivider(modifier = Modifier.weight(1f))
-            Text("Or", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Or", style = TextStyle.BodySubtle)
             HorizontalDivider(modifier = Modifier.weight(1f))
         }
 

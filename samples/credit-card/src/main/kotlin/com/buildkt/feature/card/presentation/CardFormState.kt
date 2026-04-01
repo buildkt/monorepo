@@ -15,10 +15,7 @@ data class CardFormState(
     val cardType: CardType = CardType.Unknown
 )
 
-data class InputFieldValue<E : Any>(
-    val value: String = "",
-    val error: E? = null
-) {
+data class InputFieldValue<E : Any>(val value: String = "", val error: E? = null) {
     val isValid: Boolean get() = error == null
 }
 
