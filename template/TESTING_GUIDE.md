@@ -27,14 +27,82 @@ This guide explains how to write tests for the BuildKT monorepo.
 
 Reducers are pure functions, making them ideal for unit testing.
 
+#### Test structure
+
+Use a dedicated test class per reducer, hold a reference to the reducer (often a `val` pointing at the generated `Reducer` instance), and call `reduce` with a starting `UiState` and an `Intent`:
+
 ```kotlin
 class MyFeatureReducerTest {
+
+    private val reducer = MyFeatureReducer
+
+    @Test
+    fun `PaneLaunched sets isLoading to true`() {
+        // Given
+        val state = MyFeatureUiState(isLoading = false)
+
+        // When
+        val result = reducer.reduce(state, MyFeatureIntent.PaneLaunched)
+
+        // Then
+        assertTrue(result.isLoading)
+    }
+
+    @Test
+    fun `LoadResult Success clears loading and sets items`() {
+        val state = MyFeatureUiState(isLoading = true)
+        val items = listOf("A", "B")
+
+        val result = reducer.reduce(state, MyFeatureIntent.LoadResult.Success(items))
+
+        assertFalse(result.isLoading)
+        assertEquals(items, result.items)
+        assertNull(result.error)
+    }
+}
+```
+
+Prefer `kotlin.test` assertions (`assertEquals`, `assertTrue`, `assertNull`, …) and `kotlin.test.Test`, matching modules such as `apps/habit/feature/habit-list` and the template `feature-a` reducer tests. Android library modules should depend on `libs.kotlin.test.junit5` and enable JUnit Platform for unit tests (`testOptions { unitTests.all { it.useJUnitPlatform() } }`).
+
+#### What to test
+
+1. **Each meaningful intent branch** — every `when` branch that updates state (skip intents that only exist for navigation or side effects and leave state unchanged, unless you want an explicit “no change” regression test).
+2. **Loading and error paths** — e.g. submit → loading → success or failure.
+3. **Field edits and validation** — text changes clear field errors; validation intents set errors.
+4. **Edge cases** — empty lists, null optional fields, toggles.
+
+#### Naming
+
+Use backtick test names that describe behavior, for example:
+
+- `` `PaneLaunched sets isLoading to true` ``
+- `` `LoadResult Failure sets error and clears loading` ``
+- `` `EmailChanged clears emailError` ``
+
+#### Running reducer tests
+
+```bash
+# Single module (replace with your Gradle path)
+./gradlew :apps:habit:feature:habit-list:test
+./gradlew :apps:electronics:feature:auth:test
+./gradlew :samples:address:test
+
+# All unit tests in the project
+./gradlew test
+```
+
+#### Full example (pattern only)
+
+```kotlin
+class MyFeatureReducerTest {
+
+    private val reducer = MyFeatureReducer
 
     @Test
     fun `PaneLaunched should set isLoading to true`() {
         val initialState = MyFeatureUiState(isLoading = false)
 
-        val newState = MyFeatureReducer.reduce(initialState, MyFeatureIntent.PaneLaunched)
+        val newState = reducer.reduce(initialState, MyFeatureIntent.PaneLaunched)
 
         assertTrue(newState.isLoading)
     }
@@ -44,7 +112,7 @@ class MyFeatureReducerTest {
         val initialState = MyFeatureUiState(isLoading = true)
         val intent = MyFeatureIntent.LoadResult.Success(items = listOf("A", "B"))
 
-        val newState = MyFeatureReducer.reduce(initialState, intent)
+        val newState = reducer.reduce(initialState, intent)
 
         assertFalse(newState.isLoading)
         assertEquals(2, newState.items.size)

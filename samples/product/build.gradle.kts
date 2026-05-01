@@ -14,6 +14,7 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all { it.useJUnitPlatform() }
             all { it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware" }
         }
     }
@@ -41,6 +42,7 @@ dependencies {
 
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.preview.scanner.compose)
     testImplementation(libs.preview.scanner.roborazzi)
     testImplementation(libs.robolectric)
