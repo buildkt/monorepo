@@ -1,0 +1,64 @@
+# Agent guide (BuildKT monorepo)
+
+This file is the **primary map** for coding agents and humans using AI in this repository. Read it first, then open the linked docs for the task.
+
+## Quick orientation
+
+| Area | Role |
+|------|------|
+| `apps/` | Full Android apps (multi-module: `app`, `domain`, `data`, `feature/*`) |
+| `library/mvi/` | Custom MVI framework (reducers, side effects, `@MviScreen`, KSP) |
+| `library/design-system/` | Compose Material 3 components and tokens |
+| `template/` | Blueprints and **feature generation** docs for new work |
+| `samples/` | Small standalone feature modules (good references) |
+| `build-logic/` | Gradle convention plugins |
+| `docs/specs/` | **Drop-in place** for use-case write-ups, acceptance criteria, and UI screenshots |
+
+Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree and point back here.
+
+## Implementing a new feature from a use case or screenshots
+
+1. **Capture the spec** (human or agent-assisted):
+   - Copy `docs/specs/_TEMPLATE_FEATURE_SPEC.md` to `docs/specs/<short-name>/README.md` (or a single `docs/specs/<short-name>.md`).
+   - Fill goals, actors, flows, data, and **non-goals**.
+   - Add screenshots under `docs/specs/<short-name>/images/` (PNG or JPEG). Name files by screen or step (`01-list.png`, `checkout-shipping.png`). Agents can read these files when they are in the workspace.
+
+2. **Point the agent at the spec** in your prompt, for example:
+   - `Implement the feature described in @docs/specs/my-feature/README.md using patterns from @template/FEATURE_GENERATION.md`
+   - Attach extra images in chat if they are not committed yet.
+
+3. **Choose a reference app**:
+   - Full-stack offline-first pattern: `apps/habit` (referenced in `template/FEATURE_GENERATION.md`).
+   - Richer data/sync examples: `apps/railguide` (called out in that guide).
+   - Narrow UI/MVI only: a matching module under `samples/`.
+
+4. **Implementation checklist** (must align with `template/FEATURE_GENERATION.md`):
+   - Domain: pure Kotlin, repository interfaces only.
+   - Data: Room + mappers in `data/local/` unless remote is explicitly required.
+   - Each screen: `*Pane`, `*UiState`, `*Intent`, `*Reducer`, `SideEffects` in `feature/<screen>/`.
+   - Business logic in reducers/side effects / domain — **not** in `Pane` composables.
+   - Wire navigation and Hilt in the app module; register new Gradle modules in `settings.gradle.kts`.
+
+5. **Validate**:
+   - `./gradlew :path:to:module:ktlintCheck` and relevant `test` tasks.
+   - Add or extend reducer tests where patterns exist (e.g. `*ReducerTest.kt`).
+
+## Essential reading order for new UI features
+
+1. `template/FEATURE_GENERATION.md` — structure, templates, validation checklist.
+2. `template/APP_SPECIFICATION_TEMPLATE.md` — if the work is app-sized (tabs, many screens).
+3. Area `AGENTS.md` for the layer you touch (`apps/`, `library/mvi/`, etc.).
+
+## Conventions
+
+- **Packages**: `com.buildkt.<appOrFeature>.…` as in existing modules.
+- **Feature modules**: kebab-case directory names; screen package segment is one lowercase word (see `FEATURE_GENERATION.md`).
+- **Gradle**: prefer existing convention plugins from `build-logic/` rather than ad-hoc config.
+
+## What not to do
+
+- Do not add Android dependencies to `domain/`.
+- Do not put validation or repository calls inside `Pane` for “convenience”.
+- Avoid drive-by refactors outside the requested feature scope.
+
+If repository layout or rules conflict with product requirements, call out the conflict in the PR/summary and prefer the documented architecture unless the user explicitly overrides it.

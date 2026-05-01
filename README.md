@@ -143,9 +143,10 @@ fun HabitListPane(
 
 Use the templates in `/template` directory:
 
-1. Copy `APP_SPECIFICATION_TEMPLATE.md` and fill it out
-2. Follow `FEATURE_GENERATION.md` for implementation patterns
-3. Use AI assistance with the structured templates
+1. Optional: write a short spec (and add UI screenshots) under [`docs/specs/`](docs/specs/README.md) so agents can `@`-reference one folder
+2. Copy `APP_SPECIFICATION_TEMPLATE.md` for a full app, or a feature spec template from `docs/specs/`, and fill it out
+3. Follow `FEATURE_GENERATION.md` for implementation patterns
+4. Point AI tools at [`AGENTS.md`](AGENTS.md) plus your spec paths for consistent results
 
 See [FEATURE_GENERATION.md](template/FEATURE_GENERATION.md) for detailed instructions.
 

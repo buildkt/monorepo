@@ -1,0 +1,14 @@
+---
+description: BuildKT monorepo — read AGENTS.md and feature specs before implementing
+alwaysApply: true
+---
+
+# BuildKT monorepo
+
+Before implementing or refactoring features:
+
+1. Read **`AGENTS.md`** at the repository root for layout, workflows, and constraints.
+2. For new UI or flows, follow **`template/FEATURE_GENERATION.md`** and match an existing app or sample in the same style.
+3. If the user supplied a use case or screenshots under **`docs/specs/`**, treat that document and any `images/` files as the source of truth for behavior and layout unless they say otherwise.
+
+Respect Clean Architecture boundaries: no Android imports in `domain/`; business logic belongs in reducers, side effects, and domain—not only in composables.
