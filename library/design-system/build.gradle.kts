@@ -48,5 +48,5 @@ roborazzi {
         includePrivatePreviews = true
         packages = listOf("com.buildkt.material3.components")
     }
-    outputDir.set(file("screenshots"))
+    outputDir.set(file("src/test/snapshots"))
 }

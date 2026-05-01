@@ -5,6 +5,10 @@
 #
 # Rules in this file will be automatically included by any module that depends on this library.
 
+# Domain models (pure JVM module :template:domain — rules live here so release R8 still keeps them)
+-keep class com.buildkt.feature.domain.** { *; }
+-keep interface com.buildkt.feature.domain.repository.** { *; }
+
 # Keep repository implementations
 # Example: Keep the repository implementation class
 -keep class com.buildkt.feature.data.RepositoryImpl { *; }

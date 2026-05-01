@@ -1,9 +1,7 @@
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 
 plugins {
-    alias(libs.plugins.convention.android.library)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
+    alias(libs.plugins.convention.android.feature)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.roborazzi)
 }
@@ -21,8 +19,6 @@ android {
 }
 
 dependencies {
-    implementation(projects.library.mvi.android)
-    implementation(projects.library.designSystem)
     implementation(projects.template.domain)
 
     implementation(libs.coil.compose)
@@ -39,8 +35,6 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
-    ksp(projects.library.mvi.annotationProcessor)
-
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test.junit5)
@@ -56,5 +50,5 @@ roborazzi {
         includePrivatePreviews = true
         packages = listOf("com.buildkt.feature.featurea")
     }
-    outputDir.set(file("screenshots"))
+    outputDir.set(file("src/test/snapshots"))
 }

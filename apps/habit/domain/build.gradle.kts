@@ -1,10 +1,6 @@
 plugins {
-    alias(libs.plugins.convention.android.library)
+    alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktlint)
-}
-
-android {
-    namespace = "com.buildkt.habit.domain"
 }
 
 dependencies {

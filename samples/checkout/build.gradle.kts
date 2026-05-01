@@ -46,5 +46,5 @@ roborazzi {
         enable = true
         packages = listOf("com.buildkt.feature.checkout")
     }
-    outputDir.set(file("screenshots"))
+    outputDir.set(file("src/test/snapshots"))
 }

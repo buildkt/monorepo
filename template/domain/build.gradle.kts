@@ -1,8 +1,4 @@
 plugins {
-    alias(libs.plugins.convention.android.library)
-}
-
-android {
-    namespace = "com.buildkt.feature.domain"
-
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.ktlint)
 }

@@ -55,5 +55,5 @@ roborazzi {
         packages = listOf("com.buildkt.feature.card.presentation")
     }
 
-    outputDir.set(file("screenshots"))
+    outputDir.set(file("src/test/snapshots"))
 }

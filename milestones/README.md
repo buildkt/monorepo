@@ -33,5 +33,5 @@ This directory contains actionable milestone files for cleaning up and standardi
 - [x] Milestone 5: Documentation Update
 - [x] Milestone 6: Samples Polish
 - [x] Milestone 7: Test Coverage
-- [ ] Milestone 8: Build Cleanup
+- [x] Milestone 8: Build Cleanup
 - [ ] Milestone 9: App Documentation

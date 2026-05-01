@@ -1,7 +1,6 @@
 plugins {
-    alias(libs.plugins.android.application)
+    alias(libs.plugins.convention.android.application)
     alias(libs.plugins.hilt)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.ktlint)
@@ -9,12 +8,9 @@ plugins {
 
 android {
     namespace = "com.buildkt.app"
-    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.buildkt.app"
-        minSdk = 26
-        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
@@ -22,7 +18,11 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 

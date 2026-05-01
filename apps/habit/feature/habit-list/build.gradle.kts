@@ -1,7 +1,5 @@
 plugins {
-    alias(libs.plugins.convention.android.library)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
+    alias(libs.plugins.convention.android.feature)
     alias(libs.plugins.ktlint)
 }
 
@@ -14,9 +12,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.library.mvi.android)
     implementation(projects.apps.habit.domain)
-    implementation(projects.library.designSystem)
     implementation(projects.library.designSystemBootstrap)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -26,8 +22,6 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
 
     debugImplementation(libs.androidx.ui.tooling)
-
-    ksp(projects.library.mvi.annotationProcessor)
 
     testImplementation(libs.kotlin.test.junit5)
 }
