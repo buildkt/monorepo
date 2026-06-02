@@ -87,6 +87,21 @@ include(":apps:railguide:feature:article-list")
 include(":apps:railguide:feature:article-detail")
 /* endregion: railguide app */
 
+/* region: pricetrack app */
+include(":apps:pricetrack:app")
+include(":apps:pricetrack:data")
+include(":apps:pricetrack:domain")
+include(":apps:pricetrack:feature:product-list")
+include(":apps:pricetrack:feature:product-detail")
+include(":apps:pricetrack:feature:edit-product")
+include(":apps:pricetrack:feature:supermarket-list")
+include(":apps:pricetrack:feature:edit-supermarket")
+include(":apps:pricetrack:feature:edit-price")
+/* endregion: pricetrack app */
+
+/* pricetrack standalone launcher */
+include(":apps:pricetrack-launcher")
+
 /* endregion: apps */
 
 /* region: samples */

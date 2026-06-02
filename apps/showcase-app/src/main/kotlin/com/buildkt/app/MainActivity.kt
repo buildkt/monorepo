@@ -44,6 +44,8 @@ import com.buildkt.feature.review.presentation.ReviewRoutes
 import com.buildkt.feature.review.presentation.reviewFlowNavigation
 import com.buildkt.habit.app.HabitRoute
 import com.buildkt.habit.app.habitFlowNavigation
+import com.buildkt.pricetrack.app.PriceTrackRoute
+import com.buildkt.pricetrack.app.priceTrackFlowNavigation
 import com.buildkt.habit.domain.repository.ThemeMode
 import com.buildkt.habit.domain.repository.ThemeRepository
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -207,6 +209,13 @@ private fun MainScreen(modifier: Modifier = Modifier) {
                 predefinedHabitRepository = entryPoint.getPredefinedHabitRepository(),
                 themeRepository = entryPoint.getThemeRepository(),
                 languageRepository = entryPoint.getLanguageRepository(),
+            )
+
+            priceTrackFlowNavigation(
+                navController = navController,
+                productRepository = entryPoint.getPriceTrackProductRepository(),
+                supermarketRepository = entryPoint.getPriceTrackSupermarketRepository(),
+                priceRepository = entryPoint.getPriceTrackPriceRepository(),
             )
 
             railGuideNavigation(

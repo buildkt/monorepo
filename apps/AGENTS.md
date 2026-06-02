@@ -21,5 +21,6 @@ Each app is typically a **Gradle composite** with:
 | `electronics` | Larger product-style navigation and multiple features |
 | `railguide` | Cache / mock remote patterns |
 | `showcase-app` | Demos and shallow experiments |
+| `pricetrack` + `pricetrack-launcher` | Offline grocery price tracking (Room); installable APK via `pricetrack-launcher` |
 
 Prefer copying structure from the closest existing feature inside the **same** app before mixing patterns from other apps.

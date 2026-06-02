@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -44,7 +46,10 @@ import com.buildkt.playground.data.FakeSupermarketProductRepository
 import com.buildkt.playground.data.FakeSupermarketPromotionRepository
 import com.buildkt.playground.data.FakeSupermarketUserRepository
 import com.buildkt.playground.data.FakeUserInfoRepository
+import com.buildkt.playground.data.createPriceTrackPlaygroundRepositories
+import com.buildkt.playground.data.seedPriceTrackIfEmpty
 import com.buildkt.playground.presentation.SampleLauncherScreen
+import com.buildkt.pricetrack.app.priceTrackFlowNavigation
 import com.buildkt.railguide.app.railGuideNavigation
 import com.buildkt.railguide.data.ArticleRepositoryImpl
 import com.buildkt.railguide.data.cache.InMemoryArticleCache
@@ -100,6 +105,17 @@ private fun PlaygroundNavigation(modifier: Modifier = Modifier) {
                 simulateNetworkDelay = true,
             ),
             cache = InMemoryArticleCache(),
+        )
+    }
+
+    val context = LocalContext.current
+    val priceTrackRepositories = remember(context) { createPriceTrackPlaygroundRepositories(context) }
+
+    LaunchedEffect(priceTrackRepositories) {
+        seedPriceTrackIfEmpty(
+            productRepository = priceTrackRepositories.productRepository,
+            supermarketRepository = priceTrackRepositories.supermarketRepository,
+            priceRepository = priceTrackRepositories.priceRepository,
         )
     }
 
@@ -167,6 +183,13 @@ private fun PlaygroundNavigation(modifier: Modifier = Modifier) {
         railGuideNavigation(
             navController = navController,
             repository = articleRepository,
+        )
+
+        priceTrackFlowNavigation(
+            navController = navController,
+            productRepository = priceTrackRepositories.productRepository,
+            supermarketRepository = priceTrackRepositories.supermarketRepository,
+            priceRepository = priceTrackRepositories.priceRepository,
         )
 
         supermarketNavigation(

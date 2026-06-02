@@ -1,6 +1,6 @@
 plugins {
+    id("convention.kotlin.library")
     id("java-library")
-    alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.maven.publish)
 }
@@ -8,10 +8,6 @@ plugins {
 val artifactId = "annotation"
 group = "com.buildkt.mvi"
 version = "0.2.0"
-
-kotlin {
-    jvmToolchain(jdkVersion = 17)
-}
 
 mavenPublishing {
     publishToMavenCentral()

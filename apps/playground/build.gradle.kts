@@ -52,6 +52,8 @@ dependencies {
     implementation(projects.samples.userInfo)
 
     implementation(projects.apps.electronics.app)
+    implementation(projects.apps.pricetrack.app)
+    implementation(projects.apps.pricetrack.data)
     implementation(projects.apps.railguide.app)
     implementation(projects.apps.supermarket.app)
 
@@ -65,6 +67,10 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
 
     debugImplementation(libs.androidx.ui.tooling)
 }

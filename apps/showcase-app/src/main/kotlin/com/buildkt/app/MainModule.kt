@@ -17,6 +17,9 @@ import com.buildkt.habit.domain.repository.HabitRepository
 import com.buildkt.habit.domain.repository.LanguageRepository
 import com.buildkt.habit.domain.repository.PredefinedHabitRepository
 import com.buildkt.habit.domain.repository.ThemeRepository
+import com.buildkt.pricetrack.domain.repository.PriceRepository
+import com.buildkt.pricetrack.domain.repository.ProductRepository
+import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import com.buildkt.railguide.domain.repository.ArticleRepository
 import dagger.Module
 import dagger.Provides
@@ -57,6 +60,12 @@ interface ShowcaseAppEntryPoint {
     fun getLanguageRepository(): LanguageRepository
 
     fun getArticleRepository(): ArticleRepository
+
+    fun getPriceTrackProductRepository(): ProductRepository
+
+    fun getPriceTrackSupermarketRepository(): SupermarketRepository
+
+    fun getPriceTrackPriceRepository(): PriceRepository
 }
 
 @Module

@@ -54,6 +54,7 @@ dependencies {
     implementation(projects.samples.review)
     implementation(projects.samples.userInfo)
     implementation(projects.apps.habit.app)
+    implementation(projects.apps.pricetrack.app)
     implementation(projects.apps.railguide.app)
 
     implementation(projects.template.app)

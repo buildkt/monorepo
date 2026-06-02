@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Train
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.buildkt.electronics.app.ElectronicsRoute
 import com.buildkt.feature.account.AccountRoutes
@@ -20,6 +21,7 @@ import com.buildkt.feature.product.ProductRoutes
 import com.buildkt.feature.review.presentation.ReviewRoutes
 import com.buildkt.feature.signup.AuthRoutes
 import com.buildkt.feature.userinfo.UserInfoRoutes
+import com.buildkt.pricetrack.app.PriceTrackRoute
 import com.buildkt.railguide.app.RailGuideRoutes
 import com.buildkt.supermarket.app.SupermarketRoutes
 
@@ -59,6 +61,12 @@ enum class FlowSample(val title: String, val description: String, val route: Str
         description = "Product catalog with listing and details",
         route = ProductRoutes.Companion.route,
         icon = Icons.Default.Storefront,
+    ),
+    PriceTrack(
+        title = "PriceTrack",
+        description = "Offline grocery price tracker with Room (bilingual products, supermarket prices)",
+        route = PriceTrackRoute.navGraphRoute,
+        icon = Icons.Default.TrendingUp,
     ),
     RailGuide(
         title = "Rail Guide",

@@ -9,6 +9,7 @@ import com.buildkt.feature.product.ProductRoutes
 import com.buildkt.feature.restaurants.RESTAURANTS_FLOW_ROUTE
 import com.buildkt.feature.review.presentation.ReviewRoutes
 import com.buildkt.habit.app.HabitRoute
+import com.buildkt.pricetrack.app.PriceTrackRoute
 import com.buildkt.railguide.app.RailGuideRoutes
 
 data class FlowPreviewUIState(
@@ -18,6 +19,7 @@ data class FlowPreviewUIState(
     val restaurants: PreviewUiState = PreviewUiState(flowRoute = RESTAURANTS_FLOW_ROUTE),
     val review: PreviewUiState = PreviewUiState(flowRoute = ReviewRoutes.route),
     val habit: PreviewUiState = PreviewUiState(flowRoute = HabitRoute.navGraphRoute),
+    val priceTrack: PreviewUiState = PreviewUiState(flowRoute = PriceTrackRoute.navGraphRoute),
     val railGuide: PreviewUiState = PreviewUiState(flowRoute = RailGuideRoutes.GRAPH),
     val deliveryApp: PreviewUiState = PreviewUiState(flowRoute = DeliveryAppRoute),
 )

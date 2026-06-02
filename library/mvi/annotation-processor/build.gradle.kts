@@ -1,15 +1,11 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    id("convention.kotlin.library")
     alias(libs.plugins.ktlint)
     alias(libs.plugins.maven.publish)
 }
 val artifactId = "annotation-processor"
 group = "com.buildkt.mvi"
 version = "0.2.2"
-
-kotlin {
-    jvmToolchain(jdkVersion = 17)
-}
 
 dependencies {
     implementation(projects.library.mvi.annotation)

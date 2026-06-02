@@ -1,4 +1,4 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    id("convention.kotlin.library")
     alias(libs.plugins.ktlint)
 }

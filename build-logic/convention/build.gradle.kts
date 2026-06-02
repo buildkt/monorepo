@@ -22,5 +22,9 @@ gradlePlugin {
             id = libs.plugins.convention.android.library.get().pluginId
             implementationClass = "com.buildkt.conventions.AndroidLibraryPlugin"
         }
+        register("kotlinLibrary") {
+            id = "convention.kotlin.library"
+            implementationClass = "com.buildkt.conventions.KotlinLibraryPlugin"
+        }
     }
 }

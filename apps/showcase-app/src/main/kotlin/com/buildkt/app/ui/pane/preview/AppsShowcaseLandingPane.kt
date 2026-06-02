@@ -70,7 +70,13 @@ fun AppsShowcaseLandingPane(
                     onTheme = { openBottomSheet = true },
                 )
 
-                2 -> RailGuidePreviewPane(
+                2 -> PriceTrackPreviewPane(
+                    colorScheme = state.priceTrack.colorScheme,
+                    onLaunch = { onIntent(FlowPreviewIntent.LaunchFlow(flowRoute = state.priceTrack.flowRoute)) },
+                    onTheme = { openBottomSheet = true },
+                )
+
+                3 -> RailGuidePreviewPane(
                     colorScheme = state.railGuide.colorScheme,
                     onLaunch = { onIntent(FlowPreviewIntent.LaunchFlow(flowRoute = state.railGuide.flowRoute)) },
                     onTheme = { openBottomSheet = true },

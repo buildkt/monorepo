@@ -93,16 +93,18 @@ fun TextField(
                     enter = fadeIn(),
                     exit = fadeOut(),
                 ) {
-                    Text(
-                        text = textToShow!!,
-                        color =
-                        if (isError) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    textToShow?.let {
+                        Text(
+                            text = it,
+                            color =
+                            if (isError) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                 }
             }
         },

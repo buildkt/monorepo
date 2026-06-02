@@ -1,0 +1,11 @@
+package com.buildkt.pricetrack.feature.supermarketlist
+
+import androidx.compose.runtime.Immutable
+import com.buildkt.pricetrack.domain.Supermarket
+
+@Immutable
+data class SupermarketListUiState(
+    val supermarkets: List<Supermarket> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null,
+)
