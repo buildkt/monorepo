@@ -1,14 +1,9 @@
 package com.buildkt.supermarket.feature.checkout.payment
 
-import com.buildkt.mvi.TriggersSideEffect
 import com.buildkt.supermarket.domain.CardType
 
 sealed interface PaymentIntent {
-
-    @TriggersSideEffect
     data object PaneLaunched : PaymentIntent
-
-    @TriggersSideEffect
     data object BackClicked : PaymentIntent
 
     data class PaymentMethodSelected(val paymentMethodId: String) : PaymentIntent
@@ -28,8 +23,6 @@ sealed interface PaymentIntent {
     data class SaveCardChanged(val save: Boolean) : PaymentIntent
 
     data class CardTypeDetected(val cardType: CardType?) : PaymentIntent
-
-    @TriggersSideEffect
     data object ContinueClicked : PaymentIntent
 
     sealed interface LoadResult : PaymentIntent {

@@ -1,14 +1,9 @@
 package com.buildkt.supermarket.feature.checkout.shipping
 
-import com.buildkt.mvi.TriggersSideEffect
 import com.buildkt.supermarket.domain.DeliveryMethod
 
 sealed interface ShippingIntent {
-
-    @TriggersSideEffect
     data object PaneLaunched : ShippingIntent
-
-    @TriggersSideEffect
     data object BackClicked : ShippingIntent
 
     data class AddressSelected(val addressId: String) : ShippingIntent
@@ -32,8 +27,6 @@ sealed interface ShippingIntent {
     data class CountryChanged(val value: String) : ShippingIntent
 
     data class DeliveryMethodSelected(val method: DeliveryMethod) : ShippingIntent
-
-    @TriggersSideEffect
     data object ContinueClicked : ShippingIntent
 
     sealed interface LoadResult : ShippingIntent {

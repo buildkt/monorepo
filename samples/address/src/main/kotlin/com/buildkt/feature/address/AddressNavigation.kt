@@ -43,20 +43,19 @@ fun NavGraphBuilder.addressFlowNavigation(
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+
             paneLaunched = loadAddresses(repository = addressRepository)
 
-            addressSelected =
-                navigateToEvent { _, intent ->
-                    intent as AddressListIntent.AddressSelected
-                    NavigationEvent.PopBackWithResult(key = AddressRoutes.RESULT_KEY, result = intent.addressId)
-                }
+            addressSelected = navigateToEvent { _, intent ->
+                intent as AddressListIntent.AddressSelected
+                NavigationEvent.PopBackWithResult(key = AddressRoutes.RESULT_KEY, result = intent.addressId)
+            }
 
             addNewAddress = navigateToRoute { _, _ -> AddressRoutes.Create.route }
 
-            editAddress =
-                navigateToRoute<AddressListUiState, AddressListIntent, EditAddress> { _, intent ->
-                    AddressRoutes.Edit(addressId = intent.addressId)
-                }
+            editAddress = navigateToRoute<AddressListUiState, AddressListIntent, EditAddress> { _, intent ->
+                AddressRoutes.Edit(addressId = intent.addressId)
+            }
         }
     }
 

@@ -482,26 +482,20 @@ data class ItemUiModel(
 ```kotlin
 package com.buildkt.{featureName}.feature.{screenname}
 
-import com.buildkt.mvi.TriggersSideEffect
-
 sealed interface {ScreenName}Intent {
     // Lifecycle
-    @TriggersSideEffect
     data object PaneLaunched : {ScreenName}Intent
 
     // Navigation
-    @TriggersSideEffect
     data object BackClicked : {ScreenName}Intent
 
     // User input (triggers validation side effect)
-    @TriggersSideEffect
     data class FieldChanged(val value: String) : {ScreenName}Intent
 
     // Validation result (from side effect)
     data class FieldValidationResult(val error: String?) : {ScreenName}Intent
 
     // Async action
-    @TriggersSideEffect
     data object SubmitClicked : {ScreenName}Intent
 
     // Async results
@@ -511,7 +505,6 @@ sealed interface {ScreenName}Intent {
     }
 
     sealed interface SubmitResult : {ScreenName}Intent {
-        @TriggersSideEffect
         data object Success : SubmitResult
 
         data class Failure(val message: String) : SubmitResult

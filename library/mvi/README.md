@@ -63,7 +63,6 @@ data class ProfileUiState(
 )
 
 sealed class ProfileIntent {
-  @TriggersSideEffect
   data object LoadUserName : ProfileIntent
 
   data class OnLoadUserNameLoaded(val userName: String) : ProfileIntent
@@ -140,7 +139,7 @@ The framework is split into four distinct modules:
 | Module   | Description | 
 | :------: | :------------ |  
 | mvi-core | The platform-agnostic core of the MVI pattern. Defines Reducer, SideEffect, etc. |
-| mvi-annotation | Contains the KSP annotations (@MviScreen, @TriggersSideEffect) that drive code generation. | 
+| mvi-annotation | Contains the KSP annotations (@MviScreen, @NavArgument) that drive code generation. | 
 | mvi-android | Android-specific helpers, including the base ViewModel and event collectors. | 
 | mvi-annotation-processor | The KSP processor that generates the MVI boilerplate code. |
 
@@ -154,8 +153,9 @@ This module is written in pure Kotlin with no Android dependencies, making it su
 ### 2. mvi-annotation
 This lightweight module contains only the annotations used to configure code generation. 
 - @MviScreen(...): Marks a @Composable as a screen, triggering the generation of a ViewModel and a NavGraphBuilder extension function.
-- @TriggersSideEffect: Marks an Intent class as one that should be handled by a SideEffect, which generates the on<...> DSL.
 - @NavArgument: Marks a @Composable parameter as a navigation argument to be extracted from the NavBackStackEntry.
+
+The annotation processor automatically generates a `sideEffects` DSL property for every leaf intent in the sealed hierarchy (defaulting to `noOpSideEffect()`).
  
 ### 3. mvi-android
 This module connects the platform-agnostic core to the Android framework. 

@@ -1,27 +1,12 @@
 package com.buildkt.habit.feature.habitlist
 
-import com.buildkt.mvi.TriggersSideEffect
-
 sealed interface HabitListIntent {
-    @TriggersSideEffect
     data object PaneLaunched : HabitListIntent
-
-    @TriggersSideEffect
     data class CategorySelected(val categoryId: String?) : HabitListIntent
-
-    @TriggersSideEffect
     data class DateSelected(val epochDay: Long) : HabitListIntent
-
-    @TriggersSideEffect
     data class HabitCompletionToggled(val habitId: String, val epochDay: Long) : HabitListIntent
-
-    @TriggersSideEffect
     data object AddHabitClicked : HabitListIntent
-
-    @TriggersSideEffect
     data object AnalyticsTabClicked : HabitListIntent
-
-    @TriggersSideEffect
     data object SettingsTabClicked : HabitListIntent
 
     sealed interface LoadHabitsResult : HabitListIntent {

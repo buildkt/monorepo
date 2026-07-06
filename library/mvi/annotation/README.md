@@ -30,24 +30,16 @@ Key Parameters:
 - `intent`: The KClass of the sealed interface representing all possible user actions and async results for the screen (e.g., CreateAddressIntent::class).
 - `platform`: The target platform for code generation. It defaults to `Platform.ANDROID`, which generates an Android-specific ViewModel, ViewModelProvider.Factory, and a NavGraphBuilder extension function.
 
-2. `@TriggersSideEffect` This annotation marks a specific sub-class of your sealed Intent interface as one 
-that should trigger an asynchronous operation (a SideEffect). The annotation processor uses this to:
-   - Generate a property for this side effect in the ...SideEffectBuilder class.
-   - Generate a branch in the when statement inside the ...SideEffectMap implementation.
-   
-This makes the relationship between an intent and its corresponding asynchronous work explicit and declarative.
+2. Side effect DSL The annotation processor automatically generates a property in the `...SideEffectBuilder` class and a branch in the `...SideEffectMap` for every leaf intent in your sealed Intent hierarchy. Builder properties default to `noOpSideEffect()`; assign a side effect only for intents that need asynchronous work.
+
 Usage:
 
 ```kotlin
 sealed interface CreateAddressIntent {
-    // This intent only uses the Reducer, no side effect
     data class OnAddressLine1Changed(val value: String) : CreateAddressIntent
 
-    // This intent triggers a side effect (e.g., an API call)
-    @TriggersSideEffect
     data object OnSaveClicked : CreateAddressIntent
 
-    // This intent is the result of the side effect
     data class OnSaveSuccess(val addressId: String) : CreateAddressIntent
 }
 ```

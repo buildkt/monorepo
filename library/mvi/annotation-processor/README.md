@@ -12,7 +12,7 @@ it performs the following actions:
    - The UiState class.
    - The Intent sealed interface.
    - The NavArgument parameters.
-   - Intents marked with `@TriggersSideEffect`. 
+   - All leaf intents from the sealed Intent hierarchy (for the generated `sideEffects` DSL).
 2. Generates a ViewModel: It creates a dedicated ViewModel class (e.g., ProfilePaneViewModel) that inherits from the base 
    `com.buildkt.mvi.android.ViewModel`. This generated ViewModel is responsible for orchestrating the MVI loop: 
    managing state, processing intents, and launching side effects. 
@@ -42,7 +42,6 @@ This processor is activated by the annotations found in the mvi-annotation modul
 | Annotation | Purpose | 
 | :--- | :--- | 
 | @MviScreen | (Primary Trigger) Marks a @Composable function as a screen that requires MVI boilerplate generation. | 
-| @TriggersSideEffect | Informs the processor that a specific Intent should be handled by a side effect, which influences the generated sideEffects DSL. | 
 | @NavArgument | Tells the processor that a function parameter should be treated as a navigation argument, which must be extracted from the NavBackStackEntry and passed to the ViewModel. |
 
 This processor is the key differentiator for the BuildKt MVI framework, transforming a traditionally boilerplate-heavy pattern into a clean, declarative, and highly productive developer experience.

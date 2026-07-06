@@ -1,19 +1,9 @@
 package com.buildkt.railguide.feature.articledetail
 
-import com.buildkt.mvi.TriggersSideEffect
-
 sealed interface ArticleDetailIntent {
-
-    @TriggersSideEffect
     data class PaneLaunched(val articleId: String) : ArticleDetailIntent
-
-    @TriggersSideEffect
     data object BackClicked : ArticleDetailIntent
-
-    @TriggersSideEffect
     data class RefreshRequested(val articleId: String) : ArticleDetailIntent
-
-    @TriggersSideEffect
     data class RetryClicked(val articleId: String) : ArticleDetailIntent
 
     sealed interface LoadResult : ArticleDetailIntent {
