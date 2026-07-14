@@ -15,6 +15,7 @@ These samples serve as:
 |--------|-------------|---------|------------|
 | railguide | Help articles with Cache + Mock API | 2 | Cache + Remote |
 | pricetrack | Grocery price tracker | 6 | Room DB |
+| electronics | E-commerce reference app | 6 | Remote |
 | account | User profile management | 1 | Memory |
 | address | Address CRUD operations | 3 | Room DB |
 | auth | Authentication flow | 1 | Memory |
@@ -35,7 +36,7 @@ Each sample follows the MVI pattern with 5 files per screen:
 samples/{name}/src/main/kotlin/com/buildkt/feature/{name}/
 ```
 
-### Multi-module Samples (e.g., `railguide`, `pricetrack`)
+### Multi-module Samples (e.g., `railguide`, `pricetrack`, `electronics`)
 These follow the full app structure:
 
 ```

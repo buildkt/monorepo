@@ -18,8 +18,6 @@ Each app is typically a **Gradle composite** with:
 | App | Use when … |
 |-----|----------------|
 | `habit` | Canonical multi-module offline-first example (also cited in templates) |
-| `electronics` | Larger product-style navigation and multiple features |
-| `railguide` | Cache / mock remote patterns |
 | `showcase-app` | Demos and shallow experiments |
 | `pricetrack` + `pricetrack-launcher` | Offline grocery price tracking (Room); installable APK via `pricetrack-launcher` |
 

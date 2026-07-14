@@ -12,7 +12,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.apps.electronics.domain)
+    implementation(projects.samples.electronics.domain)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)

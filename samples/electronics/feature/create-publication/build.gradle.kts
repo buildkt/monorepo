@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.electronics.feature.profile"
+    namespace = "com.buildkt.electronics.feature.createpublication"
 
     testOptions {
         unitTests.all { it.useJUnitPlatform() }
@@ -12,7 +12,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.apps.electronics.domain)
+    implementation(projects.samples.electronics.domain)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -21,7 +21,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.compose.foundation.layout)
-    implementation(libs.coil.compose)
 
     debugImplementation(libs.androidx.ui.tooling)
 

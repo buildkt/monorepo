@@ -52,7 +52,7 @@ dependencies {
     implementation(projects.samples.review)
     implementation(projects.samples.userInfo)
 
-    implementation(projects.apps.electronics.app)
+    implementation(projects.samples.electronics.app)
     implementation(projects.samples.pricetrack.app)
     implementation(projects.samples.pricetrack.data)
     implementation(projects.apps.supermarket.app)

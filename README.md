@@ -17,7 +17,6 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 monorepo/
 ├── apps/                    # Android applications
 │   ├── habit/              # Habit tracking app
-│   ├── electronics/        # E-commerce app
 │   ├── supermarket/        # Grocery shopping app
 │   ├── restaurants/        # Restaurant discovery
 │   ├── showcase-app/       # Demo app
@@ -191,6 +190,7 @@ The `samples/` directory contains standalone feature implementations and referen
 
 - **railguide** - Article help system with cache-first data loading and mock API
 - **pricetrack** - Grocery price tracker (offline-first with Room)
+- **electronics** - E-commerce app with product listing, detail, and checkout
 - **account** - User profile management
 - **address** - Address CRUD operations
 - **auth** - Authentication/signup flow

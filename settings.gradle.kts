@@ -51,18 +51,6 @@ include(":apps:habit:feature:quick-habits")
 include(":apps:habit:feature:settings")
 /* endregion: habit app */
 
-/* region: electronics app */
-include(":apps:electronics:app")
-include(":apps:electronics:data")
-include(":apps:electronics:domain")
-include(":apps:electronics:feature:auth")
-include(":apps:electronics:feature:checkout")
-include(":apps:electronics:feature:create-publication")
-include(":apps:electronics:feature:detail")
-include(":apps:electronics:feature:listing")
-include(":apps:electronics:feature:profile")
-/* endregion: electronics app */
-
 /* region: supermarket app */
 include(":apps:supermarket:app")
 include(":apps:supermarket:data")
@@ -113,6 +101,18 @@ include(":samples:pricetrack:feature:supermarket-list")
 include(":samples:pricetrack:feature:edit-supermarket")
 include(":samples:pricetrack:feature:edit-price")
 /* endregion: pricetrack sample */
+
+/* region: electronics sample */
+include(":samples:electronics:app")
+include(":samples:electronics:data")
+include(":samples:electronics:domain")
+include(":samples:electronics:feature:auth")
+include(":samples:electronics:feature:checkout")
+include(":samples:electronics:feature:create-publication")
+include(":samples:electronics:feature:detail")
+include(":samples:electronics:feature:listing")
+include(":samples:electronics:feature:profile")
+/* endregion: electronics sample */
 
 /* endregion: samples */
 

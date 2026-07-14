@@ -4,8 +4,8 @@
 
 ## App Overview
 
-**Name:** Electronics  
-**Package:** `com.buildkt.electronics`  
+**Name:** Electronics
+**Package:** `com.buildkt.electronics`
 **Description:** A marketplace app for displaying, buying, and selling electronic devices like TVs, laptops, phones, and other electronics.
 
 ---
@@ -342,7 +342,7 @@ Authentication is required for:
 ## Module Structure
 
 ```
-apps/electronics/
+samples/electronics/
 ├── app/                          # Composition root
 ├── domain/                       # Domain models & repository interfaces
 ├── data/                         # Repository implementations, Room DB
