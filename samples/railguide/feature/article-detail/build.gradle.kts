@@ -8,7 +8,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.apps.railguide.domain)
+    implementation(projects.samples.railguide.domain)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)

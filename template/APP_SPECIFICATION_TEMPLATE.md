@@ -6,8 +6,8 @@
 
 ## App Overview
 
-**Name:** `{APP_NAME}`  
-**Package:** `com.buildkt.{appname}`  
+**Name:** `{APP_NAME}`
+**Package:** `com.buildkt.{appname}`
 **Description:** `{Brief description of what the app does}`
 
 ---
@@ -100,12 +100,12 @@ interface {ModelName}Repository {
     // Read operations
     suspend fun getAll(): List<{ModelName}>
     suspend fun getById(id: String): {ModelName}?
-    
+
     // Write operations
     suspend fun create(model: {ModelName}): {ModelName}
     suspend fun update(model: {ModelName})
     suspend fun delete(id: String)
-    
+
     // Custom queries (add as needed)
     suspend fun getBy{Field}({field}: {Type}): List<{ModelName}>
     suspend fun search(query: String): List<{ModelName}>
@@ -207,7 +207,7 @@ Or use bullet format:
 - Checkout flow: `@samples/checkout`
 - Settings screen: `@apps/habit/feature/settings`
 - Product listing: `@samples/product`
-- Cache + Mock API: `@apps/railguide`
+- Cache + Mock API: `@samples/railguide`
 
 ---
 

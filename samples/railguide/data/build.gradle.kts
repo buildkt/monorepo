@@ -8,7 +8,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.apps.railguide.domain)
+    implementation(projects.samples.railguide.domain)
 
     implementation(libs.kotlinx.coroutines.core)
 }

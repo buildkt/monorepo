@@ -79,14 +79,6 @@ include(":apps:supermarket:feature:profile")
 /* restaurants app */
 include(":apps:restaurants")
 
-/* region: railguide app */
-include(":apps:railguide:app")
-include(":apps:railguide:data")
-include(":apps:railguide:domain")
-include(":apps:railguide:feature:article-list")
-include(":apps:railguide:feature:article-detail")
-/* endregion: railguide app */
-
 /* region: pricetrack app */
 include(":apps:pricetrack:app")
 include(":apps:pricetrack:data")
@@ -113,6 +105,14 @@ include(":samples:credit-card")
 include(":samples:product")
 include(":samples:review")
 include(":samples:user-info")
+
+/* region: railguide sample */
+include(":samples:railguide:app")
+include(":samples:railguide:data")
+include(":samples:railguide:domain")
+include(":samples:railguide:feature:article-list")
+include(":samples:railguide:feature:article-detail")
+/* endregion: railguide sample */
 /* endregion: samples */
 
 /* region: template */

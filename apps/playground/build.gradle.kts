@@ -48,13 +48,13 @@ dependencies {
     implementation(projects.samples.checkout)
     implementation(projects.samples.creditCard)
     implementation(projects.samples.product)
+    implementation(projects.samples.railguide.app)
     implementation(projects.samples.review)
     implementation(projects.samples.userInfo)
 
     implementation(projects.apps.electronics.app)
     implementation(projects.apps.pricetrack.app)
     implementation(projects.apps.pricetrack.data)
-    implementation(projects.apps.railguide.app)
     implementation(projects.apps.supermarket.app)
 
     implementation(libs.androidx.appcompat)

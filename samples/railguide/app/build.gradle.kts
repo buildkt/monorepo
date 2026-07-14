@@ -10,10 +10,10 @@ android {
 
 dependencies {
     implementation(projects.library.mvi.android)
-    api(projects.apps.railguide.data)
-    api(projects.apps.railguide.domain)
-    api(projects.apps.railguide.feature.articleList)
-    api(projects.apps.railguide.feature.articleDetail)
+    api(projects.samples.railguide.data)
+    api(projects.samples.railguide.domain)
+    api(projects.samples.railguide.feature.articleList)
+    api(projects.samples.railguide.feature.articleDetail)
 
     implementation(libs.androidx.navigation.compose)
     implementation(libs.hilt.android)

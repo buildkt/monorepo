@@ -50,7 +50,7 @@ app:restaurants:
 
 app:railguide:
   - changed-files:
-      - any-glob-to-any-file: apps/railguide/**
+      - any-glob-to-any-file: samples/railguide/**
 
 # Samples
 sample:account:

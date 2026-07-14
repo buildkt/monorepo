@@ -19,7 +19,6 @@ monorepo/
 │   ├── habit/              # Habit tracking app
 │   ├── electronics/        # E-commerce app
 │   ├── supermarket/        # Grocery shopping app
-│   ├── railguide/          # Article help system
 │   ├── restaurants/        # Restaurant discovery
 │   ├── showcase-app/       # Demo app
 │   └── playground/         # Experimentation
@@ -190,6 +189,7 @@ The MVI library is configured for Maven Central publishing:
 
 The `samples/` directory contains standalone feature implementations demonstrating MVI patterns:
 
+- **railguide** - Article help system with cache-first data loading and mock API
 - **account** - User profile management
 - **address** - Address CRUD operations
 - **auth** - Authentication/signup flow

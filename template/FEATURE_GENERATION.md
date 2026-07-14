@@ -1126,7 +1126,7 @@ object DataModule {
 ## Reference Implementation
 
 For a complete example of this architecture with caching and mocking, see:
-- `@apps/railguide` - Article help system with cache-first data loading and mock API
+- `@samples/railguide` - Article help system with cache-first data loading and mock API
 
 ---
 
@@ -1138,6 +1138,8 @@ Before completing feature generation, verify:
 - [ ] Domain layer has no Android dependencies (pure Kotlin)
 - [ ] Repository interface is in domain, implementation in data
 - [ ] Room Database, DAO, and Entity are in `data/local/`
+- [ ] Repository implementation follows cache-first strategy if remote data is used
+- [ ] Mock Remote Data Source is implemented for testing and simulation if no real backend is available
 - [ ] Entity has bidirectional mapping (`toDomain()` and `toEntity()`)
 - [ ] Each screen has all 5 MVI files (Pane, UiState, Intent, Reducer, SideEffects)
 - [ ] Business logic is in SideEffects, NOT in Pane
