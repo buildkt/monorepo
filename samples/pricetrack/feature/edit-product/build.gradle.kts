@@ -4,18 +4,16 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.pricetrack.feature.supermarketlist"
+    namespace = "com.buildkt.pricetrack.feature.editproduct"
 }
 
 dependencies {
-    implementation(projects.apps.pricetrack.domain)
+    implementation(projects.samples.pricetrack.domain)
     implementation(projects.library.designSystemBootstrap)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)
-    implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.coil.compose)
     implementation(libs.androidx.ui.tooling.preview)
 
     debugImplementation(libs.androidx.ui.tooling)

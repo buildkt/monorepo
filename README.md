@@ -187,9 +187,10 @@ The MVI library is configured for Maven Central publishing:
 
 ## Samples
 
-The `samples/` directory contains standalone feature implementations demonstrating MVI patterns:
+The `samples/` directory contains standalone feature implementations and reference apps:
 
 - **railguide** - Article help system with cache-first data loading and mock API
+- **pricetrack** - Grocery price tracker (offline-first with Room)
 - **account** - User profile management
 - **address** - Address CRUD operations
 - **auth** - Authentication/signup flow

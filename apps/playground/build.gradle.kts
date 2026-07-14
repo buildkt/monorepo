@@ -53,8 +53,8 @@ dependencies {
     implementation(projects.samples.userInfo)
 
     implementation(projects.apps.electronics.app)
-    implementation(projects.apps.pricetrack.app)
-    implementation(projects.apps.pricetrack.data)
+    implementation(projects.samples.pricetrack.app)
+    implementation(projects.samples.pricetrack.data)
     implementation(projects.apps.supermarket.app)
 
     implementation(libs.androidx.appcompat)

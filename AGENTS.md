@@ -10,7 +10,7 @@ This file is the **primary map** for coding agents and humans using AI in this r
 | `library/mvi/` | Custom MVI framework (reducers, side effects, `@MviScreen`, KSP) |
 | `library/design-system/` | Compose Material 3 components and tokens |
 | `template/` | Blueprints and **feature generation** docs for new work |
-| `samples/` | Small standalone feature modules (good references) |
+| `samples/` | Small standalone feature modules and multi-module reference apps (create new samples here) |
 | `build-logic/` | Gradle convention plugins |
 | `docs/specs/` | **Drop-in place** for use-case write-ups, acceptance criteria, and UI screenshots |
 
@@ -30,6 +30,7 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
 3. **Choose a reference app**:
    - Full-stack offline-first pattern: `apps/habit` (referenced in `template/FEATURE_GENERATION.md`).
    - Richer data/sync examples: `samples/railguide` (called out in that guide).
+   - Offline-first CRUD with multi-module structure: `samples/pricetrack`.
    - Narrow UI/MVI only: a matching module under `samples/`.
 
 4. **Implementation checklist** (must align with `template/FEATURE_GENERATION.md`):

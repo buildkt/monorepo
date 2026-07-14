@@ -34,7 +34,7 @@ android {
 dependencies {
     implementation(projects.library.mvi.android)
     implementation(projects.library.designSystem)
-    implementation(projects.apps.pricetrack.app)
+    implementation(projects.samples.pricetrack.app)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)

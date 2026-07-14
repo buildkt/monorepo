@@ -79,18 +79,6 @@ include(":apps:supermarket:feature:profile")
 /* restaurants app */
 include(":apps:restaurants")
 
-/* region: pricetrack app */
-include(":apps:pricetrack:app")
-include(":apps:pricetrack:data")
-include(":apps:pricetrack:domain")
-include(":apps:pricetrack:feature:product-list")
-include(":apps:pricetrack:feature:product-detail")
-include(":apps:pricetrack:feature:edit-product")
-include(":apps:pricetrack:feature:supermarket-list")
-include(":apps:pricetrack:feature:edit-supermarket")
-include(":apps:pricetrack:feature:edit-price")
-/* endregion: pricetrack app */
-
 /* pricetrack standalone launcher */
 include(":apps:pricetrack-launcher")
 
@@ -113,6 +101,19 @@ include(":samples:railguide:domain")
 include(":samples:railguide:feature:article-list")
 include(":samples:railguide:feature:article-detail")
 /* endregion: railguide sample */
+
+/* region: pricetrack sample */
+include(":samples:pricetrack:app")
+include(":samples:pricetrack:data")
+include(":samples:pricetrack:domain")
+include(":samples:pricetrack:feature:product-list")
+include(":samples:pricetrack:feature:product-detail")
+include(":samples:pricetrack:feature:edit-product")
+include(":samples:pricetrack:feature:supermarket-list")
+include(":samples:pricetrack:feature:edit-supermarket")
+include(":samples:pricetrack:feature:edit-price")
+/* endregion: pricetrack sample */
+
 /* endregion: samples */
 
 /* region: template */

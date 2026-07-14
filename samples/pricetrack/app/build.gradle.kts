@@ -10,14 +10,14 @@ android {
 
 dependencies {
     implementation(projects.library.mvi.android)
-    implementation(projects.apps.pricetrack.data)
-    api(projects.apps.pricetrack.domain)
-    api(projects.apps.pricetrack.feature.productList)
-    api(projects.apps.pricetrack.feature.productDetail)
-    api(projects.apps.pricetrack.feature.editProduct)
-    api(projects.apps.pricetrack.feature.supermarketList)
-    api(projects.apps.pricetrack.feature.editSupermarket)
-    api(projects.apps.pricetrack.feature.editPrice)
+    implementation(projects.samples.pricetrack.data)
+    api(projects.samples.pricetrack.domain)
+    api(projects.samples.pricetrack.feature.productList)
+    api(projects.samples.pricetrack.feature.productDetail)
+    api(projects.samples.pricetrack.feature.editProduct)
+    api(projects.samples.pricetrack.feature.supermarketList)
+    api(projects.samples.pricetrack.feature.editSupermarket)
+    api(projects.samples.pricetrack.feature.editPrice)
 
     implementation(libs.androidx.navigation.compose)
     implementation(libs.hilt.android)

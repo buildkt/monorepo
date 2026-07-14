@@ -1125,8 +1125,9 @@ object DataModule {
 
 ## Reference Implementation
 
-For a complete example of this architecture with caching and mocking, see:
+For complete examples of this architecture, see:
 - `@samples/railguide` - Article help system with cache-first data loading and mock API
+- `@samples/pricetrack` - Multi-feature offline-first app using Room (6 features)
 
 ---
 

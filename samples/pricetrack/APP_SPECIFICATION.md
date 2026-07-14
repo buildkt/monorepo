@@ -1,6 +1,6 @@
 # PriceTrack App
 
-**Package:** `com.buildkt.pricetrack`  
+**Package:** `com.buildkt.pricetrack`
 **Description:** Offline-first grocery price tracker. Products and supermarkets are stored locally in Room; each product can have multiple price records per supermarket with amount and timestamp.
 
 ## Data model
@@ -24,6 +24,6 @@
 
 | Target | How |
 |--------|-----|
-| **Standalone APK** | Run `apps/pricetrack-launcher` (`applicationId` `com.buildkt.pricetrack`) |
+| **Standalone APK** | Run `:apps:pricetrack-launcher` (`applicationId` `com.buildkt.pricetrack`) |
 | **Playground** | Open **PriceTrack** from the sample launcher |
 | **Showcase** | Launch from the apps showcase flow list |

@@ -7,7 +7,8 @@ Standalone **feature-sized** Android modules (single flow or concern). Useful wh
 
 **Reference implementations:**
 - **railguide** - Full feature flow with cache-first strategy and mock data source.
+- **pricetrack** - Multi-feature offline-first app using Room (6 features).
 
-Each sample is self-contained; open its `build.gradle.kts` and `src/main/` to see scope. Follow the same MVI + Clean layering as full apps, on a smaller scale.
+Each sample is self-contained (either as a single module or a multi-module sub-tree); open its `build.gradle.kts` and `src/main/` to see scope. Follow the same MVI + Clean layering as full apps, on a smaller scale.
 
 For full multi-module app structure, use **`apps/habit`** and **`template/FEATURE_GENERATION.md`** (see root **`AGENTS.md`**).

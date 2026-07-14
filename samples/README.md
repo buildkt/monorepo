@@ -13,6 +13,8 @@ These samples serve as:
 
 | Sample | Description | Screens | Data Layer |
 |--------|-------------|---------|------------|
+| railguide | Help articles with Cache + Mock API | 2 | Cache + Remote |
+| pricetrack | Grocery price tracker | 6 | Room DB |
 | account | User profile management | 1 | Memory |
 | address | Address CRUD operations | 3 | Room DB |
 | auth | Authentication flow | 1 | Memory |
@@ -24,15 +26,24 @@ These samples serve as:
 
 ## Structure
 
+Samples can be single-module feature libraries or multi-module reference apps.
+
+### Single-module Samples (e.g., `account`, `address`)
 Each sample follows the MVI pattern with 5 files per screen:
 
 ```
 samples/{name}/src/main/kotlin/com/buildkt/feature/{name}/
-├── {Screen}Pane.kt      # Composable UI
-├── {Screen}UiState.kt   # Immutable state
-├── {Screen}Intent.kt    # User actions
-├── {Screen}Reducer.kt   # State transformation
-└── SideEffect.kt        # Async operations
+```
+
+### Multi-module Samples (e.g., `railguide`, `pricetrack`)
+These follow the full app structure:
+
+```
+samples/{name}/
+├── app/
+├── domain/
+├── data/
+└── feature/
 ```
 
 ## Running Samples

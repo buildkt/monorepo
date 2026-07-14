@@ -9,7 +9,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.apps.pricetrack.domain)
+    implementation(projects.samples.pricetrack.domain)
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.room.runtime)
