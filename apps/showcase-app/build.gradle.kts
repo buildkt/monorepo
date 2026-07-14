@@ -53,7 +53,7 @@ dependencies {
     implementation(projects.apps.restaurants)
     implementation(projects.samples.review)
     implementation(projects.samples.userInfo)
-    implementation(projects.apps.habit.app)
+    implementation(projects.samples.habit.app)
     implementation(projects.samples.pricetrack.app)
     implementation(projects.samples.railguide.app)
 

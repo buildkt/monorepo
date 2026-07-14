@@ -4,11 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.habit.feature.quickhabits"
+    namespace = "com.buildkt.habit.feature.habitlist"
+
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
 }
 
 dependencies {
-    implementation(projects.apps.habit.domain)
+    implementation(projects.samples.habit.domain)
     implementation(projects.library.designSystemBootstrap)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -18,4 +22,6 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
 
     debugImplementation(libs.androidx.ui.tooling)
+
+    testImplementation(libs.kotlin.test.junit5)
 }

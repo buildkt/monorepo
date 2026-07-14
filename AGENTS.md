@@ -28,7 +28,7 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
    - Attach extra images in chat if they are not committed yet.
 
 3. **Choose a reference app**:
-   - Full-stack offline-first pattern: `apps/habit` (referenced in `template/FEATURE_GENERATION.md`).
+   - Full-stack offline-first pattern: `samples/habit` (referenced in `template/FEATURE_GENERATION.md`).
    - Richer data/sync examples: `samples/railguide` (called out in that guide).
    - Offline-first CRUD with multi-module structure: `samples/pricetrack`.
    - Narrow UI/MVI only: a matching module under `samples/`.

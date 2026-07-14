@@ -40,17 +40,6 @@ include(":apps:showcase-app")
 /* playground app */
 include(":apps:playground")
 
-/* region: habit app */
-include(":apps:habit:app")
-include(":apps:habit:data")
-include(":apps:habit:domain")
-include(":apps:habit:feature:add-habit")
-include(":apps:habit:feature:analytics")
-include(":apps:habit:feature:habit-list")
-include(":apps:habit:feature:quick-habits")
-include(":apps:habit:feature:settings")
-/* endregion: habit app */
-
 /* region: supermarket app */
 include(":apps:supermarket:app")
 include(":apps:supermarket:data")
@@ -113,6 +102,17 @@ include(":samples:electronics:feature:detail")
 include(":samples:electronics:feature:listing")
 include(":samples:electronics:feature:profile")
 /* endregion: electronics sample */
+
+/* region: habit sample */
+include(":samples:habit:app")
+include(":samples:habit:data")
+include(":samples:habit:domain")
+include(":samples:habit:feature:add-habit")
+include(":samples:habit:feature:analytics")
+include(":samples:habit:feature:habit-list")
+include(":samples:habit:feature:quick-habits")
+include(":samples:habit:feature:settings")
+/* endregion: habit sample */
 
 /* endregion: samples */
 

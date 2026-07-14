@@ -9,7 +9,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.apps.habit.domain)
+    implementation(projects.samples.habit.domain)
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.room.runtime)

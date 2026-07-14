@@ -1,14 +1,16 @@
+import org.gradle.kotlin.dsl.projects
+
 plugins {
     alias(libs.plugins.convention.android.feature)
     alias(libs.plugins.ktlint)
 }
 
 android {
-    namespace = "com.buildkt.habit.feature.analytics"
+    namespace = "com.buildkt.habit.feature.addhabit"
 }
 
 dependencies {
-    implementation(projects.apps.habit.domain)
+    implementation(projects.samples.habit.domain)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)

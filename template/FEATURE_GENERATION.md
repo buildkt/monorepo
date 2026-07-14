@@ -1,6 +1,6 @@
 # Feature Generation Guide
 
-Generate production-ready feature modules following Clean Architecture with MVI pattern. Reference implementation: `apps/habit`.
+Generate production-ready feature modules following Clean Architecture with MVI pattern. Reference implementation: `samples/habit`.
 
 ## Architecture Overview
 
@@ -1126,6 +1126,7 @@ object DataModule {
 ## Reference Implementation
 
 For complete examples of this architecture, see:
+- `@samples/habit` - Canonical multi-module offline-first habit tracker
 - `@samples/railguide` - Article help system with cache-first data loading and mock API
 - `@samples/pricetrack` - Multi-feature offline-first app using Room (6 features)
 - `@samples/electronics` - E-commerce app with complex navigation and multiple features

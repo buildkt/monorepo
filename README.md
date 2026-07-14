@@ -16,7 +16,6 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 ```
 monorepo/
 ├── apps/                    # Android applications
-│   ├── habit/              # Habit tracking app
 │   ├── supermarket/        # Grocery shopping app
 │   ├── restaurants/        # Restaurant discovery
 │   ├── showcase-app/       # Demo app
@@ -66,8 +65,8 @@ cd monorepo
 # Build and install the showcase app
 ./gradlew :apps:showcase-app:installDebug
 
-# Build the habit app
-./gradlew :apps:habit:app:assembleDebug
+# Build the habit sample app
+./gradlew :samples:habit:app:assembleDebug
 ```
 
 ## Architecture
@@ -188,6 +187,7 @@ The MVI library is configured for Maven Central publishing:
 
 The `samples/` directory contains standalone feature implementations and reference apps:
 
+- **habit** - Canonical multi-module offline-first habit tracker
 - **railguide** - Article help system with cache-first data loading and mock API
 - **pricetrack** - Grocery price tracker (offline-first with Room)
 - **electronics** - E-commerce app with product listing, detail, and checkout

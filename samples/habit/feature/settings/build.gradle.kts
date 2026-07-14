@@ -4,24 +4,19 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.habit.feature.habitlist"
-
-    testOptions {
-        unitTests.all { it.useJUnitPlatform() }
-    }
+    namespace = "com.buildkt.habit.feature.settings"
 }
 
 dependencies {
-    implementation(projects.apps.habit.domain)
-    implementation(projects.library.designSystemBootstrap)
+    implementation(projects.samples.habit.domain)
 
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.androidx.compose.foundation.layout)
 
     debugImplementation(libs.androidx.ui.tooling)
-
-    testImplementation(libs.kotlin.test.junit5)
 }
