@@ -18,7 +18,7 @@ Each app is typically a **Gradle composite** with:
 | App | Use when … |
 |-----|----------------|
 | `habit` | Canonical multi-module offline-first example (also cited in templates) |
-| `showcase-app` | Demos and shallow experiments |
+| `playground` | Demos and shallow experiments |
 | `pricetrack` + `pricetrack-launcher` | Offline grocery price tracking (Room); installable APK via `pricetrack-launcher` |
 
 Prefer copying structure from the closest existing feature inside the **same** app before mixing patterns from other apps.

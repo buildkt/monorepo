@@ -33,11 +33,6 @@ include(":library:design-system-bootstrap")
 /* endregion: library */
 
 /* region: apps */
-
-/* showcase app */
-include(":apps:showcase-app")
-
-/* playground app */
 include(":apps:playground")
 
 /* region: supermarket app */
