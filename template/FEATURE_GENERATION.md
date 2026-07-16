@@ -1130,6 +1130,8 @@ For complete examples of this architecture, see:
 - `@samples/railguide` - Article help system with cache-first data loading and mock API
 - `@samples/pricetrack` - Multi-feature offline-first app using Room (6 features)
 - `@samples/electronics` - E-commerce app with complex navigation and multiple features
+- `@samples/supermarket` - Grocery shopping app with cart and orders flow
+- `@samples/restaurants` - Feature module with Paging 3 and API simulation
 
 ---
 

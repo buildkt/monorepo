@@ -42,5 +42,5 @@ Demonstrates a multi-step credit card entry wizard with field validation.
 This sample is wired into the showcase and playground apps. To run:
 
 ```bash
-./gradlew :apps:showcase-app:installDebug
+./gradlew :apps:playground:installDebug
 ```

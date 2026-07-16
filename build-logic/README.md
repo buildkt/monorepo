@@ -122,8 +122,6 @@ android {
 }
 ```
 
-Point `proguardFiles` at a `proguard-rules.pro` in the module (see `apps/showcase-app/proguard-rules.pro` for a baseline: line numbers, Room, Hilt, MVI).
-
 ### Composable app graph (`apps/*/app/` — habit, electronics, supermarket, railguide)
 
 These modules are **Android libraries** wired into showcase/playground, not standalone applications. They correctly use `convention.android.library` (not `convention.android.application`).

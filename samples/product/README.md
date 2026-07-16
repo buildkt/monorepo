@@ -55,5 +55,5 @@ product/
 This sample is wired into the showcase and playground apps. To run:
 
 ```bash
-./gradlew :apps:showcase-app:installDebug
+./gradlew :apps:playground:installDebug
 ```

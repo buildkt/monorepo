@@ -24,6 +24,6 @@
 
 | Target | How |
 |--------|-----|
-| **Standalone APK** | Run `:apps:pricetrack-launcher` (`applicationId` `com.buildkt.pricetrack`) |
+| **Standalone APK** | Run `:apps:pricetrack` (`applicationId` `com.buildkt.pricetrack`) |
 | **Playground** | Open **PriceTrack** from the sample launcher |
 | **Showcase** | Launch from the apps showcase flow list |

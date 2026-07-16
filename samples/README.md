@@ -17,6 +17,9 @@ These samples serve as:
 | habit | Multi-module offline-first habit tracker | 6 | Room DB |
 | pricetrack | Grocery price tracker | 6 | Room DB |
 | electronics | E-commerce reference app | 6 | Remote |
+| habit | Multi-module offline-first habit tracker | 6 | Room DB |
+| supermarket | Grocery shopping app | 7 | Room DB |
+| restaurants | Restaurant discovery with paging | 1 | Remote |
 | account | User profile management | 1 | Memory |
 | address | Address CRUD operations | 3 | Room DB |
 | auth | Authentication flow | 1 | Memory |
@@ -37,7 +40,7 @@ Each sample follows the MVI pattern with 5 files per screen:
 samples/{name}/src/main/kotlin/com/buildkt/feature/{name}/
 ```
 
-### Multi-module Samples (e.g., `railguide`, `pricetrack`, `electronics`, `habit`)
+### Multi-module Samples (e.g., `railguide`, `pricetrack`, `electronics`, `habit`, `supermarket`)
 These follow the full app structure:
 
 ```
@@ -53,9 +56,6 @@ samples/{name}/
 Samples are library modules and run within the showcase or playground apps:
 
 ```bash
-# Run showcase app (includes all samples)
-./gradlew :apps:showcase-app:installDebug
-
 # Run playground app
 ./gradlew :apps:playground:installDebug
 ```

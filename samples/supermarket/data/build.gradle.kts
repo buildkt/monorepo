@@ -9,7 +9,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.apps.supermarket.domain)
+    implementation(projects.samples.supermarket.domain)
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.room.runtime)

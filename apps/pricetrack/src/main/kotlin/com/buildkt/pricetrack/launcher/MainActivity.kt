@@ -10,11 +10,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.pricetrack.app.PriceTrackRoute
-import com.buildkt.pricetrack.app.priceTrackFlowNavigation
+import com.buildkt.pricetrack.composition.PriceTrackRoute
+import com.buildkt.pricetrack.composition.priceTrackFlowNavigation
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
@@ -36,6 +37,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContent {
             PriceTrackApp(
                 productRepository = productRepository,
@@ -63,7 +65,13 @@ private fun PriceTrackApp(
         )
     }
 
-    ExtendedMaterialTheme {
+    ExtendedMaterialTheme(
+        colorScheme = MaterialTheme.colorScheme.copy(
+            primary = Color(0xFF00C853),
+            secondary = Color(0xff26A69A),
+            tertiary = Color(0xFF2979FF),
+        )
+    ) {
         Surface(
             modifier = modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,

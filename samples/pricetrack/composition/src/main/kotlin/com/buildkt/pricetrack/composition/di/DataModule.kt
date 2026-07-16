@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.app.di
+package com.buildkt.pricetrack.composition.di
 
 import android.content.Context
 import androidx.room.Room

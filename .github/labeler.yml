@@ -24,33 +24,9 @@ design-system-bootstrap:
       - any-glob-to-any-file: library/design-system-bootstrap/**
 
 # Apps
-app:showcase:
-  - changed-files:
-      - any-glob-to-any-file: apps/showcase-app/**
-
 app:playground:
   - changed-files:
       - any-glob-to-any-file: apps/playground/**
-
-app:habit:
-  - changed-files:
-      - any-glob-to-any-file: apps/habit/**
-
-app:electronics:
-  - changed-files:
-      - any-glob-to-any-file: apps/electronics/**
-
-app:supermarket:
-  - changed-files:
-      - any-glob-to-any-file: apps/supermarket/**
-
-app:restaurants:
-  - changed-files:
-      - any-glob-to-any-file: apps/restaurants/**
-
-app:railguide:
-  - changed-files:
-      - any-glob-to-any-file: samples/railguide/**
 
 # Samples
 sample:account:
@@ -84,6 +60,30 @@ sample:review:
 sample:user-info:
   - changed-files:
       - any-glob-to-any-file: samples/user-info/**
+
+sample:railguide:
+  - changed-files:
+      - any-glob-to-any-file: samples/railguide/**
+
+sample:pricetrack:
+  - changed-files:
+      - any-glob-to-any-file: samples/pricetrack/**
+
+sample:electronics:
+  - changed-files:
+      - any-glob-to-any-file: samples/electronics/**
+
+sample:habit:
+  - changed-files:
+      - any-glob-to-any-file: samples/habit/**
+
+sample:supermarket:
+  - changed-files:
+      - any-glob-to-any-file: samples/supermarket/**
+
+sample:restaurants:
+  - changed-files:
+      - any-glob-to-any-file: samples/restaurants/**
 
 # Template
 template:

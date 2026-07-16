@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.pricetrack.app"
+    namespace = "com.buildkt.pricetrack.composition"
 }
 
 dependencies {

@@ -35,11 +35,8 @@ include(":library:design-system-bootstrap")
 /* region: apps */
 include(":apps:playground")
 
-/* showcase app */
-include(":apps:showcase-app")
-
-/* pricetrack standalone launcher */
-include(":apps:pricetrack-launcher")
+/* pricetrack launcher app */
+include(":apps:pricetrack")
 
 /* endregion: apps */
 
@@ -63,7 +60,7 @@ include(":samples:railguide:feature:article-detail")
 /* endregion: railguide sample */
 
 /* region: pricetrack sample */
-include(":samples:pricetrack:app")
+include(":samples:pricetrack:composition")
 include(":samples:pricetrack:data")
 include(":samples:pricetrack:domain")
 include(":samples:pricetrack:feature:product-list")

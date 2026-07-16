@@ -21,7 +21,7 @@ import com.buildkt.feature.product.ProductRoutes
 import com.buildkt.feature.review.presentation.ReviewRoutes
 import com.buildkt.feature.signup.AuthRoutes
 import com.buildkt.feature.userinfo.UserInfoRoutes
-import com.buildkt.pricetrack.app.PriceTrackRoute
+import com.buildkt.pricetrack.composition.PriceTrackRoute
 import com.buildkt.railguide.app.RailGuideRoutes
 import com.buildkt.supermarket.app.SupermarketRoutes
 

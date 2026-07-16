@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.app
+package com.buildkt.pricetrack.composition
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder

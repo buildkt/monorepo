@@ -39,5 +39,5 @@ Demonstrates a signup/authentication flow with form validation.
 This sample is wired into the showcase and playground apps. To run:
 
 ```bash
-./gradlew :apps:showcase-app:installDebug
+./gradlew :apps:playground:installDebug
 ```

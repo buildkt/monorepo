@@ -49,7 +49,7 @@ import com.buildkt.playground.data.FakeUserInfoRepository
 import com.buildkt.playground.data.createPriceTrackPlaygroundRepositories
 import com.buildkt.playground.data.seedPriceTrackIfEmpty
 import com.buildkt.playground.presentation.SampleLauncherScreen
-import com.buildkt.pricetrack.app.priceTrackFlowNavigation
+import com.buildkt.pricetrack.composition.priceTrackFlowNavigation
 import com.buildkt.railguide.app.railGuideNavigation
 import com.buildkt.railguide.data.ArticleRepositoryImpl
 import com.buildkt.railguide.data.cache.InMemoryArticleCache
