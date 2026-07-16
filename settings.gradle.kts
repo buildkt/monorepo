@@ -35,21 +35,8 @@ include(":library:design-system-bootstrap")
 /* region: apps */
 include(":apps:playground")
 
-/* region: supermarket app */
-include(":apps:supermarket:app")
-include(":apps:supermarket:data")
-include(":apps:supermarket:domain")
-include(":apps:supermarket:feature:auth")
-include(":apps:supermarket:feature:cart")
-include(":apps:supermarket:feature:checkout")
-include(":apps:supermarket:feature:home")
-include(":apps:supermarket:feature:orders")
-include(":apps:supermarket:feature:products")
-include(":apps:supermarket:feature:profile")
-/* endregion: supermarket app */
-
-/* restaurants app */
-include(":apps:restaurants")
+/* showcase app */
+include(":apps:showcase-app")
 
 /* pricetrack standalone launcher */
 include(":apps:pricetrack-launcher")
@@ -65,6 +52,7 @@ include(":samples:credit-card")
 include(":samples:product")
 include(":samples:review")
 include(":samples:user-info")
+include(":samples:restaurants")
 
 /* region: railguide sample */
 include(":samples:railguide:app")
@@ -108,6 +96,19 @@ include(":samples:habit:feature:habit-list")
 include(":samples:habit:feature:quick-habits")
 include(":samples:habit:feature:settings")
 /* endregion: habit sample */
+
+/* region: supermarket sample */
+include(":samples:supermarket:app")
+include(":samples:supermarket:data")
+include(":samples:supermarket:domain")
+include(":samples:supermarket:feature:auth")
+include(":samples:supermarket:feature:cart")
+include(":samples:supermarket:feature:checkout")
+include(":samples:supermarket:feature:home")
+include(":samples:supermarket:feature:orders")
+include(":samples:supermarket:feature:products")
+include(":samples:supermarket:feature:profile")
+/* endregion: supermarket sample */
 
 /* endregion: samples */
 
