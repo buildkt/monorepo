@@ -8,19 +8,12 @@ import javax.inject.Inject
 @MviSideEffects(uiState = ProductListUiState::class)
 class ProductListSideEffectsImpl @Inject constructor(
     private val productRepository: ProductRepository,
-) : ProductListSideEffectMap {
+) : ProductListSideEffectMap() {
 
     override val paneLaunched = loadProducts(productRepository)
 
     override val deleteProductClicked = deleteProduct(productRepository)
 
-    override val addProductClicked = null
-    override val productClicked = null
-    override val supermarketsClicked = null
-    override val loadProductsResultSuccess = null
-    override val loadProductsResultFailure = null
-    override val deleteProductResultSuccess = null
-    override val deleteProductResultFailure = null
     override val refreshRequested = loadProducts(productRepository)
 }
 

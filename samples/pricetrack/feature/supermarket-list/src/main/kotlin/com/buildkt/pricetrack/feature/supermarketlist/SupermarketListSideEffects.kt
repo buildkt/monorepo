@@ -1,0 +1,37 @@
+package com.buildkt.pricetrack.feature.supermarketlist
+
+import com.buildkt.mvi.MviSideEffects
+import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.repository.SupermarketRepository
+import javax.inject.Inject
+
+@MviSideEffects(uiState = SupermarketListUiState::class)
+class SupermarketListSideEffects @Inject constructor(
+    private val supermarketRepository: SupermarketRepository
+) : SupermarketListSideEffectMap() {
+
+    override val paneLaunched get() = loadSupermarkets(supermarketRepository)
+
+    override val deleteSupermarketClicked = deleteSupermarket(supermarketRepository)
+}
+
+private fun loadSupermarkets(repository: SupermarketRepository) = sideEffect<SupermarketListUiState, SupermarketListIntent> { _, _ ->
+    try {
+        val supermarkets = repository.getAll()
+
+        SupermarketListIntent.LoadSupermarketsResult.Success(supermarkets = supermarkets)
+    } catch (e: Exception) {
+        SupermarketListIntent.LoadSupermarketsResult.Failure(e.message.orEmpty())
+    }
+}
+
+private fun deleteSupermarket(repository: SupermarketRepository) = sideEffect<SupermarketListUiState, SupermarketListIntent> { _, intent ->
+    if (intent !is SupermarketListIntent.DeleteSupermarketClicked) return@sideEffect null
+    try {
+        repository.delete(intent.supermarketId)
+
+        SupermarketListIntent.DeleteSupermarketResult.Success
+    } catch (e: Exception) {
+        SupermarketListIntent.DeleteSupermarketResult.Failure(e.message.orEmpty())
+    }
+}

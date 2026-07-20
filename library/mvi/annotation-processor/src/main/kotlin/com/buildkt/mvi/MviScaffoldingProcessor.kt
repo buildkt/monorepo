@@ -100,9 +100,15 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                         .filterIsInstance<KSClassDeclaration>()
                         .find { classDecl ->
                             classDecl.annotations.any { annotation ->
-                                annotation.shortName.asString() == "MviSideEffects" &&
-                                    (annotation.arguments.find { it.name?.asString() == "uiState" }?.value as? KSType)
-                                        ?.declaration == uiStateDeclaration
+                                val annotationName = annotation.annotationType.resolve().declaration.qualifiedName?.asString()
+                                val isMviSideEffects = annotationName == "com.buildkt.mvi.MviSideEffects" || annotationName == MviSideEffects::class.qualifiedName
+
+                                if (!isMviSideEffects) return@any false
+
+                                val uiStateArg = annotation.arguments.find { it.name?.asString() == "uiState" }
+                                    ?: annotation.arguments.firstOrNull()
+
+                                (uiStateArg?.value as? KSType)?.declaration?.qualifiedName?.asString() == uiStateDeclaration.qualifiedName?.asString()
                             }
                         }
 
@@ -302,7 +308,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         )
         val interfaceBuilder =
             TypeSpec
-                .interfaceBuilder(sideEffectsRouterClassName)
+                .classBuilder(sideEffectsRouterClassName)
+                .addModifiers(KModifier.ABSTRACT)
                 .addSuperinterface(
                     superinterface = MEMBER_SIDE_EFFECT_MAP.parameterizedBy(
                         uiStateTypeName,
@@ -324,7 +331,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             interfaceBuilder.addProperty(
                 PropertySpec
                     .builder(propName, nullableSideEffectInterface)
-                    .addModifiers(KModifier.ABSTRACT)
+                    .addModifiers(KModifier.OPEN)
+                    .initializer("null")
                     .build()
             )
             getFunctionBody.addStatement("is %T -> %L", intentClass.toClassName(), propName)
@@ -360,16 +368,15 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             val propName = getUniquePropName(intentClass, intentDeclaration)
             classBuilder.addProperty(
                 PropertySpec
-                    .builder(propName, sideEffectInterface)
+                    .builder(propName, sideEffectInterface.copy(nullable = true))
                     .mutable(mutable = true)
-                    .initializer("noOpSideEffect()")
+                    .initializer("null")
                     .build()
             )
         }
 
         FileSpec
             .builder(packageName, builderClassName.simpleName)
-            .addImport("com.buildkt.mvi", "noOpSideEffect")
             .addType(classBuilder.build())
             .build()
             .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
@@ -892,7 +899,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             |   val config = %T().apply(config)
             |$hiltSideEffectsCode
             |   val dslSideEffects = config.getSideEffects()
-            |   val combinedSideEffects = SideEffectMap<%T,%T> { intent -> dslSideEffects?.get(intent) ?: hiltSideEffects.get(intent) }
+            |   val combinedSideEffects = SideEffectMap<%T,%T> { intent -> dslSideEffects?.get(intent) ?: hiltSideEffects.get(intent) ?: noOpSideEffect() }
             |
             |   $initialStateCode
             |   val viewModel: %T = viewModel(factory = %T(initialState = resolvedInitialState, reducer = config.reducer, sideEffects = combinedSideEffects, middlewares = config.middlewares))
@@ -926,18 +933,26 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         """.trimMargin()
 
         val args = mutableListOf<Any>()
-        args.add(configClassName)
+        args.add(configClassName) // 1. %T for config initialization
+
+        // 2. Arguments for hiltSideEffectsCode
         if (entryPointClassName != null) {
             args.add(entryPointClassName)
         } else {
             args.add(uiStateTypeName)
             args.add(intentTypeName)
         }
+
+        // 3. Arguments for combinedSideEffects
         args.add(uiStateTypeName)
         args.add(intentTypeName)
+
+        // 4. Argument for initialStateCode
         if (!requiresInitialState) {
             args.add(uiStateTypeName)
         }
+
+        // 5. Arguments for viewModel and factory
         args.add(viewModelClassName)
         args.add(factoryClassName)
 
@@ -945,6 +960,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
 
         fileBuilder
             .addFunction(navFunBuilder.build())
+            .addImport("com.buildkt.mvi", "noOpSideEffect")
             .build()
             .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
     }

@@ -9,20 +9,13 @@ import javax.inject.Inject
 @MviSideEffects(uiState = EditSupermarketUiState::class)
 class EditSupermarketSideEffects @Inject constructor(
     private val repository: SupermarketRepository,
-) : EditSupermarketSideEffectMap {
+) : EditSupermarketSideEffectMap() {
 
-    override val backClicked = null
-    override val loadSupermarketResultFailure = null
-    override val loadSupermarketResultSuccess = null
-    override val logoUriChanged = null
     override val mapsLinkChanged = validateSupermarketMapsLink
-    override val mapsLinkValidationError = null
     override val nameChanged = validateSupermarketName
-    override val nameValidationError = null
+
     override val paneLaunched = loadSupermarket(repository)
     override val saveClicked = saveSupermarket(repository)
-    override val saveResultFailure = null
-    override val saveResultSuccess = null
 }
 
 

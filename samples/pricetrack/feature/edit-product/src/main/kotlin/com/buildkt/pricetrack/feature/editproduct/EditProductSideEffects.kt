@@ -9,7 +9,7 @@ import javax.inject.Inject
 @MviSideEffects(uiState = EditProductUiState::class)
 class EditProductSideEffectsImpl @Inject constructor(
     private val productRepository: ProductRepository,
-) : EditProductSideEffectMap {
+) : EditProductSideEffectMap() {
 
     override val paneLaunched = loadProduct(productRepository)
 
@@ -18,13 +18,6 @@ class EditProductSideEffectsImpl @Inject constructor(
     override val nameDutchChanged = validateProductNames
 
     override val saveClicked = saveProduct(productRepository)
-
-    override val backClicked = null
-    override val saveResultSuccess = null
-    override val saveResultFailure = null
-    override val loadProductResultSuccess = null
-    override val loadProductResultFailure = null
-    override val nameValidationError = null
 }
 
 private fun loadProduct(repository: ProductRepository) = sideEffect<EditProductUiState, EditProductIntent> { _, intent ->

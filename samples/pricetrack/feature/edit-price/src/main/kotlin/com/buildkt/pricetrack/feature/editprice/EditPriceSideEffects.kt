@@ -14,7 +14,7 @@ import javax.inject.Inject
 class EditPriceSideEffectsImpl @Inject constructor(
     private val supermarketRepository: SupermarketRepository,
     private val priceRepository: PriceRepository,
-) : EditPriceSideEffectMap {
+) : EditPriceSideEffectMap() {
 
     override val paneLaunched = loadPriceForm(supermarketRepository, priceRepository)
 
@@ -23,14 +23,6 @@ class EditPriceSideEffectsImpl @Inject constructor(
     override val supermarketSelected = validatePriceSupermarket
 
     override val saveClicked = savePrice(priceRepository)
-
-    override val backClicked = null
-    override val saveResultSuccess = null
-    override val saveResultFailure = null
-    override val loadPriceFormResultSuccess = null
-    override val loadPriceFormResultFailure = null
-    override val amountValidationError = null
-    override val supermarketValidationError = null
 }
 
 fun parseEurosToCents(input: String): Long? {
