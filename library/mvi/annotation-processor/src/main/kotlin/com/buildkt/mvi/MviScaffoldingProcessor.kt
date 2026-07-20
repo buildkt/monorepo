@@ -669,9 +669,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                         )
                         .returns(TypeVariableName("T"))
                         .addStatement(
-                            "return %T(initialState = initialState, reducer = reducer, sideEffects = sideEffects as %T, middlewares = middlewares) as T",
+                            "return %T(initialState = initialState, reducer = reducer, sideEffects = sideEffects, middlewares = middlewares) as T",
                             viewModelClassName,
-                            sideEffectMapClassName
                         ).build()
                 ).build()
 

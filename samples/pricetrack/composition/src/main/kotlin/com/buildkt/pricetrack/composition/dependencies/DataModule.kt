@@ -26,7 +26,8 @@ internal object DataModule {
     @Provides
     @Singleton
     fun providePriceTrackDatabase(@ApplicationContext context: Context): PriceTrackDatabase = Room
-        .databaseBuilder(context, PriceTrackDatabase::class.java, "pricetrack.db",)
+        .databaseBuilder(context, PriceTrackDatabase::class.java, "pricetrack.db")
+        .createFromAsset("database/supermarkets_seed.db")
         .build()
 
     @Provides
