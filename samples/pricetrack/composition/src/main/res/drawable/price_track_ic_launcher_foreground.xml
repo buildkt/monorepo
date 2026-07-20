@@ -1,0 +1,85 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Price tag -->
+    <path
+        android:fillColor="#263238"
+        android:pathData="M30,18
+                          L56,18
+                          L82,44
+                          L82,72
+                          L56,98
+                          L30,72
+                          Z"/>
+
+    <!-- Hole -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,30
+                          m-3,0
+                          a3,3 0 1,0 6,0
+                          a3,3 0 1,0 -6,0"/>
+
+    <!-- Dollar sign -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56,34
+                           C51,34 48,37 48,41
+                           C48,45 51,47 56,48
+                           C60,49 62,50 62,53
+                           C62,56 60,58 56,58
+                           C53,58 50,57 48,55
+                           L46,58
+                           C48,60 51,61 54,62
+                           L54,66
+                           L58,66
+                           L58,62
+                           C63,61 66,58 66,53
+                           C66,48 62,46 57,45
+                           C53,44 52,43 52,41
+                           C52,39 54,38 57,38
+                           C60,38 62,39 64,40
+                           L66,37
+                           C64,35 61,34 58,34
+                           L58,30
+                           L54,30
+                           L54,34
+                           Z"/>
+
+    <!-- Trend line -->
+    <path
+        android:pathData="M12,76
+                          L28,60
+                          L44,74
+                          L68,52
+                          L88,72"
+        android:strokeWidth="4"
+        android:strokeColor="#00C853"
+        android:fillColor="@android:color/transparent"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+
+    <!-- Blue segment -->
+    <path
+        android:pathData="M44,74
+                          L68,52
+                          L88,72"
+        android:strokeWidth="4"
+        android:strokeColor="#2979FF"
+        android:fillColor="@android:color/transparent"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+
+    <!-- Arrow -->
+    <path
+        android:pathData="M82,72 L88,72 L88,66"
+        android:strokeWidth="4"
+        android:strokeColor="#2979FF"
+        android:fillColor="@android:color/transparent"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"/>
+
+</vector>

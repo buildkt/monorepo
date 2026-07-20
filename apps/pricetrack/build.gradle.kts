@@ -1,16 +1,13 @@
 plugins {
     alias(libs.plugins.convention.android.application)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.ktlint)
 }
 
 android {
-    namespace = "com.buildkt.pricetrack.launcher"
+    namespace = "com.buildkt.pricetrack"
 
     defaultConfig {
         applicationId = "com.buildkt.pricetrack"
+
         versionCode = 1
         versionName = "1.0"
     }
@@ -19,15 +16,12 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
         }
-    }
-
-    buildFeatures {
-        compose = true
     }
 }
 

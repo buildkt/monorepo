@@ -38,24 +38,19 @@ import com.buildkt.playground.data.FakeElectronicsProductRepository
 import com.buildkt.playground.data.FakeElectronicsSettingsRepository
 import com.buildkt.playground.data.FakeElectronicsUserRepository
 import com.buildkt.playground.data.FakeProductRepository
-import com.buildkt.playground.data.FakeSupermarketAddressRepository
-import com.buildkt.playground.data.FakeSupermarketCartRepository
-import com.buildkt.playground.data.FakeSupermarketOrderRepository
-import com.buildkt.playground.data.FakeSupermarketPaymentMethodRepository
-import com.buildkt.playground.data.FakeSupermarketProductRepository
-import com.buildkt.playground.data.FakeSupermarketPromotionRepository
-import com.buildkt.playground.data.FakeSupermarketUserRepository
 import com.buildkt.playground.data.FakeUserInfoRepository
 import com.buildkt.playground.data.createPriceTrackPlaygroundRepositories
 import com.buildkt.playground.data.seedPriceTrackIfEmpty
 import com.buildkt.playground.presentation.SampleLauncherScreen
-import com.buildkt.pricetrack.composition.priceTrackFlowNavigation
+import com.buildkt.pricetrack.composition.navigation.priceTrackNavigation
 import com.buildkt.railguide.app.railGuideNavigation
 import com.buildkt.railguide.data.ArticleRepositoryImpl
 import com.buildkt.railguide.data.cache.InMemoryArticleCache
 import com.buildkt.railguide.data.remote.MockArticleRemoteDataSource
 import com.buildkt.supermarket.app.supermarketNavigation
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,14 +84,6 @@ private fun PlaygroundNavigation(modifier: Modifier = Modifier) {
     val electronicsUserRepository = remember { FakeElectronicsUserRepository() }
     val electronicsFavoriteRepository = remember { FakeElectronicsFavoriteRepository(electronicsProductRepository) }
     val electronicsSettingsRepository = remember { FakeElectronicsSettingsRepository() }
-
-    val supermarketProductRepository = remember { FakeSupermarketProductRepository() }
-    val supermarketCartRepository = remember { FakeSupermarketCartRepository() }
-    val supermarketPromotionRepository = remember { FakeSupermarketPromotionRepository() }
-    val supermarketOrderRepository = remember { FakeSupermarketOrderRepository() }
-    val supermarketAddressRepository = remember { FakeSupermarketAddressRepository() }
-    val supermarketPaymentMethodRepository = remember { FakeSupermarketPaymentMethodRepository() }
-    val supermarketUserRepository = remember { FakeSupermarketUserRepository() }
 
     val articleRepository = remember {
         ArticleRepositoryImpl(
@@ -185,7 +172,7 @@ private fun PlaygroundNavigation(modifier: Modifier = Modifier) {
             repository = articleRepository,
         )
 
-        priceTrackFlowNavigation(
+        priceTrackNavigation(
             navController = navController,
             productRepository = priceTrackRepositories.productRepository,
             supermarketRepository = priceTrackRepositories.supermarketRepository,
@@ -194,13 +181,6 @@ private fun PlaygroundNavigation(modifier: Modifier = Modifier) {
 
         supermarketNavigation(
             navController = navController,
-            productRepository = supermarketProductRepository,
-            cartRepository = supermarketCartRepository,
-            promotionRepository = supermarketPromotionRepository,
-            orderRepository = supermarketOrderRepository,
-            addressRepository = supermarketAddressRepository,
-            paymentMethodRepository = supermarketPaymentMethodRepository,
-            userRepository = supermarketUserRepository,
         )
     }
 }
