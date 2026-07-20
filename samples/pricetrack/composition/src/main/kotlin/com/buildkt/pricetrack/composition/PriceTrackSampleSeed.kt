@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.launcher
+package com.buildkt.pricetrack.composition
 
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.ProductPrice

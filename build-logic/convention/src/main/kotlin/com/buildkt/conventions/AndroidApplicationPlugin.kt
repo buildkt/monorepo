@@ -10,7 +10,11 @@ class AndroidApplicationPlugin : Plugin<Project> {
 
     override fun apply(project: Project) {
         project.plugins.apply("com.android.application")
+        project.plugins.apply("com.google.devtools.ksp")
+        project.plugins.apply("com.google.dagger.hilt.android")
         project.plugins.apply("org.jetbrains.kotlin.android")
+        project.plugins.apply("org.jetbrains.kotlin.plugin.compose")
+        project.plugins.apply("org.jlleitschuh.gradle.ktlint")
 
         project.extensions.configure<ApplicationExtension> {
             compileSdk = AndroidLibraryPlugin.SDK_COMPILE
@@ -24,6 +28,10 @@ class AndroidApplicationPlugin : Plugin<Project> {
                 vectorDrawables {
                     useSupportLibrary = true
                 }
+            }
+
+            buildFeatures {
+                compose = true
             }
 
             buildTypes {

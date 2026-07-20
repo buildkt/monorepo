@@ -1,8 +1,32 @@
 package com.buildkt.pricetrack.feature.productdetail
 
+import com.buildkt.mvi.MviSideEffects
+import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.ProductRepository
-import com.buildkt.mvi.sideEffect
+import javax.inject.Inject
+
+@MviSideEffects(uiState = ProductDetailUiState::class)
+class ProductDetailSideEffectsImpl @Inject constructor(
+    private val productRepository: ProductRepository,
+    private val priceRepository: PriceRepository,
+) : ProductDetailSideEffectMap {
+
+    override val paneLaunched = loadProductDetail(productRepository, priceRepository)
+
+    override val deletePriceClicked = deletePrice(priceRepository)
+
+    override val deletePriceResultSuccess = reloadAfterDelete(productRepository, priceRepository)
+
+    override val backClicked = null
+    override val editProductClicked = null
+    override val addPriceClicked = null
+    override val editPriceClicked = null
+    override val loadDetailResultSuccess = null
+    override val loadDetailResultFailure = null
+    override val deletePriceResultFailure = null
+}
+
 
 fun loadProductDetail(
     productRepository: ProductRepository,

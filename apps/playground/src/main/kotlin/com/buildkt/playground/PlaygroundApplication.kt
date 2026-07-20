@@ -1,7 +1,7 @@
-package com.buildkt.pricetrack.launcher
+package com.buildkt.playground
 
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class PriceTrackApplication : Application()
+class PlaygroundApplication : Application()

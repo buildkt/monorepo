@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.composition.di
+package com.buildkt.pricetrack.composition.dependencies
 
 import android.content.Context
 import androidx.room.Room
@@ -25,12 +25,13 @@ internal object DataModule {
 
     @Provides
     @Singleton
-    fun providePriceTrackDatabase(@ApplicationContext context: Context): PriceTrackDatabase =
-        Room.databaseBuilder(
-            context,
-            PriceTrackDatabase::class.java,
-            "pricetrack.db",
-        ).build()
+    fun providePriceTrackDatabase(@ApplicationContext context: Context): PriceTrackDatabase = Room
+        .databaseBuilder(context, PriceTrackDatabase::class.java, "pricetrack.db",)
+        .build()
+
+    @Provides
+    @Singleton
+    fun providePriceDao(database: PriceTrackDatabase): PriceDao = database.priceDao()
 
     @Provides
     @Singleton
@@ -42,7 +43,8 @@ internal object DataModule {
 
     @Provides
     @Singleton
-    fun providePriceDao(database: PriceTrackDatabase): PriceDao = database.priceDao()
+    fun providePriceRepository(priceDao: PriceDao, supermarketDao: SupermarketDao, ): PriceRepository =
+        PriceRepositoryImpl(priceDao = priceDao, supermarketDao = supermarketDao)
 
     @Provides
     @Singleton
@@ -53,14 +55,4 @@ internal object DataModule {
     @Singleton
     fun provideSupermarketRepository(supermarketDao: SupermarketDao): SupermarketRepository =
         SupermarketRepositoryImpl(supermarketDao = supermarketDao)
-
-    @Provides
-    @Singleton
-    fun providePriceRepository(
-        priceDao: PriceDao,
-        supermarketDao: SupermarketDao,
-    ): PriceRepository = PriceRepositoryImpl(
-        priceDao = priceDao,
-        supermarketDao = supermarketDao,
-    )
 }

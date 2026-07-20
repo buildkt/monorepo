@@ -1,12 +1,37 @@
 package com.buildkt.pricetrack.feature.editprice
 
+import com.buildkt.mvi.MviSideEffects
+import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.ProductPrice
 import com.buildkt.pricetrack.domain.formatEuros
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
-import com.buildkt.mvi.sideEffect
 import java.text.DateFormat
 import java.util.Date
+import javax.inject.Inject
+
+@MviSideEffects(uiState = EditPriceUiState::class)
+class EditPriceSideEffectsImpl @Inject constructor(
+    private val supermarketRepository: SupermarketRepository,
+    private val priceRepository: PriceRepository,
+) : EditPriceSideEffectMap {
+
+    override val paneLaunched = loadPriceForm(supermarketRepository, priceRepository)
+
+    override val amountChanged = validatePriceAmount
+
+    override val supermarketSelected = validatePriceSupermarket
+
+    override val saveClicked = savePrice(priceRepository)
+
+    override val backClicked = null
+    override val saveResultSuccess = null
+    override val saveResultFailure = null
+    override val loadPriceFormResultSuccess = null
+    override val loadPriceFormResultFailure = null
+    override val amountValidationError = null
+    override val supermarketValidationError = null
+}
 
 fun parseEurosToCents(input: String): Long? {
     val normalized = input.trim().replace(',', '.')
@@ -100,17 +125,17 @@ fun savePrice(priceRepository: PriceRepository) =
                 )
             } else {
                 val existing = priceRepository.getById(priceId)
-                ?: return@sideEffect EditPriceIntent.SaveResult.Failure("Price not found.")
-            priceRepository.update(
-                existing.copy(
-                    supermarketId = supermarketId,
-                    amountCents = cents,
-                    recordedAtMillis = System.currentTimeMillis(),
-                ),
-            )
+                    ?: return@sideEffect EditPriceIntent.SaveResult.Failure("Price not found.")
+                priceRepository.update(
+                    existing.copy(
+                        supermarketId = supermarketId,
+                        amountCents = cents,
+                        recordedAtMillis = System.currentTimeMillis(),
+                    ),
+                )
+            }
+            EditPriceIntent.SaveResult.Success
+        } catch (e: Exception) {
+            EditPriceIntent.SaveResult.Failure(e.message.orEmpty())
         }
-        EditPriceIntent.SaveResult.Success
-    } catch (e: Exception) {
-        EditPriceIntent.SaveResult.Failure(e.message.orEmpty())
     }
-}

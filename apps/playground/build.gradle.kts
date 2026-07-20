@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.convention.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -41,6 +43,9 @@ android {
 dependencies {
     implementation(projects.library.mvi.android)
     implementation(projects.library.designSystem)
+
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.android.compiler)
 
     implementation(projects.samples.account)
     implementation(projects.samples.address)

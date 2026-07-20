@@ -7,10 +7,12 @@ import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.processing.SymbolProcessor
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.google.devtools.ksp.symbol.KSFile
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.Modifier as KspModifier
 import com.google.devtools.ksp.validate
+import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.BOOLEAN
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.FLOAT
@@ -43,6 +45,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         val paneSymbols = resolver.getSymbolsWithAnnotation(MviScreen::class.qualifiedName!!)
         val (validPaneSymbols, invalidPaneSymbols) = paneSymbols.partition { it.validate() }
 
+        val sideEffectsSymbols = resolver.getSymbolsWithAnnotation("com.buildkt.mvi.MviSideEffects")
+
         validPaneSymbols
             .filterIsInstance<KSFunctionDeclaration>()
             .forEach { paneFunction ->
@@ -57,12 +61,13 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
 
                     val navArguments = findNavArguments(paneFunction)
                     val sideEffectMapClassName =
-                        generateSideEffectMapClass(
+                        generateSideEffectMapInterface(
                             paneFunction,
                             uiStateDeclaration,
                             intentDeclaration,
                             relevantIntents
                         )
+
                     val sideEffectBuilderClassName =
                         generateSideEffectBuilderClass(
                             paneFunction,
@@ -70,29 +75,60 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                             intentDeclaration,
                             relevantIntents
                         )
+
+                    val dslSideEffectMapClassName =
+                        generateSideEffectMapClass(
+                            paneFunction,
+                            uiStateDeclaration,
+                            intentDeclaration,
+                            relevantIntents
+                        )
+
                     val configClassName =
                         generateConfigClass(
                             paneFunction,
                             uiStateDeclaration,
                             intentDeclaration,
                             sideEffectBuilderClassName,
-                            sideEffectMapClassName,
+                            dslSideEffectMapClassName,
                             relevantIntents,
                             mviConfig.requiresInitialState
                         )
-                    val (viewModelClassName, factoryClassName) =
-                        generateViewModel(
+
+                    // Find the class annotated with @MviSideEffects for this screen's state
+                    val sideEffectsImplementation = sideEffectsSymbols
+                        .filterIsInstance<KSClassDeclaration>()
+                        .find { classDecl ->
+                            classDecl.annotations.any { annotation ->
+                                annotation.shortName.asString() == "MviSideEffects" &&
+                                    (annotation.arguments.find { it.name?.asString() == "uiState" }?.value as? KSType)
+                                        ?.declaration == uiStateDeclaration
+                            }
+                        }
+
+                    var entryPointClassName: ClassName? = null
+                    if (sideEffectsImplementation != null) {
+                        entryPointClassName = generateMviHiltModule(
                             paneFunction,
-                            uiStateDeclaration,
-                            intentDeclaration,
                             sideEffectMapClassName,
-                            configClassName
+                            sideEffectsImplementation.toClassName()
                         )
+                    }
+
+                    val (viewModelClassName, factoryClassName) = generateViewModel(
+                        paneFunction,
+                        uiStateDeclaration,
+                        intentDeclaration,
+                        sideEffectMapClassName,
+                        configClassName
+                    )
+
                     generateNavigationForPane(
                         paneFunction,
                         viewModelClassName,
                         factoryClassName,
                         configClassName,
+                        entryPointClassName,
                         uiStateDeclaration,
                         intentDeclaration,
                         navArguments,
@@ -243,7 +279,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         }
     }
 
-    private fun generateSideEffectMapClass(
+    private fun generateSideEffectMapInterface(
         paneFunction: KSFunctionDeclaration,
         uiStateDeclaration: KSClassDeclaration,
         intentDeclaration: KSClassDeclaration,
@@ -252,6 +288,104 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         val packageName = paneFunction.packageName.asString()
         val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
         val sideEffectsRouterClassName = ClassName(packageName, "${baseName}SideEffectMap")
+
+        val uiStateTypeName = uiStateDeclaration.toClassName()
+        val intentTypeName = intentDeclaration.toClassName()
+        val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
+            uiStateTypeName,
+            intentTypeName
+        )
+
+        val fileBuilder = FileSpec.builder(
+            sideEffectsRouterClassName.packageName,
+            sideEffectsRouterClassName.simpleName
+        )
+        val interfaceBuilder =
+            TypeSpec
+                .interfaceBuilder(sideEffectsRouterClassName)
+                .addSuperinterface(
+                    superinterface = MEMBER_SIDE_EFFECT_MAP.parameterizedBy(
+                        uiStateTypeName,
+                        intentTypeName
+                    )
+                )
+
+        val getFunctionBody =
+            FunSpec
+                .builder("get")
+                .addModifiers(KModifier.OVERRIDE)
+                .addParameter("intent", intentTypeName)
+                .returns(sideEffectInterface.copy(nullable = true))
+                .beginControlFlow("return when (intent)")
+
+        val nullableSideEffectInterface = sideEffectInterface.copy(nullable = true)
+        annotatedIntents.forEach { intentClass ->
+            val propName = getUniquePropName(intentClass, intentDeclaration)
+            interfaceBuilder.addProperty(
+                PropertySpec
+                    .builder(propName, nullableSideEffectInterface)
+                    .addModifiers(KModifier.ABSTRACT)
+                    .build()
+            )
+            getFunctionBody.addStatement("is %T -> %L", intentClass.toClassName(), propName)
+        }
+
+        getFunctionBody.addStatement("else -> null").endControlFlow()
+        interfaceBuilder.addFunction(getFunctionBody.build())
+
+        fileBuilder.addType(
+            interfaceBuilder.build()
+        ).build().writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+
+        return sideEffectsRouterClassName
+    }
+
+    private fun generateSideEffectBuilderClass(
+        paneFunction: KSFunctionDeclaration,
+        uiStateDeclaration: KSClassDeclaration,
+        intentDeclaration: KSClassDeclaration,
+        annotatedIntents: List<KSClassDeclaration>
+    ): ClassName {
+        val packageName = paneFunction.packageName.asString()
+        val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
+        val builderClassName = ClassName(packageName, "${baseName}SideEffectBuilder")
+
+        val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
+            uiStateDeclaration.toClassName(),
+            intentDeclaration.toClassName()
+        )
+
+        val classBuilder = TypeSpec.classBuilder(builderClassName)
+        annotatedIntents.forEach { intentClass ->
+            val propName = getUniquePropName(intentClass, intentDeclaration)
+            classBuilder.addProperty(
+                PropertySpec
+                    .builder(propName, sideEffectInterface)
+                    .mutable(mutable = true)
+                    .initializer("noOpSideEffect()")
+                    .build()
+            )
+        }
+
+        FileSpec
+            .builder(packageName, builderClassName.simpleName)
+            .addImport("com.buildkt.mvi", "noOpSideEffect")
+            .addType(classBuilder.build())
+            .build()
+            .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+
+        return builderClassName
+    }
+
+    private fun generateSideEffectMapClass(
+        paneFunction: KSFunctionDeclaration,
+        uiStateDeclaration: KSClassDeclaration,
+        intentDeclaration: KSClassDeclaration,
+        annotatedIntents: List<KSClassDeclaration>
+    ): ClassName {
+        val packageName = paneFunction.packageName.asString()
+        val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
+        val sideEffectsRouterClassName = ClassName(packageName, "${baseName}DslSideEffectMap")
 
         val uiStateTypeName = uiStateDeclaration.toClassName()
         val intentTypeName = intentDeclaration.toClassName()
@@ -310,43 +444,6 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         ).build().writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
 
         return sideEffectsRouterClassName
-    }
-
-    private fun generateSideEffectBuilderClass(
-        paneFunction: KSFunctionDeclaration,
-        uiStateDeclaration: KSClassDeclaration,
-        intentDeclaration: KSClassDeclaration,
-        annotatedIntents: List<KSClassDeclaration>
-    ): ClassName {
-        val packageName = paneFunction.packageName.asString()
-        val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
-        val builderClassName = ClassName(packageName, "${baseName}SideEffectBuilder")
-
-        val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
-            uiStateDeclaration.toClassName(),
-            intentDeclaration.toClassName()
-        )
-
-        val classBuilder = TypeSpec.classBuilder(builderClassName)
-        annotatedIntents.forEach { intentClass ->
-            val propName = getUniquePropName(intentClass, intentDeclaration)
-            classBuilder.addProperty(
-                PropertySpec
-                    .builder(propName, sideEffectInterface)
-                    .mutable(mutable = true)
-                    .initializer("noOpSideEffect()")
-                    .build()
-            )
-        }
-
-        FileSpec
-            .builder(packageName, builderClassName.simpleName)
-            .addImport("com.buildkt.mvi", "noOpSideEffect")
-            .addType(classBuilder.build())
-            .build()
-            .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
-
-        return builderClassName
     }
 
     private fun generateConfigClass(
@@ -414,7 +511,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                         ).addStatement("val builder = %T()", sideEffectBuilderClassName)
                         .addStatement("builder.block()")
                         .addStatement(
-                            "this.sideEffects = %T($sideEffectsRouterArgs)",
+                            "this.dslSideEffects = %T($sideEffectsRouterArgs)",
                             sideEffectMapClassName
                         )
                         .build()
@@ -451,15 +548,15 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                         .build()
                 ).addProperty(
                     PropertySpec
-                        .builder("sideEffects", sideEffectMapClassName, KModifier.PRIVATE)
+                        .builder("dslSideEffects", sideEffectMapClassName, KModifier.PRIVATE)
                         .mutable(mutable = true)
                         .addModifiers(KModifier.LATEINIT)
                         .build()
                 ).addFunction(
                     FunSpec
                         .builder("getSideEffects")
-                        .returns(sideEffectMapClassName)
-                        .addStatement("return sideEffects")
+                        .returns(sideEffectMapClassName.copy(nullable = true))
+                        .addStatement("return if (::dslSideEffects.isInitialized) dslSideEffects else null")
                         .build()
                 ).build()
 
@@ -487,7 +584,6 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         val uiState = uiStateDeclaration.toClassName()
         val intent = intentDeclaration.toClassName()
 
-        val reducerInterface = MEMBER_REDUCER.parameterizedBy(uiState, intent)
         val middlewareListType = List::class.asClassName().parameterizedBy(
             MEMBER_MIDDLEWARE.parameterizedBy(uiState, intent)
         )
@@ -507,7 +603,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                         .constructorBuilder()
                         .addParameter("initialState", uiState)
                         .addParameter("reducer", reducerType)
-                        .addParameter("sideEffects", sideEffectMapClassName)
+                        .addParameter("sideEffects", MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent))
                         .addParameter("middlewares", middlewareListType)
                         .build()
                 ).addSuperclassConstructorParameter("initialState = initialState")
@@ -528,7 +624,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                         .constructorBuilder()
                         .addParameter("initialState", uiState)
                         .addParameter("reducer", reducerType)
-                        .addParameter("sideEffects", sideEffectMapClassName)
+                        .addParameter("sideEffects", MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent))
                         .addParameter("middlewares", middlewareListType)
                         .build()
                 ).addProperty(
@@ -548,7 +644,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                 .addProperty(
                     PropertySpec.builder(
                         "sideEffects",
-                        sideEffectMapClassName,
+                        MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent),
                         KModifier.PRIVATE
                     ).initializer("sideEffects").build()
                 ).addProperty(
@@ -595,11 +691,64 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         return Pair(viewModelClassName, factoryClassName)
     }
 
+    private fun generateMviHiltModule(
+        paneFunction: KSFunctionDeclaration,
+        interfaceClassName: ClassName,
+        implementationClassName: ClassName
+    ): ClassName {
+        val packageName = paneFunction.packageName.asString()
+        val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
+        val moduleClassName = ClassName(packageName, "${baseName}MviModule")
+        val entryPointClassName = ClassName(packageName, "${baseName}EntryPoint")
+
+        val moduleSpec = TypeSpec.classBuilder(moduleClassName)
+            .addModifiers(KModifier.ABSTRACT)
+            .addAnnotation(ClassName("dagger", "Module"))
+            .addAnnotation(
+                AnnotationSpec.builder(ClassName("dagger.hilt", "InstallIn"))
+                    .addMember("%T::class", ClassName("dagger.hilt.components", "SingletonComponent"))
+                    .build()
+            )
+            .addFunction(
+                FunSpec.builder("bindSideEffectMap")
+                    .addModifiers(KModifier.ABSTRACT)
+                    .addAnnotation(ClassName("dagger", "Binds"))
+                    .addParameter("impl", implementationClassName)
+                    .returns(interfaceClassName)
+                    .build()
+            )
+            .build()
+
+        val entryPointSpec = TypeSpec.interfaceBuilder(entryPointClassName)
+            .addAnnotation(ClassName("dagger.hilt", "EntryPoint"))
+            .addAnnotation(
+                AnnotationSpec.builder(ClassName("dagger.hilt", "InstallIn"))
+                    .addMember("%T::class", ClassName("dagger.hilt.components", "SingletonComponent"))
+                    .build()
+            )
+            .addFunction(
+                FunSpec.builder("get${baseName}SideEffectMap")
+                    .returns(interfaceClassName)
+                    .addModifiers(KModifier.ABSTRACT)
+                    .build()
+            )
+            .build()
+
+        FileSpec.builder(packageName, moduleClassName.simpleName)
+            .addType(moduleSpec)
+            .addType(entryPointSpec)
+            .build()
+            .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+
+        return entryPointClassName
+    }
+
     private fun generateNavigationForPane(
         paneFunction: KSFunctionDeclaration,
         viewModelClassName: ClassName,
         factoryClassName: ClassName,
         configClassName: ClassName,
+        entryPointClassName: ClassName?,
         uiStateDeclaration: KSClassDeclaration,
         intentDeclaration: KSClassDeclaration,
         navArguments: List<NavArgumentInfo>,
@@ -607,6 +756,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
     ) {
         val packageName = paneFunction.packageName.asString()
         val paneName = paneFunction.simpleName.asString()
+        val baseName = paneName.removeSuffix("Pane")
         val navFunName = paneName.replaceFirstChar { it.lowercase(Locale.getDefault()) }
 
         val fileBuilder =
@@ -618,9 +768,12 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                 .addImport("androidx.compose.foundation.layout", "Box")
                 .addImport("androidx.compose.foundation.layout", "fillMaxSize")
                 .addImport("androidx.compose.ui", "Alignment", "Modifier")
+                .addImport("androidx.compose.ui.platform", "LocalContext")
                 .addImport("androidx.lifecycle", "viewModelScope")
                 .addImport("androidx.lifecycle.viewmodel.compose", "viewModel")
                 .addImport("androidx.navigation.compose", "composable")
+                .addImport("dagger.hilt.android", "EntryPointAccessors")
+                .addImport("com.buildkt.mvi", "SideEffectMap")
                 .addImport("com.buildkt.mvi.android", "CollectNavigationEvents")
                 .addImport("com.buildkt.mvi.android", "NavigationEvent")
                 .addImport("com.buildkt.mvi.android", "TimeTravelOverlay")
@@ -628,6 +781,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                 .addImport("kotlinx.coroutines", "launch")
 
         val uiStateTypeName = uiStateDeclaration.toClassName()
+        val intentTypeName = intentDeclaration.toClassName()
 
         val navFunBuilder =
             FunSpec
@@ -724,22 +878,35 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             "val resolvedInitialState = config.initialState ?: %T()"
         }
 
+        val hiltSideEffectsCode = if (entryPointClassName != null) {
+            """
+            |   val entryPoint = EntryPointAccessors.fromApplication(LocalContext.current, %T::class.java)
+            |   val hiltSideEffects = entryPoint.get${baseName}SideEffectMap()
+            """.trimMargin()
+        } else {
+            "   val hiltSideEffects = SideEffectMap<%T,%T> { null }"
+        }
+
         val codeTemplate = """
             |composable(route = route) { backStackEntry ->
             |   val config = %T().apply(config)
+            |$hiltSideEffectsCode
+            |   val dslSideEffects = config.getSideEffects()
+            |   val combinedSideEffects = SideEffectMap<%T,%T> { intent -> dslSideEffects?.get(intent) ?: hiltSideEffects.get(intent) }
+            |
             |   $initialStateCode
-            |   val viewModel: %T = viewModel(factory = %T(initialState = resolvedInitialState, reducer = config.reducer, sideEffects = config.getSideEffects(), middlewares = config.middlewares))
+            |   val viewModel: %T = viewModel(factory = %T(initialState = resolvedInitialState, reducer = config.reducer, sideEffects = combinedSideEffects, middlewares = config.middlewares))
             |   val state by viewModel.uiState.collectAsState()
             |
             |   CollectNavigationEvents(viewModel, navController)
             |
             |   $argumentExtractionBlock
-            |   
+            |
             |   Box(modifier = Modifier.fillMaxSize()) {
             |       $paneFunctionName(
             |            $composableArgsString
             |       )
-            |       
+            |
             |       if (config.timeTravelDebugging?.enableTimeTravelOverlayUi == true) {
             |           viewModel.getTimeTravelDebugger()?.let { timeTravelDebugger ->
             |               val stateHistoryStorage = config.timeTravelDebugging?.stateHistoryStorage
@@ -758,22 +925,23 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             |}
         """.trimMargin()
 
-        if (requiresInitialState) {
-            navFunBuilder.addCode(
-                codeTemplate,
-                configClassName,
-                viewModelClassName,
-                factoryClassName
-            )
+        val args = mutableListOf<Any>()
+        args.add(configClassName)
+        if (entryPointClassName != null) {
+            args.add(entryPointClassName)
         } else {
-            navFunBuilder.addCode(
-                codeTemplate,
-                configClassName,
-                uiStateTypeName,
-                viewModelClassName,
-                factoryClassName
-            )
+            args.add(uiStateTypeName)
+            args.add(intentTypeName)
         }
+        args.add(uiStateTypeName)
+        args.add(intentTypeName)
+        if (!requiresInitialState) {
+            args.add(uiStateTypeName)
+        }
+        args.add(viewModelClassName)
+        args.add(factoryClassName)
+
+        navFunBuilder.addCode(codeTemplate, *args.toTypedArray())
 
         fileBuilder
             .addFunction(navFunBuilder.build())
