@@ -2,7 +2,6 @@ package com.buildkt.pricetrack.feature.productdetail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -30,7 +29,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.EmptyState
+import com.buildkt.material3.components.ErrorState
 import com.buildkt.material3.components.ListItem
+import com.buildkt.material3.components.LoadingIndicator
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
@@ -39,11 +41,8 @@ import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.Product
-import com.buildkt.pricetrack.domain.formatEuros
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import java.text.DateFormat
-import java.util.Date
 
 @MviScreen(
     uiState = ProductDetailUiState::class,
@@ -58,20 +57,19 @@ fun ProductDetailPane(
     @NavArgument productId: String = "",
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val dateFormat = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
 
     LaunchedEffect(productId) { onIntent(ProductDetailIntent.PaneLaunched(productId = productId)) }
-    LaunchedEffect(state.isDeleted) {
-        if (state.isDeleted) {
-            onIntent(ProductDetailIntent.BackClicked)
-        }
-    }
+//    LaunchedEffect(state.isDeleted) {
+//        if (state.isDeleted) {
+//            onIntent(ProductDetailIntent.BackClicked)
+//        }
+//    }
     CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
         title = stringResource(id = R.string.price_track_product_detail_product_screen_title),
-        isLoading = state.isLoading,
+        isLoading = state is ProductDetailUiState.Loading,
         onBackClicked = { onIntent(ProductDetailIntent.BackClicked) },
         snackbarHostState = snackbarHostState,
         actions = {
@@ -97,48 +95,55 @@ fun ProductDetailPane(
             }
         },
         content = {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(MaterialTheme.spacers.medium),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
-            ) {
-                item {
-                    Text(
-                        text = state.product?.name.orEmpty(),
-                        style = MaterialTheme.typography.headlineSmall,
+            when(val state = state) {
+                is ProductDetailUiState.Failure -> {
+                    ErrorState(
+                        title = stringResource(id = R.string.price_track_product_detail_something_went_wrong),
+                        description = state.error,
+                        onRetryClick = { TODO()  },
+                        icon = Icons.Outlined.ErrorOutline,
                     )
                 }
+                is ProductDetailUiState.Loading -> {
+                    LoadingIndicator()
+                }
+                is ProductDetailUiState.Success -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
+                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
+                    ) {
+                        item {
+                            Text(
+                                text = state.productName,
+                                style = MaterialTheme.typography.headlineSmall,
+                            )
+                        }
 
-                item {
-                    Text(
-                        text = "Prices by supermarket",
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = MaterialTheme.spacers.small),
-                    )
-                }
-                if (state.prices.isEmpty() && !state.isLoading) {
-                    item {
-                        Text(
-                            text = "No prices recorded yet. Tap + to add a price at a supermarket.",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        item {
+                            Text(
+                                text = stringResource(id = R.string.price_track_product_detail_prices_by_supermarket),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(bottom = MaterialTheme.spacers.small),
+                            )
+                        }
+                        if (state.prices.isEmpty()) {
+                            item {
+                                EmptyState(
+                                    title = stringResource(id = R.string.price_track_product_detail_no_prices),
+                                    description = stringResource(id = R.string.price_track_product_detail_no_prices_desc)
+                                )
+                            }
+                        } else {
+                            items(state.prices, key = { it.priceId }) { uiState ->
+                                PriceListItem(
+                                    uiState = uiState,
+                                    onEdit = { onIntent(ProductDetailIntent.EditPriceClicked(priceId = uiState.priceId)) },
+                                )
+                            }
+                        }
                     }
                 }
-                items(state.prices, key = { it.price.id }) { entry ->
-                    PriceListItem(
-                        entry = entry,
-                        dateFormat = dateFormat,
-                        onEdit = { onIntent(ProductDetailIntent.EditPriceClicked(entry.price.id)) },
-                        onDelete = { onIntent(ProductDetailIntent.DeletePriceClicked(entry.price.id)) },
-                    )
-                }
-            }
-            state.error?.let { error ->
-                Text(
-                    text = error,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(MaterialTheme.spacers.medium),
-                )
             }
         },
     )
@@ -146,36 +151,24 @@ fun ProductDetailPane(
 
 @Composable
 private fun PriceListItem(
-    entry: PriceWithSupermarket,
-    dateFormat: DateFormat,
     onEdit: () -> Unit,
-    onDelete: () -> Unit,
+    uiState: PriceWithSupermarketUiState,
+    modifier: Modifier = Modifier,
 ) {
-    val recordedLabel = dateFormat.format(Date(entry.price.recordedAtMillis))
     ListItem(
-        modifier = Modifier.fillMaxWidth(),
-        firstLine = entry.supermarket.name,
-        secondLine = formatEuros(entry.price.amountCents),
-        thirdLine = "Recorded: $recordedLabel",
+        modifier = modifier.fillMaxWidth(),
+        firstLine = uiState.supermarketName,
+        secondLine = uiState.priceAmountCents,
+        thirdLine = stringResource(R.string.price_track_product_detail_recorded, uiState.recordedLabel),
         onClick = onEdit,
         leadingContent = {
-            if (entry.supermarket.logoUri.isNotBlank()) {
+            if (uiState.supermarketLogoUri.isNotBlank()) {
                 AsyncImage(
-                    model = entry.supermarket.logoUri,
-                    contentDescription = entry.supermarket.name,
-                    modifier = Modifier.size(40.dp),
+                    model = uiState.supermarketLogoUri,
+                    contentDescription = uiState.supermarketName,
+                    modifier = Modifier.size(size = MaterialTheme.spacers.extraLarge),
                     contentScale = ContentScale.Fit,
                 )
-            }
-        },
-        trailingContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onEdit) {
-                    Icon(Icons.Outlined.Edit, contentDescription = "Edit price")
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Outlined.Delete, contentDescription = "Delete price")
-                }
             }
         },
     )
@@ -183,10 +176,36 @@ private fun PriceListItem(
 
 @PreviewLightDark
 @Composable
-private fun ProductDetailPanePreview() {
+private fun ProductDetailPanePreview_Error() {
     ExtendedMaterialTheme {
         ProductDetailPane(
-            state = ProductDetailUiState(
+            state = ProductDetailUiState.Failure(error = "Cannot load the prices at the moment."),
+            onIntent = {},
+            uiEvents = emptyFlow(),
+            productId = "1",
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ProductDetailPanePreview_Loading() {
+    ExtendedMaterialTheme {
+        ProductDetailPane(
+            state = ProductDetailUiState.Loading,
+            onIntent = {},
+            uiEvents = emptyFlow(),
+            productId = "1",
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ProductDetailPanePreview_Success() {
+    ExtendedMaterialTheme {
+        ProductDetailPane(
+            state = ProductDetailUiState.Success(
                 product = Product(id = "1", name = "Campina melk", helperText = "Leche Campina"),
                 prices = listOf(
                     PriceWithSupermarket(

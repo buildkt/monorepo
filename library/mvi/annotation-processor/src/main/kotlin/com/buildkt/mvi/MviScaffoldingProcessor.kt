@@ -5,9 +5,9 @@ import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.processing.SymbolProcessor
+import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
-import com.google.devtools.ksp.symbol.KSFile
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.Modifier as KspModifier
@@ -62,6 +62,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                     val navArguments = findNavArguments(paneFunction)
                     val sideEffectMapClassName =
                         generateSideEffectMapInterface(
+                            mviConfig.requiresInitialState,
                             paneFunction,
                             uiStateDeclaration,
                             intentDeclaration,
@@ -78,6 +79,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
 
                     val dslSideEffectMapClassName =
                         generateSideEffectMapClass(
+                            mviConfig.requiresInitialState,
                             paneFunction,
                             uiStateDeclaration,
                             intentDeclaration,
@@ -286,6 +288,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
     }
 
     private fun generateSideEffectMapInterface(
+        requiresInitialState: Boolean,
         paneFunction: KSFunctionDeclaration,
         uiStateDeclaration: KSClassDeclaration,
         intentDeclaration: KSClassDeclaration,
@@ -297,6 +300,16 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
 
         val uiStateTypeName = uiStateDeclaration.toClassName()
         val intentTypeName = intentDeclaration.toClassName()
+        val isUiStateConstructible = isConstructible(uiStateDeclaration)
+
+        if (!requiresInitialState && !isUiStateConstructible) {
+            logger.warn(
+                "UI State '${uiStateDeclaration.simpleName.asString()}' is not constructible. " +
+                    "You should either set 'requiresInitialState = true' in @MviScreen or " +
+                    "ensure you provide an initial state in the 'config' block of the generated navigation function.",
+                paneFunction
+            )
+        }
         val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
             uiStateTypeName,
             intentTypeName
@@ -385,6 +398,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
     }
 
     private fun generateSideEffectMapClass(
+        requiresInitialState: Boolean,
         paneFunction: KSFunctionDeclaration,
         uiStateDeclaration: KSClassDeclaration,
         intentDeclaration: KSClassDeclaration,
@@ -396,6 +410,16 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
 
         val uiStateTypeName = uiStateDeclaration.toClassName()
         val intentTypeName = intentDeclaration.toClassName()
+
+        val isUiStateConstructible = isConstructible(uiStateDeclaration)
+        if (!requiresInitialState && !isUiStateConstructible) {
+            logger.warn(
+                "UI State '${uiStateDeclaration.simpleName.asString()}' is not constructible. " +
+                    "You should either set 'requiresInitialState = true' in @MviScreen or " +
+                    "ensure you provide an initial state in the 'config' block of the generated navigation function.",
+                paneFunction
+            )
+        }
         val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
             uiStateTypeName,
             intentTypeName
@@ -468,6 +492,16 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
 
         val uiStateTypeName = uiStateDeclaration.toClassName()
         val intentTypeName = intentDeclaration.toClassName()
+
+        val isUiStateConstructible = isConstructible(uiStateDeclaration)
+        if (!requiresInitialState && !isUiStateConstructible) {
+            logger.warn(
+                "UI State '${uiStateDeclaration.simpleName.asString()}' is not constructible. " +
+                    "You should either set 'requiresInitialState = true' in @MviScreen or " +
+                    "ensure you provide an initial state in the 'config' block of the generated navigation function.",
+                paneFunction
+            )
+        }
 
         val reducerType = MEMBER_REDUCER.parameterizedBy(uiStateTypeName, intentTypeName)
         val middlewareType = MEMBER_MIDDLEWARE.parameterizedBy(uiStateTypeName, intentTypeName)
@@ -790,6 +824,16 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         val uiStateTypeName = uiStateDeclaration.toClassName()
         val intentTypeName = intentDeclaration.toClassName()
 
+        val isUiStateConstructible = isConstructible(uiStateDeclaration)
+        if (!requiresInitialState && !isUiStateConstructible) {
+            logger.warn(
+                "UI State '${uiStateDeclaration.simpleName.asString()}' is not constructible. " +
+                    "You should either set 'requiresInitialState = true' in @MviScreen or " +
+                    "ensure you provide an initial state in the 'config' block of the generated navigation function.",
+                paneFunction
+            )
+        }
+
         val navFunBuilder =
             FunSpec
                 .builder(navFunName)
@@ -881,8 +925,10 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
 
         val initialStateCode = if (requiresInitialState) {
             "val resolvedInitialState = config.initialState ?: initialState"
-        } else {
+        } else if (isUiStateConstructible) {
             "val resolvedInitialState = config.initialState ?: %T()"
+        } else {
+            "val resolvedInitialState = config.initialState ?: error(\"Initial state for %T must be provided via the 'config' block because it is not constructible (e.g., it is a sealed class or interface).\")"
         }
 
         val hiltSideEffectsCode = if (entryPointClassName != null) {
@@ -963,6 +1009,27 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             .addImport("com.buildkt.mvi", "noOpSideEffect")
             .build()
             .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+    }
+
+    private fun isConstructible(declaration: KSClassDeclaration): Boolean {
+        val isAbstract = declaration.modifiers.contains(KspModifier.ABSTRACT) ||
+            declaration.modifiers.contains(KspModifier.SEALED)
+        if (isAbstract) return false
+        if (declaration.classKind != ClassKind.CLASS) return false
+
+        val constructors = declaration.declarations
+            .filterIsInstance<KSFunctionDeclaration>()
+            .filter { it.simpleName.asString() == "<init>" }
+            .toList()
+
+        if (constructors.isEmpty()) return true
+
+        return constructors.any { constructor ->
+            val isAccessible = !constructor.modifiers.contains(KspModifier.PRIVATE) &&
+                !constructor.modifiers.contains(KspModifier.PROTECTED)
+
+            isAccessible && constructor.parameters.all { it.hasDefault }
+        }
     }
 
     private fun getUniquePropName(

@@ -42,6 +42,13 @@ val EditPriceReducer: Reducer<EditPriceUiState, EditPriceIntent> = Reducer { sta
             saveErrorMessage = intent.message,
         )
 
+        is EditPriceIntent.DeleteClicked -> state.copy(isLoading = true, saveErrorMessage = null)
+        is EditPriceIntent.DeleteResult.Success -> state.copy(isLoading = false)
+        is EditPriceIntent.DeleteResult.Failure -> state.copy(
+            isLoading = false,
+            saveErrorMessage = intent.message,
+        )
+
         else -> state
     }
 }

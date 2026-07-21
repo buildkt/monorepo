@@ -15,6 +15,7 @@ import com.buildkt.pricetrack.feature.editsupermarket.EditSupermarketReducer
 import com.buildkt.pricetrack.feature.editsupermarket.editSupermarketPane
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailIntent
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailReducer
+import com.buildkt.pricetrack.feature.productdetail.ProductDetailUiState
 import com.buildkt.pricetrack.feature.productdetail.productDetailPane
 import com.buildkt.pricetrack.feature.productlist.ProductListIntent
 import com.buildkt.pricetrack.feature.productlist.ProductListReducer
@@ -45,22 +46,27 @@ internal fun NavGraphBuilder.priceTrackNavigation(
     }
 
     productDetailPane(navController, route = PriceTrackRoute.ProductDetail.route) {
+        initialState = ProductDetailUiState.Loading
         reducer = ProductDetailReducer
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
             editProductClicked = navigateToRoute { state, _ ->
-                PriceTrackRoute.EditProduct(productId = state.product?.id.orEmpty())
+                if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
+
+                PriceTrackRoute.EditProduct(productId = state.productId)
             }
             addPriceClicked = navigateToRoute { state, _ ->
-                PriceTrackRoute.AddPrice(productId = state.product?.id.orEmpty())
+                if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
+
+                PriceTrackRoute.AddPrice(productId = state.productId)
             }
             editPriceClicked = navigateToRoute { state, intent ->
-                val productId = state.product?.id.orEmpty()
+                if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
                 val priceId = (intent as ProductDetailIntent.EditPriceClicked).priceId
-                PriceTrackRoute.EditPrice(productId = productId, priceId = priceId)
+
+                PriceTrackRoute.EditPrice(productId = state.productId, priceId = priceId)
             }
-            deletePriceResultFailure = showSnackbar(message = "Could not delete price.")
 
             deleteProductResultFailure = showSnackbar(message = "Could not delete product.")
         }

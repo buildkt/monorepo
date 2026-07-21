@@ -9,6 +9,7 @@ sealed interface EditPriceIntent {
     data class AmountValidationError(val error: String?) : EditPriceIntent
     data class SupermarketValidationError(val error: String?) : EditPriceIntent
     data object SaveClicked : EditPriceIntent
+    data object DeleteClicked : EditPriceIntent
 
     sealed interface LoadPriceFormResult : EditPriceIntent {
         data class Success(
@@ -25,5 +26,10 @@ sealed interface EditPriceIntent {
     sealed interface SaveResult : EditPriceIntent {
         data object Success : SaveResult
         data class Failure(val message: String) : SaveResult
+    }
+
+    sealed interface DeleteResult : EditPriceIntent {
+        data object Success : DeleteResult
+        data class Failure(val message: String) : DeleteResult
     }
 }

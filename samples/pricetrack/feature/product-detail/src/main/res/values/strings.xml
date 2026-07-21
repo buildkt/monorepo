@@ -4,5 +4,11 @@
     <string name="price_track_product_detail_content_desc_delete_product_action">Delete product</string>
     <string name="price_track_product_detail_content_desc_edit_product_action">Edit product</string>
 
+    <string name="price_track_product_detail_no_prices">No prices recorded yet.</string>
+    <string name="price_track_product_detail_no_prices_desc">Tap + to add a price at a supermarket.</string>
+
     <string name="price_track_product_detail_product_screen_title">Product</string>
+    <string name="price_track_product_detail_prices_by_supermarket">Prices by supermarket</string>
+    <string name="price_track_product_detail_recorded">Recorded: %1$s</string>
+    <string name="price_track_product_detail_something_went_wrong">Ops! Something went wrong!</string>
 </resources>

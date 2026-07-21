@@ -15,12 +15,11 @@ class ProductListSideEffectsImpl @Inject constructor(
     override val refreshRequested = loadProducts(productRepository)
 }
 
-fun loadProducts(repository: ProductRepository) =
-    sideEffect<ProductListUiState, ProductListIntent> { _, _ ->
-        try {
-            val products = repository.getAll()
-            ProductListIntent.LoadProductsResult.Success(products = products)
-        } catch (e: Exception) {
-            ProductListIntent.LoadProductsResult.Failure(message = e.message.orEmpty())
-        }
+internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> { _, _ ->
+    try {
+        val products = repository.getAll()
+        ProductListIntent.LoadProductsResult.Success(products = products)
+    } catch (e: Exception) {
+        ProductListIntent.LoadProductsResult.Failure(message = e.message.orEmpty())
     }
+}

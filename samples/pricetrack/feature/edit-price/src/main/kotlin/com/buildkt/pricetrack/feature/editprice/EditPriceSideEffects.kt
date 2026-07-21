@@ -3,7 +3,6 @@ package com.buildkt.pricetrack.feature.editprice
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.ProductPrice
-import com.buildkt.pricetrack.domain.formatEuros
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import java.text.DateFormat
@@ -23,6 +22,12 @@ class EditPriceSideEffectsImpl @Inject constructor(
     override val supermarketSelected = validatePriceSupermarket
 
     override val saveClicked = savePrice(priceRepository)
+
+    override val deleteClicked = deletePrice(priceRepository)
+
+    override val saveResultSuccess = sideEffect<EditPriceUiState, EditPriceIntent> { _, _ -> EditPriceIntent.BackClicked }
+
+    override val deleteResultSuccess = sideEffect<EditPriceUiState, EditPriceIntent> { _, _ -> EditPriceIntent.BackClicked }
 }
 
 fun parseEurosToCents(input: String): Long? {
@@ -131,3 +136,18 @@ fun savePrice(priceRepository: PriceRepository) =
             EditPriceIntent.SaveResult.Failure(e.message.orEmpty())
         }
     }
+
+fun deletePrice(priceRepository: PriceRepository) =
+    sideEffect<EditPriceUiState, EditPriceIntent> { state, _ ->
+        val priceId = state.editingPriceId
+            ?: return@sideEffect EditPriceIntent.DeleteResult.Failure("Missing price to delete.")
+        try {
+            priceRepository.delete(priceId)
+            EditPriceIntent.DeleteResult.Success
+        } catch (e: Exception) {
+            EditPriceIntent.DeleteResult.Failure(e.message.orEmpty())
+        }
+    }
+
+
+fun formatEuros(amountCents: Long): String = "€%.2f".format(amountCents / 100.0)

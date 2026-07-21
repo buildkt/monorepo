@@ -12,5 +12,3 @@ data class PriceWithSupermarket(
     val price: ProductPrice,
     val supermarket: Supermarket,
 )
-
-fun formatEuros(amountCents: Long): String = "€%.2f".format(amountCents / 100.0)
