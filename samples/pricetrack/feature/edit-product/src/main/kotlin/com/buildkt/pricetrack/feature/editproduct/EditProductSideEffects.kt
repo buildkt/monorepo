@@ -28,8 +28,8 @@ private fun loadProduct(repository: ProductRepository) = sideEffect<EditProductU
         ?: return@sideEffect EditProductIntent.LoadProductResult.Failure("Product not found.")
 
     EditProductIntent.LoadProductResult.Success(
-        nameLocal = product.nameLocal.orEmpty(),
-        nameDutch = product.nameDutch.orEmpty()
+        name = product.name,
+        helperText = product.helperText.orEmpty()
     )
 }
 
@@ -46,12 +46,12 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<EditProductU
 
     try {
         val local = state.nameLocal.trim().ifBlank { null }
-        val dutch = state.nameDutch.trim().ifBlank { null }
+        val dutch = state.nameDutch.trim().ifBlank { "" }
         val productId = state.editingProductId
         if (productId == null) {
-            repository.create(Product(id = "", nameLocal = local, nameDutch = dutch),)
+            repository.create(Product(id = "", helperText = local, name = dutch),)
         } else {
-            repository.update(Product(id = productId, nameLocal = local, nameDutch = dutch),)
+            repository.update(Product(id = productId, helperText = local, name = dutch))
         }
 
         EditProductIntent.SaveResult.Success

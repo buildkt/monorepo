@@ -165,19 +165,7 @@ The **`designSystem`** module provides:
 - Material 3 themed components (`ScreenScaffold`, `Button`, `TextField`, etc.)
 - Custom theme tokens (`spacers`, etc.)
 - Reusable UI components (`ListItem`, `Text`, `IconBox`, etc.)
-
-The **`designSystemBootstrap`** module provides convenience wrappers that build on top of `designSystem`:
-- Extended components with simplified APIs (e.g., `ListItem` with `firstLine`, `secondLine`, `thirdLine` string parameters)
-- Use when you need these extended convenience components
-
-```kotlin
-dependencies {
-    implementation(projects.library.designSystem)
-    implementation(projects.library.designSystemBootstrap)  // Only if using bootstrap components
-}
-```
-
-**Note:** `designSystemBootstrap` depends on `designSystem` transitively, but it's recommended to explicitly declare both dependencies when using components from both for clarity and maintainability.
+- Convenience overloads for common patterns (e.g., `ListItem` with `firstLine`, `secondLine`, `thirdLine` parameters)
 
 ---
 

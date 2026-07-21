@@ -9,5 +9,6 @@ data class ProductDetailUiState(
     val product: Product? = null,
     val prices: List<PriceWithSupermarket> = emptyList(),
     val isLoading: Boolean = false,
+    val isDeleted: Boolean = false,
     val error: String? = null,
 )

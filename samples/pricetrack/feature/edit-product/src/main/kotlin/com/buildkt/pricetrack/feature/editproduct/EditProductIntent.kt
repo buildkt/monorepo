@@ -11,8 +11,8 @@ sealed interface EditProductIntent {
 
     sealed interface LoadProductResult : EditProductIntent {
         data class Success(
-            val nameLocal: String,
-            val nameDutch: String,
+            val name: String,
+            val helperText: String,
         ) : LoadProductResult
 
         data class Failure(val message: String) : LoadProductResult

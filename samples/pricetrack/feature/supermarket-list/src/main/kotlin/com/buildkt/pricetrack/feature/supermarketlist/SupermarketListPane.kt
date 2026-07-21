@@ -26,7 +26,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.bootstrap.components.ListItem
+import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen

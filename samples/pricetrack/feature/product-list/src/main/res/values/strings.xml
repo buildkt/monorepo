@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+    <string name="price_track_product_list_content_desc_add_product_action">Add a product</string>
+    <string name="price_track_product_list_content_desc_supermarkets">Supermarkets</string>
+
+    <string name="price_track_product_list_empty_product_list_title">No products yet.</string>
+    <string name="price_track_product_list_empty_product_list_desc">Tap + to add one (e.g. Campina milk).</string>
+
+    <string name="price_track_product_list_title">Products</string>
+</resources>

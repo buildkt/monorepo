@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="price_track_product_detail_content_desc_add_price_action">Add pride</string>
+    <string name="price_track_product_detail_content_desc_delete_product_action">Delete product</string>
+    <string name="price_track_product_detail_content_desc_edit_product_action">Edit product</string>
+
+    <string name="price_track_product_detail_product_screen_title">Product</string>
+</resources>

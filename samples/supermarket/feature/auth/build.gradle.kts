@@ -9,7 +9,7 @@ android {
 
 dependencies {
     implementation(projects.samples.supermarket.domain)
-    implementation(projects.library.designSystemBootstrap)
+    implementation(projects.library.designSystem)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)

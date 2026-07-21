@@ -25,11 +25,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.bootstrap.components.ListItem
+import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
@@ -60,22 +61,39 @@ fun ProductDetailPane(
     val dateFormat = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
 
     LaunchedEffect(productId) { onIntent(ProductDetailIntent.PaneLaunched(productId = productId)) }
+    LaunchedEffect(state.isDeleted) {
+        if (state.isDeleted) {
+            onIntent(ProductDetailIntent.BackClicked)
+        }
+    }
     CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
-        title = state.product?.displayLabel() ?: "Product",
+        title = stringResource(id = R.string.price_track_product_detail_product_screen_title),
         isLoading = state.isLoading,
         onBackClicked = { onIntent(ProductDetailIntent.BackClicked) },
         snackbarHostState = snackbarHostState,
         actions = {
+            IconButton(onClick = { onIntent(ProductDetailIntent.DeleteProductClicked) }) {
+                Icon(
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = stringResource(id = R.string.price_track_product_detail_content_desc_delete_product_action)
+                )
+            }
             IconButton(onClick = { onIntent(ProductDetailIntent.EditProductClicked) }) {
-                Icon(Icons.Outlined.Edit, contentDescription = "Edit product")
+                Icon(
+                    imageVector = Icons.Outlined.Edit,
+                    contentDescription = stringResource(id = R.string.price_track_product_detail_content_desc_edit_product_action)
+                )
             }
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { onIntent(ProductDetailIntent.AddPriceClicked) }) {
-                Icon(Icons.Default.Add, contentDescription = "Add price")
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription =  stringResource(id = R.string.price_track_product_detail_content_desc_add_price_action)
+                )
             }
         },
         content = {
@@ -84,6 +102,13 @@ fun ProductDetailPane(
                 contentPadding = PaddingValues(MaterialTheme.spacers.medium),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
             ) {
+                item {
+                    Text(
+                        text = state.product?.name.orEmpty(),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                }
+
                 item {
                     Text(
                         text = "Prices by supermarket",
@@ -162,7 +187,7 @@ private fun ProductDetailPanePreview() {
     ExtendedMaterialTheme {
         ProductDetailPane(
             state = ProductDetailUiState(
-                product = Product(id = "1", nameDutch = "Campina melk", nameLocal = "Leche Campina"),
+                product = Product(id = "1", name = "Campina melk", helperText = "Leche Campina"),
                 prices = listOf(
                     PriceWithSupermarket(
                         price = com.buildkt.pricetrack.domain.ProductPrice(

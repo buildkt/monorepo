@@ -13,8 +13,8 @@ val EditProductReducer: Reducer<EditProductUiState, EditProductIntent> = Reducer
 
         is EditProductIntent.LoadProductResult.Success -> state.copy(
             isLoading = false,
-            nameLocal = intent.nameLocal,
-            nameDutch = intent.nameDutch,
+            nameLocal = intent.helperText,
+            nameDutch = intent.name,
         )
 
         is EditProductIntent.LoadProductResult.Failure -> state.copy(

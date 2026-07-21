@@ -62,8 +62,8 @@ import com.buildkt.habit.domain.StreakFrequency
 import com.buildkt.habit.domain.StreakGoal
 import com.buildkt.habit.feature.habitlist.R
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.bootstrap.components.ListItem
 import com.buildkt.material3.components.BottomNavigationBar
+import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.NavigationBarItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers

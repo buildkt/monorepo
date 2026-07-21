@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.filled.RemoveShoppingCart
 import androidx.compose.material.icons.outlined.Store
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -21,15 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.bootstrap.components.ListItem
+import com.buildkt.material3.components.EmptyState
+import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectUiEvents
 import com.buildkt.mvi.android.UiEvent
-import com.buildkt.pricetrack.domain.Product
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -51,47 +52,45 @@ fun ProductListPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = "Products",
+        title = stringResource(id = R.string.price_track_product_list_title),
         isLoading = state.isLoading,
         snackbarHostState = snackbarHostState,
         actions = {
             IconButton(onClick = { onIntent(ProductListIntent.SupermarketsClicked) }) {
-                Icon(Icons.Outlined.Store, contentDescription = "Supermarkets")
+                Icon(
+                    imageVector = Icons.Outlined.Store,
+                    contentDescription = stringResource(id = R.string.price_track_product_list_content_desc_supermarkets)
+                )
             }
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { onIntent(ProductListIntent.AddProductClicked) }) {
-                Icon(Icons.Default.Add, contentDescription = "Add product")
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(id = R.string.price_track_product_list_content_desc_add_product_action)
+                )
             }
         },
         content = {
-            if (state.products.isEmpty() && !state.isLoading) {
-                Text(
-                    text = "No products yet. Tap + to add one (e.g. Campina milk).",
-                    modifier = Modifier.padding(MaterialTheme.spacers.medium),
-                    style = MaterialTheme.typography.bodyLarge,
+            if (state.products.isEmpty() && !state.isLoading)
+                EmptyState(
+                    title = stringResource(id = R.string.price_track_product_list_empty_product_list_title),
+                    description = stringResource(id = R.string.price_track_product_list_empty_product_list_desc),
+                    icon = Icons.Default.RemoveShoppingCart
                 )
-            } else {
+            else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(MaterialTheme.spacers.medium),
-                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
+                    contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
+                    verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small),
                 ) {
-                    items(state.products, key = { it.id }) { product ->
+                    itemsIndexed(items = state.products, key = { _, product -> product.id }) { index, product ->
                         ListItem(
                             modifier = Modifier.fillMaxWidth(),
-                            firstLine = product.displayLabel(),
-                            secondLine = buildSupporting(product),
-                            onClick = { onIntent(ProductListIntent.ProductClicked(product.id)) },
-                            trailingContent = {
-                                IconButton(
-                                    onClick = {
-                                        onIntent(ProductListIntent.DeleteProductClicked(product.id))
-                                    },
-                                ) {
-                                    Icon(Icons.Outlined.Delete, contentDescription = "Delete")
-                                }
-                            },
+                            showDivider = index < state.products.lastIndex,
+                            firstLine = product.name,
+                            secondLine = product.helperText,
+                            onClick = { onIntent(ProductListIntent.ProductClicked(productId = product.id)) },
                         )
                     }
                 }
@@ -100,18 +99,11 @@ fun ProductListPane(
                 Text(
                     text = error,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(MaterialTheme.spacers.medium),
+                    modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
                 )
             }
         },
     )
-}
-
-private fun buildSupporting(product: Product): String? {
-    val parts = mutableListOf<String>()
-    product.nameLocal?.takeIf { it.isNotBlank() }?.let { parts += "Local: $it" }
-    product.nameDutch?.takeIf { it.isNotBlank() }?.let { parts += "Dutch: $it" }
-    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
 
 @PreviewLightDark
@@ -121,8 +113,23 @@ private fun ProductListPanePreview() {
         ProductListPane(
             state = ProductListUiState(
                 products = listOf(
-                    Product(id = "1", nameDutch = "Campina melk", nameLocal = "Leche Campina"),
+                    ProductUiState(id = "1", name = "Campina melk", helperText = "Leche Campina"),
+                    ProductUiState(id = "2", name = "Zoet appel", helperText = "Batata"),
                 ),
+            ),
+            onIntent = {},
+            uiEvents = emptyFlow(),
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ProductListPanePreview_EmptyState() {
+    ExtendedMaterialTheme {
+        ProductListPane(
+            state = ProductListUiState(
+                products = emptyList(),
             ),
             onIntent = {},
             uiEvents = emptyFlow(),

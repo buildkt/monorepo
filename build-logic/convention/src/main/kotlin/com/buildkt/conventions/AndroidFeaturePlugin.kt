@@ -19,6 +19,7 @@ class AndroidFeaturePlugin : Plugin<Project> {
         project.plugins.apply("org.jetbrains.kotlin.plugin.compose")
         project.plugins.apply("com.google.devtools.ksp")
         project.plugins.apply("com.google.dagger.hilt.android")
+        project.plugins.apply("org.jlleitschuh.gradle.ktlint")
 
         project.extensions.configure<LibraryExtension> {
             compileSdk = AndroidLibraryPlugin.SDK_COMPILE

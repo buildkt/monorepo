@@ -24,20 +24,17 @@ dependencyResolutionManagement {
 }
 
 /* region: library */
+include(":library:design-system")
+
 include(":library:mvi:android")
 include(":library:mvi:annotation")
 include(":library:mvi:annotation-processor")
 include(":library:mvi:core")
-include(":library:design-system")
-include(":library:design-system-bootstrap")
 /* endregion: library */
 
 /* region: apps */
 include(":apps:playground")
-
-/* pricetrack launcher app */
 include(":apps:pricetrack")
-
 /* endregion: apps */
 
 /* region: samples */

@@ -12,8 +12,6 @@ class ProductListSideEffectsImpl @Inject constructor(
 
     override val paneLaunched = loadProducts(productRepository)
 
-    override val deleteProductClicked = deleteProduct(productRepository)
-
     override val refreshRequested = loadProducts(productRepository)
 }
 
@@ -24,16 +22,5 @@ fun loadProducts(repository: ProductRepository) =
             ProductListIntent.LoadProductsResult.Success(products = products)
         } catch (e: Exception) {
             ProductListIntent.LoadProductsResult.Failure(message = e.message.orEmpty())
-        }
-    }
-
-fun deleteProduct(repository: ProductRepository) =
-    sideEffect<ProductListUiState, ProductListIntent> { _, intent ->
-        if (intent !is ProductListIntent.DeleteProductClicked) return@sideEffect null
-        try {
-            repository.delete(intent.productId)
-            ProductListIntent.DeleteProductResult.Success
-        } catch (e: Exception) {
-            ProductListIntent.DeleteProductResult.Failure(message = e.message.orEmpty())
         }
     }

@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.buildkt.habit.domain.PredefinedHabit
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.bootstrap.components.ListItem
 import com.buildkt.material3.components.EmptyState
+import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.LoadingIndicator
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.SurfaceTopAppBar

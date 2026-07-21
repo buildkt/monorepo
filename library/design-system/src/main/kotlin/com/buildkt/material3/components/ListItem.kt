@@ -1,5 +1,6 @@
 package com.buildkt.material3.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,12 +8,14 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +36,7 @@ import com.buildkt.material3.tokens.spacers
  * its leading, main, and trailing content.
  *
  * @param modifier The [Modifier] to be applied to the root of the list item.
+ * @param showDivider true to show a horizontal divider below the row, false to hide it
  * @param onClick An optional callback to be invoked when the list item is clicked. If provided,
  *                the item will have a clickable effect.
  * @param leadingContent An optional composable slot for content to be displayed at the start of the
@@ -46,50 +50,116 @@ import com.buildkt.material3.tokens.spacers
 @Composable
 fun ListItem(
     modifier: Modifier = Modifier,
+    showDivider: Boolean = false,
     onClick: (() -> Unit)? = null,
     leadingContent: @Composable (RowScope.() -> Unit)? = null,
     trailingContent: @Composable (RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val clickableModifier =
-        if (onClick != null) {
-            Modifier.clickable(onClick = onClick)
-        } else {
-            Modifier
-        }
+    val clickableModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
 
-    Row(
-        modifier =
-        modifier
-            .fillMaxWidth()
+    Column(
+        modifier = modifier
             .clip(shape = MaterialTheme.shapes.medium)
+
+            .fillMaxWidth()
             .then(other = clickableModifier),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall),
     ) {
-        if (leadingContent != null) {
-            leadingContent()
-            Spacer(modifier = Modifier.width(width = MaterialTheme.spacers.medium))
-        }
-
-        // Main content area that takes up the available space
-        Column(
-            modifier = Modifier.weight(weight = 1f),
-            verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall),
+        Row(
+            modifier = Modifier.defaultMinSize(minHeight = MaterialTheme.spacers.extraLarge),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            content()
+            if (leadingContent != null) {
+                leadingContent()
+                Spacer(modifier = Modifier.width(width = MaterialTheme.spacers.medium))
+            }
+
+            // Main content area that takes up the available space
+            Column(
+                modifier = Modifier.weight(weight = 1f),
+                verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall),
+            ) {
+                content()
+            }
+
+            if (trailingContent != null) {
+                Spacer(modifier = Modifier.width(width = MaterialTheme.spacers.medium))
+                trailingContent()
+            }
         }
 
-        if (trailingContent != null) {
-            Spacer(modifier = Modifier.width(width = MaterialTheme.spacers.medium))
-            trailingContent()
+        if (showDivider) {
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
         }
     }
+}
+
+/**
+ * A convenience overload of [ListItem] that provides a standard layout for up to three lines of text.
+ *
+ * @param firstLine The primary text to be displayed.
+ * @param modifier The [Modifier] to be applied to the root of the list item.
+ * @param showDivider true to show a horizontal divider below the row, false to hide it
+ * @param secondLine An optional secondary line of text.
+ * @param thirdLine An optional tertiary line of text.
+ * @param onClick An optional callback to be invoked when the list item is clicked.
+ * @param leadingContent An optional composable slot for content to be displayed at the start.
+ * @param trailingContent An optional composable slot for content to be displayed at the end.
+ */
+@Composable
+fun ListItem(
+    firstLine: String,
+    modifier: Modifier = Modifier,
+    showDivider: Boolean = false,
+    secondLine: String? = null,
+    thirdLine: String? = null,
+    onClick: (() -> Unit)? = null,
+    leadingContent: @Composable (RowScope.() -> Unit)? = null,
+    trailingContent: @Composable (RowScope.() -> Unit)? = null,
+) {
+    ListItem(
+        modifier = modifier,
+        showDivider = showDivider,
+        onClick = onClick,
+        trailingContent = trailingContent,
+        leadingContent = leadingContent,
+        content = {
+            Text(
+                text = firstLine,
+                style = TextStyle.Body,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+
+            if (secondLine != null) {
+                Text(
+                    text = secondLine,
+                    style = TextStyle.BodySubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            if (thirdLine != null) {
+                Text(
+                    text = thirdLine,
+                    style = TextStyle.BodySubtle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+    )
 }
 
 @PreviewLightDark
 @Composable
 private fun ListItemPreview() = ExtendedMaterialTheme {
-    Column {
+    Column(
+        modifier = Modifier.background(color = MaterialTheme.colorScheme.background),
+        verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small)
+    ) {
         ListItem(
             leadingContent = {
                 Icon(
@@ -118,6 +188,17 @@ private fun ListItemPreview() = ExtendedMaterialTheme {
                     text = "Zaandam",
                     style = TextStyle.BodySubtle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
+
+        ListItem(
+            showDivider = true,
+            content = {
+                Text(
+                    text = "Ilpendamstraat 10",
+                    style = TextStyle.Body,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             },
         )

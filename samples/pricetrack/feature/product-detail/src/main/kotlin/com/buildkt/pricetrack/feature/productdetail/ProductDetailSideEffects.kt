@@ -16,9 +16,23 @@ class ProductDetailSideEffectsImpl @Inject constructor(
 
     override val deletePriceClicked = deletePrice(priceRepository)
 
+    override val deleteProductClicked = deleteProduct(productRepository)
+
     override val deletePriceResultSuccess = reloadAfterDelete(productRepository, priceRepository)
 }
 
+
+fun deleteProduct(productRepository: ProductRepository) =
+    sideEffect<ProductDetailUiState, ProductDetailIntent> { state, intent ->
+        if (intent !is ProductDetailIntent.DeleteProductClicked) return@sideEffect null
+        val productId = state.product?.id ?: return@sideEffect null
+        try {
+            productRepository.delete(productId)
+            ProductDetailIntent.DeleteProductResult.Success
+        } catch (e: Exception) {
+            ProductDetailIntent.DeleteProductResult.Failure(e.message.orEmpty())
+        }
+    }
 
 fun loadProductDetail(
     productRepository: ProductRepository,

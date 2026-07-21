@@ -41,7 +41,6 @@ internal fun NavGraphBuilder.priceTrackNavigation(
                 PriceTrackRoute.ProductDetail(productId = intent.productId)
             }
             supermarketsClicked = navigateToRoute { _, _ -> PriceTrackRoute.SupermarketList.route }
-            deleteProductResultFailure = showSnackbar(message = "Could not delete product.")
         }
     }
 
@@ -62,6 +61,8 @@ internal fun NavGraphBuilder.priceTrackNavigation(
                 PriceTrackRoute.EditPrice(productId = productId, priceId = priceId)
             }
             deletePriceResultFailure = showSnackbar(message = "Could not delete price.")
+
+            deleteProductResultFailure = showSnackbar(message = "Could not delete product.")
         }
     }
 

@@ -8,7 +8,7 @@ import androidx.room.Query
 @Dao
 interface ProductDao {
 
-    @Query("SELECT * FROM products ORDER BY COALESCE(nameLocal, nameDutch, '') ASC")
+    @Query("SELECT * FROM products ORDER BY COALESCE(name, helperText, '') ASC")
     suspend fun getAll(): List<ProductEntity>
 
     @Query("SELECT * FROM products WHERE id = :id LIMIT 1")
