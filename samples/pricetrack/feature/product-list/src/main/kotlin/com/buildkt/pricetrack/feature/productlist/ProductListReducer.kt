@@ -21,9 +21,10 @@ val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer
             error = intent.message,
         )
 
-        is ProductListIntent.ShowNavigationResult,
         is ProductListIntent.AddProductClicked,
+        is ProductListIntent.HandleProductListResult,
         is ProductListIntent.ProductClicked,
+        is ProductListIntent.ShowRestoreDeletedProductOption,
         is ProductListIntent.SupermarketsClicked -> state
     }
 }

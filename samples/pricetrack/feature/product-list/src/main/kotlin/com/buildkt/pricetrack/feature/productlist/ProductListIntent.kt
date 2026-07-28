@@ -10,9 +10,11 @@ sealed interface ProductListIntent {
 
     data class ProductClicked(val productId: String) : ProductListIntent
 
-    data class ShowNavigationResult(val  productListResult: ProductListResult? = null) : ProductListIntent
-
     data object SupermarketsClicked : ProductListIntent
+
+    data class HandleProductListResult(val result: ProductListResult) : ProductListIntent
+
+    data class ShowRestoreDeletedProductOption(val productId: String) : ProductListIntent
 
     sealed interface LoadProductsResult : ProductListIntent {
 

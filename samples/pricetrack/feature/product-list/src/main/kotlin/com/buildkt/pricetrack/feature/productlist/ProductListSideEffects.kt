@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.feature.productlist
 
 import com.buildkt.mvi.MviSideEffects
+import com.buildkt.mvi.parallelSideEffect
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import javax.inject.Inject
@@ -13,6 +14,16 @@ class ProductListSideEffectsImpl @Inject constructor(
     override val paneLaunched = loadProducts(productRepository)
 
     override val refreshRequested = loadProducts(productRepository)
+
+    override val handleProductListResult = handleProductListResult()
+}
+
+internal fun handleProductListResult() = sideEffect<ProductListUiState, ProductListIntent> { _, intent ->
+    if (intent !is ProductListIntent.HandleProductListResult) error("handleProductListResult only handles ProductListIntent.HandleProductListResult. Current intent is $intent")
+
+    when (val result = intent.result) {
+        is ProductListResult.ProductDeleted -> ProductListIntent.ShowRestoreDeletedProductOption(productId = result.productId)
+    }
 }
 
 internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> { _, _ ->

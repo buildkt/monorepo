@@ -40,12 +40,17 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
         sideEffects {
             addProductClicked = navigateToRoute { _, _ -> PriceTrackRoute.AddProduct.route }
+
             productClicked = navigateToRoute<ProductListUiState, ProductListIntent, ProductListIntent.ProductClicked> { _, intent ->
                 PriceTrackRoute.ProductDetail(productId = intent.productId)
             }
-            supermarketsClicked = navigateToRoute { _, _ -> PriceTrackRoute.SupermarketList.route }
 
-            showNavigationResult = showSnackbar(message = "Product deleted")
+            showRestoreDeletedProductOption = showSnackbar(
+                message = "Product deleted",
+                actionLabel = "Undo"
+            )
+
+            supermarketsClicked = navigateToRoute { _, _ -> PriceTrackRoute.SupermarketList.route }
         }
     }
 

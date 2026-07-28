@@ -44,7 +44,7 @@ fun ProductListPane(
     LaunchedEffect(key1 = Unit) { onIntent(ProductListIntent.PaneLaunched) }
 
     CollectSavedStateResults<ProductListResult>(savedStateHandle) { result ->
-        onIntent(ProductListIntent.ShowNavigationResult(productListResult = result))
+        onIntent(ProductListIntent.HandleProductListResult(result))
     }
 
     ScreenScaffold(
