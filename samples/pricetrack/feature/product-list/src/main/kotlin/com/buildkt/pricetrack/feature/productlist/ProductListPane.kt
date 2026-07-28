@@ -15,24 +15,20 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.lifecycle.SavedStateHandle
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
+import com.buildkt.mvi.android.CollectSavedStateResults
 
 @MviScreen(
     uiState = ProductListUiState::class,
@@ -42,19 +38,20 @@ import kotlinx.coroutines.flow.emptyFlow
 fun ProductListPane(
     state: ProductListUiState,
     onIntent: (ProductListIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
+    savedStateHandle: SavedStateHandle,
     modifier: Modifier = Modifier,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(key1 = Unit) { onIntent(ProductListIntent.PaneLaunched) }
 
-    LaunchedEffect(Unit) { onIntent(ProductListIntent.PaneLaunched) }
-    CollectUiEvents(uiEvents, snackbarHostState)
+    CollectSavedStateResults<ProductListResult>(savedStateHandle) { result ->
+        onIntent(ProductListIntent.ShowNavigationResult(productListResult = result))
+    }
 
     ScreenScaffold(
         modifier = modifier,
         title = stringResource(id = R.string.price_track_product_list_title),
         isLoading = state.isLoading,
-        snackbarHostState = snackbarHostState,
+        snackbarHostState = state.snackbarHostState,
         actions = {
             IconButton(onClick = { onIntent(ProductListIntent.SupermarketsClicked) }) {
                 Icon(
@@ -118,7 +115,7 @@ private fun ProductListPanePreview() {
                 ),
             ),
             onIntent = {},
-            uiEvents = emptyFlow(),
+            savedStateHandle = SavedStateHandle(),
         )
     }
 }
@@ -132,7 +129,7 @@ private fun ProductListPanePreview_EmptyState() {
                 products = emptyList(),
             ),
             onIntent = {},
-            uiEvents = emptyFlow(),
+            savedStateHandle = SavedStateHandle(),
         )
     }
 }

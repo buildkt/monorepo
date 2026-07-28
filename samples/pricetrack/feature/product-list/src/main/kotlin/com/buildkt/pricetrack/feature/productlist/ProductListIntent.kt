@@ -7,7 +7,10 @@ sealed interface ProductListIntent {
     data object RefreshRequested : ProductListIntent
 
     data object AddProductClicked : ProductListIntent
+
     data class ProductClicked(val productId: String) : ProductListIntent
+
+    data class ShowNavigationResult(val  productListResult: ProductListResult? = null) : ProductListIntent
 
     data object SupermarketsClicked : ProductListIntent
 

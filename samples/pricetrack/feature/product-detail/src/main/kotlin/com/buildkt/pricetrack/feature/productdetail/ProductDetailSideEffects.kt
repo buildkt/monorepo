@@ -25,7 +25,7 @@ internal fun deleteProduct(productRepository: ProductRepository) = sideEffect<Pr
     try {
         productRepository.delete(id = state.productId)
 
-        ProductDetailIntent.DeleteProductResult.Success
+        ProductDetailIntent.DeleteProductResult.Success(productId = state.productId)
     } catch (e: Exception) {
         ProductDetailIntent.DeleteProductResult.Failure(e.message.orEmpty())
     }

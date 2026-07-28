@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.composition.navigation
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
@@ -19,6 +20,7 @@ import com.buildkt.pricetrack.feature.productdetail.ProductDetailUiState
 import com.buildkt.pricetrack.feature.productdetail.productDetailPane
 import com.buildkt.pricetrack.feature.productlist.ProductListIntent
 import com.buildkt.pricetrack.feature.productlist.ProductListReducer
+import com.buildkt.pricetrack.feature.productlist.ProductListResult
 import com.buildkt.pricetrack.feature.productlist.ProductListUiState
 import com.buildkt.pricetrack.feature.productlist.productListPane
 import com.buildkt.pricetrack.feature.supermarketlist.SupermarketListIntent
@@ -42,11 +44,13 @@ internal fun NavGraphBuilder.priceTrackNavigation(
                 PriceTrackRoute.ProductDetail(productId = intent.productId)
             }
             supermarketsClicked = navigateToRoute { _, _ -> PriceTrackRoute.SupermarketList.route }
+
+            showNavigationResult = showSnackbar(message = "Product deleted")
         }
     }
 
     productDetailPane(navController, route = PriceTrackRoute.ProductDetail.route) {
-        initialState = ProductDetailUiState.Loading
+        initialState = ProductDetailUiState.Loading(snackbarHostState = SnackbarHostState())
         reducer = ProductDetailReducer
 
         sideEffects {
@@ -66,6 +70,15 @@ internal fun NavGraphBuilder.priceTrackNavigation(
                 val priceId = (intent as ProductDetailIntent.EditPriceClicked).priceId
 
                 PriceTrackRoute.EditPrice(productId = state.productId, priceId = priceId)
+            }
+
+            deleteProductResultSuccess = navigateToEvent { _, intent ->
+                if (intent !is ProductDetailIntent.DeleteProductResult.Success) error("Invalid intent $intent")
+
+                NavigationEvent.PopBackWithResult(
+                    key = ProductListResult::class.qualifiedName!!,
+                    result = ProductListResult.ProductDeleted(productId = intent.productId)
+                )
             }
 
             deleteProductResultFailure = showSnackbar(message = "Could not delete product.")

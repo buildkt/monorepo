@@ -9,8 +9,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.buildkt.mvi.SideEffect
 import com.buildkt.mvi.SideEffectResult
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 
 /**
  * Defines a hierarchy of one-off, transient UI events that are not part of the main screen state.
@@ -77,9 +75,8 @@ fun <S, I> showToast(message: String): SideEffect<S, I> = SideEffect { _, _ ->
 @Composable
 fun CollectUiEvents(uiEvents: Flow<UiEvent>, snackbarHostState: SnackbarHostState) {
     val context = LocalContext.current
-    LaunchedEffect(uiEvents, snackbarHostState, context) {
-        uiEvents
-            .onEach { event -> event.show(context, snackbarHostState) }
-            .launchIn(scope = this)
+
+    LaunchedEffect(uiEvents, snackbarHostState) {
+        uiEvents.collect { event -> event.show(context, snackbarHostState) }
     }
 }

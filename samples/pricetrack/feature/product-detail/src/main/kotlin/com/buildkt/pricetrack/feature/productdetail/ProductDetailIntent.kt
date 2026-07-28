@@ -20,7 +20,7 @@ sealed interface ProductDetailIntent {
     }
 
     sealed interface DeleteProductResult : ProductDetailIntent {
-        data object Success : DeleteProductResult
+        data class Success(val productId: String) : DeleteProductResult
         data class Failure(val message: String) : DeleteProductResult
     }
 }

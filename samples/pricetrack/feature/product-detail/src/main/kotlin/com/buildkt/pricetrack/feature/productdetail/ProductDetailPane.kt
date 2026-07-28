@@ -21,12 +21,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
@@ -37,12 +35,8 @@ import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.Product
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 @MviScreen(
     uiState = ProductDetailUiState::class,
@@ -52,26 +46,17 @@ import kotlinx.coroutines.flow.emptyFlow
 fun ProductDetailPane(
     state: ProductDetailUiState,
     onIntent: (ProductDetailIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
     @NavArgument productId: String = "",
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-
     LaunchedEffect(productId) { onIntent(ProductDetailIntent.PaneLaunched(productId = productId)) }
-//    LaunchedEffect(state.isDeleted) {
-//        if (state.isDeleted) {
-//            onIntent(ProductDetailIntent.BackClicked)
-//        }
-//    }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
         title = stringResource(id = R.string.price_track_product_detail_product_screen_title),
         isLoading = state is ProductDetailUiState.Loading,
         onBackClicked = { onIntent(ProductDetailIntent.BackClicked) },
-        snackbarHostState = snackbarHostState,
+        snackbarHostState = state.snackbarHostState,
         actions = {
             IconButton(onClick = { onIntent(ProductDetailIntent.DeleteProductClicked) }) {
                 Icon(
@@ -179,9 +164,11 @@ private fun PriceListItem(
 private fun ProductDetailPanePreview_Error() {
     ExtendedMaterialTheme {
         ProductDetailPane(
-            state = ProductDetailUiState.Failure(error = "Cannot load the prices at the moment."),
+            state = ProductDetailUiState.Failure(
+                error = "Cannot load the prices at the moment.",
+                snackbarHostState = SnackbarHostState(),
+            ),
             onIntent = {},
-            uiEvents = emptyFlow(),
             productId = "1",
         )
     }
@@ -192,9 +179,8 @@ private fun ProductDetailPanePreview_Error() {
 private fun ProductDetailPanePreview_Loading() {
     ExtendedMaterialTheme {
         ProductDetailPane(
-            state = ProductDetailUiState.Loading,
+            state = ProductDetailUiState.Loading(snackbarHostState = SnackbarHostState()),
             onIntent = {},
-            uiEvents = emptyFlow(),
             productId = "1",
         )
     }
@@ -206,6 +192,7 @@ private fun ProductDetailPanePreview_Success() {
     ExtendedMaterialTheme {
         ProductDetailPane(
             state = ProductDetailUiState.Success(
+                snackbarHostState = SnackbarHostState(),
                 product = Product(id = "1", name = "Campina melk", helperText = "Leche Campina"),
                 prices = listOf(
                     PriceWithSupermarket(
@@ -226,7 +213,6 @@ private fun ProductDetailPanePreview_Success() {
                 ),
             ),
             onIntent = {},
-            uiEvents = emptyFlow(),
             productId = "1",
         )
     }

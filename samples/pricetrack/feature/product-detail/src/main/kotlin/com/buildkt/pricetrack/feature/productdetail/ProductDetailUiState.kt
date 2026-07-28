@@ -1,19 +1,20 @@
 package com.buildkt.pricetrack.feature.productdetail
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Immutable
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.Product
-import com.buildkt.pricetrack.domain.ProductPrice
-import com.buildkt.pricetrack.domain.Supermarket
 import java.text.DateFormat
 import java.util.Date
 
 sealed interface ProductDetailUiState {
+    val snackbarHostState: SnackbarHostState
 
-    data object Loading : ProductDetailUiState
+    data class Loading(override val snackbarHostState: SnackbarHostState) : ProductDetailUiState
 
     @Immutable
     data class Success(
+        override val snackbarHostState: SnackbarHostState,
         val productId: String,
         val productName: String,
         val productHelperText: String?,
@@ -22,7 +23,8 @@ sealed interface ProductDetailUiState {
 
         companion object {
 
-            operator fun invoke(product: Product, prices: List<PriceWithSupermarket>) = Success(
+            operator fun invoke(snackbarHostState: SnackbarHostState, product: Product, prices: List<PriceWithSupermarket>) = Success(
+                snackbarHostState = snackbarHostState,
                 productId = product.id,
                 productName = product.name,
                 productHelperText = product.helperText,
@@ -30,8 +32,8 @@ sealed interface ProductDetailUiState {
             )
         }
     }
-
     data class Failure(
+        override val snackbarHostState: SnackbarHostState,
         val error: String,
     ) : ProductDetailUiState
 }
@@ -49,7 +51,7 @@ data class PriceWithSupermarketUiState(
         private val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
 
         operator fun invoke(priceWithSupermarket: PriceWithSupermarket) = PriceWithSupermarketUiState(
-            priceAmountCents =  "€%.2f".format(priceWithSupermarket.price.amountCents / 100.0),
+            priceAmountCents = "€%.2f".format(priceWithSupermarket.price.amountCents / 100.0),
             priceId = priceWithSupermarket.price.id,
             supermarketLogoUri = priceWithSupermarket.supermarket.logoUri,
             supermarketName = priceWithSupermarket.supermarket.name,

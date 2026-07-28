@@ -5,7 +5,10 @@ import com.buildkt.mvi.Reducer
 val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer { state, intent ->
     when (intent) {
         is ProductListIntent.PaneLaunched,
-        is ProductListIntent.RefreshRequested -> state.copy(isLoading = true, error = null)
+        is ProductListIntent.RefreshRequested -> state.copy(
+            isLoading = true,
+            error = null
+        )
 
         is ProductListIntent.LoadProductsResult.Success -> state.copy(
             isLoading = false,
@@ -18,6 +21,7 @@ val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer
             error = intent.message,
         )
 
+        is ProductListIntent.ShowNavigationResult,
         is ProductListIntent.AddProductClicked,
         is ProductListIntent.ProductClicked,
         is ProductListIntent.SupermarketsClicked -> state

@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.feature.productlist
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Immutable
 import com.buildkt.pricetrack.domain.Product
 
@@ -8,6 +9,7 @@ data class ProductListUiState(
     val products: List<ProductUiState> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
+    val snackbarHostState: SnackbarHostState = SnackbarHostState(),
 )
 
 @Immutable
