@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.convention.android.feature)
-    kotlin("plugin.parcelize")
+    alias(libs.plugins.kotlin.parcelize)
 }
 
 android {
@@ -8,13 +8,10 @@ android {
 }
 
 dependencies {
+    debugImplementation(libs.androidx.ui.tooling)
+
+    implementation(libs.bundles.android.feature)
     implementation(projects.samples.pricetrack.domain)
 
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.material3.icons.extended)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.ui.tooling.preview)
-
-    debugImplementation(libs.androidx.ui.tooling)
+    ksp(libs.hilt.android.compiler)
 }

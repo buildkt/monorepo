@@ -49,22 +49,23 @@ fun ProductDetailPane(
     modifier: Modifier = Modifier,
     @NavArgument productId: String = "",
 ) {
-    LaunchedEffect(productId) { onIntent(ProductDetailIntent.PaneLaunched(productId = productId)) }
+    val snackbarHostState = SnackbarHostState()
+    LaunchedEffect(key1 =  productId) { onIntent(ProductDetailIntent.LoadProduct(productId = productId)) }
 
     ScreenScaffold(
         modifier = modifier,
         title = stringResource(id = R.string.price_track_product_detail_product_screen_title),
         isLoading = state is ProductDetailUiState.Loading,
-        onBackClicked = { onIntent(ProductDetailIntent.BackClicked) },
-        snackbarHostState = state.snackbarHostState,
+        onBackClicked = { onIntent(ProductDetailIntent.NavigateBack) },
+        snackbarHostState = snackbarHostState,
         actions = {
-            IconButton(onClick = { onIntent(ProductDetailIntent.DeleteProductClicked) }) {
+            IconButton(onClick = { onIntent(ProductDetailIntent.DeleteProduct) }) {
                 Icon(
                     imageVector = Icons.Outlined.Delete,
                     contentDescription = stringResource(id = R.string.price_track_product_detail_content_desc_delete_product_action)
                 )
             }
-            IconButton(onClick = { onIntent(ProductDetailIntent.EditProductClicked) }) {
+            IconButton(onClick = { onIntent(ProductDetailIntent.EditProduct) }) {
                 Icon(
                     imageVector = Icons.Outlined.Edit,
                     contentDescription = stringResource(id = R.string.price_track_product_detail_content_desc_edit_product_action)
@@ -72,7 +73,7 @@ fun ProductDetailPane(
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { onIntent(ProductDetailIntent.AddPriceClicked) }) {
+            FloatingActionButton(onClick = { onIntent(ProductDetailIntent.AddPrice) }) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription =  stringResource(id = R.string.price_track_product_detail_content_desc_add_price_action)
@@ -107,6 +108,13 @@ fun ProductDetailPane(
 
                         item {
                             Text(
+                                text = stringResource(R.string.price_track_product_detail_product_id, state.productId),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
+
+                        item {
+                            Text(
                                 text = stringResource(id = R.string.price_track_product_detail_prices_by_supermarket),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(bottom = MaterialTheme.spacers.small),
@@ -123,7 +131,7 @@ fun ProductDetailPane(
                             items(state.prices, key = { it.priceId }) { uiState ->
                                 PriceListItem(
                                     uiState = uiState,
-                                    onEdit = { onIntent(ProductDetailIntent.EditPriceClicked(priceId = uiState.priceId)) },
+                                    onEdit = { onIntent(ProductDetailIntent.EditPrice(priceId = uiState.priceId)) },
                                 )
                             }
                         }
@@ -166,7 +174,6 @@ private fun ProductDetailPanePreview_Error() {
         ProductDetailPane(
             state = ProductDetailUiState.Failure(
                 error = "Cannot load the prices at the moment.",
-                snackbarHostState = SnackbarHostState(),
             ),
             onIntent = {},
             productId = "1",
@@ -179,7 +186,7 @@ private fun ProductDetailPanePreview_Error() {
 private fun ProductDetailPanePreview_Loading() {
     ExtendedMaterialTheme {
         ProductDetailPane(
-            state = ProductDetailUiState.Loading(snackbarHostState = SnackbarHostState()),
+            state = ProductDetailUiState.Loading,
             onIntent = {},
             productId = "1",
         )
@@ -192,7 +199,6 @@ private fun ProductDetailPanePreview_Success() {
     ExtendedMaterialTheme {
         ProductDetailPane(
             state = ProductDetailUiState.Success(
-                snackbarHostState = SnackbarHostState(),
                 product = Product(id = "1", name = "Campina melk", helperText = "Leche Campina"),
                 prices = listOf(
                     PriceWithSupermarket(

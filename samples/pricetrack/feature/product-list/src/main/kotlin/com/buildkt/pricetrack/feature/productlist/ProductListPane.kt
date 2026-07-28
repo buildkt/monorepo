@@ -15,9 +15,12 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -41,19 +44,34 @@ fun ProductListPane(
     savedStateHandle: SavedStateHandle,
     modifier: Modifier = Modifier,
 ) {
-    LaunchedEffect(key1 = Unit) { onIntent(ProductListIntent.PaneLaunched) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(key1 = Unit) { onIntent(ProductListIntent.LoadProductList) }
 
-    CollectSavedStateResults<ProductListResult>(savedStateHandle) { result ->
-        onIntent(ProductListIntent.HandleProductListResult(result))
+    CollectSavedStateResults<ProductListSavedState>(savedStateHandle) { result ->
+        onIntent(ProductListIntent.HandleSavedState(result))
     }
+
+    LaunchProductSnackbar(
+        snackbarHostState = snackbarHostState,
+        productSnackbarUiState = state.deletedProductSnackbar,
+        onDismiss = { onIntent(ProductListIntent.RestoreDeletedProductRejected) },
+        onActionPerformed = { onIntent(ProductListIntent.RestoreDeletedProductAccepted(productId = it.productId)) }
+    )
+
+    LaunchProductSnackbar(
+        snackbarHostState = snackbarHostState,
+        productSnackbarUiState = state.errorOnRestoringDeletedProductSnackbar,
+        onDismiss = { onIntent(ProductListIntent.RestoreDeletedProductRejected) },
+        onActionPerformed = { onIntent(ProductListIntent.RestoreDeletedProductAccepted(productId = it.productId)) }
+    )
 
     ScreenScaffold(
         modifier = modifier,
         title = stringResource(id = R.string.price_track_product_list_title),
         isLoading = state.isLoading,
-        snackbarHostState = state.snackbarHostState,
+        snackbarHostState = snackbarHostState,
         actions = {
-            IconButton(onClick = { onIntent(ProductListIntent.SupermarketsClicked) }) {
+            IconButton(onClick = { onIntent(ProductListIntent.NavigateToSupermarketList) }) {
                 Icon(
                     imageVector = Icons.Outlined.Store,
                     contentDescription = stringResource(id = R.string.price_track_product_list_content_desc_supermarkets)
@@ -61,7 +79,7 @@ fun ProductListPane(
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { onIntent(ProductListIntent.AddProductClicked) }) {
+            FloatingActionButton(onClick = { onIntent(ProductListIntent.AddNewProduct) }) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = stringResource(id = R.string.price_track_product_list_content_desc_add_product_action)
@@ -87,7 +105,7 @@ fun ProductListPane(
                             showDivider = index < state.products.lastIndex,
                             firstLine = product.name,
                             secondLine = product.helperText,
-                            onClick = { onIntent(ProductListIntent.ProductClicked(productId = product.id)) },
+                            onClick = { onIntent(ProductListIntent.ProductSelected(productId = product.id)) },
                         )
                     }
                 }
@@ -101,6 +119,28 @@ fun ProductListPane(
             }
         },
     )
+}
+
+@Composable
+private fun LaunchProductSnackbar(
+    onDismiss: () -> Unit,
+    onActionPerformed: (ProductSnackbarUiState) -> Unit,
+    snackbarHostState: SnackbarHostState,
+    productSnackbarUiState: ProductSnackbarUiState?,
+) {
+    LaunchedEffect(productSnackbarUiState) {
+        if (productSnackbarUiState != null && productSnackbarUiState.snackbarUiState != null) {
+            val result = snackbarHostState.showSnackbar(
+                message = productSnackbarUiState.snackbarUiState.message,
+                actionLabel = productSnackbarUiState.snackbarUiState.actionLabel
+            )
+
+            when (result) {
+                SnackbarResult.Dismissed -> onDismiss()
+                SnackbarResult.ActionPerformed -> onActionPerformed(productSnackbarUiState)
+            }
+        }
+    }
 }
 
 @PreviewLightDark

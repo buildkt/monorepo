@@ -12,14 +12,14 @@ class ProductDetailSideEffectsImpl @Inject constructor(
     private val priceRepository: PriceRepository,
 ) : ProductDetailSideEffectMap() {
 
-    override val paneLaunched = loadProductDetail(productRepository, priceRepository)
+    override val loadProduct = loadProductDetail(productRepository, priceRepository)
 
-    override val deleteProductClicked = deleteProduct(productRepository)
+    override val deleteProduct = deleteProduct(productRepository)
 }
 
 
 internal fun deleteProduct(productRepository: ProductRepository) = sideEffect<ProductDetailUiState, ProductDetailIntent> { state, intent ->
-    if (intent !is ProductDetailIntent.DeleteProductClicked) return@sideEffect null
+    if (intent !is ProductDetailIntent.DeleteProduct) return@sideEffect null
     if (state !is ProductDetailUiState.Success) return@sideEffect null
 
     try {
@@ -35,13 +35,13 @@ internal fun loadProductDetail(
     productRepository: ProductRepository,
     priceRepository: PriceRepository,
 ) = sideEffect<ProductDetailUiState, ProductDetailIntent> { _, intent ->
-    intent as ProductDetailIntent.PaneLaunched
+    intent as ProductDetailIntent.LoadProduct
     try {
         val product = productRepository.getById(intent.productId)
-            ?: return@sideEffect ProductDetailIntent.LoadDetailResult.Failure("Product not found.")
+            ?: return@sideEffect ProductDetailIntent.LoadProductResult.Failure("Product not found.")
         val prices = priceRepository.getPricesForProduct(intent.productId)
-        ProductDetailIntent.LoadDetailResult.Success(product = product, prices = prices)
+        ProductDetailIntent.LoadProductResult.Success(product = product, prices = prices)
     } catch (e: Exception) {
-        ProductDetailIntent.LoadDetailResult.Failure(e.message.orEmpty())
+        ProductDetailIntent.LoadProductResult.Failure(e.message.orEmpty())
     }
 }

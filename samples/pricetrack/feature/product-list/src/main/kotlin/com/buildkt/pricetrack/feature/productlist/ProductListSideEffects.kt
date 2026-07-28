@@ -1,7 +1,6 @@
 package com.buildkt.pricetrack.feature.productlist
 
 import com.buildkt.mvi.MviSideEffects
-import com.buildkt.mvi.parallelSideEffect
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import javax.inject.Inject
@@ -11,26 +10,48 @@ class ProductListSideEffectsImpl @Inject constructor(
     private val productRepository: ProductRepository,
 ) : ProductListSideEffectMap() {
 
-    override val paneLaunched = loadProducts(productRepository)
+    override val handleSavedState = handleSavedState()
 
-    override val refreshRequested = loadProducts(productRepository)
+    override val loadProductList = loadProducts(productRepository)
 
-    override val handleProductListResult = handleProductListResult()
+    override val refreshProductList = loadProducts(productRepository)
+
+    override val restoreDeletedProductAccepted = restoreProduct(productRepository)
+
+    override val restoreDeletedProductResultSuccess = loadProducts(productRepository)
 }
 
-internal fun handleProductListResult() = sideEffect<ProductListUiState, ProductListIntent> { _, intent ->
-    if (intent !is ProductListIntent.HandleProductListResult) error("handleProductListResult only handles ProductListIntent.HandleProductListResult. Current intent is $intent")
+internal fun handleSavedState() = sideEffect<ProductListUiState, ProductListIntent> { _, intent ->
+    if (intent !is ProductListIntent.HandleSavedState) {
+        error("handleSavedState only handles ProductListIntent.HandleSavedState. Current intent is $intent")
+    }
 
-    when (val result = intent.result) {
-        is ProductListResult.ProductDeleted -> ProductListIntent.ShowRestoreDeletedProductOption(productId = result.productId)
+    when (val result = intent.savedState) {
+        is ProductListSavedState.ProductDeleted -> ProductListIntent.PromptForRestoreDeletedProduct(productId = result.productId)
     }
 }
 
 internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> { _, _ ->
     try {
         val products = repository.getAll()
-        ProductListIntent.LoadProductsResult.Success(products = products)
+        ProductListIntent.LoadProductListResult.Success(products = products)
     } catch (e: Exception) {
-        ProductListIntent.LoadProductsResult.Failure(message = e.message.orEmpty())
+        ProductListIntent.LoadProductListResult.Failure(message = e.message.orEmpty())
+    }
+}
+
+internal fun restoreProduct(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> { _, intent ->
+    if (intent !is ProductListIntent.RestoreDeletedProductAccepted) {
+        error("restoreProduct only handles ProductListIntent.RestoreProductAccepted. Current intent is $intent")
+    }
+
+    when (val restoredProduct = repository.restore(intent.productId)) {
+        null -> ProductListIntent.RestoreDeletedProductResult.Failure(
+            productId = intent.productId,
+            message = "Cannot restore product ${intent.productId}"
+        )
+        else -> ProductListIntent.RestoreDeletedProductResult.Success(
+            product = restoredProduct
+        )
     }
 }

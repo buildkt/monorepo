@@ -4,8 +4,8 @@ import kotlinx.parcelize.Parcelize
 import android.os.Parcelable
 
 @Parcelize
-sealed interface ProductListResult: Parcelable {
+sealed interface ProductListSavedState: Parcelable {
 
     @Parcelize
-    data class ProductDeleted(val productId: String) : ProductListResult
+    data class ProductDeleted(val productId: String) : ProductListSavedState
 }

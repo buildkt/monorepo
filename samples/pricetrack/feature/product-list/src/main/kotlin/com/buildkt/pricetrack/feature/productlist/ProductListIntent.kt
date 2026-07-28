@@ -1,25 +1,38 @@
 package com.buildkt.pricetrack.feature.productlist
 
+import com.buildkt.pricetrack.domain.Product
+
 sealed interface ProductListIntent {
 
-    data object PaneLaunched : ProductListIntent
+    data object AddNewProduct : ProductListIntent
 
-    data object RefreshRequested : ProductListIntent
+    data class HandleSavedState(val savedState: ProductListSavedState) : ProductListIntent
 
-    data object AddProductClicked : ProductListIntent
+    data object LoadProductList : ProductListIntent
 
-    data class ProductClicked(val productId: String) : ProductListIntent
+    sealed interface LoadProductListResult : ProductListIntent {
 
-    data object SupermarketsClicked : ProductListIntent
+        data class Success(val products: List<Product>) : LoadProductListResult
 
-    data class HandleProductListResult(val result: ProductListResult) : ProductListIntent
+        data class Failure(val message: String) : LoadProductListResult
+    }
 
-    data class ShowRestoreDeletedProductOption(val productId: String) : ProductListIntent
+    data object NavigateToSupermarketList : ProductListIntent
 
-    sealed interface LoadProductsResult : ProductListIntent {
+    data class ProductSelected(val productId: String) : ProductListIntent
 
-        data class Success(val products: List<com.buildkt.pricetrack.domain.Product>) : LoadProductsResult
+    data class PromptForRestoreDeletedProduct(val productId: String) : ProductListIntent
 
-        data class Failure(val message: String) : LoadProductsResult
+    data object RefreshProductList : ProductListIntent
+
+    data class RestoreDeletedProductAccepted(val productId: String) : ProductListIntent
+
+    data object RestoreDeletedProductRejected : ProductListIntent
+
+    sealed interface RestoreDeletedProductResult : ProductListIntent {
+
+        data class Success(val product: Product) : RestoreDeletedProductResult
+
+        data class Failure(val productId: String, val message: String) : RestoreDeletedProductResult
     }
 }

@@ -4,27 +4,55 @@ import com.buildkt.mvi.Reducer
 
 val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer { state, intent ->
     when (intent) {
-        is ProductListIntent.PaneLaunched,
-        is ProductListIntent.RefreshRequested -> state.copy(
+        is ProductListIntent.LoadProductList,
+        is ProductListIntent.RefreshProductList -> state.copy(
             isLoading = true,
             error = null
         )
 
-        is ProductListIntent.LoadProductsResult.Success -> state.copy(
+        is ProductListIntent.LoadProductListResult.Success -> state.copy(
             isLoading = false,
             products = intent.products.map { product -> ProductUiState(product) },
             error = null,
         )
 
-        is ProductListIntent.LoadProductsResult.Failure -> state.copy(
+        is ProductListIntent.LoadProductListResult.Failure -> state.copy(
             isLoading = false,
             error = intent.message,
         )
 
-        is ProductListIntent.AddProductClicked,
-        is ProductListIntent.HandleProductListResult,
-        is ProductListIntent.ProductClicked,
-        is ProductListIntent.ShowRestoreDeletedProductOption,
-        is ProductListIntent.SupermarketsClicked -> state
+        is ProductListIntent.PromptForRestoreDeletedProduct -> state.copy(
+            deletedProductSnackbar = ProductSnackbarUiState(
+                productId = intent.productId,
+                SnackbarUiState(message = "Product deleted", actionLabel = "Undo"),
+            )
+        )
+
+        is ProductListIntent.RestoreDeletedProductAccepted -> state.copy(
+            deletedProductSnackbar = state.deletedProductSnackbar?.copy(snackbarUiState = null),
+            errorOnRestoringDeletedProductSnackbar = state.errorOnRestoringDeletedProductSnackbar?.copy(snackbarUiState = null),
+        )
+
+        is ProductListIntent.RestoreDeletedProductRejected -> state.copy(
+            deletedProductSnackbar = null,
+            errorOnRestoringDeletedProductSnackbar = null,
+        )
+
+        is ProductListIntent.RestoreDeletedProductResult.Success -> state.copy(
+            deletedProductSnackbar = null,
+        )
+
+        is ProductListIntent.RestoreDeletedProductResult.Failure -> state.copy(
+            deletedProductSnackbar = null,
+            errorOnRestoringDeletedProductSnackbar = ProductSnackbarUiState(
+                productId = intent.productId,
+                SnackbarUiState(message = "Error restoring the product", actionLabel = "Retry"),
+            )
+        )
+
+        is ProductListIntent.AddNewProduct,
+        is ProductListIntent.HandleSavedState,
+        is ProductListIntent.ProductSelected,
+        is ProductListIntent.NavigateToSupermarketList -> state
     }
 }

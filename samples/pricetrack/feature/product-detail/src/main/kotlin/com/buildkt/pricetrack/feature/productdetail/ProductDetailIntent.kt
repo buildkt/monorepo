@@ -3,24 +3,26 @@ package com.buildkt.pricetrack.feature.productdetail
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.Product
 sealed interface ProductDetailIntent {
-    data class PaneLaunched(val productId: String) : ProductDetailIntent
 
-    data object BackClicked : ProductDetailIntent
+    data object AddPrice : ProductDetailIntent
 
-    data object EditProductClicked : ProductDetailIntent
-
-    data object AddPriceClicked : ProductDetailIntent
-    data class EditPriceClicked(val priceId: String) : ProductDetailIntent
-
-    data object DeleteProductClicked : ProductDetailIntent
-
-    sealed interface LoadDetailResult : ProductDetailIntent {
-        data class Success(val product: Product, val prices: List<PriceWithSupermarket>) : LoadDetailResult
-        data class Failure(val message: String) : LoadDetailResult
-    }
+    data object DeleteProduct : ProductDetailIntent
 
     sealed interface DeleteProductResult : ProductDetailIntent {
         data class Success(val productId: String) : DeleteProductResult
         data class Failure(val message: String) : DeleteProductResult
     }
+
+    data class EditPrice(val priceId: String) : ProductDetailIntent
+
+    data object EditProduct : ProductDetailIntent
+
+    data class LoadProduct(val productId: String) : ProductDetailIntent
+
+    sealed interface LoadProductResult : ProductDetailIntent {
+        data class Success(val product: Product, val prices: List<PriceWithSupermarket>) : LoadProductResult
+        data class Failure(val message: String) : LoadProductResult
+    }
+
+    data object NavigateBack : ProductDetailIntent
 }

@@ -8,9 +8,10 @@ interface ProductRepository {
 
     suspend fun getById(id: String): Product?
 
-    suspend fun create(product: Product): Product
+    suspend fun create(name: String, helperText: String?): Product
 
     suspend fun update(product: Product)
 
     suspend fun delete(id: String)
+    suspend fun restore(productId: String): Product?
 }

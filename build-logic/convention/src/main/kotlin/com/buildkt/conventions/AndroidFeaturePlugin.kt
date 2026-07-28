@@ -57,6 +57,7 @@ class AndroidFeaturePlugin : Plugin<Project> {
             add("implementation", project.project(":library:design-system"))
             add("ksp", project.project(":library:mvi:annotation-processor"))
 
+            // Hilt dependencies for VM injection
             add("implementation", libs.findLibrary("hilt.android").get())
             add("ksp", libs.findLibrary("hilt.android.compiler").get())
             add("implementation", libs.findLibrary("hilt.navigation.compose").get())

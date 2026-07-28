@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.convention.android.feature)
-    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -8,13 +7,10 @@ android {
 }
 
 dependencies {
-    implementation(projects.samples.pricetrack.domain)
-    implementation(projects.library.designSystem)
-
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.ui.tooling.preview)
-
     debugImplementation(libs.androidx.ui.tooling)
+
+    implementation(libs.bundles.android.feature)
+    implementation(projects.samples.pricetrack.domain)
+
+    ksp(libs.hilt.android.compiler)
 }

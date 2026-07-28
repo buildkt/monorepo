@@ -49,7 +49,7 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<EditProductU
         val dutch = state.nameDutch.trim().ifBlank { "" }
         val productId = state.editingProductId
         if (productId == null) {
-            repository.create(Product(id = "", helperText = local, name = dutch),)
+            repository.create(helperText = local, name = dutch)
         } else {
             repository.update(Product(id = productId, helperText = local, name = dutch))
         }

@@ -92,9 +92,25 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version = "14.0.1" }
 
 maven-publish = { id = "com.vanniktech.maven.publish", version = "0.35.0" }
 
 roborazzi = {id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
+
+[bundles]
+android-feature = [
+    # Compose dependencies
+    "androidx-navigation-compose",
+    "androidx-material3",
+    "androidx-material3-icons-extended",
+    "androidx-ui-tooling-preview",
+    "coil-compose",
+    # Hilt dependencies
+    "hilt-android",
+    "hilt-navigation-compose",
+    # Other dependencies
+    "androidx-lifecycle-runtime-ktx",
+]

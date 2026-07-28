@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
  * These events are self-executing, containing the logic needed to display themselves.
  * This encapsulates the display logic (e.g., showing a snackbar) with the data for the event.
  */
+@Deprecated("Will be removed soon")
 sealed interface UiEvent {
     /**
      * Executes the logic to display this UI event.
@@ -46,6 +47,7 @@ sealed interface UiEvent {
  * @param message The text to be displayed in the Snackbar.
  * @param actionLabel Optional text for the Snackbar's action button.
  */
+@Deprecated("Will be removed soon")
 fun <S, I> showSnackbar(message: String, actionLabel: String? = null): SideEffect<S, I> =
     SideEffect { _, _ ->
         SideEffectResult.ShowUiEvent(event = UiEvent.ShowSnackbar(message, actionLabel))
@@ -56,6 +58,7 @@ fun <S, I> showSnackbar(message: String, actionLabel: String? = null): SideEffec
  *
  * @param message The text to be displayed in the Toast.
  */
+@Deprecated("Will be removed soon")
 fun <S, I> showToast(message: String): SideEffect<S, I> = SideEffect { _, _ ->
     SideEffectResult.ShowUiEvent(event = UiEvent.ShowToast(message))
 }
@@ -73,6 +76,7 @@ fun <S, I> showToast(message: String): SideEffect<S, I> = SideEffect { _, _ ->
  * passed to the event for execution.
  */
 @Composable
+@Deprecated("Will be removed soon")
 fun CollectUiEvents(uiEvents: Flow<UiEvent>, snackbarHostState: SnackbarHostState) {
     val context = LocalContext.current
 

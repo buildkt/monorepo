@@ -1,6 +1,5 @@
 package com.buildkt.pricetrack.feature.productdetail
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Immutable
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.Product
@@ -8,13 +7,11 @@ import java.text.DateFormat
 import java.util.Date
 
 sealed interface ProductDetailUiState {
-    val snackbarHostState: SnackbarHostState
 
-    data class Loading(override val snackbarHostState: SnackbarHostState) : ProductDetailUiState
+    data object Loading : ProductDetailUiState
 
     @Immutable
     data class Success(
-        override val snackbarHostState: SnackbarHostState,
         val productId: String,
         val productName: String,
         val productHelperText: String?,
@@ -23,8 +20,7 @@ sealed interface ProductDetailUiState {
 
         companion object {
 
-            operator fun invoke(snackbarHostState: SnackbarHostState, product: Product, prices: List<PriceWithSupermarket>) = Success(
-                snackbarHostState = snackbarHostState,
+            operator fun invoke(product: Product, prices: List<PriceWithSupermarket>) = Success(
                 productId = product.id,
                 productName = product.name,
                 productHelperText = product.helperText,
@@ -32,10 +28,8 @@ sealed interface ProductDetailUiState {
             )
         }
     }
-    data class Failure(
-        override val snackbarHostState: SnackbarHostState,
-        val error: String,
-    ) : ProductDetailUiState
+
+    data class Failure(val error: String) : ProductDetailUiState
 }
 
 data class PriceWithSupermarketUiState(

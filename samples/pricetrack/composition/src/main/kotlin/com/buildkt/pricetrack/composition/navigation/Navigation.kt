@@ -1,13 +1,11 @@
 package com.buildkt.pricetrack.composition.navigation
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
-import com.buildkt.mvi.android.showSnackbar
 import com.buildkt.pricetrack.feature.editprice.EditPriceReducer
 import com.buildkt.pricetrack.feature.editprice.editPricePane
 import com.buildkt.pricetrack.feature.editproduct.EditProductReducer
@@ -20,7 +18,7 @@ import com.buildkt.pricetrack.feature.productdetail.ProductDetailUiState
 import com.buildkt.pricetrack.feature.productdetail.productDetailPane
 import com.buildkt.pricetrack.feature.productlist.ProductListIntent
 import com.buildkt.pricetrack.feature.productlist.ProductListReducer
-import com.buildkt.pricetrack.feature.productlist.ProductListResult
+import com.buildkt.pricetrack.feature.productlist.ProductListSavedState
 import com.buildkt.pricetrack.feature.productlist.ProductListUiState
 import com.buildkt.pricetrack.feature.productlist.productListPane
 import com.buildkt.pricetrack.feature.supermarketlist.SupermarketListIntent
@@ -39,54 +37,51 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         reducer = ProductListReducer
 
         sideEffects {
-            addProductClicked = navigateToRoute { _, _ -> PriceTrackRoute.AddProduct.route }
+            addNewProduct = navigateToRoute { _, _ -> PriceTrackRoute.AddProduct.route }
 
-            productClicked = navigateToRoute<ProductListUiState, ProductListIntent, ProductListIntent.ProductClicked> { _, intent ->
+            productSelected = navigateToRoute<ProductListUiState, ProductListIntent, ProductListIntent.ProductSelected> { _, intent ->
                 PriceTrackRoute.ProductDetail(productId = intent.productId)
             }
 
-            showRestoreDeletedProductOption = showSnackbar(
-                message = "Product deleted",
-                actionLabel = "Undo"
-            )
-
-            supermarketsClicked = navigateToRoute { _, _ -> PriceTrackRoute.SupermarketList.route }
+            navigateToSupermarketList = navigateToRoute { _, _ -> PriceTrackRoute.SupermarketList.route }
         }
     }
 
     productDetailPane(navController, route = PriceTrackRoute.ProductDetail.route) {
-        initialState = ProductDetailUiState.Loading(snackbarHostState = SnackbarHostState())
+        initialState = ProductDetailUiState.Loading
+
         reducer = ProductDetailReducer
 
         sideEffects {
-            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
-            editProductClicked = navigateToRoute { state, _ ->
-                if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
-
-                PriceTrackRoute.EditProduct(productId = state.productId)
-            }
-            addPriceClicked = navigateToRoute { state, _ ->
+            addPrice = navigateToRoute { state, _ ->
                 if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
 
                 PriceTrackRoute.AddPrice(productId = state.productId)
             }
-            editPriceClicked = navigateToRoute { state, intent ->
+
+            editPrice = navigateToRoute { state, intent ->
                 if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
-                val priceId = (intent as ProductDetailIntent.EditPriceClicked).priceId
+                val priceId = (intent as ProductDetailIntent.EditPrice).priceId
 
                 PriceTrackRoute.EditPrice(productId = state.productId, priceId = priceId)
+            }
+
+            editProduct = navigateToRoute { state, _ ->
+                if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
+
+                PriceTrackRoute.EditProduct(productId = state.productId)
             }
 
             deleteProductResultSuccess = navigateToEvent { _, intent ->
                 if (intent !is ProductDetailIntent.DeleteProductResult.Success) error("Invalid intent $intent")
 
                 NavigationEvent.PopBackWithResult(
-                    key = ProductListResult::class.qualifiedName!!,
-                    result = ProductListResult.ProductDeleted(productId = intent.productId)
+                    key = ProductListSavedState::class.qualifiedName!!,
+                    result = ProductListSavedState.ProductDeleted(productId = intent.productId)
                 )
             }
 
-            deleteProductResultFailure = showSnackbar(message = "Could not delete product.")
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
@@ -95,8 +90,8 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+
             saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
-            saveResultFailure = showSnackbar(message = "Could not save product.")
         }
     }
 
@@ -105,8 +100,8 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+
             saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
-            saveResultFailure = showSnackbar(message = "Could not save product.")
         }
     }
 
@@ -115,11 +110,12 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+
             addSupermarketClicked = navigateToRoute { _, _ -> PriceTrackRoute.AddSupermarket.route }
+
             supermarketClicked = navigateToRoute<SupermarketListUiState, SupermarketListIntent, SupermarketListIntent.SupermarketClicked> { _, intent ->
                 PriceTrackRoute.EditSupermarket(supermarketId = intent.supermarketId)
             }
-            deleteSupermarketResultFailure = showSnackbar(message = "Could not delete supermarket.")
         }
     }
 
@@ -128,8 +124,8 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+
             saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
-            saveResultFailure = showSnackbar(message = "Could not save supermarket.")
         }
     }
 
@@ -138,8 +134,8 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+
             saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
-            saveResultFailure = showSnackbar(message = "Could not save supermarket.")
         }
     }
 
@@ -148,8 +144,8 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+
             saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
-            saveResultFailure = showSnackbar(message = "Could not save price.")
         }
     }
 
@@ -158,8 +154,8 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
         sideEffects {
             backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+
             saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
-            saveResultFailure = showSnackbar(message = "Could not save price.")
         }
     }
 }
