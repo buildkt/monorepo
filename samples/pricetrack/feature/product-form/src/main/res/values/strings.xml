@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="price_track_product_form_add_title">Add product</string>
+    <string name="price_track_product_form_edit_title">Edit product</string>
+
+    <string name="price_track_product_form_add_action">Add</string>
+    <string name="price_track_product_form_save_action">Save</string>
+
+    <string name="price_track_product_name_label">Name</string>
+    <string name="price_track_product_name_supporting_text">Example: Milk Campina 1 liter</string>
+    <string name="price_track_product_helper_text_label">Helper text</string>
+    <string name="price_track_product_helper_text_supporting_text">Short description that will help you to remember the product.</string>
+
+    <string name="price_track_product_form_product_not_found_error">Product not found!</string>
+    <string name="price_track_product_form_product_cannot_save_product_error">Something went wrong and we could not update the product.</string>
+    <string name="price_track_product_form_product_generic_parametrizable_error">Error: %1$s</string>
+</resources>

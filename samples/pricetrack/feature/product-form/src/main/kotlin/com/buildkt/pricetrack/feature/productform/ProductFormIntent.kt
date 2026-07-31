@@ -1,0 +1,34 @@
+package com.buildkt.pricetrack.feature.productform
+
+sealed interface ProductFormIntent {
+
+    data class HelperTextChanged(val value: String) : ProductFormIntent
+
+    data class HelperTextChangeValidationError(val error: String?) : ProductFormIntent
+
+    data class LoadProduct(val productId: String?) : ProductFormIntent
+
+    sealed interface LoadProductResult : ProductFormIntent {
+
+        data class Success(val name: String, val helperText: String) : LoadProductResult
+
+        data object ProductNotFoundError : LoadProductResult
+    }
+
+    data class NameChanged(val value: String) : ProductFormIntent
+
+    data class NameChangeValidationError(val error: String?) : ProductFormIntent
+
+    data object NavigateBack : ProductFormIntent
+
+    data object SaveChanges : ProductFormIntent
+
+    sealed interface SaveChangesResult : ProductFormIntent {
+
+        data object Success : SaveChangesResult
+
+        data class Failure(val error: Throwable) : SaveChangesResult
+
+        data object FieldsValidationError : SaveChangesResult
+    }
+}

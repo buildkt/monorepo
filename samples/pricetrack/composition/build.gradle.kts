@@ -11,7 +11,7 @@ dependencies {
     implementation(projects.samples.pricetrack.domain)
     implementation(projects.samples.pricetrack.feature.productList)
     implementation(projects.samples.pricetrack.feature.productDetail)
-    implementation(projects.samples.pricetrack.feature.editProduct)
+    implementation(projects.samples.pricetrack.feature.productForm)
     implementation(projects.samples.pricetrack.feature.supermarketList)
     implementation(projects.samples.pricetrack.feature.editSupermarket)
     implementation(projects.samples.pricetrack.feature.editPrice)

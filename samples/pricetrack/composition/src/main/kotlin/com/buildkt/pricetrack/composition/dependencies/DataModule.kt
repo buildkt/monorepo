@@ -31,6 +31,7 @@ internal object DataModule {
     fun providePriceTrackDatabase(@ApplicationContext context: Context): PriceTrackDatabase = Room
         .databaseBuilder(context, PriceTrackDatabase::class.java, DatabaseName)
         .createFromAsset(databaseFilePath = DatabaseSeedPath)
+        .fallbackToDestructiveMigration()
         .build()
 
     @Provides

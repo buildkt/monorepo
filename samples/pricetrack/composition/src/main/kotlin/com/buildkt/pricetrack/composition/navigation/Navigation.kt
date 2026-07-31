@@ -8,8 +8,8 @@ import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.pricetrack.feature.editprice.EditPriceReducer
 import com.buildkt.pricetrack.feature.editprice.editPricePane
-import com.buildkt.pricetrack.feature.editproduct.EditProductReducer
-import com.buildkt.pricetrack.feature.editproduct.editProductPane
+import com.buildkt.pricetrack.feature.productform.ProductFormReducer
+import com.buildkt.pricetrack.feature.productform.productFormPane
 import com.buildkt.pricetrack.feature.editsupermarket.EditSupermarketReducer
 import com.buildkt.pricetrack.feature.editsupermarket.editSupermarketPane
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailIntent
@@ -85,23 +85,23 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         }
     }
 
-    editProductPane(navController, route = PriceTrackRoute.AddProduct.route) {
-        reducer = EditProductReducer
+    productFormPane(navController, route = PriceTrackRoute.AddProduct.route) {
+        reducer = ProductFormReducer
 
         sideEffects {
-            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
-            saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+            saveChangesResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
-    editProductPane(navController, route = PriceTrackRoute.EditProduct.route) {
-        reducer = EditProductReducer
+    productFormPane(navController, route = PriceTrackRoute.EditProduct.route) {
+        reducer = ProductFormReducer
 
         sideEffects {
-            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
-            saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+            saveChangesResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
