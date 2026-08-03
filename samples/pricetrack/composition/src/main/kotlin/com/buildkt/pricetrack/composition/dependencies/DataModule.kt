@@ -23,7 +23,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal object DataModule {
 
-    private const val DatabaseName = "pricetrack.db"
+    private const val DatabaseName = "price_track.db"
     private const val DatabaseSeedPath = "database/supermarkets_seed.db"
 
     @Provides
@@ -31,7 +31,6 @@ internal object DataModule {
     fun providePriceTrackDatabase(@ApplicationContext context: Context): PriceTrackDatabase = Room
         .databaseBuilder(context, PriceTrackDatabase::class.java, DatabaseName)
         .createFromAsset(databaseFilePath = DatabaseSeedPath)
-        .fallbackToDestructiveMigration()
         .build()
 
     @Provides
