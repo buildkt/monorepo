@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.feature.editsupermarket
+package com.buildkt.pricetrack.feature.supermarketform
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -21,39 +19,30 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 @MviScreen(
-    uiState = EditSupermarketUiState::class,
-    intent = EditSupermarketIntent::class,
+    uiState = SupermarketFormUiState::class,
+    intent = SupermarketFormIntent::class,
 )
 @Composable
-fun EditSupermarketPane(
-    state: EditSupermarketUiState,
-    onIntent: (EditSupermarketIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
+fun SupermarketFormPane(
+    state: SupermarketFormUiState,
+    onIntent: (SupermarketFormIntent) -> Unit,
     modifier: Modifier = Modifier,
     @NavArgument supermarketId: String? = null,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-
     LaunchedEffect(supermarketId) {
-        onIntent(EditSupermarketIntent.PaneLaunched(supermarketId = supermarketId))
+        onIntent(SupermarketFormIntent.LoadSupermarket(supermarketId = supermarketId))
     }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
         title = if (state.isEditMode) "Edit supermarket" else "Add supermarket",
         isLoading = state.isLoading,
-        onBackClicked = { onIntent(EditSupermarketIntent.BackClicked) },
-        snackbarHostState = snackbarHostState,
+        onBackClicked = { onIntent(SupermarketFormIntent.NavigateBack) },
         bottomBar = {
             Button(
-                onClick = { onIntent(EditSupermarketIntent.SaveClicked) },
+                onClick = { onIntent(SupermarketFormIntent.SaveChanges) },
                 enabled = state.isFormValid && !state.isLoading,
                 text = if (state.isEditMode) "Save" else "Add",
                 modifier = Modifier
@@ -71,7 +60,7 @@ fun EditSupermarketPane(
             ) {
                 TextField(
                     value = state.name,
-                    onValueChange = { onIntent(EditSupermarketIntent.NameChanged(it)) },
+                    onValueChange = { onIntent(SupermarketFormIntent.NameChanged(it)) },
                     label = "Supermarket name",
                     errorText = state.nameError,
                 )
@@ -79,20 +68,20 @@ fun EditSupermarketPane(
 
                 TextField(
                     value = state.logoUri,
-                    onValueChange = { onIntent(EditSupermarketIntent.LogoUriChanged(it)) },
+                    onValueChange = { onIntent(SupermarketFormIntent.LogoUriChanged(it)) },
                     label = "Logo URL",
                     supportingText = "Image URL for the supermarket logo (optional)",
                 )
 
                 TextField(
                     value = state.mapsLink,
-                    onValueChange = { onIntent(EditSupermarketIntent.MapsLinkChanged(it)) },
+                    onValueChange = { onIntent(SupermarketFormIntent.MapsLinkChanged(it)) },
                     label = "Google Maps link",
                     errorText = state.mapsLinkError,
                 )
                 state.mapsLinkError?.let { Text(text = it, color = MaterialTheme.colorScheme.error) }
 
-                state.saveErrorMessage?.let { Text(text = it, color = MaterialTheme.colorScheme.error) }
+                state.saveSupermarketError?.let { Text(text = it.message.orEmpty(), color = MaterialTheme.colorScheme.error) }
             }
         },
     )
@@ -100,12 +89,11 @@ fun EditSupermarketPane(
 
 @PreviewLightDark
 @Composable
-private fun EditSupermarketPanePreview() {
+private fun SupermarketFormPanePreview() {
     ExtendedMaterialTheme {
-        EditSupermarketPane(
-            state = EditSupermarketUiState(name = "Albert Heijn"),
+        SupermarketFormPane(
+            state = SupermarketFormUiState(name = "Albert Heijn"),
             onIntent = {},
-            uiEvents = emptyFlow(),
         )
     }
 }

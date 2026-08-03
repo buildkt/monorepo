@@ -1,9 +1,9 @@
-package com.buildkt.pricetrack.feature.editsupermarket
+package com.buildkt.pricetrack.feature.supermarketform
 
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class EditSupermarketUiState(
+data class SupermarketFormUiState(
     val name: String = "",
     val logoUri: String = "",
     val mapsLink: String = "",
@@ -12,7 +12,8 @@ data class EditSupermarketUiState(
     val editingSupermarketId: String? = null,
     val isLoading: Boolean = false,
     val isEditMode: Boolean = false,
-    val saveErrorMessage: String? = null,
+    val isSupermarketSaved: Boolean? = null,
+    val saveSupermarketError: Throwable? = null,
 ) {
     val isFormValid: Boolean
         get() = nameError == null && mapsLinkError == null &&

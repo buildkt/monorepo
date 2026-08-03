@@ -17,7 +17,7 @@
 2. **Product detail** — prices per supermarket, add/edit/delete price, edit product
 3. **Add/Edit product** — bilingual names
 4. **Supermarkets** — list, add, edit, delete
-5. **Add/Edit supermarket** — name, logo URL, maps link
+5. **Supermarket form** — name, logo URL, maps link
 6. **Price form** — supermarket picker, euro amount, recorded time shown when editing
 
 ## Running

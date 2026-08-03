@@ -6,8 +6,8 @@ import androidx.navigation.navigation
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
-import com.buildkt.pricetrack.feature.editsupermarket.EditSupermarketReducer
-import com.buildkt.pricetrack.feature.editsupermarket.editSupermarketPane
+import com.buildkt.pricetrack.feature.supermarketform.SupermarketFormReducer
+import com.buildkt.pricetrack.feature.supermarketform.supermarketFormPane
 import com.buildkt.pricetrack.feature.priceform.PriceFormReducer
 import com.buildkt.pricetrack.feature.priceform.priceFormPane
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailIntent
@@ -119,23 +119,23 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         }
     }
 
-    editSupermarketPane(navController, route = PriceTrackRoute.AddSupermarket.route) {
-        reducer = EditSupermarketReducer
+    supermarketFormPane(navController, route = PriceTrackRoute.AddSupermarket.route) {
+        reducer = SupermarketFormReducer
 
         sideEffects {
-            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
-            saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+            saveChangesResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
-    editSupermarketPane(navController, route = PriceTrackRoute.EditSupermarket.route) {
-        reducer = EditSupermarketReducer
+    supermarketFormPane(navController, route = PriceTrackRoute.EditSupermarket.route) {
+        reducer = SupermarketFormReducer
 
         sideEffects {
-            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
-            saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+            saveChangesResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
