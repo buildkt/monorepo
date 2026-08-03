@@ -752,6 +752,45 @@ object DataModule {
 
 ---
 
+## Standard Naming Conventions & Refactoring
+
+To maintain consistency across features, follow these standard naming patterns for Intents and State properties.
+
+### 1. Intent Naming Patterns
+
+| Intent Category | Standard Name | Description |
+|-----------------|---------------|-------------|
+| **Lifecycle** | `Load{Entity}` (e.g., `LoadProduct`) | Triggered when the pane is launched to load data. |
+| **Navigation** | `NavigateBack` | Triggered when the user clicks the back button. |
+| **CRUD Actions** | `SaveChanges`, `Delete{Entity}` | Triggered when submitting a form or deleting an item. |
+| **Field Changes**| `{FieldName}Changed` | Triggered when a user edits a form field. |
+| **Validation** | `{FieldName}ValidationError` | Dispatched by side effects after validation. |
+| **Async Results**| `{Action}Result.{Success/Failure}` | Results of async operations (e.g., `SaveChangesResult.Success`). |
+
+### 2. State & Result Properties
+
+- **Errors:** Use `Throwable?` for error properties (e.g., `saveError`, `loadError`). Avoid using `String?` for errors in the `UiState` to allow for better error handling/formatting in the UI.
+- **Success Indicators:** Use `Boolean?` for one-time success states (e.g., `isSaved: Boolean? = null`).
+- **Loading:** Use `isLoading: Boolean` to control progress indicators.
+
+### 3. Refactoring Checklist
+
+When refactoring an existing module to align with these patterns:
+
+1. **Rename Intents:** Update `{ScreenName}Intent.kt` to use standard names (`NavigateBack`, `SaveChanges`, etc.).
+2. **Update Reducer:** Update `{ScreenName}Reducer.kt` to handle the renamed intents and new state properties.
+3. **Update SideEffects:**
+   - Rename overridden properties in `{ScreenName}SideEffectsImpl`.
+   - Update `sideEffect` implementations to return the new result intents.
+   - Ensure `Failure` results pass a `Throwable`.
+4. **Update Pane:**
+   - Update `onIntent` calls in `{ScreenName}Pane.kt`.
+   - Use `state.saveError?.message` (or a localized string mapper) for error display.
+5. **Update Navigation:**
+   - Update the `sideEffects` block in the navigation graph (e.g., `Navigation.kt`) to match the new intent names.
+
+---
+
 ## Feature Specification Template
 
 When generating a new feature, fill out this specification:

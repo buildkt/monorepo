@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.pricetrack.feature.editprice"
+    namespace = "com.buildkt.pricetrack.feature.priceform"
 }
 
 dependencies {

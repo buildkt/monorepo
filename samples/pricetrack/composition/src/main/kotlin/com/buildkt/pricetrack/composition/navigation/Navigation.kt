@@ -6,16 +6,16 @@ import androidx.navigation.navigation
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
-import com.buildkt.pricetrack.feature.editprice.EditPriceReducer
-import com.buildkt.pricetrack.feature.editprice.editPricePane
-import com.buildkt.pricetrack.feature.productform.ProductFormReducer
-import com.buildkt.pricetrack.feature.productform.productFormPane
 import com.buildkt.pricetrack.feature.editsupermarket.EditSupermarketReducer
 import com.buildkt.pricetrack.feature.editsupermarket.editSupermarketPane
+import com.buildkt.pricetrack.feature.priceform.PriceFormReducer
+import com.buildkt.pricetrack.feature.priceform.priceFormPane
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailIntent
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailReducer
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailUiState
 import com.buildkt.pricetrack.feature.productdetail.productDetailPane
+import com.buildkt.pricetrack.feature.productform.ProductFormReducer
+import com.buildkt.pricetrack.feature.productform.productFormPane
 import com.buildkt.pricetrack.feature.productlist.ProductListIntent
 import com.buildkt.pricetrack.feature.productlist.ProductListReducer
 import com.buildkt.pricetrack.feature.productlist.ProductListSavedState
@@ -139,23 +139,25 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         }
     }
 
-    editPricePane(navController, route = PriceTrackRoute.AddPrice.route) {
-        reducer = EditPriceReducer
+    priceFormPane(navController, route = PriceTrackRoute.AddPrice.route) {
+        reducer = PriceFormReducer
 
         sideEffects {
-            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
-            saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+            saveChangesResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
-    editPricePane(navController, route = PriceTrackRoute.EditPrice.route) {
-        reducer = EditPriceReducer
+    priceFormPane(navController, route = PriceTrackRoute.EditPrice.route) {
+        reducer = PriceFormReducer
 
         sideEffects {
-            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
-            saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+            saveChangesResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+
+            deletePriceResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 }

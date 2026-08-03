@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.feature.editprice
+package com.buildkt.pricetrack.feature.priceform
 
 import androidx.compose.runtime.Immutable
 import com.buildkt.pricetrack.domain.Supermarket
@@ -10,7 +10,7 @@ data class SupermarketOption(
 )
 
 @Immutable
-data class EditPriceUiState(
+data class PriceFormUiState(
     val supermarkets: List<SupermarketOption> = emptyList(),
     val selectedSupermarketId: String? = null,
     val amountInput: String = "",
@@ -21,7 +21,8 @@ data class EditPriceUiState(
     val supermarketError: String? = null,
     val isLoading: Boolean = false,
     val isEditMode: Boolean = false,
-    val saveErrorMessage: String? = null,
+    val isPriceSaved: Boolean? = null,
+    val saveError: Throwable? = null,
 ) {
     val isFormValid: Boolean
         get() = amountError == null && supermarketError == null &&

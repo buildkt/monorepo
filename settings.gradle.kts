@@ -65,7 +65,7 @@ include(":samples:pricetrack:feature:product-detail")
 include(":samples:pricetrack:feature:product-form")
 include(":samples:pricetrack:feature:supermarket-list")
 include(":samples:pricetrack:feature:edit-supermarket")
-include(":samples:pricetrack:feature:edit-price")
+include(":samples:pricetrack:feature:price-form")
 /* endregion: pricetrack sample */
 
 /* region: electronics sample */

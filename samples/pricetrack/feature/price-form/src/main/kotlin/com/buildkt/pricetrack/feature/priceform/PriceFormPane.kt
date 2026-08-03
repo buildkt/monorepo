@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.feature.editprice
+package com.buildkt.pricetrack.feature.priceform
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +15,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,26 +32,20 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @MviScreen(
-    uiState = EditPriceUiState::class,
-    intent = EditPriceIntent::class,
+    uiState = PriceFormUiState::class,
+    intent = PriceFormIntent::class,
 )
 @Composable
-fun EditPricePane(
-    state: EditPriceUiState,
-    onIntent: (EditPriceIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
+fun PriceFormPane(
+    state: PriceFormUiState,
+    onIntent: (PriceFormIntent) -> Unit,
     modifier: Modifier = Modifier,
     @NavArgument productId: String = "",
     @NavArgument priceId: String? = null,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
     var dropdownExpanded by remember { mutableStateOf(false) }
     val selectedName = state.supermarkets
         .find { it.id == state.selectedSupermarketId }
@@ -60,26 +53,24 @@ fun EditPricePane(
         .orEmpty()
 
     LaunchedEffect(productId, priceId) {
-        onIntent(EditPriceIntent.PaneLaunched(productId = productId, priceId = priceId))
+        onIntent(PriceFormIntent.LoadPriceForm(productId = productId, priceId = priceId))
     }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
         title = if (state.isEditMode) "Edit price" else "Add price",
         isLoading = state.isLoading,
-        onBackClicked = { onIntent(EditPriceIntent.BackClicked) },
-        snackbarHostState = snackbarHostState,
+        onBackClicked = { onIntent(PriceFormIntent.NavigateBack) },
         actions = {
             if (state.isEditMode) {
-                IconButton(onClick = { onIntent(EditPriceIntent.DeleteClicked) }) {
+                IconButton(onClick = { onIntent(PriceFormIntent.DeletePrice) }) {
                     Icon(imageVector = Icons.Outlined.Delete, contentDescription = "Delete price")
                 }
             }
         },
         bottomBar = {
             Button(
-                onClick = { onIntent(EditPriceIntent.SaveClicked) },
+                onClick = { onIntent(PriceFormIntent.SaveChanges) },
                 enabled = state.isFormValid && !state.isLoading,
                 text = if (state.isEditMode) "Update price" else "Save price",
                 modifier = Modifier
@@ -131,7 +122,7 @@ fun EditPricePane(
                                 text = { Text(option.name) },
                                 onClick = {
                                     dropdownExpanded = false
-                                    onIntent(EditPriceIntent.SupermarketSelected(option.id))
+                                    onIntent(PriceFormIntent.SupermarketSelected(option.id))
                                 },
                             )
                         }
@@ -142,8 +133,9 @@ fun EditPricePane(
                 }
 
                 TextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = state.amountInput,
-                    onValueChange = { onIntent(EditPriceIntent.AmountChanged(it)) },
+                    onValueChange = { onIntent(PriceFormIntent.AmountChanged(it)) },
                     label = "Price (€)",
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
@@ -154,8 +146,8 @@ fun EditPricePane(
                     Text(text = it, color = MaterialTheme.colorScheme.error)
                 }
 
-                state.saveErrorMessage?.let {
-                    Text(text = it, color = MaterialTheme.colorScheme.error)
+                state.saveError?.let {
+                    Text(text = it.message.orEmpty(), color = MaterialTheme.colorScheme.error)
                 }
             }
         },
@@ -164,16 +156,15 @@ fun EditPricePane(
 
 @PreviewLightDark
 @Composable
-private fun EditPricePanePreview() {
+private fun PriceFormPanePreview() {
     ExtendedMaterialTheme {
-        EditPricePane(
-            state = EditPriceUiState(
+        PriceFormPane(
+            state = PriceFormUiState(
                 supermarkets = listOf(SupermarketOption("1", "Albert Heijn")),
                 selectedSupermarketId = "1",
                 amountInput = "3.00",
             ),
             onIntent = {},
-            uiEvents = emptyFlow(),
             productId = "p1",
         )
     }

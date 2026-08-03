@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.feature.editprice
+package com.buildkt.pricetrack.feature.priceform
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
@@ -9,25 +9,25 @@ import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject
 
-@MviSideEffects(uiState = EditPriceUiState::class)
-class EditPriceSideEffectsImpl @Inject constructor(
+@MviSideEffects(uiState = PriceFormUiState::class)
+class PriceFormSideEffectsImpl @Inject constructor(
     private val supermarketRepository: SupermarketRepository,
     private val priceRepository: PriceRepository,
-) : EditPriceSideEffectMap() {
+) : PriceFormSideEffectMap() {
 
-    override val paneLaunched = loadPriceForm(supermarketRepository, priceRepository)
+    override val loadPriceForm = loadPriceForm(supermarketRepository, priceRepository)
 
     override val amountChanged = validatePriceAmount
 
     override val supermarketSelected = validatePriceSupermarket
 
-    override val saveClicked = savePrice(priceRepository)
+    override val saveChanges = savePrice(priceRepository)
 
-    override val deleteClicked = deletePrice(priceRepository)
+    override val deletePrice = deletePrice(priceRepository)
 
-    override val saveResultSuccess = sideEffect<EditPriceUiState, EditPriceIntent> { _, _ -> EditPriceIntent.BackClicked }
+    override val saveChangesResultSuccess = sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> PriceFormIntent.NavigateBack }
 
-    override val deleteResultSuccess = sideEffect<EditPriceUiState, EditPriceIntent> { _, _ -> EditPriceIntent.BackClicked }
+    override val deletePriceResultSuccess = sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> PriceFormIntent.NavigateBack }
 }
 
 fun parseEurosToCents(input: String): Long? {
@@ -38,41 +38,41 @@ fun parseEurosToCents(input: String): Long? {
 }
 
 val validatePriceAmount =
-    sideEffect<EditPriceUiState, EditPriceIntent> { state, _ ->
+    sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
         val error = when {
             state.amountInput.isBlank() -> "Enter a price."
             parseEurosToCents(state.amountInput) == null -> "Enter a valid amount (e.g. 3 or 3.50)."
             else -> null
         }
-        EditPriceIntent.AmountValidationError(error)
+        PriceFormIntent.AmountValidationError(error)
     }
 
 val validatePriceSupermarket =
-    sideEffect<EditPriceUiState, EditPriceIntent> { state, _ ->
+    sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
         val error = if (state.selectedSupermarketId.isNullOrBlank()) {
             "Select a supermarket."
         } else {
             null
         }
-        EditPriceIntent.SupermarketValidationError(error)
+        PriceFormIntent.SupermarketValidationError(error)
     }
 
 fun loadPriceForm(
     supermarketRepository: SupermarketRepository,
     priceRepository: PriceRepository,
-) = sideEffect<EditPriceUiState, EditPriceIntent> { _, intent ->
-    intent as EditPriceIntent.PaneLaunched
+) = sideEffect<PriceFormUiState, PriceFormIntent> { _, intent ->
+    intent as PriceFormIntent.LoadPriceForm
     try {
         val supermarkets = supermarketRepository.getAll()
         if (supermarkets.isEmpty()) {
-            return@sideEffect EditPriceIntent.LoadPriceFormResult.Failure(
-                "Add a supermarket first before recording prices.",
+            return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(
+                error = Exception("Add a supermarket first before recording prices."),
             )
         }
         val options = supermarkets.map { it.toOption() }
         val priceId = intent.priceId
         if (priceId == null) {
-            return@sideEffect EditPriceIntent.LoadPriceFormResult.Success(
+            return@sideEffect PriceFormIntent.LoadPriceFormResult.Success(
                 supermarkets = options,
                 selectedSupermarketId = options.firstOrNull()?.id,
                 amountInput = "",
@@ -81,9 +81,9 @@ fun loadPriceForm(
             )
         }
         val price = priceRepository.getById(priceId)
-            ?: return@sideEffect EditPriceIntent.LoadPriceFormResult.Failure("Price not found.")
+            ?: return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(error = Exception("Price not found."))
         val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-        EditPriceIntent.LoadPriceFormResult.Success(
+        PriceFormIntent.LoadPriceFormResult.Success(
             supermarkets = options,
             selectedSupermarketId = price.supermarketId,
             amountInput = formatEuros(price.amountCents).removePrefix("€"),
@@ -91,22 +91,22 @@ fun loadPriceForm(
             isEditMode = true,
         )
     } catch (e: Exception) {
-        EditPriceIntent.LoadPriceFormResult.Failure(e.message.orEmpty())
+        PriceFormIntent.LoadPriceFormResult.Failure(error = e)
     }
 }
 
 fun savePrice(priceRepository: PriceRepository) =
-    sideEffect<EditPriceUiState, EditPriceIntent> { state, _ ->
+    sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
         if (!state.isFormValid) {
-            return@sideEffect EditPriceIntent.SaveResult.Failure("Fix the form errors first.")
+            return@sideEffect PriceFormIntent.SaveChangesResult.FieldsValidationError
         }
         val cents = parseEurosToCents(state.amountInput)
-            ?: return@sideEffect EditPriceIntent.SaveResult.Failure("Invalid price amount.")
+            ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(error = Exception("Invalid price amount."))
         val supermarketId = state.selectedSupermarketId
-            ?: return@sideEffect EditPriceIntent.SaveResult.Failure("Select a supermarket.")
+            ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(error = Exception("Select a supermarket."))
         val productId = state.productId
         if (productId.isBlank()) {
-            return@sideEffect EditPriceIntent.SaveResult.Failure("Missing product.")
+            return@sideEffect PriceFormIntent.SaveChangesResult.Failure(error = Exception("Missing product."))
         }
         val priceId = state.editingPriceId
         try {
@@ -122,7 +122,7 @@ fun savePrice(priceRepository: PriceRepository) =
                 )
             } else {
                 val existing = priceRepository.getById(priceId)
-                    ?: return@sideEffect EditPriceIntent.SaveResult.Failure("Price not found.")
+                    ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(error = Exception("Price not found."))
                 priceRepository.update(
                     existing.copy(
                         supermarketId = supermarketId,
@@ -131,21 +131,21 @@ fun savePrice(priceRepository: PriceRepository) =
                     ),
                 )
             }
-            EditPriceIntent.SaveResult.Success
+            PriceFormIntent.SaveChangesResult.Success
         } catch (e: Exception) {
-            EditPriceIntent.SaveResult.Failure(e.message.orEmpty())
+            PriceFormIntent.SaveChangesResult.Failure(error = e)
         }
     }
 
 fun deletePrice(priceRepository: PriceRepository) =
-    sideEffect<EditPriceUiState, EditPriceIntent> { state, _ ->
+    sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
         val priceId = state.editingPriceId
-            ?: return@sideEffect EditPriceIntent.DeleteResult.Failure("Missing price to delete.")
+            ?: return@sideEffect PriceFormIntent.DeletePriceResult.Failure(error = Exception("Missing price to delete."))
         try {
             priceRepository.delete(priceId)
-            EditPriceIntent.DeleteResult.Success
+            PriceFormIntent.DeletePriceResult.Success
         } catch (e: Exception) {
-            EditPriceIntent.DeleteResult.Failure(e.message.orEmpty())
+            PriceFormIntent.DeletePriceResult.Failure(error = e)
         }
     }
 
