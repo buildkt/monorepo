@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="price_track_supermarket_list_title">Supermarkets</string>
+
+    <string name="price_track_supermarket_list_add_action_content_desc">Add supermarket</string>
+
+    <string name="price_track_supermarket_list_empty_state_title">Add supermarkets with name, logo URL, and Google Maps link.</string>
+    <string name="price_track_supermarket_list_empty_state_description">Tap + to add one </string>
+</resources>

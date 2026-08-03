@@ -108,6 +108,7 @@ android-feature = [
     "androidx-material3-icons-extended",
     "androidx-ui-tooling-preview",
     "coil-compose",
+    "coil-network-okhttp",
     # Hilt dependencies
     "hilt-android",
     "hilt-navigation-compose",
