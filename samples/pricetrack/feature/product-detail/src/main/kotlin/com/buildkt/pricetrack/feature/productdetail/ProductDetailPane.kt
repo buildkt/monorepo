@@ -108,13 +108,6 @@ fun ProductDetailPane(
 
                         item {
                             Text(
-                                text = stringResource(R.string.price_track_product_detail_product_id, state.productId),
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
-
-                        item {
-                            Text(
                                 text = stringResource(id = R.string.price_track_product_detail_prices_by_supermarket),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(bottom = MaterialTheme.spacers.small),

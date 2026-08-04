@@ -52,8 +52,8 @@ internal object DataModule {
 
     @Provides
     @Singleton
-    fun provideProductRepository(productDao: ProductDao): ProductRepository =
-        ProductRepositoryImpl(productDao = productDao)
+    fun provideProductRepository(priceDao: PriceDao, productDao: ProductDao): ProductRepository =
+        ProductRepositoryImpl(productDao = productDao, priceDao = priceDao)
 
     @Provides
     @Singleton

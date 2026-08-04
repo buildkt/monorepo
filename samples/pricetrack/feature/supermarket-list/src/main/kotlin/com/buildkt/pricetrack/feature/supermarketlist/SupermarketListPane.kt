@@ -1,30 +1,41 @@
 package com.buildkt.pricetrack.feature.supermarketlist
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import coil3.ColorImage
+import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePreviewHandler
+import coil3.compose.LocalAsyncImagePreviewHandler
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ButtonStyle
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
+import com.buildkt.material3.components.Text
+import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.pricetrack.domain.Supermarket
@@ -68,9 +79,7 @@ fun SupermarketListPane(
                 ) {
                     items(state.supermarkets, key = { it.id }) { supermarket ->
                         ListItem(
-                            modifier = Modifier.fillMaxWidth(),
-                            firstLine = supermarket.name,
-                            secondLine = supermarket.mapsLink,
+                            showDivider = true,
                             onClick = { onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id)) },
                             leadingContent = {
                                 if (supermarket.logoUri.isNotBlank()) {
@@ -83,16 +92,14 @@ fun SupermarketListPane(
                                 }
                             },
                             trailingContent = {
-                                IconButton(
-                                    onClick = {
-                                        onIntent(
-                                            SupermarketListIntent.DeleteSupermarketClicked(supermarketId = supermarket.id),
-                                        )
-                                    },
-                                ) {
-                                    Icon(Icons.Outlined.Delete, contentDescription = "Delete")
+                                IconButton(onClick = { onIntent(SupermarketListIntent.OpenSupermarketWebsite(supermarketUrl = supermarket.mapsLink))} ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Language,
+                                        contentDescription = "",
+                                    )
                                 }
                             },
+                            firstLine = supermarket.name,
                         )
                     }
                 }
@@ -101,22 +108,33 @@ fun SupermarketListPane(
     )
 }
 
+@OptIn(ExperimentalCoilApi::class)
 @PreviewLightDark
 @Composable
 private fun SupermarketListPanePreview() {
     ExtendedMaterialTheme {
-        SupermarketListPane(
-            state = SupermarketListUiState(
-                supermarkets = listOf(
-                    Supermarket(
-                        id = "1",
-                        name = "Albert Heijn",
-                        logoUri = "",
-                        mapsLink = "https://maps.google.com",
+        val asyncImagePreviewHandler = AsyncImagePreviewHandler { ColorImage(Color.Red.toArgb()) }
+
+        CompositionLocalProvider(LocalAsyncImagePreviewHandler provides asyncImagePreviewHandler) {
+            SupermarketListPane(
+                state = SupermarketListUiState(
+                    supermarkets = listOf(
+                        Supermarket(
+                            id = "1",
+                            name = "Albert Heijn",
+                            logoUri = "",
+                            mapsLink = "https://maps.google.com",
+                        ),
+                        Supermarket(
+                            id = "2",
+                            name = "Jumbo",
+                            logoUri = "",
+                            mapsLink = "https://maps.google.com",
+                        ),
                     ),
                 ),
-            ),
-            onIntent = {},
-        )
+                onIntent = {},
+            )
+        }
     }
 }

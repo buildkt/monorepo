@@ -7,4 +7,6 @@
     <string name="price_track_product_list_empty_product_list_desc">Tap + to add one (e.g. Campina milk).</string>
 
     <string name="price_track_product_list_title">Products</string>
+
+    <string name="price_track_product_list_price_since_label">Since</string>
 </resources>

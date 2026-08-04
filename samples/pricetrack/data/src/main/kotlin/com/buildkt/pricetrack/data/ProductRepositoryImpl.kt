@@ -1,23 +1,51 @@
 package com.buildkt.pricetrack.data
 
+import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.ProductDao
 import com.buildkt.pricetrack.data.local.ProductEntity
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.repository.ProductRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import java.math.BigDecimal
 import java.util.UUID
 
 class ProductRepositoryImpl(
     private val productDao: ProductDao,
+    private val priceDao: PriceDao,
 ) : ProductRepository {
 
     private val _deletedProductCache = mutableMapOf<String, Product>()
 
-    override suspend fun getAll(): List<Product> =
-        productDao.getAll().map { it.toDomain() }
+    override suspend fun getAll(): List<Product> = coroutineScope {
+        val productEntities = productDao.getAll()
+        val deferredPrices = productEntities.map { productEntity ->
+            async { priceDao.getByProductId(productId = productEntity.id) }
+        }
+        val pricesPerProduct = deferredPrices.awaitAll()
 
-    override suspend fun getById(id: String): Product? =
-        productDao.getById(id)?.toDomain()
+        productEntities.zip(other = pricesPerProduct).map { (productEntity, prices) ->
+            val minPriceCents = prices.minOfOrNull { it.amountCents }
+            val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
+
+            productEntity.toDomain(sincePrice = sincePrice)
+        }
+    }
+
+    override suspend fun getById(id: String): Product? = coroutineScope {
+        val productDeferred = async { productDao.getById(id) }
+        val pricesDeferred = async { priceDao.getByProductId(productId = id) }
+
+        val entity = productDeferred.await() ?: return@coroutineScope null
+        val prices = pricesDeferred.await()
+
+        val minPriceCents = prices.minOfOrNull { it.amountCents }
+        val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
+
+        entity.toDomain(sincePrice = sincePrice)
+    }
 
     override suspend fun create(name: String, helperText: String?): Product {
         val productEntity = ProductEntity(

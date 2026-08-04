@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.feature.productlist
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,10 +18,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -29,6 +30,8 @@ import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
+import com.buildkt.material3.components.Text
+import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectSavedStateResults
@@ -105,6 +108,23 @@ fun ProductListPane(
                             showDivider = index < state.products.lastIndex,
                             firstLine = product.name,
                             secondLine = product.helperText,
+                            trailingContent = when (val sincePrice = product.sincePrice) {
+                                null, "" -> null
+                                else -> {
+                                    {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(
+                                                text = stringResource(id = R.string.price_track_product_list_price_since_label),
+                                                style = TextStyle.BodySubtle
+                                            )
+                                            Text(
+                                                text = sincePrice,
+                                                style = TextStyle.Body
+                                            )
+                                        }
+                                    }
+                                }
+                            },
                             onClick = { onIntent(ProductListIntent.ProductSelected(productId = product.id)) },
                         )
                     }
@@ -150,8 +170,12 @@ private fun ProductListPanePreview() {
         ProductListPane(
             state = ProductListUiState(
                 products = listOf(
-                    ProductUiState(id = "1", name = "Campina melk", helperText = "Leche Campina"),
-                    ProductUiState(id = "2", name = "Zoet appel", helperText = "Batata"),
+                    ProductUiState(
+                        id = "1", name = "Campina melk", helperText = "Leche Campina", sincePrice = "$ 12.23"
+                    ),
+                    ProductUiState(
+                        id = "2", name = "Zoet appel", helperText = "Batata", sincePrice = "$ 14.00"
+                    ),
                 ),
             ),
             onIntent = {},

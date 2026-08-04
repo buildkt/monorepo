@@ -2,6 +2,9 @@ package com.buildkt.pricetrack.feature.productlist
 
 import androidx.compose.runtime.Immutable
 import com.buildkt.pricetrack.domain.Product
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.util.Locale
 
 @Immutable
 data class ProductListUiState(
@@ -16,6 +19,7 @@ data class ProductListUiState(
 data class ProductUiState(
     val id: String,
     val name: String,
+    val sincePrice: String?,
     val helperText: String? = null,
 ) {
 
@@ -24,8 +28,12 @@ data class ProductUiState(
         operator fun invoke(product: Product) = ProductUiState(
             id = product.id,
             name = product.name,
+            sincePrice = product.sincePrice?.formatCurrency(),
             helperText = product.helperText
         )
+
+        private fun BigDecimal.formatCurrency(locale: Locale = Locale.getDefault()): String =
+            NumberFormat.getCurrencyInstance(locale).format(this)
     }
 }
 
