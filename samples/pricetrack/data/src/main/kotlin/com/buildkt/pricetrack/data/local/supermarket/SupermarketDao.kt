@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.data.local
+package com.buildkt.pricetrack.data.local.supermarket
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -16,6 +16,9 @@ interface SupermarketDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(supermarket: SupermarketEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(supermarkets: List<SupermarketEntity>)
 
     @Query("DELETE FROM supermarkets WHERE id = :id")
     suspend fun deleteById(id: String)

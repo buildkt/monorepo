@@ -3,9 +3,9 @@ package com.buildkt.pricetrack.feature.supermarketlist
 import com.buildkt.pricetrack.domain.Supermarket
 sealed interface SupermarketListIntent {
 
-    data object PaneLaunched : SupermarketListIntent
+    data object LoadSupermarketList : SupermarketListIntent
 
-    data object BackClicked : SupermarketListIntent
+    data object NavigateBack : SupermarketListIntent
 
     data object AddSupermarketClicked : SupermarketListIntent
 

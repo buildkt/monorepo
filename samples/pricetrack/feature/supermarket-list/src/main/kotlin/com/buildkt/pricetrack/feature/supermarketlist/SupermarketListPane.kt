@@ -1,7 +1,6 @@
 package com.buildkt.pricetrack.feature.supermarketlist
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -29,13 +28,9 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.components.Button
-import com.buildkt.material3.components.ButtonStyle
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
-import com.buildkt.material3.components.Text
-import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.pricetrack.domain.Supermarket
@@ -50,13 +45,13 @@ fun SupermarketListPane(
     onIntent: (SupermarketListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LaunchedEffect(Unit) { onIntent(SupermarketListIntent.PaneLaunched) }
+    LaunchedEffect(Unit) { onIntent(SupermarketListIntent.LoadSupermarketList) }
 
     ScreenScaffold(
         modifier = modifier,
         title = stringResource(id = R.string.price_track_supermarket_list_title),
         isLoading = state.isLoading,
-        onBackClicked = { onIntent(SupermarketListIntent.BackClicked) },
+        onBackClicked = { onIntent(SupermarketListIntent.NavigateBack) },
         floatingActionButton = {
             FloatingActionButton(onClick = { onIntent(SupermarketListIntent.AddSupermarketClicked) }) {
                 Icon(
@@ -66,41 +61,54 @@ fun SupermarketListPane(
             }
         },
         content = {
-            if (state.supermarkets.isEmpty() && !state.isLoading) {
-                EmptyState(
-                    title = stringResource(id = R.string.price_track_supermarket_list_empty_state_title),
-                    description = stringResource(id = R.string.price_track_supermarket_list_empty_state_description)
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(MaterialTheme.spacers.medium),
-                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
-                ) {
-                    items(state.supermarkets, key = { it.id }) { supermarket ->
-                        ListItem(
-                            showDivider = true,
-                            onClick = { onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id)) },
-                            leadingContent = {
-                                if (supermarket.logoUri.isNotBlank()) {
-                                    AsyncImage(
-                                        model = supermarket.logoUri,
-                                        contentDescription = supermarket.name,
-                                        modifier = Modifier.size(size = MaterialTheme.spacers.extraLarge),
-                                        contentScale = ContentScale.Fit,
-                                    )
-                                }
-                            },
-                            trailingContent = {
-                                IconButton(onClick = { onIntent(SupermarketListIntent.OpenSupermarketWebsite(supermarketUrl = supermarket.mapsLink))} ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Language,
-                                        contentDescription = "",
-                                    )
-                                }
-                            },
-                            firstLine = supermarket.name,
-                        )
+            when {
+                state.error != null && state.supermarkets.isEmpty() -> {
+                    EmptyState(
+                        title = stringResource(id = R.string.price_track_supermarket_list_error_state_title),
+                        description = state.error,
+                        actionText = stringResource(id = R.string.price_track_supermarket_list_error_state_retry),
+                        onActionClick = { onIntent(SupermarketListIntent.LoadSupermarketList) }
+                    )
+                }
+
+                state.supermarkets.isEmpty() && !state.isLoading -> {
+                    EmptyState(
+                        title = stringResource(id = R.string.price_track_supermarket_list_empty_state_title),
+                        description = stringResource(id = R.string.price_track_supermarket_list_empty_state_description)
+                    )
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(MaterialTheme.spacers.medium),
+                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
+                    ) {
+                        items(state.supermarkets, key = { it.id }) { supermarket ->
+                            ListItem(
+                                showDivider = true,
+                                onClick = { onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id)) },
+                                leadingContent = {
+                                    if (supermarket.logoUri.isNotBlank()) {
+                                        AsyncImage(
+                                            model = supermarket.logoUri,
+                                            contentDescription = supermarket.name,
+                                            modifier = Modifier.size(size = MaterialTheme.spacers.extraLarge),
+                                            contentScale = ContentScale.Fit,
+                                        )
+                                    }
+                                },
+                                trailingContent = {
+                                    IconButton(onClick = { onIntent(SupermarketListIntent.OpenSupermarketWebsite(supermarketUrl = supermarket.mapsLink)) }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Language,
+                                            contentDescription = "",
+                                        )
+                                    }
+                                },
+                                firstLine = supermarket.name,
+                            )
+                        }
                     }
                 }
             }

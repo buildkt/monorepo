@@ -7,6 +7,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.bundles.android.composition)
+
     implementation(projects.samples.pricetrack.data)
     implementation(projects.samples.pricetrack.domain)
     implementation(projects.samples.pricetrack.feature.productList)
@@ -15,4 +17,6 @@ dependencies {
     implementation(projects.samples.pricetrack.feature.supermarketList)
     implementation(projects.samples.pricetrack.feature.supermarketForm)
     implementation(projects.samples.pricetrack.feature.priceForm)
+
+    ksp(libs.hilt.android.compiler)
 }

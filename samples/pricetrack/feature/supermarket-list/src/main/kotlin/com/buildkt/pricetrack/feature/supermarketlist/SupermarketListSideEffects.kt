@@ -17,7 +17,7 @@ class SupermarketListSideEffects @Inject constructor(
 
     override val openSupermarketWebsite get() = openSupermarketWebsite(context)
 
-    override val paneLaunched get() = loadSupermarkets(supermarketRepository)
+    override val loadSupermarketList get() = loadSupermarkets(supermarketRepository)
 }
 
 private fun loadSupermarkets(repository: SupermarketRepository) = sideEffect<SupermarketListUiState, SupermarketListIntent> { _, _ ->

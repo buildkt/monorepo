@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.data.local
+package com.buildkt.pricetrack.data.local.supermarket
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

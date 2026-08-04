@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.data.local
+package com.buildkt.pricetrack.data.local.price
 
 import androidx.room.Dao
 import androidx.room.Insert

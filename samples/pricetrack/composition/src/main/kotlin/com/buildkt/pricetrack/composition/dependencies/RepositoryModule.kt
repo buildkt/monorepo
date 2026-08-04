@@ -1,0 +1,42 @@
+package com.buildkt.pricetrack.composition.dependencies
+
+import com.buildkt.pricetrack.data.PriceRepositoryImpl
+import com.buildkt.pricetrack.data.ProductRepositoryImpl
+import com.buildkt.pricetrack.data.SupermarketRepositoryImpl
+import com.buildkt.pricetrack.data.local.price.PriceDao
+import com.buildkt.pricetrack.data.local.product.ProductDao
+import com.buildkt.pricetrack.data.local.supermarket.SupermarketDao
+import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
+import com.buildkt.pricetrack.domain.repository.PriceRepository
+import com.buildkt.pricetrack.domain.repository.ProductRepository
+import com.buildkt.pricetrack.domain.repository.SupermarketRepository
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal object RepositoryModule {
+
+    @Provides
+    @Singleton
+    fun providePriceRepository(priceDao: PriceDao, supermarketDao: SupermarketDao, ): PriceRepository =
+        PriceRepositoryImpl(priceDao = priceDao, supermarketDao = supermarketDao)
+
+    @Provides
+    @Singleton
+    fun provideProductRepository(priceDao: PriceDao, productDao: ProductDao): ProductRepository =
+        ProductRepositoryImpl(productDao = productDao, priceDao = priceDao)
+
+    @Provides
+    @Singleton
+    fun provideSupermarketRepository(
+        supermarketDao: SupermarketDao,
+        supermarketRemoteDataSource: SupermarketRemoteDataSource,
+    ): SupermarketRepository = SupermarketRepositoryImpl(
+        supermarketDao = supermarketDao,
+        supermarketRemoteDataSource = supermarketRemoteDataSource,
+    )
+}

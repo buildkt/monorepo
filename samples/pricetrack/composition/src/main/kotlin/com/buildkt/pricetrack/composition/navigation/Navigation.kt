@@ -109,7 +109,7 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         reducer = SupermarketListReducer
 
         sideEffects {
-            backClicked = navigateToEvent(event = NavigationEvent.PopBack)
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
             addSupermarketClicked = navigateToRoute { _, _ -> PriceTrackRoute.AddSupermarket.route }
 

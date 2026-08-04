@@ -12,8 +12,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 class AndroidCompositionPlugin : Plugin<Project> {
 
     override fun apply(project: Project) {
-        val libs = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
-
         project.plugins.apply("com.android.library")
         project.plugins.apply("org.jetbrains.kotlin.android")
         project.plugins.apply("org.jetbrains.kotlin.plugin.compose")
@@ -56,18 +54,8 @@ class AndroidCompositionPlugin : Plugin<Project> {
             // Common modules
             add("implementation", project.project(":library:mvi:android"))
             add("implementation", project.project(":library:design-system"))
-
-            // 3rd parties libs
-            add("implementation", libs.findLibrary("androidx.appcompat").get())
-            add("implementation", libs.findLibrary("androidx.material3").get())
-            add("implementation", libs.findLibrary("androidx.navigation.compose").get())
-            add("implementation", libs.findLibrary("hilt.android").get())
-            add("implementation", libs.findLibrary("hilt.navigation.compose").get())
-            add("implementation", libs.findLibrary("room.runtime").get())
-
             // Annotation processors
             add("ksp", project.project(":library:mvi:annotation-processor"))
-            add("ksp", libs.findLibrary("hilt.android.compiler").get())
         }
     }
 }

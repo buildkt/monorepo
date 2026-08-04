@@ -1,9 +1,11 @@
-package com.buildkt.pricetrack.data.local
+package com.buildkt.pricetrack.data.local.price
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.buildkt.pricetrack.data.local.product.ProductEntity
+import com.buildkt.pricetrack.data.local.supermarket.SupermarketEntity
 import com.buildkt.pricetrack.domain.ProductPrice
 
 @Entity(

@@ -4,10 +4,6 @@ plugins {
 
 android {
     namespace = "com.buildkt.pricetrack.feature.supermarketlist"
-
-    kotlinOptions {
-        freeCompilerArgs = listOf("-XXLanguage:+PropertyParamAnnotationDefaultTargetMode")
-    }
 }
 
 dependencies {

@@ -1,9 +1,9 @@
 package com.buildkt.pricetrack.data
 
-import com.buildkt.pricetrack.data.local.PriceDao
-import com.buildkt.pricetrack.data.local.ProductDao
-import com.buildkt.pricetrack.data.local.ProductEntity
-import com.buildkt.pricetrack.data.local.toEntity
+import com.buildkt.pricetrack.data.local.price.PriceDao
+import com.buildkt.pricetrack.data.local.product.ProductDao
+import com.buildkt.pricetrack.data.local.product.ProductEntity
+import com.buildkt.pricetrack.data.local.product.toEntity
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import kotlinx.coroutines.async
