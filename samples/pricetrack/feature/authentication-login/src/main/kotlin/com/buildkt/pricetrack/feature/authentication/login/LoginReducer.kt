@@ -4,13 +4,40 @@ import com.buildkt.mvi.Reducer
 
 val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent ->
     when (intent) {
-        is LoginIntent.OnEmailChanged -> state.copy(email = intent.email)
-        is LoginIntent.OnPasswordChanged -> state.copy(password = intent.password)
-        is LoginIntent.OnLoginClicked -> state.copy(isLoading = true, error = null)
-        is LoginIntent.OnLoginResult -> when {
-            intent.result.isSuccess -> state.copy(isLoading = false)
-            else -> state.copy(isLoading = false, error = intent.result.exceptionOrNull()?.message)
-        }
-        is LoginIntent.OnCreateAccountClicked -> state
+        is LoginIntent.EmailChanged -> state.copy(
+            email = intent.email,
+            emailError = null,
+        )
+
+        is LoginIntent.EmailValidationError -> state.copy(
+            emailError = intent.error
+        )
+
+        is LoginIntent.Login -> state.copy(
+            isLoading = true,
+            error = null
+        )
+
+        is LoginIntent.LoginResult.Failure -> state.copy(
+            isLoading = false,
+            error = intent.error.message
+        )
+
+        is LoginIntent.LoginResult.Success -> state
+
+        is LoginIntent.NavigateToCreateAccount -> state
+
+        is LoginIntent.PasswordChanged -> state.copy(
+            password = intent.password,
+            passwordError = null,
+        )
+
+        is LoginIntent.PasswordValidationError -> state.copy(
+            passwordError = intent.error
+        )
+
+        is LoginIntent.TogglePasswordVisibility -> state.copy(
+            isPasswordVisible = !state.isPasswordVisible
+        )
     }
 }

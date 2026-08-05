@@ -1,9 +1,25 @@
 package com.buildkt.pricetrack.feature.authentication.login
 
 sealed interface LoginIntent {
-    data class OnEmailChanged(val email: String) : LoginIntent
-    data class OnPasswordChanged(val password: String) : LoginIntent
-    data object OnLoginClicked : LoginIntent
-    data object OnCreateAccountClicked : LoginIntent
-    data class OnLoginResult(val result: Result<Unit>) : LoginIntent
+
+    data object Login : LoginIntent
+
+    sealed interface LoginResult : LoginIntent {
+
+        data object Success : LoginResult
+
+        data class Failure(val error: Throwable) : LoginResult
+    }
+
+    data class EmailChanged(val email: String) : LoginIntent
+
+    data class EmailValidationError(val error: EmailValidationErrorType) : LoginIntent
+
+    data object NavigateToCreateAccount : LoginIntent
+
+    data class PasswordChanged(val password: String) : LoginIntent
+
+    data class PasswordValidationError(val error: PasswordValidationErrorType?) : LoginIntent
+
+    data object TogglePasswordVisibility : LoginIntent
 }

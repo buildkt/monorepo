@@ -56,6 +56,19 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
 - **Packages**: `com.buildkt.<appOrFeature>.…` as in existing modules.
 - **Feature modules**: kebab-case directory names; screen package segment is one lowercase word (see `FEATURE_GENERATION.md`).
 - **Gradle**: prefer existing convention plugins from `build-logic/` rather than ad-hoc config.
+- **Resources**: extract all hardcoded strings to `strings.xml`. Use the naming convention: `<module_name>_<descriptive_text>_<purpose>`. Examples: `authentication_create_password_label`, `authentication_login_error_message`.
+
+### Data layer
+- **Configuration**: Use `RemoteModule` in `composition` to configure `HttpClient`. Centralize the `apikey` and use an `AuthInterceptor` to inject the `Authorization: Bearer <token>` header automatically.
+- **Session Management**: Use `SessionManager` (via `DataStore`) in the `data` layer to persist `accessToken`, `refreshToken`, and `userId`.
+
+### Presentation layer
+- **MVI Screens**:
+    - **Intents**: Use `Action` (e.g., `Login`) and `Result` (e.g., `LoginResult.Success`) naming for clear separation.
+    - **Side Effects**:
+        - **Validation & Business Logic**: Implement in the feature's `SideEffects` class (e.g., `LoginSideEffects`).
+        - **Navigation**: Implement in `Navigation.kt` DSL using `sideEffects { ... }`.
+    - **UI**: Use `OutlinedTextField` with `isError` and `supportingText` for validation feedback. Use `passwordVisualTransformation` from `UiState` for visibility toggling.
 
 ## What not to do
 

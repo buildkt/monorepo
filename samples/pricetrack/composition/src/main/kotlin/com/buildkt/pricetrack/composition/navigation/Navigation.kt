@@ -51,6 +51,12 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
     loginPane(navController, route = PriceTrackRoute.Login.route) {
         reducer = LoginReducer
+
+        sideEffects {
+            navigateToCreateAccount = navigateToRoute { _, _ -> PriceTrackRoute.CreateAccount.route }
+
+            loginResultSuccess = navigateToRoute { _, _ -> PriceTrackRoute.ProductList.route }
+        }
     }
 
     productListPane(navController, route = PriceTrackRoute.ProductList.route) {

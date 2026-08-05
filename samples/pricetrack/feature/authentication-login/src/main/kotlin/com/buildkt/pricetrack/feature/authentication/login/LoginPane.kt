@@ -1,22 +1,35 @@
 package com.buildkt.pricetrack.feature.authentication.login
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
-import com.buildkt.material3.components.ButtonStyle
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
+import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
@@ -33,30 +46,75 @@ fun LoginPane(
 ) {
     ScreenScaffold(
         modifier = modifier,
-        title = "Login",
+        title = stringResource(id = R.string.authentication_login_title),
         isLoading = state.isLoading,
         content = {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(MaterialTheme.spacers.medium),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                OutlinedTextField(
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.extraLarge))
+
+                Text(
+                    text = stringResource(id = R.string.authentication_login_welcome_headline),
+                    style = TextStyle.Headline
+                )
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
+
+                TextField(
+                    label = stringResource(id = R.string.authentication_login_email_label),
+                    supportingText = stringResource(id = R.string.authentication_login_email_supporting_text),
                     value = state.email,
-                    onValueChange = { onIntent(LoginIntent.OnEmailChanged(it)) },
-                    label = { androidx.compose.material3.Text("Email") },
-                    modifier = Modifier.fillMaxWidth()
+                    onValueChange = { onIntent(LoginIntent.EmailChanged(email = it)) },
+                    errorText = when (state.emailError) {
+                        EmailValidationErrorType.REQUIRED -> stringResource(id = R.string.authentication_login_email_required_error)
+                        EmailValidationErrorType.INVALID_FORMAT -> stringResource(id = R.string.authentication_login_email_invalid_format_error)
+                        null -> null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
                 )
+
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
-                OutlinedTextField(
+
+                TextField(
+                    label = stringResource(id = R.string.authentication_login_password_label),
+                    supportingText = stringResource(id = R.string.authentication_login_password_supporting_text),
                     value = state.password,
-                    onValueChange = { onIntent(LoginIntent.OnPasswordChanged(it)) },
-                    label = { androidx.compose.material3.Text("Password") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
+                    onValueChange = { onIntent(LoginIntent.PasswordChanged(password = it)) },
+                    errorText = when (state.passwordError) {
+                        PasswordValidationErrorType.REQUIRED -> stringResource(id = R.string.authentication_login_password_required_error)
+                        PasswordValidationErrorType.AT_LEAST_8_CHARS -> stringResource(id = R.string.authentication_login_password_min_length_error)
+                        null -> null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = state.passwordVisualTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        IconButton(onClick = { onIntent(LoginIntent.TogglePasswordVisibility) }) {
+                            Icon(
+                                imageVector = when {
+                                    state.isPasswordVisible -> Icons.Default.VisibilityOff
+                                    else -> Icons.Default.Visibility
+                                },
+                                contentDescription = when {
+                                    state.isPasswordVisible -> stringResource(id = R.string.authentication_login_hide_password_cont_desc)
+                                    else -> stringResource(id = R.string.authentication_login_show_password_content_desc)
+                                }
+                            )
+                        }
+                    }
                 )
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
+
+                Button(
+                    onClick = { onIntent(LoginIntent.Login) },
+                    text = stringResource(id = R.string.authentication_login_login_action),
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.isLoading && state.email.isNotBlank() && state.password.isNotBlank()
+                )
+
                 if (state.error != null) {
                     Text(
                         text = state.error,
@@ -65,20 +123,38 @@ fun LoginPane(
                         modifier = Modifier.padding(top = MaterialTheme.spacers.small)
                     )
                 }
+
+                val annotatedString = buildAnnotatedString {
+                    append(stringResource(id = R.string.authentication_login_dont_have_account_label))
+
+                    withLink(
+                        LinkAnnotation.Clickable(
+                            tag = stringResource(id = R.string.authentication_login_create_account_action),
+                            styles = TextLinkStyles(
+                                style = SpanStyle(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textDecoration = TextDecoration.Underline
+                                )
+                            ),
+                            linkInteractionListener = { onIntent(LoginIntent.NavigateToCreateAccount) }
+                        )
+                    ) {
+                        append(stringResource(id = R.string.authentication_login_create_account_action))
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
-                Button(
-                    onClick = { onIntent(LoginIntent.OnLoginClicked) },
-                    text = "Login",
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.isLoading && state.email.isNotBlank() && state.password.isNotBlank()
-                )
-                Button(
-                    onClick = { onIntent(LoginIntent.OnCreateAccountClicked) },
-                    text = "Don't have an account? Create one",
-                    style = ButtonStyle.Text,
-                    modifier = Modifier.fillMaxWidth()
-                )
+
+                Text(text = annotatedString)
             }
         }
     )
+}
+
+@PreviewLightDark
+@Composable
+private fun LoginPanePreview() {
+    ExtendedMaterialTheme {
+        LoginPane(state = LoginUiState(), onIntent = {})
+    }
 }

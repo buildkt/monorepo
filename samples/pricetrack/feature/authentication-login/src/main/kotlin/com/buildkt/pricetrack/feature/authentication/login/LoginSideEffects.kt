@@ -1,12 +1,9 @@
 package com.buildkt.pricetrack.feature.authentication.login
 
 import com.buildkt.mvi.MviSideEffects
-import com.buildkt.mvi.SideEffect
-import com.buildkt.mvi.SideEffectResult
-import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.repository.AuthRepository
+import java.util.regex.Pattern
 import javax.inject.Inject
 
 @MviSideEffects(uiState = LoginUiState::class)
@@ -14,22 +11,35 @@ class LoginSideEffects @Inject constructor(
     private val authRepository: AuthRepository
 ) : LoginSideEffectMap() {
 
-    override val onLoginClicked get() = login(authRepository)
+    override val login get() = login(authRepository)
 
-    override val onCreateAccountClicked get() = navigateToRoute<LoginUiState, LoginIntent, LoginIntent.OnCreateAccountClicked> { _, _ ->
-        "pricetrack/auth/create"
-    }
+    override val emailChanged get() = ValidateEmail
 
-    override val onLoginResult get() = SideEffect<LoginUiState, LoginIntent> { _, intent ->
-        if (intent is LoginIntent.OnLoginResult && intent.result.isSuccess) {
-            SideEffectResult.Navigation(NavigationEvent.To("pricetrack/supermarkets"))
-        } else {
-            SideEffectResult.NoOp
-        }
-    }
+    override val passwordChanged get() = ValidatePassword
 }
 
 private fun login(repository: AuthRepository) = sideEffect<LoginUiState, LoginIntent> { state, _ ->
-    val result = repository.login(state.email, state.password)
-    LoginIntent.OnLoginResult(result.map { })
+    repository.login(state.email, state.password)
+        .fold(
+            onSuccess = { LoginIntent.LoginResult.Success },
+            onFailure = { LoginIntent.LoginResult.Failure(error = it) }
+        )
+}
+
+private val ValidateEmail = sideEffect<LoginUiState, LoginIntent> { state, _ ->
+    val emailPattern = Pattern.compile("[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+")
+
+    when {
+        state.email.isBlank() -> LoginIntent.EmailValidationError(error = EmailValidationErrorType.REQUIRED)
+        !emailPattern.matcher(state.email).matches() -> LoginIntent.EmailValidationError(error = EmailValidationErrorType.INVALID_FORMAT)
+        else -> null
+    }
+}
+
+private val ValidatePassword = sideEffect<LoginUiState, LoginIntent> { state, _ ->
+    when {
+        state.password.isBlank() -> LoginIntent.PasswordValidationError(error = PasswordValidationErrorType.REQUIRED)
+        state.password.length < 8 -> LoginIntent.PasswordValidationError(error = PasswordValidationErrorType.AT_LEAST_8_CHARS)
+        else -> null
+    }
 }

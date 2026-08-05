@@ -27,7 +27,7 @@ val CreateAccountReducer: Reducer<CreateAccountUiState, CreateAccountIntent> = R
 
         is CreateAccountIntent.NavigateBack -> state.copy(isLoading = true)
 
-        is CreateAccountIntent.NavigateToLogin -> state.copy(isLoading = true)
+        is CreateAccountIntent.NavigateToLogin -> state
 
         is CreateAccountIntent.PasswordChanged -> state.copy(
             password = intent.password,
