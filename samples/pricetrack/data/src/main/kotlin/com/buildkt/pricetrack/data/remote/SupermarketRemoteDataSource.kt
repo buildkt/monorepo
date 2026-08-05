@@ -16,14 +16,8 @@ class SupermarketRemoteDataSourceImpl @Inject constructor(
 ) : SupermarketRemoteDataSource {
 
     override suspend fun getSupermarkets(): List<SupermarketDto> {
-        return httpClient.get("supermarkets") {
-            header("apikey", API_KEY)
-            header("Authorization", "Bearer $API_KEY")
+        return httpClient.get("rest/v1/supermarkets") {
             header("Accept", "application/json")
         }.body()
-    }
-
-    companion object {
-        private const val API_KEY = "sb_publishable_3hV6wLK3J-So4Fmk6oWmvg_y-XRHFr-"
     }
 }

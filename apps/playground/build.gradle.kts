@@ -45,7 +45,6 @@ dependencies {
 
     implementation(projects.samples.account)
     implementation(projects.samples.address)
-    implementation(projects.samples.auth)
     implementation(projects.samples.checkout)
     implementation(projects.samples.creditCard)
     implementation(projects.samples.product)

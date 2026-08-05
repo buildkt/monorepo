@@ -40,7 +40,6 @@ include(":apps:pricetrack")
 /* region: samples */
 include(":samples:account")
 include(":samples:address")
-include(":samples:auth")
 include(":samples:checkout")
 include(":samples:credit-card")
 include(":samples:product")
@@ -66,6 +65,8 @@ include(":samples:pricetrack:feature:product-form")
 include(":samples:pricetrack:feature:supermarket-list")
 include(":samples:pricetrack:feature:supermarket-form")
 include(":samples:pricetrack:feature:price-form")
+include(":samples:pricetrack:feature:authentication-login")
+include(":samples:pricetrack:feature:authentication-create")
 /* endregion: pricetrack sample */
 
 /* region: electronics sample */

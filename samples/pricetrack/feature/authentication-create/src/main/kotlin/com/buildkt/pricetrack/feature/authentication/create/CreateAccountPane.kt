@@ -1,0 +1,159 @@
+package com.buildkt.pricetrack.feature.authentication.create
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ScreenScaffold
+import com.buildkt.material3.components.Text
+import com.buildkt.material3.components.TextField
+import com.buildkt.material3.components.TextStyle
+import com.buildkt.material3.tokens.spacers
+import com.buildkt.mvi.MviScreen
+
+@MviScreen(
+    uiState = CreateAccountUiState::class,
+    intent = CreateAccountIntent::class,
+)
+@Composable
+fun CreateAccountPane(
+    state: CreateAccountUiState,
+    onIntent: (CreateAccountIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ScreenScaffold(
+        modifier = modifier,
+        title = stringResource(id = R.string.authentication_create_title),
+        isLoading = state.isLoading,
+        onBackClicked = { onIntent(CreateAccountIntent.NavigateBack) },
+        content = {
+            Column(
+                modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.extraLarge))
+
+                Text(
+                    text = stringResource(id = R.string.authentication_create_welcome_headline),
+                    style = TextStyle.Headline
+                )
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
+
+                TextField(
+                    label = stringResource(id = R.string.authentication_create_email_label),
+                    supportingText = stringResource(id = R.string.authentication_create_email_supporting_text),
+                    value = state.email,
+                    onValueChange = { onIntent(CreateAccountIntent.EmailChanged(email = it)) },
+                    errorText = when (state.emailError) {
+                        EmailValidationErrorType.REQUIRED -> stringResource(id = R.string.authentication_create_email_required_error)
+                        EmailValidationErrorType.INVALID_FORMAT -> stringResource(id = R.string.authentication_create_email_invalid_format_error)
+                        null -> null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
+
+                TextField(
+                    label = stringResource(id = R.string.authentication_create_password_label),
+                    supportingText = stringResource(id = R.string.authentication_create_password_supporting_text),
+                    value = state.password,
+                    onValueChange = { onIntent(CreateAccountIntent.PasswordChanged(password = it)) },
+                    errorText = when (state.passwordError) {
+                        PasswordValidationErrorType.REQUIRED -> stringResource(id = R.string.authentication_create_password_required_error)
+                        PasswordValidationErrorType.AT_LEAST_8_CHARS -> stringResource(id = R.string.authentication_create_password_min_length_error)
+                        null -> null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = state.passwordVisualTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        IconButton(onClick = { onIntent(CreateAccountIntent.TogglePasswordVisibility) }) {
+                           Icon(
+                                imageVector = when {
+                                    state.isPasswordVisible -> Icons.Filled.VisibilityOff
+                                    else ->  Icons.Filled.Visibility
+                                },
+                                contentDescription = when {
+                                    state.isPasswordVisible -> stringResource(id = R.string.authentication_create_hide_password_cont_desc)
+                                    else -> stringResource(id = R.string.authentication_create_show_password_content_desc)
+                                }
+                            )
+                        }
+                    })
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
+
+                Button(
+                    onClick = { onIntent(CreateAccountIntent.CreateAccount) },
+                    text = stringResource(R.string.authentication_create_account_action),
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.isLoading && state.email.isNotBlank() && state.password.isNotBlank()
+                )
+
+                if (state.error != null) {
+                    Text(
+                        text = state.error,
+                        style = TextStyle.Body,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = MaterialTheme.spacers.small)
+                    )
+                }
+
+                val annotatedString = buildAnnotatedString {
+                    append(stringResource(id = R.string.authentication_create_already_have_an_account_label))
+
+                    withLink(
+                        LinkAnnotation.Clickable(
+                            tag = stringResource(id = R.string.authentication_create_login_action),
+                            styles = TextLinkStyles(
+                                style = SpanStyle(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textDecoration = TextDecoration.Underline
+                                )
+                            ),
+                            linkInteractionListener = { onIntent(CreateAccountIntent.NavigateToLogin) }
+                        )
+                    ) {
+                        append(stringResource(id = R.string.authentication_create_login_action))
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
+
+                Text(text = annotatedString)
+            }
+        })
+}
+
+@PreviewLightDark
+@Composable
+private fun CreateAccountPanePreview() {
+    ExtendedMaterialTheme {
+        CreateAccountPane(state = CreateAccountUiState(), onIntent = {})
+    }
+}

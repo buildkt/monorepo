@@ -11,12 +11,14 @@ dependencies {
 
     implementation(projects.samples.pricetrack.data)
     implementation(projects.samples.pricetrack.domain)
-    implementation(projects.samples.pricetrack.feature.productList)
+    implementation(projects.samples.pricetrack.feature.authenticationCreate)
+    implementation(projects.samples.pricetrack.feature.authenticationLogin)
+    implementation(projects.samples.pricetrack.feature.priceForm)
     implementation(projects.samples.pricetrack.feature.productDetail)
     implementation(projects.samples.pricetrack.feature.productForm)
-    implementation(projects.samples.pricetrack.feature.supermarketList)
+    implementation(projects.samples.pricetrack.feature.productList)
     implementation(projects.samples.pricetrack.feature.supermarketForm)
-    implementation(projects.samples.pricetrack.feature.priceForm)
+    implementation(projects.samples.pricetrack.feature.supermarketList)
 
     ksp(libs.hilt.android.compiler)
 }

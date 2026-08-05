@@ -1,12 +1,16 @@
 package com.buildkt.pricetrack.composition.dependencies
 
+import com.buildkt.pricetrack.data.AuthRepositoryImpl
 import com.buildkt.pricetrack.data.PriceRepositoryImpl
 import com.buildkt.pricetrack.data.ProductRepositoryImpl
 import com.buildkt.pricetrack.data.SupermarketRepositoryImpl
+import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.price.PriceDao
 import com.buildkt.pricetrack.data.local.product.ProductDao
 import com.buildkt.pricetrack.data.local.supermarket.SupermarketDao
+import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
+import com.buildkt.pricetrack.domain.repository.AuthRepository
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
@@ -19,6 +23,16 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 internal object RepositoryModule {
+
+    @Provides
+    @Singleton
+    fun provideAuthRepository(
+        authRemoteDataSource: AuthRemoteDataSource,
+        sessionManager: SessionManager
+    ): AuthRepository = AuthRepositoryImpl(
+        authRemoteDataSource = authRemoteDataSource,
+        sessionManager = sessionManager
+    )
 
     @Provides
     @Singleton

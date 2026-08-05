@@ -26,6 +26,10 @@ sealed class PriceTrackRoute(val route: String) {
             "pricetrack/products/$productId/prices/edit/$priceId"
     }
 
+    object Login : PriceTrackRoute(route = "pricetrack/auth/login")
+
+    object CreateAccount : PriceTrackRoute(route = "pricetrack/auth/create")
+
     companion object {
         const val navGraphRoute = "pricetrack"
     }
