@@ -2,7 +2,7 @@ package com.buildkt.pricetrack.data
 
 import com.buildkt.pricetrack.data.local.supermarket.SupermarketDao
 import com.buildkt.pricetrack.data.local.supermarket.toEntity
-import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.supermarket.SupermarketRemoteDataSource
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import java.util.UUID

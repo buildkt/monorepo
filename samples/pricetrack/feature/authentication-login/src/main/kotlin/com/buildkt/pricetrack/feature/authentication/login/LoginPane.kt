@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.feature.authentication.login
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +53,7 @@ fun LoginPane(
             Column(
                 modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)
             ) {
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.extraLarge))
 
@@ -74,8 +76,6 @@ fun LoginPane(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
-
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
 
                 TextField(
                     label = stringResource(id = R.string.authentication_login_password_label),
@@ -106,7 +106,16 @@ fun LoginPane(
                     }
                 )
 
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
+                if (state.error != null) {
+                    Text(
+                        text = state.error,
+                        style = TextStyle.Body,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.align(alignment = Alignment.Start)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
 
                 Button(
                     onClick = { onIntent(LoginIntent.Login) },
@@ -114,15 +123,6 @@ fun LoginPane(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !state.isLoading && state.email.isNotBlank() && state.password.isNotBlank()
                 )
-
-                if (state.error != null) {
-                    Text(
-                        text = state.error,
-                        style = TextStyle.Body,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = MaterialTheme.spacers.small)
-                    )
-                }
 
                 val annotatedString = buildAnnotatedString {
                     append(stringResource(id = R.string.authentication_login_dont_have_account_label))
@@ -143,7 +143,7 @@ fun LoginPane(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
 
                 Text(text = annotatedString)
             }
@@ -155,6 +155,22 @@ fun LoginPane(
 @Composable
 private fun LoginPanePreview() {
     ExtendedMaterialTheme {
-        LoginPane(state = LoginUiState(), onIntent = {})
+        LoginPane(
+            state = LoginUiState(),
+            onIntent = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LoginPanePreview_error() {
+    ExtendedMaterialTheme {
+        LoginPane(
+            state = LoginUiState(
+                error = "Invalid login credentials"
+            ),
+            onIntent = {}
+        )
     }
 }

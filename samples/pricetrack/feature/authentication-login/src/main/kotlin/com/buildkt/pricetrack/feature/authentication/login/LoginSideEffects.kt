@@ -3,6 +3,7 @@ package com.buildkt.pricetrack.feature.authentication.login
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.repository.AuthRepository
+import kotlinx.coroutines.CancellationException
 import java.util.regex.Pattern
 import javax.inject.Inject
 
@@ -19,11 +20,14 @@ class LoginSideEffects @Inject constructor(
 }
 
 private fun login(repository: AuthRepository) = sideEffect<LoginUiState, LoginIntent> { state, _ ->
-    repository.login(state.email, state.password)
-        .fold(
-            onSuccess = { LoginIntent.LoginResult.Success },
-            onFailure = { LoginIntent.LoginResult.Failure(error = it) }
-        )
+    try {
+        repository.login(state.email, state.password)
+        LoginIntent.LoginResult.Success
+    } catch (error: Exception) {
+        if (error is CancellationException) throw error
+
+        LoginIntent.LoginResult.Failure(error = error)
+    }
 }
 
 private val ValidateEmail = sideEffect<LoginUiState, LoginIntent> { state, _ ->
@@ -32,6 +36,7 @@ private val ValidateEmail = sideEffect<LoginUiState, LoginIntent> { state, _ ->
     when {
         state.email.isBlank() -> LoginIntent.EmailValidationError(error = EmailValidationErrorType.REQUIRED)
         !emailPattern.matcher(state.email).matches() -> LoginIntent.EmailValidationError(error = EmailValidationErrorType.INVALID_FORMAT)
+
         else -> null
     }
 }

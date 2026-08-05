@@ -8,8 +8,8 @@ import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.price.PriceDao
 import com.buildkt.pricetrack.data.local.product.ProductDao
 import com.buildkt.pricetrack.data.local.supermarket.SupermarketDao
-import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
-import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.auth.AuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.supermarket.SupermarketRemoteDataSource
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.ProductRepository

@@ -1,6 +1,5 @@
-package com.buildkt.pricetrack.data.remote
+package com.buildkt.pricetrack.data.remote.supermarket
 
-import com.buildkt.pricetrack.data.remote.dto.SupermarketDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get

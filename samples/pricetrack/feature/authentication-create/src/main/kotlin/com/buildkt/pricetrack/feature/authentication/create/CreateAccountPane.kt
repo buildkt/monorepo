@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.feature.authentication.create
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,6 +54,7 @@ fun CreateAccountPane(
             Column(
                 modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)
             ) {
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.extraLarge))
 
@@ -75,8 +77,6 @@ fun CreateAccountPane(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
-
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
 
                 TextField(
                     label = stringResource(id = R.string.authentication_create_password_label),
@@ -106,7 +106,16 @@ fun CreateAccountPane(
                         }
                     })
 
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.large))
+                if (state.error != null) {
+                    Text(
+                        text = state.error,
+                        style = TextStyle.Body,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.align(alignment = Alignment.Start)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
 
                 Button(
                     onClick = { onIntent(CreateAccountIntent.CreateAccount) },
@@ -114,15 +123,6 @@ fun CreateAccountPane(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !state.isLoading && state.email.isNotBlank() && state.password.isNotBlank()
                 )
-
-                if (state.error != null) {
-                    Text(
-                        text = state.error,
-                        style = TextStyle.Body,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = MaterialTheme.spacers.small)
-                    )
-                }
 
                 val annotatedString = buildAnnotatedString {
                     append(stringResource(id = R.string.authentication_create_already_have_an_account_label))
@@ -143,7 +143,7 @@ fun CreateAccountPane(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
 
                 Text(text = annotatedString)
             }
@@ -154,6 +154,23 @@ fun CreateAccountPane(
 @Composable
 private fun CreateAccountPanePreview() {
     ExtendedMaterialTheme {
-        CreateAccountPane(state = CreateAccountUiState(), onIntent = {})
+        CreateAccountPane(
+            state = CreateAccountUiState(),
+            onIntent = {}
+        )
     }
 }
+
+@PreviewLightDark
+@Composable
+private fun CreateAccountPanePreview_error() {
+    ExtendedMaterialTheme {
+        CreateAccountPane(
+            state = CreateAccountUiState(
+                error = "Invalid credentials"
+            ),
+            onIntent = {}
+        )
+    }
+}
+

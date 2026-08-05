@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.data.remote.dto
+package com.buildkt.pricetrack.data.remote.supermarket
 
 import com.buildkt.pricetrack.data.local.supermarket.SupermarketEntity
 import kotlinx.serialization.SerialName

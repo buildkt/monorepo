@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.data.remote.dto
+package com.buildkt.pricetrack.data.remote.auth.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -13,10 +13,4 @@ data class AuthResponseDto(
 @Serializable
 data class UserDto(
     @SerialName("id") val id: String
-)
-
-@Serializable
-data class AuthRequestDto(
-    @SerialName("email") val email: String,
-    @SerialName("password") val password: String
 )
