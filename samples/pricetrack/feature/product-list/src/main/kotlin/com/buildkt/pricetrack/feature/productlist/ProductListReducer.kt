@@ -1,6 +1,8 @@
 package com.buildkt.pricetrack.feature.productlist
 
+import androidx.paging.map
 import com.buildkt.mvi.Reducer
+import kotlinx.coroutines.flow.map
 
 val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer { state, intent ->
     when (intent) {
@@ -12,7 +14,9 @@ val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer
 
         is ProductListIntent.LoadProductListResult.Success -> state.copy(
             isLoading = false,
-            products = intent.products.map { product -> ProductUiState(product) },
+            products = intent.products.map { pagingData ->
+                pagingData.map { product -> ProductUiState(product) }
+            },
             error = null,
         )
 

@@ -4,8 +4,10 @@ import android.util.Log
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.remote.auth.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.auth.KtorAuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.product.ProductRemoteDataSource
+import com.buildkt.pricetrack.data.remote.product.KtorProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.supermarket.SupermarketRemoteDataSource
-import com.buildkt.pricetrack.data.remote.supermarket.SupermarketRemoteDataSourceImpl
+import com.buildkt.pricetrack.data.remote.supermarket.KtorSupermarketRemoteDataSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -79,11 +81,16 @@ internal object RemoteModule {
 
     @Provides
     @Singleton
-    fun provideSupermarketRemoteDataSource(httpClient: HttpClient): SupermarketRemoteDataSource =
-        SupermarketRemoteDataSourceImpl(httpClient = httpClient)
+    fun provideAuthRemoteDataSource(httpClient: HttpClient): AuthRemoteDataSource =
+        KtorAuthRemoteDataSource(httpClient = httpClient)
 
     @Provides
     @Singleton
-    fun provideAuthRemoteDataSource(httpClient: HttpClient): AuthRemoteDataSource =
-        KtorAuthRemoteDataSource(httpClient = httpClient)
+    fun provideProductRemoteDataSource(httpClient: HttpClient): ProductRemoteDataSource =
+        KtorProductRemoteDataSource(httpClient = httpClient)
+
+    @Provides
+    @Singleton
+    fun provideSupermarketRemoteDataSource(httpClient: HttpClient): SupermarketRemoteDataSource =
+        KtorSupermarketRemoteDataSource(httpClient = httpClient)
 }

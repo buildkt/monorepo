@@ -84,6 +84,7 @@ preview-scanner-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-
 robolectric = { module = "org.robolectric:robolectric", version = "4.16.1" }
 
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 
@@ -134,6 +135,25 @@ android-composition = [
     "androidx-appcompat",
 ]
 
+android-data = [
+    # Coroutines dependencies
+    "kotlinx-coroutines-core",
+    # Serialization dependencies
+    "kotlinx-serialization-json",
+    # ktor dependencies
+    "ktor-client-core",
+    "ktor-client-okhttp",
+    "ktor-client-content-negotiation",
+    "ktor-serialization-kotlinx-json",
+    # Room dependencies
+    "room-runtime",
+    "room-ktx",
+    "room-paging",
+    # Paginig dependencies
+    "androidx-paging-common",
+    "androidx-paging-runtime",
+]
+
 android-feature = [
     # Compose dependencies
     "androidx-navigation-compose",
@@ -145,6 +165,10 @@ android-feature = [
     # Hilt dependencies
     "hilt-android",
     "hilt-navigation-compose",
+    # Paging dependencies
+    "androidx-paging-runtime",
+    "androidx-paging-common",
+    "androidx-paging-compose",
     # Other dependencies
     "androidx-lifecycle-runtime-ktx",
 ]

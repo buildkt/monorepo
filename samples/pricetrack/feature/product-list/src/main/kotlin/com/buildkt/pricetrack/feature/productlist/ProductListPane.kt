@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.RemoveShoppingCart
@@ -26,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.SavedStateHandle
+import androidx.paging.LoadState
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ListItem
@@ -35,6 +39,8 @@ import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.android.CollectSavedStateResults
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 @MviScreen(
     uiState = ProductListUiState::class,
@@ -48,6 +54,11 @@ fun ProductListPane(
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val pagingItems = state.products.collectAsLazyPagingItems()
+
+    val isRefreshing = pagingItems.loadState.refresh is LoadState.Loading
+    val isLoading = state.isLoading || (isRefreshing && pagingItems.itemCount == 0)
+
     LaunchedEffect(key1 = Unit) { onIntent(ProductListIntent.LoadProductList) }
 
     CollectSavedStateResults<ProductListSavedState>(savedStateHandle) { result ->
@@ -71,7 +82,7 @@ fun ProductListPane(
     ScreenScaffold(
         modifier = modifier,
         title = stringResource(id = R.string.price_track_product_list_title),
-        isLoading = state.isLoading,
+        isLoading = isLoading,
         snackbarHostState = snackbarHostState,
         actions = {
             IconButton(onClick = { onIntent(ProductListIntent.NavigateToSupermarketList) }) {
@@ -90,7 +101,7 @@ fun ProductListPane(
             }
         },
         content = {
-            if (state.products.isEmpty() && !state.isLoading)
+            if (pagingItems.itemCount == 0 && !state.isLoading)
                 EmptyState(
                     title = stringResource(id = R.string.price_track_product_list_empty_product_list_title),
                     description = stringResource(id = R.string.price_track_product_list_empty_product_list_desc),
@@ -102,10 +113,15 @@ fun ProductListPane(
                     contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
                     verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small),
                 ) {
-                    itemsIndexed(items = state.products, key = { _, product -> product.id }) { index, product ->
+                    items(
+                        count = pagingItems.itemCount,
+                        key = pagingItems.itemKey { product: ProductUiState -> product.id },
+                        contentType = pagingItems.itemContentType { "product" }
+                    ) { index ->
+                        val product = pagingItems[index] ?: return@items
                         ListItem(
                             modifier = Modifier.fillMaxWidth(),
-                            showDivider = index < state.products.lastIndex,
+                            showDivider = index < pagingItems.itemCount - 1,
                             firstLine = product.name,
                             secondLine = product.helperText,
                             trailingContent = when (val sincePrice = product.sincePrice) {
@@ -169,13 +185,23 @@ private fun ProductListPanePreview() {
     ExtendedMaterialTheme {
         ProductListPane(
             state = ProductListUiState(
-                products = listOf(
-                    ProductUiState(
-                        id = "1", name = "Campina melk", helperText = "Leche Campina", sincePrice = "$ 12.23"
-                    ),
-                    ProductUiState(
-                        id = "2", name = "Zoet appel", helperText = "Batata", sincePrice = "$ 14.00"
-                    ),
+                products = flowOf(
+                    value = PagingData.from(
+                        data = listOf(
+                            ProductUiState(
+                                id = "1",
+                                name = "Campina melk",
+                                helperText = "Leche Campina",
+                                sincePrice = "$ 12.23"
+                            ),
+                            ProductUiState(
+                                id = "2",
+                                name = "Zoet appel",
+                                helperText = "Batata",
+                                sincePrice = "$ 14.00"
+                            ),
+                        )
+                    )
                 ),
             ),
             onIntent = {},
@@ -190,7 +216,7 @@ private fun ProductListPanePreview_EmptyState() {
     ExtendedMaterialTheme {
         ProductListPane(
             state = ProductListUiState(
-                products = emptyList(),
+                products = flowOf(value = PagingData.from(data = emptyList())),
             ),
             onIntent = {},
             savedStateHandle = SavedStateHandle(),

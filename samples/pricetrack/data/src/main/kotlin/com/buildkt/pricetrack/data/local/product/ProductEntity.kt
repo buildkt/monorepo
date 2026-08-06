@@ -24,3 +24,17 @@ fun Product.toEntity(): ProductEntity = ProductEntity(
     name = name,
     helperText = helperText,
 )
+
+data class ProductWithMinPrice(
+    val id: String,
+    val name: String,
+    val helperText: String?,
+    val minPriceCents: Long?,
+) {
+    fun toDomain(): Product = Product(
+        id = id,
+        name = name,
+        helperText = helperText,
+        sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
+    )
+}

@@ -1,8 +1,12 @@
 package com.buildkt.pricetrack.domain.repository
 
+import androidx.paging.PagingData
 import com.buildkt.pricetrack.domain.Product
+import kotlinx.coroutines.flow.Flow
 
 interface ProductRepository {
+
+    fun getPagedAll(): Flow<PagingData<Product>>
 
     suspend fun getAll(): List<Product>
 

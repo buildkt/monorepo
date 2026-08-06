@@ -4,11 +4,13 @@ import com.buildkt.pricetrack.data.AuthRepositoryImpl
 import com.buildkt.pricetrack.data.PriceRepositoryImpl
 import com.buildkt.pricetrack.data.ProductRepositoryImpl
 import com.buildkt.pricetrack.data.SupermarketRepositoryImpl
+import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.price.PriceDao
 import com.buildkt.pricetrack.data.local.product.ProductDao
 import com.buildkt.pricetrack.data.local.supermarket.SupermarketDao
 import com.buildkt.pricetrack.data.remote.auth.AuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.product.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.supermarket.SupermarketRemoteDataSource
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import com.buildkt.pricetrack.domain.repository.PriceRepository
@@ -41,8 +43,17 @@ internal object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideProductRepository(priceDao: PriceDao, productDao: ProductDao): ProductRepository =
-        ProductRepositoryImpl(productDao = productDao, priceDao = priceDao)
+    fun provideProductRepository(
+        database: PriceTrackDatabase,
+        priceDao: PriceDao,
+        productDao: ProductDao,
+        productRemoteDataSource: ProductRemoteDataSource,
+    ): ProductRepository = ProductRepositoryImpl(
+        database = database,
+        productDao = productDao,
+        priceDao = priceDao,
+        remoteDataSource = productRemoteDataSource,
+    )
 
     @Provides
     @Singleton

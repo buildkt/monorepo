@@ -33,8 +33,8 @@ internal fun handleSavedState() = sideEffect<ProductListUiState, ProductListInte
 
 internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> { _, _ ->
     try {
-        val products = repository.getAll()
-        ProductListIntent.LoadProductListResult.Success(products = products)
+        val productsFlow = repository.getPagedAll()
+        ProductListIntent.LoadProductListResult.Success(products = productsFlow)
     } catch (e: Exception) {
         ProductListIntent.LoadProductListResult.Failure(message = e.message.orEmpty())
     }

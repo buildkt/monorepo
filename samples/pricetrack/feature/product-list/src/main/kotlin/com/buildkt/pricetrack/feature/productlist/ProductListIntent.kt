@@ -1,6 +1,8 @@
 package com.buildkt.pricetrack.feature.productlist
 
+import androidx.paging.PagingData
 import com.buildkt.pricetrack.domain.Product
+import kotlinx.coroutines.flow.Flow
 
 sealed interface ProductListIntent {
 
@@ -12,7 +14,7 @@ sealed interface ProductListIntent {
 
     sealed interface LoadProductListResult : ProductListIntent {
 
-        data class Success(val products: List<Product>) : LoadProductListResult
+        data class Success(val products: Flow<PagingData<Product>>) : LoadProductListResult
 
         data class Failure(val message: String) : LoadProductListResult
     }

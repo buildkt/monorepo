@@ -10,7 +10,7 @@ interface SupermarketRemoteDataSource {
     suspend fun getSupermarkets(): List<SupermarketDto>
 }
 
-class SupermarketRemoteDataSourceImpl @Inject constructor(
+class KtorSupermarketRemoteDataSource @Inject constructor(
     private val httpClient: HttpClient,
 ) : SupermarketRemoteDataSource {
 

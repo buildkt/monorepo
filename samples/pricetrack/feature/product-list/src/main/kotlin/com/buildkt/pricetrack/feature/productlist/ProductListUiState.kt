@@ -1,14 +1,17 @@
 package com.buildkt.pricetrack.feature.productlist
 
 import androidx.compose.runtime.Immutable
+import androidx.paging.PagingData
 import com.buildkt.pricetrack.domain.Product
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
 
 @Immutable
 data class ProductListUiState(
-    val products: List<ProductUiState> = emptyList(),
+    val products: Flow<PagingData<ProductUiState>> = emptyFlow<PagingData<ProductUiState>>(),
     val isLoading: Boolean = false,
     val error: String? = null,
     val deletedProductSnackbar: ProductSnackbarUiState? = null,
