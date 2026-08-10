@@ -8,12 +8,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.buildkt.pricetrack.composition.presentation.MainEntryPoint
-import com.buildkt.pricetrack.composition.presentation.MainPane
-import com.buildkt.pricetrack.composition.presentation.MainReducer
-import com.buildkt.pricetrack.composition.presentation.MainUiState
-import com.buildkt.pricetrack.composition.presentation.MainViewModel
-import com.buildkt.pricetrack.composition.presentation.MainViewModelFactory
+import androidx.navigation.compose.rememberNavController
+import com.buildkt.mvi.android.CollectNavigationEvents
+import com.buildkt.pricetrack.composition.presentation.content.MainEntryPoint
+import com.buildkt.pricetrack.composition.presentation.content.MainPane
+import com.buildkt.pricetrack.composition.presentation.content.MainReducer
+import com.buildkt.pricetrack.composition.presentation.content.MainUiState
+import com.buildkt.pricetrack.composition.presentation.content.MainViewModel
+import com.buildkt.pricetrack.composition.presentation.content.MainViewModelFactory
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 
@@ -38,8 +40,17 @@ class MainActivity : AppCompatActivity() {
                 )
             )
             val state by viewModel.uiState.collectAsState()
+            val navController = rememberNavController()
 
-            MainPane(state = state, onIntent = { intent -> viewModel.onIntent(intent) })
+            CollectNavigationEvents(
+                viewModel = viewModel,
+                navController = navController
+            )
+            MainPane(
+                navController = navController,
+                state = state,
+                onIntent = { intent -> viewModel.onIntent(intent) }
+            )
         }
     }
 }

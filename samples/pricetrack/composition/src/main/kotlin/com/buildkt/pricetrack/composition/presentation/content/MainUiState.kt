@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.composition.presentation
+package com.buildkt.pricetrack.composition.presentation.content
 
 data class MainUiState(
     val isAuthenticated: Boolean = false,

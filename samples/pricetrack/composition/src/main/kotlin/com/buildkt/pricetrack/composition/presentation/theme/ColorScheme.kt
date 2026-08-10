@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.composition.theme
+package com.buildkt.pricetrack.composition.presentation.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme

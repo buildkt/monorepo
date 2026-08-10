@@ -131,17 +131,19 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                         configClassName
                     )
 
-                    generateNavigationForPane(
-                        paneFunction,
-                        viewModelClassName,
-                        factoryClassName,
-                        configClassName,
-                        entryPointClassName,
-                        uiStateDeclaration,
-                        intentDeclaration,
-                        navArguments,
-                        mviConfig.requiresInitialState
-                    )
+                    if (mviConfig.generateNavigation) {
+                        generateNavigationForPane(
+                            paneFunction,
+                            viewModelClassName,
+                            factoryClassName,
+                            configClassName,
+                            entryPointClassName,
+                            uiStateDeclaration,
+                            intentDeclaration,
+                            navArguments,
+                            mviConfig.requiresInitialState
+                        )
+                    }
                 } catch (e: Exception) {
                     logger.error(
                         "Failed to process @MviScreen on ${paneFunction.simpleName.asString()}: ${e.stackTraceToString()}",
@@ -202,6 +204,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         val uiStateDeclaration: KSClassDeclaration,
         val intentDeclaration: KSClassDeclaration,
         val requiresInitialState: Boolean,
+        val generateNavigation: Boolean,
     )
 
     private fun getMviDeclarationsFromAnnotation(
@@ -214,15 +217,18 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         val uiStateArgument = annotation.arguments.first { it.name?.asString() == "uiState" }
         val intentArgument = annotation.arguments.first { it.name?.asString() == "intent" }
         val requiresInitialStateArgument = annotation.arguments.find { it.name?.asString() == "requiresInitialState" }
+        val generateNavigationArgument = annotation.arguments.find { it.name?.asString() == "generateNavigation" }
 
         val uiStateType = uiStateArgument.value as KSType
         val intentType = intentArgument.value as KSType
         val requiresInitialState = (requiresInitialStateArgument?.value as? Boolean) ?: false
+        val generateNavigation = (generateNavigationArgument?.value as? Boolean) ?: true
 
         return MviScreenConfig(
             uiStateDeclaration = uiStateType.declaration as KSClassDeclaration,
             intentDeclaration = intentType.declaration as KSClassDeclaration,
             requiresInitialState = requiresInitialState,
+            generateNavigation = generateNavigation,
         )
     }
 

@@ -142,6 +142,11 @@ Each feature screen follows MVI with 5 files:
 
 **File Naming Convention:** Always prefix files with the screen name for clarity (e.g., `ProfilePane.kt`, not `Pane.kt`). This makes it easier to identify files in search results and prevents ambiguity in larger codebases.
 
+**Annotation @MviScreen:** Use `@MviScreen` on the Pane composable to trigger code generation.
+- `uiState`: The state class.
+- `intent`: The intent interface.
+- `generateNavigation`: (Optional) Defaults to `true`. Set to `false` if you want to implement the navigation wiring manually (useful for composition roots like `MainPane`).
+
 **Reducer Definition:** Define reducers as PascalCase `val` properties, not functions:
 ```kotlin
 // ✅ Correct

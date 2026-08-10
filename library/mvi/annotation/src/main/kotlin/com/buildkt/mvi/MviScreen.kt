@@ -30,6 +30,7 @@ annotation class MviScreen(
     val intent: KClass<*>,
     val platform: Platform = Platform.ANDROID,
     val requiresInitialState: Boolean = false,
+    val generateNavigation: Boolean = true,
 )
 
 /**

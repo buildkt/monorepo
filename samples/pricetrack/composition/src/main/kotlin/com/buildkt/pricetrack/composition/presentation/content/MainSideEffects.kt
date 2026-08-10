@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.composition.presentation
+package com.buildkt.pricetrack.composition.presentation.content
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.SideEffect

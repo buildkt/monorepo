@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.composition.presentation
+package com.buildkt.pricetrack.composition.presentation.content
 
 import com.buildkt.pricetrack.domain.Session
 
