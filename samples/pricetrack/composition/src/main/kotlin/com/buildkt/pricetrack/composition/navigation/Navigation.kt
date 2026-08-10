@@ -32,10 +32,14 @@ import com.buildkt.pricetrack.feature.supermarketlist.supermarketListPane
 
 internal fun NavGraphBuilder.priceTrackNavigation(
     navController: NavController,
+    isUserAuthenticated: Boolean,
     route: String = PriceTrackRoute.navGraphRoute,
 ) = navigation(
     route = route,
-    startDestination = PriceTrackRoute.Login.route,
+    startDestination = when (isUserAuthenticated) {
+        true -> PriceTrackRoute.ProductList.route
+        false -> PriceTrackRoute.Login.route
+    },
 ) {
     createAccountPane(navController, route = PriceTrackRoute.CreateAccount.route) {
         reducer = CreateAccountReducer
