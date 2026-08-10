@@ -38,7 +38,6 @@ include(":apps:pricetrack")
 /* endregion: apps */
 
 /* region: samples */
-include(":samples:account")
 include(":samples:address")
 include(":samples:checkout")
 include(":samples:credit-card")
@@ -59,14 +58,16 @@ include(":samples:railguide:feature:article-detail")
 include(":samples:pricetrack:composition")
 include(":samples:pricetrack:data")
 include(":samples:pricetrack:domain")
-include(":samples:pricetrack:feature:product-list")
+include(":samples:pricetrack:feature:account-detail")
+include(":samples:pricetrack:feature:account-menu")
+include(":samples:pricetrack:feature:authentication-create")
+include(":samples:pricetrack:feature:authentication-login")
+include(":samples:pricetrack:feature:price-form")
 include(":samples:pricetrack:feature:product-detail")
 include(":samples:pricetrack:feature:product-form")
-include(":samples:pricetrack:feature:supermarket-list")
+include(":samples:pricetrack:feature:product-list")
 include(":samples:pricetrack:feature:supermarket-form")
-include(":samples:pricetrack:feature:price-form")
-include(":samples:pricetrack:feature:authentication-login")
-include(":samples:pricetrack:feature:authentication-create")
+include(":samples:pricetrack:feature:supermarket-list")
 /* endregion: pricetrack sample */
 
 /* region: electronics sample */

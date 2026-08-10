@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_detail_title">Profile Details</string>
+    <string name="account_detail_user_id_label">User ID</string>
+</resources>

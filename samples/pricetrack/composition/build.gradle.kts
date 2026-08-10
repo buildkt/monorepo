@@ -13,6 +13,8 @@ dependencies {
     implementation(projects.samples.pricetrack.domain)
     implementation(projects.samples.pricetrack.feature.authenticationCreate)
     implementation(projects.samples.pricetrack.feature.authenticationLogin)
+    implementation(projects.samples.pricetrack.feature.accountMenu)
+    implementation(projects.samples.pricetrack.feature.accountDetail)
     implementation(projects.samples.pricetrack.feature.priceForm)
     implementation(projects.samples.pricetrack.feature.productDetail)
     implementation(projects.samples.pricetrack.feature.productForm)

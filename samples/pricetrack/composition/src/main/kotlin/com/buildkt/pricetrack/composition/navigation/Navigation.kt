@@ -6,6 +6,10 @@ import androidx.navigation.navigation
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
+import com.buildkt.pricetrack.feature.accountdetail.AccountDetailReducer
+import com.buildkt.pricetrack.feature.accountdetail.accountDetailPane
+import com.buildkt.pricetrack.feature.accountmenu.AccountMenuReducer
+import com.buildkt.pricetrack.feature.accountmenu.accountMenuPane
 import com.buildkt.pricetrack.feature.authentication.create.CreateAccountReducer
 import com.buildkt.pricetrack.feature.authentication.create.createAccountPane
 import com.buildkt.pricetrack.feature.authentication.login.LoginReducer
@@ -41,6 +45,23 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         false -> PriceTrackRoute.Login.route
     },
 ) {
+    accountMenuPane(navController, route = PriceTrackRoute.AccountMenu.route) {
+        reducer = AccountMenuReducer
+
+        sideEffects {
+            loginClicked = navigateToRoute { _, _ -> PriceTrackRoute.Login.route }
+            viewProfileClicked = navigateToRoute { _, _ -> PriceTrackRoute.AccountDetail.route }
+        }
+    }
+
+    accountDetailPane(navController, route = PriceTrackRoute.AccountDetail.route) {
+        reducer = AccountDetailReducer
+
+        sideEffects {
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
+        }
+    }
+
     createAccountPane(navController, route = PriceTrackRoute.CreateAccount.route) {
         reducer = CreateAccountReducer
 

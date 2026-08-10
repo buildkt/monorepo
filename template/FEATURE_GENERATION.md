@@ -167,6 +167,113 @@ The **`designSystem`** module provides:
 - Reusable UI components (`ListItem`, `Text`, `IconBox`, etc.)
 - Convenience overloads for common patterns (e.g., `ListItem` with `firstLine`, `secondLine`, `thirdLine` parameters)
 
+### 5. Compose Previews
+
+Always provide Compose Previews for each Pane, covering different states (e.g., Success, Loading, Error, Empty).
+
+**Preview Standards:**
+- Use the `@PreviewLightDark` annotation for all previews.
+- Wrap the Pane in `ExtendedMaterialTheme` (from `com.buildkt.material3`) to ensure correct styling.
+- Previews should be `private` and located at the bottom of the Pane file.
+- Provide separate preview functions for significantly different UI states.
+
+**Example Preview:**
+```kotlin
+@PreviewLightDark
+@Composable
+private fun {ScreenName}PanePreview_Success() {
+    ExtendedMaterialTheme {
+        {ScreenName}Pane(
+            state = {ScreenName}UiState(
+                isLoading = false,
+                items = listOf(ItemUiModel(id = "1", displayName = "Sample"))
+            ),
+            onIntent = {}
+        )
+    }
+}
+```
+
+### 6. Centralized Bottom Navigation
+For apps with multiple top-level features, the `BottomNavigationBar` should be centralized in the composition root (e.g., `MainPane`)
+rather than implemented individually in each feature module. This keeps feature modules clean and simplifies state management for global navigation.
+
+**Key Components:**
+1.  **MainUiState**: Tracks the currently active tab using an enum.
+2.  **MainIntent**: Provides a single intent for tab switching.
+3.  **MainReducer**: Updates the state and prevents redundant navigation by checking if the clicked tab is already active.
+4.  **MainPane**: Hosts the `NavHost` and `ScreenScaffold` with the `BottomNavigationBar`, reacting to state changes to perform navigation.
+5.  **MainSideEffects**: Defines the side effect when a tab is selected.
+
+**Implementation Example:**
+
+```kotlin
+// MainUiState.kt
+data class MainUiState(
+    val selectedTab: MainTab = MainTab.Home
+)
+
+enum class MainTab { Home, Search, Profile }
+
+// MainIntent.kt
+sealed interface MainIntent {
+    data class TabSelected(val tab: MainTab) : MainIntent
+}
+
+// MainReducer.kt
+val MainReducer = Reducer<MainUiState, MainIntent> { state, intent ->
+    when (intent) {
+        is MainIntent.TabSelected -> when (state.selectedTab) {
+            intent.tab -> state
+            else -> state.copy(selectedTab = intent.tab)
+        }
+    }
+}
+
+// MainPane.kt
+@Composable
+fun MainPane(state: MainUiState, onIntent: (MainIntent) -> Unit) {
+    val navController = rememberNavController()
+
+    ScreenScaffold(
+        bottomBar = {
+            BottomNavigationBar(
+                navigationBarItem1 = {
+                    NavigationBarItem(
+                        onClick = { onIntent(MainIntent.TabSelected(MainTab.Home)) },
+                        icon = Icons.Outlined.Home,
+                        selected = state.selectedTab == MainTab.Home
+                    )
+                },
+                // ... other items
+            )
+        }
+    ) {
+        NavHost(navController, startDestination = "home") {
+            // ... feature navigation
+        }
+    }
+}
+
+// MainSideEffects.kt
+@MviSideEffects(uiState = MainUiState::class)
+class MainSideEffects @Inject constructor(sessionManager: SessionManager) : MainSideEffectMap() {
+
+    override val tabSelected: SideEffect<MainUiState, MainIntent> = SideEffect { state, intent ->
+        if (intent !is MainIntent.TabSelected || state.selectedTab == intent.tab) {
+            SideEffectResult.NoOp
+        } else {
+            val route = when (intent.tab) {
+                MainTab.Home -> PriceTrackRoute.Home.route
+                MainTab.Search -> PriceTrackRoute.Search.route
+                MainTab.Profile -> PriceTrackRoute.Profile.route
+            }
+            SideEffectResult.Navigation(event = NavigationEvent.To(route))
+        }
+    }
+}
+```
+
 ---
 
 ## Module Structure

@@ -4,11 +4,14 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -42,30 +45,34 @@ fun ScreenScaffold(
     snackbarHostState: SnackbarHostState = SnackbarHostState(),
     content: @Composable () -> Unit,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = if (title.isNotEmpty()) {
-            {
-                SurfaceTopAppBar(title = title, onBackClicked = onBackClicked, actions = actions)
-            }
-        } else {
-            { }
-        },
-        bottomBar = bottomBar,
-        floatingActionButton = floatingActionButton,
-        floatingActionButtonPosition = FabPosition.End,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { paddingValues ->
-        Crossfade(
-            targetState = isLoading,
-            animationSpec = tween(durationMillis = 300),
-            label = "ScreenScaffoldLoading",
-        ) { screenIsLoading ->
-            if (screenIsLoading) {
-                LoadingIndicator()
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+    ) {
+        Scaffold(
+            topBar = if (title.isNotEmpty()) {
+                {
+                    SurfaceTopAppBar(title = title, onBackClicked = onBackClicked, actions = actions)
+                }
             } else {
-                Box(modifier = Modifier.padding(paddingValues)) {
-                    content()
+                { }
+            },
+            bottomBar = bottomBar,
+            floatingActionButton = floatingActionButton,
+            floatingActionButtonPosition = FabPosition.End,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        ) { paddingValues ->
+            Crossfade(
+                targetState = isLoading,
+                animationSpec = tween(durationMillis = 300),
+                label = "ScreenScaffoldLoading",
+            ) { screenIsLoading ->
+                if (screenIsLoading) {
+                    LoadingIndicator()
+                } else {
+                    Box(modifier = Modifier.padding(paddingValues)) {
+                        content()
+                    }
                 }
             }
         }
@@ -103,24 +110,28 @@ fun ScreenScaffold(
     snackbarHostState: SnackbarHostState = SnackbarHostState(),
     content: @Composable () -> Unit,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = topbar,
-        bottomBar = bottomBar,
-        floatingActionButton = floatingActionButton,
-        floatingActionButtonPosition = FabPosition.End,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { paddingValues ->
-        Crossfade(
-            targetState = isLoading,
-            animationSpec = tween(durationMillis = 300),
-            label = "ScreenScaffoldLoading",
-        ) { screenIsLoading ->
-            if (screenIsLoading) {
-                LoadingIndicator()
-            } else {
-                Box(modifier = Modifier.padding(paddingValues)) {
-                    content()
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+    ) {
+        Scaffold(
+            topBar = topbar,
+            bottomBar = bottomBar,
+            floatingActionButton = floatingActionButton,
+            floatingActionButtonPosition = FabPosition.End,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        ) { paddingValues ->
+            Crossfade(
+                targetState = isLoading,
+                animationSpec = tween(durationMillis = 300),
+                label = "ScreenScaffoldLoading",
+            ) { screenIsLoading ->
+                if (screenIsLoading) {
+                    LoadingIndicator()
+                } else {
+                    Box(modifier = Modifier.padding(paddingValues)) {
+                        content()
+                    }
                 }
             }
         }

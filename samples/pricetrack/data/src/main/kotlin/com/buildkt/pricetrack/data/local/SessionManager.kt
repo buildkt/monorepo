@@ -16,7 +16,7 @@ import javax.inject.Singleton
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session_prefs")
 
 @Singleton
-class SessionManager @Inject constructor(
+class  SessionManager @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val accessTokenKey = stringPreferencesKey("access_token")

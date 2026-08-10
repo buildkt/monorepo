@@ -30,6 +30,10 @@ sealed class PriceTrackRoute(val route: String) {
 
     object CreateAccount : PriceTrackRoute(route = "pricetrack/auth/create")
 
+    object AccountMenu : PriceTrackRoute(route = "pricetrack/account")
+
+    object AccountDetail : PriceTrackRoute(route = "pricetrack/account/detail")
+
     companion object {
         const val navGraphRoute = "pricetrack"
     }

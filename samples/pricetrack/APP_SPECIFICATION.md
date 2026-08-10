@@ -19,6 +19,8 @@
 4. **Supermarkets** — list, add, edit, delete
 5. **Supermarket form** — name, logo URL, maps link
 6. **Price form** — supermarket picker, euro amount, recorded time shown when editing
+7. **Account** — menu with login/logout and profile link
+8. **Profile Details** — view user account information
 
 ## Running
 

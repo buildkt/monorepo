@@ -120,6 +120,7 @@ android-composition = [
     "room-runtime",
     # Compose dependencies
     "androidx-material3",
+    "androidx-material3-icons-extended",
     "androidx-navigation-compose",
     # Hilt dependencies
     "hilt-android",

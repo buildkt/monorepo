@@ -43,7 +43,6 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
 
-    implementation(projects.samples.account)
     implementation(projects.samples.address)
     implementation(projects.samples.checkout)
     implementation(projects.samples.creditCard)
