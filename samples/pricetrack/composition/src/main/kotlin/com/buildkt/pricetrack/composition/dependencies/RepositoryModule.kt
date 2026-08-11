@@ -30,10 +30,12 @@ internal object RepositoryModule {
     @Singleton
     fun provideAuthRepository(
         authRemoteDataSource: AuthRemoteDataSource,
-        sessionManager: SessionManager
+        sessionManager: SessionManager,
+        database: PriceTrackDatabase,
     ): AuthRepository = AuthRepositoryImpl(
         authRemoteDataSource = authRemoteDataSource,
-        sessionManager = sessionManager
+        sessionManager = sessionManager,
+        database = database
     )
 
     @Provides

@@ -126,15 +126,15 @@ class ProductRepositoryImpl @Inject constructor(
     }
 
     override suspend fun delete(id: String) {
-        val product = getById(id)
-        if (product != null) {
+        val product = getById(id) ?: return
+
+        try {
+            remoteDataSource.deleteProduct(id)
             productDao.deleteById(id)
             _deletedProductCache[id] = product
-            try {
-                remoteDataSource.deleteProduct(id)
-            } catch (e: Exception) {
-                throw e
-            }
+        } catch (e: Exception) {
+            // If remote delete fails, we keep the local data to stay in sync
+            throw e
         }
     }
 

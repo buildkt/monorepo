@@ -32,9 +32,9 @@ class PriceFormSideEffectsImpl @Inject constructor(
 
 fun parseEurosToCents(input: String): Long? {
     val normalized = input.trim().replace(',', '.')
-    val value = normalized.toDoubleOrNull() ?: return null
-    if (value < 0) return null
-    return (value * 100).toLong()
+    val value = normalized.toBigDecimalOrNull() ?: return null
+    if (value < java.math.BigDecimal.ZERO) return null
+    return value.movePointRight(2).toLong()
 }
 
 val validatePriceAmount =

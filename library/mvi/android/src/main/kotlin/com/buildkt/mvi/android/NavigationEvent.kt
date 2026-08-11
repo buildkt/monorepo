@@ -16,7 +16,11 @@ import kotlinx.coroutines.flow.onEach
  */
 sealed interface NavigationEvent {
     /** Represents a navigation action to a specific route string. */
-    data class To(val route: String) : NavigationEvent
+    data class To(
+        val route: String,
+        val popUpToRoute: String? = null,
+        val inclusive: Boolean = false
+    ) : NavigationEvent
 
     /** Represents a navigation action to pop the current back stack entry. */
     data object PopBack : NavigationEvent
@@ -68,7 +72,10 @@ fun <S, I : Any> CollectNavigationEvents(viewModel: ViewModel<S, I>, navControll
  */
 private fun NavController.navigate(navEvent: NavigationEvent) {
     when (navEvent) {
-        is NavigationEvent.To -> navigate(route = navEvent.route)
+        is NavigationEvent.To -> navigate(route = navEvent.route) {
+            navEvent.popUpToRoute?.let { popUpTo(it) { inclusive = navEvent.inclusive } }
+        }
+
         is NavigationEvent.PopBack -> popBackStack()
         is NavigationEvent.PopUpTo -> popBackStack(navEvent.route, navEvent.inclusive)
         is NavigationEvent.PopBackWithResult<*> -> {

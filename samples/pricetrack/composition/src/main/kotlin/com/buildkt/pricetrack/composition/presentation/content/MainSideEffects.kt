@@ -6,14 +6,33 @@ import com.buildkt.mvi.SideEffectResult
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.observableSideEffect
 import com.buildkt.pricetrack.composition.navigation.PriceTrackRoute
+import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 @MviSideEffects(uiState = MainUiState::class)
-class MainSideEffects @Inject constructor(sessionManager: SessionManager) : MainSideEffectMap() {
+class MainSideEffects @Inject constructor(
+    private val sessionManager: SessionManager,
+    private val database: PriceTrackDatabase,
+) : MainSideEffectMap() {
 
     override val listenSessionUpdates: SideEffect<MainUiState, MainIntent> = listenSessionUpdates(sessionManager)
+
+    override val sessionUpdate: SideEffect<MainUiState, MainIntent> = SideEffect { _, intent ->
+        if (intent is MainIntent.SessionUpdate && intent.session == null) {
+            database.clearAllTables()
+            SideEffectResult.Navigation(
+                event = NavigationEvent.To(
+                    route = PriceTrackRoute.Login.route,
+                    popUpToRoute = PriceTrackRoute.navGraphRoute,
+                    inclusive = true
+                )
+            )
+        } else {
+            SideEffectResult.NoOp
+        }
+    }
 
     override val tabSelected: SideEffect<MainUiState, MainIntent> = SideEffect { state, intent ->
         if (intent !is MainIntent.TabSelected || state.selectedTab == intent.tab) {
