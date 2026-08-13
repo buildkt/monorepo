@@ -19,21 +19,25 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * An Android-specific `ViewModel` that acts as the engine for the MVI architecture.
+ * The Android implementation of the MVI engine, integrated with the `androidx.lifecycle.ViewModel`.
  *
- * It hosts the state, processes intents, and manages the lifecycle of side effects, connecting
- * the pure MVI core (`Reducer`, `SideEffectMap`) to the Android ecosystem (`viewModelScope`).
+ * This class acts as the bridge between the platform-agnostic `mvi-core` and the Android
+ * lifecycle. It manages the `StateHolder`, handles configuration changes, and provides
+ * best-effort persistence for time-travel history.
  *
- * This class is designed to be automatically generated and instantiated by an annotation processor,
- * not manually subclassed by feature developers.
+ * ### Code Generation:
+ * In a BuildKt MVI project, you typically do **not** subclass this manually. Instead,
+ * the KSP annotation processor generates a specialized `ViewModel` for every `@MviScreen`,
+ * wiring in the initial state, reducer, and side effects automatically.
  *
- * @param State The type of the screen's state.
- * @param Intent The type of the screen's intents.
- * @param stateHistoryStorage Optional storage for time-travel history. When set, history is saved
- * on [onCleared] for persistence across process death. Use with [com.buildkt.mvi.TimeTravelDebuggerConfig.stateHistoryStorage].
- * Persistence on clear is best-effort: the save is not awaited, so if the process is killed
- * immediately after [onCleared], the save may not complete.
- * @param onPersistenceError Optional callback when saving history fails (e.g. for logging).
+ * @param State The type representing the screen's UI state.
+ * @param Intent The type representing user actions.
+ * @param initialState The starting value of the UI state.
+ * @param reducer The pure function responsible for state transitions.
+ * @param sideEffects The mapping of intents to asynchronous business logic.
+ * @param middlewares A list of observers (e.g., logging, time-travel) to intercept the loop.
+ * @param stateHistoryStorage Optional storage for persisting time-travel history across process death.
+ * @param onPersistenceError Optional callback invoked if history persistence fails.
  */
 abstract class ViewModel<State, Intent : Any>(
     initialState: State,

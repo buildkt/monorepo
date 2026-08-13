@@ -5,13 +5,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.SavedStateHandle
-import androidx.navigation.NavBackStackEntry
 
 /**
- * Collects a result of type [R] from the [NavBackStackEntry.savedStateHandle].
+ * A Composable utility that receives results from a previously visited screen.
  *
- * This is useful for receiving results back from a destination that was navigated to,
- * commonly referred to as "returning a result from the back stack".
+ * In Android Navigation, screens often need to return data to their caller (e.g., a
+ * "Select Contact" screen returning a phone number). This function automates the
+ * retrieval of that data from the `SavedStateHandle`.
+ *
+ * ### How it works:
+ * 1. The returning screen calls `NavigationEvent.PopBackWithResult`.
+ * 2. This helper observes the `SavedStateHandle` for a matching type [R].
+ * 3. When the result arrives, [onResult] is invoked, and the value is automatically
+ *    cleared to prevent duplicate processing.
+ *
+ * @param savedStateHandle The handle from the current screen's ViewModel or `NavBackStackEntry`.
+ * @param onResult Callback invoked when the result is received.
  */
 @Composable
 inline fun <reified R> CollectSavedStateResults(

@@ -7,52 +7,54 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
 /**
- * A sealed interface representing the concrete navigation actions that can be triggered from
- * within the MVI architecture on the Android platform.
+ * Represents a discrete navigation action triggered from within the MVI business logic.
  *
- * These events are emitted by the [ViewModel] and collected by a UI-level coordinator, which
- * translates them into actual [NavController] calls. This decouples navigation logic from the
- * core business logic.
+ * Unlike state changes, navigation is a "one-shot" side effect. These events are emitted by
+ * the `ViewModel` and collected in the UI layer (typically using `CollectNavigationEvents`)
+ * to be executed by the `NavController`.
  */
 sealed interface NavigationEvent {
-    /** Represents a navigation action to a specific route string. */
+    /**
+     * Navigates to a specific route string.
+     *
+     * @param route The destination route.
+     * @param popUpToRoute Optional route to pop up to before navigating.
+     * @param inclusive Whether the `popUpToRoute` itself should be popped.
+     */
     data class To(
         val route: String,
         val popUpToRoute: String? = null,
         val inclusive: Boolean = false
     ) : NavigationEvent
 
-    /** Represents a navigation action to pop the current back stack entry. */
+    /** Pops the current screen from the back stack. */
     data object PopBack : NavigationEvent
 
     /**
-     * Represents a navigation action that pops the back stack up to a specific route.
-     * @param route The destination route to pop up to.
-     * @param inclusive If true, the destination specified by [route] is also popped.
+     * Pops the back stack up to a specific destination.
+     *
+     * @param route The destination to pop to.
+     * @param inclusive Whether the destination itself should also be popped.
      */
     data class PopUpTo(val route: String, val inclusive: Boolean = false) : NavigationEvent
 
     /**
-     * Represents a navigation action that pops the back stack and returns a result
-     * to the previous screen.
-     * @param T The type of the result being passed back.
-     * @param key The key to associate with the result in the previous screen's `SavedStateHandle`.
+     * Pops the current screen and returns a result to the previous destination.
+     *
+     * @param T The type of the result.
+     * @param key The unique key used to retrieve the result via `SavedStateHandle`.
      * @param result The value to be returned.
      */
     data class PopBackWithResult<T>(val key: String, val result: T) : NavigationEvent
 }
 
 /**
- * A Composable effect handler that collects [NavigationEvent]s from a [ViewModel]
- * and executes them using the provided [NavController].
+ * A Composable helper that observes navigation events from the [ViewModel] and
+ * executes them using the provided [NavController].
  *
- * This function acts as the bridge between the MVI's navigation desires and the Android
- * framework's navigation implementation. It uses a [LaunchedEffect] to ensure the collection
- * is lifecycle-aware, starting when the composable enters the composition and cancelling
- * when it leaves.
- *
- * @param viewModel The `ViewModel` instance that emits the navigation events.
- * @param navController The `NavController` instance that will perform the navigation actions.
+ * This function should be called within your screen's Composable (the `@MviScreen` pane)
+ * to ensure that business-logic-driven navigation is handled correctly and safely
+ * according to the Composable's lifecycle.
  */
 @Composable
 fun <S, I : Any> CollectNavigationEvents(viewModel: ViewModel<S, I>, navController: NavController) {

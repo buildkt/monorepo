@@ -26,29 +26,15 @@ fun <S, I> logMiddleware(block: LogMiddlewareConfig.() -> Unit = {}): LogMiddlew
 }
 
 /**
- * A concrete [Middleware] implementation that logs the entire MVI event stream to Android's Logcat,
- * providing a clear, real-time view of the data flow within a screen.
+ * A built-in [Middleware] that logs the entire MVI flow to Android's Logcat.
  *
- * It's an invaluable tool for debugging, allowing developers to trace how intents lead to state changes
- * and side effect outcomes.
+ * It provides a structured, visual representation of the loop:
+ * - `┌ INTENT`: Dispatched user actions.
+ * - `┌ STATE`: State transitions (and what intent caused them).
+ * - `┌ SIDE EFFECT`: Async operations starting and their results.
  *
- * **Usage Example:**
- * ```
- * // Simple usage with defaults
- * middlewares += LogMiddleware()
- *
- * // With custom tag
- * middlewares += LogMiddleware(tag = "MyScreen")
- *
- * // Using factory function with configuration
- * middlewares += logMiddleware {
- *     tag = "MyScreen"
- *     logLevel = Log.VERBOSE
- *     logSideEffectResult = false
- * }
- * ```
- *
- * @param config The configuration for the log middleware.
+ * This is an essential tool for local development, allowing you to trace the "life of an intent"
+ * in real-time without setting breakpoints.
  */
 class LogMiddleware<S, I> internal constructor(private val config: LogMiddlewareConfig = LogMiddlewareConfig()) :
     Middleware<S, I>() {

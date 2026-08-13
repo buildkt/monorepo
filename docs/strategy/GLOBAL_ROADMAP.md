@@ -4,7 +4,7 @@
 - [ ] **Code Cleanup:** Standardize all modules to match the `AGENTS.md` guidelines.
 - [ ] **MVI Library Extraction:** Prepare `library/mvi` for standalone publishing.
      - [ ] Add test to all the layers
-     - [ ] Improve documentation
+     - [x] Improve documentation
      - [x] Remove UI Events class
      - [x] Remove ParallelSideEffect class
 - [ ] **Documentation:** Rewrite `FEATURE_GENERATION.md` to be a "Product Guide."
@@ -25,4 +25,3 @@
 - [ ] **Enterprise Tier:** Launch the support subscription model.
 - [ ] **Marketplace:** Allow other devs to contribute "Feature Modules" (e.g., a Chat module) to your ecosystem.
 - [ ] **V2 MVI:** Add Kotlin Multiplatform (KMP) support to the core library.
-"""

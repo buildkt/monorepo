@@ -36,6 +36,27 @@ import com.squareup.kotlinpoet.ksp.toTypeName
 import com.squareup.kotlinpoet.ksp.writeTo
 import java.util.Locale
 
+/**
+ * The core Symbol Processor for the BuildKt MVI framework.
+ *
+ * This processor scans for `@MviScreen` and `@MviSideEffects` annotations and generates the
+ * infrastructure required to run the MVI loop on Android.
+ *
+ * ### Key Responsibilities:
+ * 1. **ViewModel Generation**: Creates a `ViewModel` and `Factory` for each screen, ensuring
+ *    it's properly wired with the state, reducer, and side effects.
+ * 2. **Navigation DSL**: Generates a `NavGraphBuilder` extension function that provides a
+ *    type-safe DSL for configuring the screen within a `NavHost`.
+ * 3. **Side Effect Mapping**: Automatically generates `SideEffectMap` implementations that
+ *    route intents to their corresponding asynchronous logic.
+ * 4. **Hilt Integration**: Generates Hilt modules and EntryPoints to allow side effect
+ *    implementations to use Dependency Injection.
+ * 5. **Argument Extraction**: Automatically generates code to pull `@NavArgument` parameters
+ *    from the `NavBackStackEntry`.
+ *
+ * @param codeGenerator KSP utility for creating new files.
+ * @param logger KSP utility for reporting errors and warnings during compilation.
+ */
 class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private val logger: KSPLogger) :
     SymbolProcessor {
     // Helper data class to hold nav argument info
