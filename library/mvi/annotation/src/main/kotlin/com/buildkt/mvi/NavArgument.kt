@@ -1,21 +1,24 @@
 package com.buildkt.mvi
 
 /**
- * Marks a parameter within a Composable function annotated with `@MviScreen` as a
- * navigation argument.
+ * Identifies a parameter in an `@MviScreen` Composable as a navigation argument.
  *
- * The annotation processor uses this to distinguish between parameters that are provided
- * by the MVI framework (like `state`, `onIntent`) and those that must be passed
- * down from the navigation graph entry (e.g., an item ID from the route).
+ * Parameters marked with this annotation are automatically extracted from the
+ * `NavBackStackEntry` by the generated navigation code and passed directly to
+ * your Composable. This eliminates the need for manual argument retrieval.
  *
- * Example:
+ * ### Supported Types:
+ * The processor supports standard primitive types (`String`, `Int`, `Boolean`, etc.)
+ * that are natively supported by the Jetpack Navigation Component.
+ *
+ * ### Example:
+ * ```kotlin
  * @MviScreen(...)
- * ```
  * @Composable
- * fun EditAddressPane(
- *  state: EditAddressState,
- *  onIntent: (EditAddressIntent) -> Unit,
- *  @NavArgument addressId: String? // This is a navigation argument
+ * fun ProductDetailsPane(
+ *     state: ProductUiState,
+ *     onIntent: (ProductIntent) -> Unit,
+ *     @NavArgument productId: String // Automatically extracted from route "details/{productId}"
  * ) { ... }
  * ```
  */

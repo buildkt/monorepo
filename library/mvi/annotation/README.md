@@ -1,22 +1,72 @@
-# BuildKt MVI Annotations
+# BuildKt MVI Annotations 🏷️
 
-This module contains the annotations used to drive the BuildKt MVI code generation process.
+This module contains the annotations that power the BuildKt MVI automation. By using these annotations, you enable the KSP processor to generate the repetitive plumbing of your architecture, allowing you to focus purely on business logic.
 
-## Annotations
+## 🚀 Core Annotations
 
 ### `@MviScreen`
-Marks a Composable function as the entry point for an MVI-powered screen.
-- `uiState`: The KClass of your State data class.
-- `intent`: The KClass of your Intent sealed hierarchy.
-- `requiresInitialState`: Set to `true` if your state doesn't have a default constructor.
+The primary entry point for the framework. Apply this to a Composable function to designate it as an MVI screen.
 
-### `@MviSideEffects`
-Marks a class as the container for business logic (side effects).
-- `uiState`: The KClass of the screen's state.
-- Triggers the generation of a Hilt module to bind the annotated class to the generated `SideEffectMap` interface.
+**Parameters:**
+- `uiState`: (Required) The class of your state (e.g., `ProfileUiState::class`).
+- `intent`: (Required) The sealed interface of your intents (e.g., `ProfileIntent::class`).
+- `requiresInitialState`: Set to `true` if your state cannot be instantiated via a default constructor.
+- `generateNavigation`: Set to `false` if you want to skip generating the `NavGraphBuilder` extension.
 
-### `@NavArgument`
-Marks a parameter of an `@MviScreen` composable as a navigation argument. The processor will automatically extract it from the `NavBackStackEntry`.
+**Example:**
+```kotlin
+@MviScreen(
+    uiState = ProfileUiState::class,
+    intent = ProfileIntent::class
+)
+@Composable
+fun ProfilePane(
+    state: ProfileUiState,
+    onIntent: (ProfileIntent) -> Unit
+) { ... }
+```
 
 ---
-For full documentation and usage instructions, see the [Main README](../README.md).
+
+### `@NavArgument`
+Automates the extraction of navigation parameters. Mark any parameter in an `@MviScreen` Composable with this annotation, and the framework will handle the `SavedStateHandle` retrieval for you.
+
+**Example:**
+```kotlin
+@MviScreen(...)
+@Composable
+fun UserDetailsPane(
+    state: UserUiState,
+    onIntent: (UserIntent) -> Unit,
+    @NavArgument userId: String // Automatically extracted from route "user/{userId}"
+) { ... }
+```
+
+---
+
+### `@MviSideEffects`
+Enables decoupled, injectable side effects for complex features. Annotating a class with this triggers the generation of Hilt bindings.
+
+**Example:**
+```kotlin
+@MviSideEffects(uiState = ProfileUiState::class)
+class ProfileSideEffects @Inject constructor(
+    private val repository: UserRepository
+) : ProfileSideEffectMap {
+    override val loadUser = sideEffect { _, _ ->
+        val user = repository.fetchUser()
+        ProfileIntent.OnUserLoaded(user.name)
+    }
+}
+```
+
+---
+
+## 🛠 Why Annotations?
+BuildKt MVI uses a **compile-time code generation** strategy (via KSP). This approach offers several advantages:
+1. **Zero Runtime Overhead**: No reflection is used at runtime.
+2. **Type Safety**: Errors are caught during compilation rather than at runtime.
+3. **Reduced Boilerplate**: The processor writes hundreds of lines of ViewModel, Factory, and Navigation code that you would otherwise have to maintain.
+4. **Agent Friendly**: The declarative nature of annotations makes it extremely easy for AI agents to understand your code's structure and generate new features accurately.
+
+For more information, visit the [Main BuildKt MVI README](../README.md).

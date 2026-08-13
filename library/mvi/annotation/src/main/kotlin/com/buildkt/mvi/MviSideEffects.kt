@@ -3,14 +3,20 @@ package com.buildkt.mvi
 import kotlin.reflect.KClass
 
 /**
- * Marks a class as the container for business logic (side effects) for a specific MVI pane.
+ * Marks a class as a container for decoupled business logic (Side Effects) for a specific MVI pane.
  *
- * This annotation triggers the generation of a Hilt module that binds the annotated class
- * to the generated SideEffectMap interface. This allows the side effects to be injected
- * into the screen's ViewModel.
+ * While simple side effects can be defined inline within the `NavHost`, larger features
+ * benefit from moving this logic into a separate class. Annotating a class with
+ * `@MviSideEffects` triggers the generation of a Hilt module that binds the class
+ * to the generated `SideEffectMap` interface.
  *
- * @param uiState The [KClass] of the screen's state data class or sealed interface.
- *        This links the side effects implementation to the corresponding @MviScreen.
+ * ### Benefits:
+ * - **Dependency Injection**: Use `@Inject` to access repositories and use cases.
+ * - **Scalability**: Keeps your `NavHost` clean and manageable.
+ * - **Testability**: Side effect classes can be tested in isolation from the UI.
+ *
+ * @param uiState The [KClass] of the screen's state. This links the side effects
+ *        implementation to the corresponding `@MviScreen`.
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.SOURCE)
