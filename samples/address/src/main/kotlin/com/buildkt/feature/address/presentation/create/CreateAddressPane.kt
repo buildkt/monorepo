@@ -26,10 +26,6 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 @MviScreen(
@@ -39,11 +35,9 @@ import kotlinx.coroutines.flow.emptyFlow
 fun CreateAddressPane(
     state: CreateAddressUiState,
     onIntent: (intent: CreateAddressIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
@@ -141,6 +135,6 @@ private fun ContentAddress(
 @Composable
 private fun Preview() {
     ExtendedMaterialTheme {
-        CreateAddressPane(state = CreateAddressUiState(), onIntent = { }, uiEvents = emptyFlow())
+        CreateAddressPane(state = CreateAddressUiState(), onIntent = { })
     }
 }

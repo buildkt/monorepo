@@ -10,6 +10,8 @@ val productDetailReducer = Reducer<ProductDetailUiState, ProductDetailIntent> { 
         is ProductDetailIntent.DeleteClicked -> state.copy(isLoading = true)
         is ProductDetailIntent.DeleteSuccess -> state.copy(isLoading = false)
         is ProductDetailIntent.DeleteFailure -> state.copy(isLoading = false)
+        is ProductDetailIntent.ShowMessage -> state.copy(snackbarMessage = intent.message)
+        is ProductDetailIntent.DismissSnackbar -> state.copy(snackbarMessage = null)
         is ProductDetailIntent.BackClicked -> state
         is ProductDetailIntent.EditClicked -> state
     }

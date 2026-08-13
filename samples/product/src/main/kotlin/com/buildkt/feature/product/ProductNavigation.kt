@@ -22,7 +22,8 @@ import com.buildkt.feature.product.presentation.list.productListReducer
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
-import com.buildkt.mvi.android.showSnackbar
+import com.buildkt.mvi.SideEffectResult
+import com.buildkt.mvi.SideEffect
 
 fun NavGraphBuilder.productsFlowNavigation(
     navController: NavController,
@@ -50,7 +51,7 @@ fun NavGraphBuilder.productsFlowNavigation(
 
             paneLaunched = loadProduct(repository = productRepository)
 
-            deleteClicked = showSnackbar(message = "Not implemented yet")
+            deleteClicked = SideEffect { _, _ -> SideEffectResult.NewIntent(ProductDetailIntent.ShowMessage(message = "Not implemented yet")) }
 
             editClicked =
                 navigateToRoute<ProductDetailUiState, ProductDetailIntent, EditClicked> { _, intent ->

@@ -40,9 +40,6 @@ import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
-import kotlinx.coroutines.flow.Flow
 
 @Composable
 @MviScreen(
@@ -52,13 +49,11 @@ import kotlinx.coroutines.flow.Flow
 fun AuthPane(
     state: AuthUiState,
     onIntent: (AuthIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(Unit) { onIntent(AuthIntent.PaneLaunched) }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,

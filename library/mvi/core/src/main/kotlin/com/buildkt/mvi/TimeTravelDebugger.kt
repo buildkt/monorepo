@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
  * - State reads are thread-safe
  * - State modifications are synchronized internally
  */
-class TimeTravelDebugger<State, Intent : Any, NavEvent, UiEvent>(
-    private val stateHolder: DebuggableStateHolder<State, Intent, NavEvent, UiEvent>,
+class TimeTravelDebugger<State, Intent : Any, NavEvent>(
+    private val stateHolder: DebuggableStateHolder<State, Intent, NavEvent>,
     private val timeTravelMiddleware: TimeTravelMiddleware<State, Intent>,
 ) {
     /**

@@ -41,8 +41,6 @@ import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
 import kotlinx.coroutines.flow.Flow
 
 @Composable
@@ -54,7 +52,6 @@ fun CheckoutPane(
     @NavArgument productId: String,
     state: CheckoutUiState,
     onIntent: (CheckoutIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(productId) {
@@ -62,7 +59,6 @@ fun CheckoutPane(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,

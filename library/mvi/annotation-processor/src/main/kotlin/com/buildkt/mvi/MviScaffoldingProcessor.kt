@@ -275,22 +275,6 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                 onIntentParam
             )
         }
-
-        // Validate 'uiEvents' parameter
-        val uiEventsParam = parameters["uiEvents"]
-        val expectedUiEventsType = MEMBER_FLOW.parameterizedBy(MEMBER_UI_EVENT)
-        if (uiEventsParam == null) {
-            // It's optional, so we just warn the user.
-            logger.warn(
-                "Function '$functionName' annotated with @MviScreen does not have a 'uiEvents' parameter. One-shot UI events will not be collected.",
-                paneFunction
-            )
-        } else if (uiEventsParam.type.toTypeName() != expectedUiEventsType) {
-            logger.error(
-                "Parameter 'uiEvents' in '$functionName' is of the wrong type. Expected: $expectedUiEventsType, Found: ${uiEventsParam.type.toTypeName()}",
-                uiEventsParam
-            )
-        }
     }
 
     private fun generateSideEffectMapInterface(
@@ -727,7 +711,6 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             .addImport("com.buildkt.mvi", "Reducer")
             .addImport("com.buildkt.mvi", "SideEffectMap")
             .addImport("com.buildkt.mvi.android", "NavigationEvent")
-            .addImport("com.buildkt.mvi.android", "UiEvent")
             .addImport("java.lang", "Class")
             .addImport("androidx.lifecycle", "ViewModel")
             .addType(viewModelClass)
@@ -823,10 +806,8 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
                 .addImport("dagger.hilt.android", "EntryPointAccessors")
                 .addImport("com.buildkt.mvi", "SideEffectMap")
                 .addImport("com.buildkt.mvi.android", "CollectNavigationEvents")
-                .addImport("com.buildkt.mvi.android", "CollectUiEvents")
                 .addImport("com.buildkt.mvi.android", "NavigationEvent")
                 .addImport("com.buildkt.mvi.android", "TimeTravelOverlay")
-                .addImport("com.buildkt.mvi.android", "UiEvent")
                 .addImport("kotlinx.coroutines", "launch")
 
         val uiStateTypeName = uiStateDeclaration.toClassName()
@@ -918,11 +899,6 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         composableArgs.add("state = state")
         composableArgs.add("onIntent = viewModel::onIntent")
 
-        val hasUiEventsParam = paneFunction.parameters.any { it.name?.asString() == "uiEvents" }
-        if (hasUiEventsParam) {
-            composableArgs.add("uiEvents = viewModel.uiEvents")
-        }
-
         paneFunction.parameters.forEach { param ->
             if (param.type.toTypeName() == MEMBER_SAVED_STATE_HANDLE) {
                 composableArgs.add("${param.name?.asString()} = backStackEntry.savedStateHandle")
@@ -936,16 +912,6 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         val composableArgsString = composableArgs.joinToString(separator = ",\n        ")
 
         val paneFunctionName = paneFunction.simpleName.asString()
-
-        val snackbarHostStateProperty = uiStateDeclaration.getAllProperties().find {
-            it.type.toTypeName() == MEMBER_SNACKBAR_HOST_STATE
-        }?.simpleName?.asString()
-
-        val collectUiEventsCode = if (snackbarHostStateProperty != null) {
-            "\n|   CollectUiEvents(viewModel.uiEvents, state.$snackbarHostStateProperty)"
-        } else {
-            ""
-        }
 
         val initialStateCode = if (requiresInitialState) {
             "val resolvedInitialState = config.initialState ?: initialState"
@@ -975,7 +941,7 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
             |   val viewModel: %T = viewModel(factory = %T(initialState = resolvedInitialState, reducer = config.reducer, sideEffects = combinedSideEffects, middlewares = config.middlewares))
             |   val state by viewModel.uiState.collectAsState()
             |
-            |   CollectNavigationEvents(viewModel, navController)$collectUiEventsCode
+            |   CollectNavigationEvents(viewModel, navController)
             |
             |   $argumentExtractionBlock
             |
@@ -1084,7 +1050,6 @@ class MviScaffoldingProcessor(private val codeGenerator: CodeGenerator, private 
         val MEMBER_SIDE_EFFECT = ClassName("com.buildkt.mvi", "SideEffect")
         val MEMBER_SIDE_EFFECT_MAP = ClassName("com.buildkt.mvi", "SideEffectMap")
         val MEMBER_SNACKBAR_HOST_STATE = ClassName("androidx.compose.material3", "SnackbarHostState")
-        val MEMBER_UI_EVENT = ClassName("com.buildkt.mvi.android", "UiEvent")
         val MEMBER_VIEW_MODEL_PROVIDER_FACTORY =
             ClassName("androidx.lifecycle", "ViewModelProvider", "Factory")
     }

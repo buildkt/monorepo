@@ -728,11 +728,9 @@ import kotlinx.coroutines.flow.Flow
 fun {ScreenName}Pane(
     state: {ScreenName}UiState,
     onIntent: ({ScreenName}Intent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     LaunchedEffect(Unit) {
         onIntent({ScreenName}Intent.PaneLaunched)

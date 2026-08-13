@@ -43,7 +43,7 @@ abstract class ViewModel<State, Intent : Any>(
     private val stateHistoryStorage: StateHistoryStorage<State, Intent>? = null,
     private val onPersistenceError: ((Throwable) -> Unit)? = null
 ) : ViewModel(),
-    StateHolder<State, Intent, NavigationEvent, UiEvent> {
+    StateHolder<State, Intent, NavigationEvent> {
     /**
      * Scope used for persistence on clear; independent of viewModelScope so save can complete
      * after the ViewModel is cleared.
@@ -51,7 +51,7 @@ abstract class ViewModel<State, Intent : Any>(
     private val persistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val stateHolder =
-        DefaultStateHolder<State, Intent, NavigationEvent, UiEvent>(
+        DefaultStateHolder<State, Intent, NavigationEvent>(
             initialState = initialState,
             reducer = reducer,
             middlewares = middlewares,
@@ -60,7 +60,6 @@ abstract class ViewModel<State, Intent : Any>(
         )
 
     override val navigationEvents: SharedFlow<NavigationEvent> = stateHolder.navigationEvents
-    override val uiEvents: SharedFlow<UiEvent> = stateHolder.uiEvents
     override val uiState: StateFlow<State> = stateHolder.uiState
 
     override fun onIntent(intent: Intent) {
@@ -71,7 +70,7 @@ abstract class ViewModel<State, Intent : Any>(
      * Returns a time-travel debugger when this ViewModel has TimeTravelMiddleware in its middlewares.
      * Used by the time-travel overlay; does not expose the state holder or middleware.
      */
-    fun getTimeTravelDebugger(): TimeTravelDebugger<State, Intent, NavigationEvent, UiEvent>? =
+    fun getTimeTravelDebugger(): TimeTravelDebugger<State, Intent, NavigationEvent>? =
         middlewares
             .filterIsInstance<TimeTravelMiddleware<State, Intent>>()
             .firstOrNull()

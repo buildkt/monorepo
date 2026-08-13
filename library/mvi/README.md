@@ -82,11 +82,9 @@ The `uiEvents` parameter for collecting one-shot events is **optional**.
 fun ProfilePane(
     state: ProfileUiState,
     onIntent: (ProfileIntent) -> Unit,
-    uiEvents: Flow<UiEvent>, // Optional. Use with `CollectUiEvents()` to handle one-shot events, like showing a toast.
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     LaunchedEffect(true) { onIntent(ProfileIntent.LoadUserName) }
 
@@ -147,7 +145,7 @@ The framework is split into four distinct modules:
 This module is written in pure Kotlin with no Android dependencies, making it suitable for multiplatform use.
 - Reducer<S, I>: A functional interface for a pure function reduce(S, I): S. Its sole responsibility is to produce a new state.
 - SideEffect<S, I>: A functional interface that executes business logic. It can access the current state and returns a SideEffectResult.
-- SideEffectResult<I>: A sealed class representing the outcome of a SideEffect (NewIntent, Navigation, ShowUiEvent, or NoOp).
+- SideEffectResult<I>: A sealed class representing the outcome of a SideEffect (NewIntent, Navigation, or NoOp).
 - Middleware<S, I>: An abstract class for observing the MVI loop (for logging, analytics, etc.).
 
 ### 2. mvi-annotation
@@ -160,9 +158,8 @@ The annotation processor automatically generates a `sideEffects` DSL property fo
 ### 3. mvi-android
 This module connects the platform-agnostic core to the Android framework.
 - ViewModel<S, I>: An abstract Android ViewModel that orchestrates the MVI loop.
-- UiEvent: A sealed interface for one-shot UI events (e.g., ShowSnackbar).
 - NavigationEvent: A sealed interface for one-shot navigation events (e.g., To, PopBack).
-- CollectUiEvents(...) & CollectNavigationEvents(...): Composable helpers to collect and handle one-shot events safely.
+- CollectNavigationEvents(...): Composable helper to collect and handle one-shot navigation events safely.
 - CollectSavedStateResults<R>(...): Composable helper to receive results from a previous screen via `SavedStateHandle`.
 
 ## 4. mvi-annotation-processor

@@ -45,7 +45,7 @@ fun interface SideEffect<S, I> {
 sealed class SideEffectResult<out I> {
     /**
      * Combines this result with another, merging their intents.
-     * `Navigation` and `ShowUiEvent` from the right-hand side are ignored if the left-hand side
+     * `Navigation` from the right-hand side is ignored if the left-hand side
      * already contains intents.
      */
     abstract operator fun plus(other: SideEffectResult<@UnsafeVariance I>): SideEffectResult<I>
@@ -93,20 +93,6 @@ sealed class SideEffectResult<out I> {
             return when (other) {
                 is NewIntent, is NewIntents -> other
                 else -> this // Otherwise, keep this navigation event
-            }
-        }
-    }
-
-    /**
-     * Indicates that a transient UI event (like a Toast or Snackbar) should be shown.
-     * The [event] is a generic object to be interpreted by a platform-specific UI event handler.
-     */
-    data class ShowUiEvent(val event: Any,) : SideEffectResult<Nothing>() {
-        override fun plus(other: SideEffectResult<Nothing>): SideEffectResult<Nothing> {
-            // UI events follow the same precedence logic as Navigation events.
-            return when (other) {
-                is NewIntent, is NewIntents -> other
-                else -> this
             }
         }
     }

@@ -5,7 +5,7 @@ plugins {
 }
 val artifactId = "annotation-processor"
 group = "com.buildkt.mvi"
-version = "0.4.0"
+version = "0.5.0"
 
 dependencies {
     implementation(projects.library.mvi.annotation)

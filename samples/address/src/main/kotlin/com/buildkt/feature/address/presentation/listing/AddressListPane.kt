@@ -38,10 +38,6 @@ import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.components.placeholder
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 
 @MviScreen(
@@ -52,12 +48,10 @@ import kotlinx.coroutines.flow.flowOf
 fun AddressListPane(
     state: AddressListUiState,
     onIntent: (AddressListIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(Unit) { onIntent(AddressListIntent.PaneLaunched) }
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         title = "Addresses",
@@ -229,7 +223,6 @@ private fun AddressListPanePreview() =
                 ),
             ),
             onIntent = {},
-            uiEvents = emptyFlow(),
         )
     }
 
@@ -240,7 +233,6 @@ private fun AddressListPaneLoadingPreview() =
         AddressListPane(
             state = AddressListUiState(isLoading = true),
             onIntent = {},
-            uiEvents = emptyFlow(),
         )
     }
 
@@ -255,6 +247,5 @@ private fun AddressListPaneEmptyPreview() =
                 addresses = flowOf(value = emptyList()),
             ),
             onIntent = {},
-            uiEvents = emptyFlow(),
         )
     }

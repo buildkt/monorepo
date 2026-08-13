@@ -68,9 +68,6 @@ import com.buildkt.material3.components.NavigationBarItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
@@ -82,12 +79,10 @@ import kotlinx.coroutines.launch
 fun HabitListPane(
     state: HabitListUiState,
     onIntent: (HabitListIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(Unit) { onIntent(HabitListIntent.PaneLaunched) }
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
@@ -464,7 +459,6 @@ private fun HabitListPanePreview() {
                 selectedEpochDay = today,
             ),
             onIntent = {},
-            uiEvents = emptyFlow<UiEvent>(),
         )
     }
 }

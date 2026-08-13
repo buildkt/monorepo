@@ -49,8 +49,6 @@ import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
 import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -64,7 +62,6 @@ import kotlinx.coroutines.flow.flowOf
 fun ProductListPane(
     state: ProductListUiState,
     onIntent: (ProductListIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -73,7 +70,6 @@ fun ProductListPane(
     LaunchedEffect(Unit) {
         onIntent(ProductListIntent.PaneLaunched)
     }
-    CollectUiEvents(uiEvents, snackbarHostState)
 
     ScreenScaffold(
         modifier = modifier,
@@ -230,7 +226,6 @@ private fun ProductListPanePreview() {
                 products = flowOf(PagingData.from(sampleProducts)),
             ),
             onIntent = {},
-            uiEvents = emptyFlow(),
         )
     }
 }

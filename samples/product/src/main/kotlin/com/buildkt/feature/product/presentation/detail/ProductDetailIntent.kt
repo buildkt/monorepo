@@ -14,4 +14,7 @@ sealed interface ProductDetailIntent {
     data object DeleteSuccess : ProductDetailIntent
 
     data class DeleteFailure(val message: String,) : ProductDetailIntent
+
+    data class ShowMessage(val message: String) : ProductDetailIntent
+    data object DismissSnackbar : ProductDetailIntent
 }

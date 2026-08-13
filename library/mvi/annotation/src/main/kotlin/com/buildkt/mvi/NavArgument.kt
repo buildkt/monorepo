@@ -15,7 +15,6 @@ package com.buildkt.mvi
  * fun EditAddressPane(
  *  state: EditAddressState,
  *  onIntent: (EditAddressIntent) -> Unit,
- *  uiEvents: Flow<UiEvent>,
  *  @NavArgument addressId: String? // This is a navigation argument
  * ) { ... }
  * ```

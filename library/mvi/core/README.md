@@ -1,57 +1,162 @@
-# MVI Core Module
-This module contains the platform-agnostic core components of the buildkt MVI (Model-View-Intent) architecture.
-It provides the fundamental, pure-Kotlin building blocks for state management, ensuring a predictable, unidirectional data flow.
+# BuildKt MVI: A Modern Android Architecture, Without the Boilerplate
+| Library              | Version                                                                                               |
+|:---------------------|:------------------------------------------------------------------------------------------------------|
+| Android              | ![Maven Central Version](https://img.shields.io/maven-central/v/com.buildkt.mvi/android)              |
+| Annotations          | ![Maven Central Version](https://img.shields.io/maven-central/v/com.buildkt.mvi/annotation)           |
+| Annotation processor | ![Maven Central Version](https://img.shields.io/maven-central/v/com.buildkt.mvi/annotation-processor) |
+| Core                 | ![Maven Central Version](https://img.shields.io/maven-central/v/com.buildkt.mvi/core)                 |
 
-The primary goal of this module is to enforce a strict separation of concerns between pure state-logic and asynchronous operations (side effects), 
-making it suitable for Kotlin Multiplatform projects.
+BuildKt MVI is an opinionated, highly-decoupled MVI (Model-View-Intent) framework for Android, built from
+the ground up for Jetpack Compose. Its goal is simple: to let you build scalable and testable applications by
+eliminating nearly all the repetitive code associated with the MVI pattern.
 
-## Core Components
-### 1. `Reducer<S, I>`
-The Reducer is a core component of the architecture, responsible only for evolving the screen's state.
-- Type: A functional interface (fun interface).
-- Purpose: A pure function that calculates the new screen state based on the current state and an incoming intent.
-- Rule: This function must not perform any I/O, network requests, or any other asynchronous work. Its only job is to produce a new state from an old state and an intent.
+This is achieved through a powerful annotation processor (KSP) that automates the plumbing, so you can
+focus on what truly matters: your app's business logic.
 
-### 2. SideEffectMap<S, I>
-The SideEffectMap defines the relationship between an Intent and the asynchronous work it needs to trigger.
-- Type: A functional interface (fun interface).
-- Purpose: It acts as a lookup table. Given an intent, it returns the corresponding SideEffect to be executed, or null if the intent does not trigger any side effect.
-- Rule: This map does not execute the work; it only declares the "what" (the SideEffect) for a given "when" (the Intent). The execution is handled by the platform-specific ViewModel.
+## Why BuildKt MVI?
+In modern Android development, MVI is a preferred pattern for its predictability and testability.
+However, implementing it manually requires a significant amount of boilerplate: creating ViewModels, Factories, state flows,
+event channels, and wiring everything up to navigation.BuildKt MVI solves this.
 
-### 3. SideEffect<S, I>
-A SideEffect represents a unit of work that happens outside the Reducer's pure state-update cycle. This is where all asynchronous operations live.
-- Type: A functional interface (fun interface).
-- Execution: It's a suspend function that takes the current state and the triggering intent as context.
-- Result: It returns a SideEffectResult, which tells the ViewModel what to do next. 
+With a single annotation, you generate the entire skeleton for your screen.
 
-### 4. SideEffectResult<I>
-This sealed class represents the possible outcomes of a SideEffect execution.
-- NoOp: The side effect completed without producing any further action.
-- NewIntent(intent: I): The side effect produced a single new intent (e.g., UsersLoaded(users)), which is then fed back into the ViewModel to continue the data flow.
-- NewIntents(intents: Flow<I>): The side effect produced a stream of new intents over time (e.g., from a database subscription).
-- Navigation(event: Any): The side effect triggered a platform-agnostic navigation event. This generic event is interpreted by a platform-specific module (like :mvi-android).
-- ShowUiEvent(event: Any): The side effect triggered a transient UI event (like a Toast or Snackbar). This is also interpreted by a platform-specific module.
+| Without BuildKt MVI (Manual Code)           | With BuildKt MVI (Generated Code) |
+|:--------------------------------------------|:----------------------------------|
+| ✅ MyScreenPane.kt                           | ✅ MyScreenPane.kt                 |
+| ❌ MyScreenViewModel.kt                      | ✨ Auto-Generated                  |
+| ❌ MyScreenViewModelFactory.kt               | ✨ Auto-Generated                  |
+| ❌ NavGraphBuilder.myScreen()                | ✨ Auto-Generated                  |
+| ❌ Manual Nav Argument handling              | ✨ Auto-Generated                  |
+| ❌ Manual StateFlow & SharedFlow management  | ✨ Auto-Generated                  |
 
-### 5. Middleware<S, I>
-A Middleware allows for observing and reacting to events within the MVI loop. It is an abstract class that provides
-hooks into the data flow, making it a powerful mechanism for handling cross-cutting concerns like logging, analytics, or crash reporting in a platform-agnostic way.
+Your only job is to define the business logic.
 
-## Helper Functions
-This module also provides convenient builders for creating common SideEffect types:
-- `sideEffect { ... }`: For simple, one-shot async operations that may return a single new intent.
-- `observableSideEffect { ... }`: For subscribing to a Flow that emits intents over time.
-- `parallelSideEffect(...)`: For executing multiple side effects concurrently and merging their results.
-- `noOpSideEffect()`: A default side effect that does nothing.
+## Installation
+Add the `mavenCentral()` repository to your settings.gradle.kts (if you haven't already) and add the
+following dependencies to your feature module.
 
-## Unidirectional Data Flow
-The components in this module work together to create a strict, easy-to-follow data flow:
-1. `Intent`: The UI dispatches an Intent (e.g., SaveButtonClicked).
-2. `ViewModel` (from :mvi-android): The ViewModel receives the intent.
-3. `Reducer`: The ViewModel immediately passes the intent to the Reducer, which produces a new State (e.g., setting isLoading = true). The UI instantly reflects this new state.
-4. `SideEffectMap`: The ViewModel looks up the SaveButtonClicked intent in the SideEffectMap and retrieves the corresponding SaveUserData SideEffect.
-5. `Execution`: The ViewModel executes the SaveUserData SideEffect.
-6. `SideEffect Result`: The SideEffect completes and returns a SideEffectResult, such as NewIntent(UserSaveSuccess).
-7. `Loop`: The UserSaveSuccess intent is fed back into the ViewModel, which sends it to the Reducer. The Reducer updates the state accordingly (e.g., isLoading = false, showSuccessMessage = true), 
-    completing the cycle.
+```kotlin
+// In your module's build.gradle.kts
 
-This predictable flow makes the application easier to debug, test, and reason about across any platform.
+plugins {
+    // Ensure the KSP plugin is applied
+    id("com.google.devtools.ksp")
+}
+
+dependencies {
+    // MVI Android
+    implementation("com.buildkt.mvi:android:<latest>")
+
+    // KSP Annotation Processor
+    ksp("com.buildkt.mvi:annotation-processor:<latest>")
+}
+```
+
+## Quick Start: Creating Your First Screen
+Let's see how easy it is to create a user profile screen.
+
+1. Define your State and Intents
+```kotlin
+data class ProfileUiState(
+    val isLoading: Boolean = true,
+    val userName: String = ""
+)
+
+sealed class ProfileIntent {
+
+  data object LoadUserName : ProfileIntent
+
+  data class OnLoadUserNameLoaded(val userName: String) : ProfileIntent
+}
+```
+
+2. Create your Composable Pane and Annotate It
+Annotate your Composable with `@MviScreen`. The only required parameters are `state` and `onIntent`.
+The `uiEvents` parameter for collecting one-shot events is **optional**.
+
+```kotlin
+@MviScreen(
+    uiState = ProfileUiState::class,
+    intent = ProfileIntent::class
+)
+@Composable
+fun ProfilePane(
+    state: ProfileUiState,
+    onIntent: (ProfileIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LaunchedEffect(true) { onIntent(ProfileIntent.LoadUserName) }
+
+    ScreenScaffold(
+      modifier = modifier,
+      isLoading = state.isLoading,
+    ) {
+      Text("Hello world!")
+    }
+}
+```
+
+3. Implement the Logic in Your Navigation Graph
+The processor generates an extension function for `NavGraphBuilder`. Use it to define your reducer and sideEffects.
+```kotlin
+NavHost(navController, startDestination = "profile") {
+    // KSP-generated function
+    profilePane(navController = navController, route = "profile") {
+        // Inject a reducer to update the state
+        reducer = Reducer { state, intent ->
+            when (intent) {
+                is LoadUserName -> state.copy(isLoading = true)
+                is OnLoadUserNameLoaded -> state.copy(isLoading = false, userName = intent.name)
+            }
+        }
+
+        // Inject the side effects triggered by an Intent
+        sideEffects {
+            loadUserName = sideEffect {
+                delay(2000)  // Simulate an API call
+
+                newIntent(OnUserNameLoaded(name = "Matias")) // Return an optional Intent as the result
+            }
+        }
+    }
+}
+```
+
+## Core Principles & Module Documentation
+This framework is designed around a unidirectional data flow and a strict separation of concerns.
+- Unidirectional Data Flow: State flows down, events flow up. Predictable and easy to debug.
+- Single Source of Truth: The UiState is the single, immutable source of truth for your UI.
+- Separation of Concerns:
+  - UI (@Composable): Only displays state and emits user intents.
+  - Reducer: A pure function that evolves the current state based on an intent.
+  - SideEffect: Handles all asynchronous work (API calls, database access, navigation).
+
+The framework is split into four distinct modules:
+| Module   | Description |
+| :------: | :------------ |
+| mvi-core | The platform-agnostic core of the MVI pattern. Defines Reducer, SideEffect, etc. |
+| mvi-annotation | Contains the KSP annotations (@MviScreen, etc) that drive code generation. |
+| mvi-android | Android-specific helpers, including the base ViewModel and event collectors. |
+| mvi-annotation-processor | The KSP processor that generates the MVI boilerplate code. |
+
+### 1. mvi-core
+This module is written in pure Kotlin with no Android dependencies, making it suitable for multiplatform use.
+- Reducer<S, I>: A functional interface for a pure function reduce(S, I): S. Its sole responsibility is to produce a new state.
+- SideEffect<S, I>: A functional interface that executes business logic. It can access the current state and returns a SideEffectResult.
+- SideEffectResult<I>: A sealed class representing the outcome of a SideEffect (NewIntent, Navigation, or NoOp).
+- Middleware<S, I>: An abstract class for observing the MVI loop (for logging, analytics, etc.).
+
+### 2. mvi-annotation
+This lightweight module contains only the annotations used to configure code generation.
+- @MviScreen(...): Marks a @Composable as a screen, triggering the generation of a ViewModel and a NavGraphBuilder extension function.
+- @NavArgument: Marks a @Composable parameter as a navigation argument to be extracted from the NavBackStackEntry.
+
+### 3. mvi-android
+This module connects the platform-agnostic core to the Android framework.
+- ViewModel<S, I>: An abstract Android ViewModel that orchestrates the MVI loop.
+- NavigationEvent: A sealed interface for one-shot navigation events (e.g., To, PopBack).
+- CollectNavigationEvents(...): Composable helper to collect and handle one-shot navigation events safely.
+
+## 4. mvi-annotation-processor
+This is the KSP implementation that works behind the scenes. When you annotate a composable with @MviScreen, it generates
+the corresponding ViewModel, its Factory, and the NavGraphBuilder extension function, eliminating MVI boilerplate.

@@ -21,21 +21,14 @@ import kotlinx.coroutines.launch
  * @param State The type representing the UI state.
  * @param Intent The type representing user actions or events from the UI.
  * @param NavEvent The type representing one-shot navigation commands.
- * @param UiEvent The type representing transient, one-shot UI events (e.g., showing a Snackbar).
  */
-interface StateHolder<State, Intent, NavEvent, UiEvent> {
+interface StateHolder<State, Intent, NavEvent> {
     /**
      * A hot [kotlinx.coroutines.flow.Flow] that emits one-shot navigation events.
      * It is designed to be collected by a UI coordinator responsible for navigation to ensure
      * that events are consumed exactly once and not re-played on configuration changes.
      */
     val navigationEvents: SharedFlow<NavEvent>
-
-    /**
-     * A hot [kotlinx.coroutines.flow.Flow] that emits transient, one-shot UI events (e.g., showing a Toast or a Dialog).
-     * Like `navigationEvents`, it ensures single-consumption to prevent duplicate UI feedback.
-     */
-    val uiEvents: SharedFlow<UiEvent>
 
     /**
      * The single source of truth for the UI state, represented as a hot [StateFlow].
@@ -64,9 +57,8 @@ interface StateHolder<State, Intent, NavEvent, UiEvent> {
  * @param State The type representing the UI state.
  * @param Intent The type representing user actions or events from the UI.
  * @param NavEvent The type representing one-shot navigation commands.
- * @param UiEvent The type representing transient, one-shot UI events.
  */
-interface DebuggableStateHolder<State, Intent, NavEvent, UiEvent> : StateHolder<State, Intent, NavEvent, UiEvent> {
+interface DebuggableStateHolder<State, Intent, NavEvent> : StateHolder<State, Intent, NavEvent> {
     /**
      * Restores the state to a specific value. This is intended for debugging purposes only,
      * such as time-travel debugging. It bypasses the normal MVI flow (reducer and side effects).
@@ -109,13 +101,13 @@ interface DebuggableStateHolder<State, Intent, NavEvent, UiEvent> : StateHolder<
  * @param middlewares A list of [Middleware]s for observing and intercepting the MVI loop,
  * primarily used for logging or debugging.
  */
-class DefaultStateHolder<State, Intent : Any, NavEvent, UiEvent>(
+class DefaultStateHolder<State, Intent : Any, NavEvent>(
     initialState: State,
     private val reducer: Reducer<State, Intent>,
     private val sideEffects: SideEffectMap<State, Intent>,
     private val middlewares: List<Middleware<State, Intent>> = emptyList(),
     private val coroutineScope: CoroutineScope,
-) : DebuggableStateHolder<State, Intent, NavEvent, UiEvent> {
+) : DebuggableStateHolder<State, Intent, NavEvent> {
     /**
      * A hot flow for emitting one-shot navigation events.
      *
@@ -129,17 +121,6 @@ class DefaultStateHolder<State, Intent : Any, NavEvent, UiEvent>(
             onBufferOverflow = BufferOverflow.DROP_OLDEST,
         )
     override val navigationEvents: SharedFlow<NavEvent> = _navigationEvents
-
-    /**
-     * A hot flow for emitting one-shot UI events like Snackbars or Toasts.
-     * This follows the same pattern as `navigationEvents` to ensure events are consumed once.
-     */
-    private val _uiEvents =
-        MutableSharedFlow<UiEvent>(
-            extraBufferCapacity = 1,
-            onBufferOverflow = BufferOverflow.DROP_OLDEST,
-        )
-    override val uiEvents: SharedFlow<UiEvent> = _uiEvents
 
     /**
      * The single source of truth for the screen's UI state.
@@ -180,7 +161,6 @@ class DefaultStateHolder<State, Intent : Any, NavEvent, UiEvent>(
                 when (result) {
                     is SideEffectResult.NewIntent -> onIntent(intent = result.intent)
                     is SideEffectResult.NewIntents -> result.intents.collect(collector = ::onIntent)
-                    is SideEffectResult.ShowUiEvent -> _uiEvents.emit(value = result.event as? UiEvent ?: return@let)
                     is SideEffectResult.Navigation -> _navigationEvents.emit(
                         value =
                         result.event as? NavEvent ?: return@let

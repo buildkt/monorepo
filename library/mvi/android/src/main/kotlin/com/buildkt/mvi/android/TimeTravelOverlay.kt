@@ -86,7 +86,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun <S, I : Any> TimeTravelOverlay(
-    timeTravelDebugger: TimeTravelDebugger<S, I, NavigationEvent, UiEvent>,
+    timeTravelDebugger: TimeTravelDebugger<S, I, NavigationEvent>,
     modifier: Modifier = Modifier,
     saveHistory: ((history: List<StateSnapshot<S, I>>) -> Unit)? = null
 ) {

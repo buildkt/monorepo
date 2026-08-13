@@ -32,10 +32,7 @@ import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
-import com.buildkt.mvi.android.CollectUiEvents
-import com.buildkt.mvi.android.UiEvent
 import java.math.BigDecimal
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @MviScreen(
@@ -47,11 +44,16 @@ fun ProductDetailPane(
     @NavArgument productId: Long,
     state: ProductDetailUiState,
     onIntent: (ProductDetailIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectUiEvents(uiEvents, snackbarHostState)
+
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            onIntent(ProductDetailIntent.DismissSnackbar)
+        }
+    }
 
     LaunchedEffect(productId) {
         onIntent(ProductDetailIntent.PaneLaunched(productId))
@@ -168,7 +170,7 @@ private fun ProductDetailPanePreview() {
             name = "Modern Wireless Headphones",
             description =
             """
-                Experience crystal clear audio with these stylish over-ear headphones. Features active noise cancellation, a 
+                Experience crystal clear audio with these stylish over-ear headphones. Features active noise cancellation, a
                 20-hour battery life, and seamless bluetooth connectivity. Perfect for music lovers and professionals alike.
             """.trimIndent(),
             price = BigDecimal("199.99"),
@@ -183,7 +185,6 @@ private fun ProductDetailPanePreview() {
                 isLoading = false,
             ),
             onIntent = {},
-            uiEvents = emptyFlow(),
         )
     }
 }
@@ -196,7 +197,6 @@ private fun ProductDetailPaneLoadingPreview() {
             productId = 1L,
             state = ProductDetailUiState(isLoading = true),
             onIntent = {},
-            uiEvents = emptyFlow(),
         )
     }
 }
