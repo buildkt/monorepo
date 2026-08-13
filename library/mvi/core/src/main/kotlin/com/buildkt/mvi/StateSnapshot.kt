@@ -1,14 +1,17 @@
 package com.buildkt.mvi
 
 /**
- * Represents a snapshot of state at a specific point in time, along with the intent that led to it.
- * This is used for time-travel debugging to track the history of state changes.
+ * Captures a complete picture of the UI state at a specific moment in time.
  *
- * @param state The state snapshot at this point in time.
- * @param intent The intent that caused this state change, or null if this is the initial state.
- * @param timestamp The timestamp when this state was captured (in milliseconds since epoch).
- * @param index The index of this state in the history (0-based). Defaults to -1 if not set.
- *              Must be >= -1. Values less than -1 are invalid.
+ * This data class is the core building block for **Time-Travel Debugging**. It tracks not
+ * only the state itself but also the contextual information needed to reconstruct the
+ * screen's history.
+ *
+ * @param state The immutable UI state at this point in time.
+ * @param intent The intent that triggered the transition to this state. Will be `null`
+ * for the initial state.
+ * @param timestamp The system time (in milliseconds) when this snapshot was created.
+ * @param index The sequential position of this snapshot in the history (0-based).
  */
 data class StateSnapshot<S, I>(
     val state: S,

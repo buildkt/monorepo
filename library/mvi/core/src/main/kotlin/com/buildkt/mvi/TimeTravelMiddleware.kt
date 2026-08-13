@@ -7,39 +7,25 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * A middleware that enables time-travel by tracking state history and allowing
- * replay of intents and jumping to specific states.
+ * A specialized [Middleware] that enables time-travel debugging by tracking the history
+ * of state transitions.
  *
- * This middleware captures state snapshots after each reduction and maintains a history
- * that can be used to debug the application state at any point in time.
+ * This middleware captures a [StateSnapshot] every time the [Reducer] produces a new state.
+ * It provides mechanisms to "jump" to any previous state in the history, effectively
+ * allowing developers to scrub through the application's timeline.
  *
- * **Key Features:**
- * - Tracks complete state history with associated intents
- * - Supports state restoration via [restoreStateAt] (and [TimeTravelDebugger.restoreStateFromHistory] on Android)
- * - Thread-safe operations using mutex synchronization
- * - Configurable history size limits
- * - Preloaded state support for testing
+ * ### Key Features:
+ * - **History Tracking**: Maintains a bounded list of state snapshots and triggering intents.
+ * - **Thread Safety**: Uses a `Mutex` to synchronize all history modifications, ensuring
+ * consistency even with high-frequency intent dispatching.
+ * - **Replay Protection**: Automatically disables history recording during replay operations
+ * to prevent infinite loops.
+ * - **Truncation**: Automatically manages memory usage by truncating history when it
+ * exceeds the `maxHistorySize`.
  *
- * **Replay semantics:** "Previous/Next" (restore) is the reliable way to inspect a single point in time.
- * Restoring state at an index directly sets the state without re-running intents.
- *
- * **Thread Safety:**
- * - All history modifications are protected by a mutex to prevent race conditions
- * - State reads are safe from any thread
- * - State writes should be done through the provided methods
- *
- * **Usage Example:**
- * ```
- * // In your navigation setup:
- * middlewares += timeTravelMiddleware {
- *     enable = true
- *     maxHistorySize = 100
- * }
- *
- * // In your debug UI (e.g. time-travel overlay):
- * val debugger = viewModel.getTimeTravelDebugger()
- * debugger?.restoreStateFromHistory(index)
- * ```
+ * @param enable Whether the time-travel engine is active. Typically disabled in production.
+ * @param maxHistorySize The maximum number of snapshots to keep in memory.
+ * @param preloadedStates Initial snapshots to populate the history (e.g., from persistence).
  */
 class TimeTravelMiddleware<S, I>(
     private val enable: Boolean,

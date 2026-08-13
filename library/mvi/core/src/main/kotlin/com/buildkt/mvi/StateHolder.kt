@@ -81,25 +81,29 @@ interface DebuggableStateHolder<State, Intent, NavEvent> : StateHolder<State, In
 /**
  * The default, platform-agnostic implementation of the [StateHolder] interface.
  *
- * It orchestrates the entire MVI loop:
- * 1. Receives an `Intent` via [onIntent].
- * 2. Passes the intent and current state to the [Reducer] to produce a new `State`.
- * 3. Updates the [uiState] to reflect the new state.
- * 4. Triggers any associated [SideEffect] for the given intent.
- * 5. Processes the [SideEffectResult] to dispatch further intents or one-shot events.
+ * It orchestrates the entire MVI loop in a predictable sequence:
+ * 1.  **Intent Reception**: Receives an `Intent` via [onIntent].
+ * 2.  **Middleware (Pre-process)**: Invokes `onIntent` on all registered [Middleware]s.
+ * 3.  **State Reduction**: Calls the [Reducer] to calculate the next state based on the current state and intent.
+ * 4.  **Middleware (Post-reduction)**: Invokes `onStateReduced` on all middlewares.
+ * 5.  **State Update**: Publishes the new state to the [uiState] flow.
+ * 6.  **Side Effect Execution**: If a [SideEffect] is mapped to the intent in the [SideEffectMap]:
+ *     a. Invokes `onSideEffect` on all middlewares.
+ *     b. Executes the [SideEffect] asynchronously.
+ *     c. Invokes `onSideEffectResult` on all middlewares with the outcome.
+ *     d. Processes the [SideEffectResult] (e.g., dispatching new intents or navigation events).
  *
- * This class is pure Kotlin and relies on an external [CoroutineScope] for lifecycle management,
- * making it fully portable and testable outside the Android framework.
+ * This class is pure Kotlin and depends on an external [CoroutineScope], making it fully
+ * portable across different platforms (Android, Desktop, etc.) and easily testable.
  *
- * @param State The type of the screen's state.
- * @param Intent The type of the screen's intents.
- * @param initialState The initial state of the screen.
- * @param reducer The [Reducer] responsible for state evolution.
- * @param sideEffects The [SideEffectMap] that maps intents to their side effects.
- * @param coroutineScope The [CoroutineScope] in which all asynchronous operations are launched.
- * This scope should be managed by the host environment (e.g., an Android `ViewModel`'s `viewModelScope`).
- * @param middlewares A list of [Middleware]s for observing and intercepting the MVI loop,
- * primarily used for logging or debugging.
+ * @param State The type representing the screen's UI state.
+ * @param Intent The type representing user actions or events.
+ * @param NavEvent The type representing one-shot navigation commands.
+ * @param initialState The initial value for the UI state.
+ * @param reducer The pure function responsible for state transitions.
+ * @param sideEffects The mapping of intents to their asynchronous side effects.
+ * @param middlewares A list of observers for monitoring and intercepting the MVI loop.
+ * @param coroutineScope The scope in which all state updates and side effects are managed.
  */
 class DefaultStateHolder<State, Intent : Any, NavEvent>(
     initialState: State,

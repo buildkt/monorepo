@@ -8,7 +8,11 @@ package com.buildkt.mvi
  * and returns a new state `S`. It must be free of side effects (e.g., no API calls,
  * database access, or logging) to ensure predictable state transitions.
  *
- * As a functional interface, it can be implemented with a simple lambda.
+ * ### Key Characteristics:
+ * - **Purity**: Given the same state and intent, it must always return the same new state.
+ * - **Immutability**: It should never modify the existing state object, but instead return a
+ * new instance (e.g., using Kotlin's `copy()` method for data classes).
+ * - **Synchronous**: It must not perform any asynchronous or long-running work.
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.

@@ -3,55 +3,56 @@ package com.buildkt.mvi
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Class that provides access to time-travel debugging functionality.
- * This provides access to time-travel debugging operations without exposing the full ViewModel.
+ * Provides a high-level API for interacting with the time-travel debugging engine.
  *
- * **Warning**: This class should only be used in debug builds and for debugging purposes.
+ * This class acts as a facade, exposing debugging operations (like state restoration
+ * and history inspection) without revealing the underlying implementation details of
+ * the `StateHolder` or the MVI loop.
  *
- * **Thread Safety:**
- * - All methods are safe to call from any thread
- * - State reads are thread-safe
- * - State modifications are synchronized internally
+ * **Warning**: This class is intended for **debug builds only**. Using it in production
+ * may impact performance and security, as it allows arbitrary state mutations.
+ *
+ * @param State The type of the UI state.
+ * @param Intent The type of the intents.
+ * @param NavEvent The type of navigation events.
  */
 class TimeTravelDebugger<State, Intent : Any, NavEvent>(
     private val stateHolder: DebuggableStateHolder<State, Intent, NavEvent>,
     private val timeTravelMiddleware: TimeTravelMiddleware<State, Intent>,
 ) {
     /**
-     * Restores the state to a specific value from the time-travel debugging history.
-     * This bypasses the normal MVI flow and directly sets the state.
+     * Forces the UI state to a specific value.
      *
-     * **Warning**: This method should only be used in debug builds and for debugging purposes.
+     * This method bypasses the normal MVI flow (Reducer and SideEffects) and directly
+     * updates the state holder. It should be used with caution as it can lead to
+     * inconsistent application logic if side effects are not expected.
      *
-     * @param state The state to restore.
+     * @param state The state to be applied.
      */
     fun restoreState(state: State) {
         stateHolder.restoreState(state)
     }
 
     /**
-     * Restores the state at a specific index from the time-travel debugging history.
+     * Reverts the UI to the state captured at a specific index in the history.
      *
-     * @param index The index of the state to restore.
-     * @return true if the state was successfully restored, false otherwise.
+     * @param index The 0-based index of the [StateSnapshot] to restore.
+     * @return `true` if the state was found and successfully restored, `false` otherwise.
      */
     fun restoreStateFromHistory(
         index: Int
     ): Boolean = timeTravelMiddleware.restoreStateAt(index) { state -> restoreState(state) }
 
     /**
-     * Loads a history list into the middleware. This replaces the current history.
-     * Useful for restoring history from persistence.
+     * Replaces the current debug history with a new set of snapshots.
      *
-     * **Validation:**
-     * - Validates that all entries have consistent indices after re-indexing
-     * - Ensures the history is not corrupted
-     * - If validation fails, clears the history and returns false
+     * This is typically used when restoring a debugging session from persistent storage
+     * (e.g., after a process death or when loading a shared bug report).
      *
-     * @param history The history to load. Should be a valid list of state snapshots.
-     * @param setCurrentIndexToLast If true, sets the current index to the last entry.
-     *                              If false, keeps the current index (if valid) or sets to 0.
-     * @return `true` if the history was successfully loaded, `false` if validation failed.
+     * @param history The list of snapshots to load into the debugger.
+     * @param setCurrentIndexToLast If `true`, the UI will automatically jump to the
+     * latest state in the new history.
+     * @return `true` if the history was valid and successfully loaded.
      */
     suspend fun loadHistory(
         history: List<StateSnapshot<State, Intent>>,

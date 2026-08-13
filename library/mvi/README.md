@@ -154,6 +154,23 @@ sideEffects {
 }
 ```
 
+### 🕒 Time-Travel Debugging
+One of the most powerful features of BuildKt MVI is the built-in time-travel debugger. It allows you to:
+- **Inspect State History**: View a list of all state transitions and the intents that caused them.
+- **State Diffing**: Automatically highlights what changed between states.
+- **Jump to State**: Tap any point in history to restore the UI to that exact state.
+- **Scrubbing**: Use the toolbar to navigate step-by-step through the application's timeline.
+
+To enable it, simply configure the `timeTravel` DSL in your navigation:
+```kotlin
+profilePane(route = "profile") {
+    timeTravel {
+        enable = true
+        maxHistorySize = 100 // Keep the last 100 snapshots
+    }
+}
+```
+
 ---
 
 ## 🧪 Testing

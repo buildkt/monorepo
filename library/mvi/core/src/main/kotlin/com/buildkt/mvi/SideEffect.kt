@@ -7,11 +7,15 @@ import kotlinx.coroutines.flow.merge
 
 /**
  * Defines a suspendable unit of work that is executed outside of the [Reducer].
- * A SideEffect is typically used for asynchronous operations like API calls, database access,
- * or complex calculations that should not block the main thread or the state reduction process.
  *
- * It takes the current state `S` and the triggering intent `I` as context and produces a
- * [SideEffectResult], which is then processed by the ViewModel.
+ * A `SideEffect` is responsible for all asynchronous or non-pure operations, such as:
+ * - Network requests (API calls)
+ * - Database interactions
+ * - Navigation triggers
+ * - Complex or long-running computations
+ *
+ * It receives the current state `S` and the triggering intent `I` as context, and returns
+ * a [SideEffectResult] that dictates the next action in the MVI loop.
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
@@ -20,9 +24,9 @@ fun interface SideEffect<S, I> {
     /**
      * Executes the side effect's logic.
      *
-     * @param state The current screen state at the time of execution.
+     * @param state The current screen state at the time the side effect was triggered.
      * @param intent The intent that triggered this side effect.
-     * @return A [SideEffectResult] indicating the outcome of the operation.
+     * @return A [SideEffectResult] representing the outcome of the operation.
      */
     suspend operator fun invoke(
         state: S,
@@ -32,18 +36,24 @@ fun interface SideEffect<S, I> {
 
 /**
  * Represents the possible outcomes of executing a [SideEffect].
- * This is an abstract class rather than a sealed interface to allow for operator functions.
  *
- * A side effect can result in a new single [I]ntent, a [Flow] of new intents, a navigation
- * action, or nothing at all. Results can be combined using the `plus` operator.
+ * A side effect can result in:
+ * - [NoOp]: No further action is required.
+ * - [NewIntent]: A single new intent to be dispatched back into the MVI loop.
+ * - [NewIntents]: A stream ([Flow]) of new intents to be dispatched over time.
+ * - [Navigation]: A one-shot command for the UI to navigate to another screen.
+ *
+ * Multiple results can be combined using the `plus` operator, allowing a side effect to
+ * trigger both navigation and a state update simultaneously.
  *
  * @param I The type of the intents produced by the side effect.
  */
 sealed class SideEffectResult<out I> {
     /**
-     * Combines this result with another, merging their intents.
-     * `Navigation` from the right-hand side is ignored if the left-hand side
-     * already contains intents.
+     * Combines this result with another result.
+     *
+     * The combination logic ensures that intent streams are merged, while navigation
+     * events are prioritized according to internal rules.
      */
     abstract operator fun plus(other: SideEffectResult<@UnsafeVariance I>): SideEffectResult<I>
 

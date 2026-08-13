@@ -5,28 +5,30 @@ package com.buildkt.mvi
  * It is a powerful mechanism for handling cross-cutting concerns like logging, analytics,
  * or crash reporting without cluttering the core business logic of Reducers and SideEffects.
  *
- * Each function in the middleware corresponds to a specific point in the ViewModel's `onIntent` loop.
- * By extending this abstract class, you only need to override the functions you are interested in.
+ * ### Lifecycle and Execution:
+ * - Each function in the middleware corresponds to a specific point in the MVI loop.
+ * - Middlewares are executed in the order they are provided to the `StateHolder`.
+ * - All middleware functions are `suspend` functions and are executed within the same
+ *   coroutine as the intent processing.
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
  */
 abstract class Middleware<S, I> {
     /**
-     * Called at the very beginning of the `onIntent` function, before any processing occurs.
-     * This is the ideal place for logging all user-initiated actions.
+     * Called at the very beginning of the `onIntent` process, before the reducer or any
+     * side effects are invoked.
      *
-     * @param intent The intent that was just dispatched.
+     * @param intent The intent that was just dispatched from the UI.
      */
     open suspend fun onIntent(intent: I) {}
 
     /**
-     * Called immediately after the [Reducer] has produced a new state.
-     * This is useful for analytics that need to capture the state of the screen
-     * after a specific action.
+     * Called immediately after the [Reducer] has produced a new state, but before the
+     * new state is published to the `uiState` flow.
      *
-     * @param newState The state produced by the reducer.
-     * @param intent The original intent that led to this state change.
+     * @param newState The new state produced by the [Reducer].
+     * @param intent The original intent that triggered the reduction.
      */
     open suspend fun onStateReduced(
         newState: S,
@@ -34,8 +36,7 @@ abstract class Middleware<S, I> {
     ) {}
 
     /**
-     * Called right before a [SideEffect] is executed.
-     * This allows for observing which asynchronous operations are about to run.
+     * Called right before a [SideEffect] is invoked.
      *
      * @param sideEffect The side effect that is about to be executed.
      * @param intent The original intent that triggered this side effect.
@@ -46,11 +47,9 @@ abstract class Middleware<S, I> {
     ) {}
 
     /**
-     * Called immediately after a [SideEffect] has finished its execution.
-     * This is useful for logging the results of asynchronous operations,
-     * including success, failure, or any new intents produced.
+     * Called immediately after a [SideEffect] has completed its execution.
      *
-     * @param result The [SideEffectResult] produced by the side effect.
+     * @param result The [SideEffectResult] returned by the side effect.
      * @param intent The original intent that triggered the side effect.
      */
     open suspend fun onSideEffectResult(
@@ -60,20 +59,20 @@ abstract class Middleware<S, I> {
 }
 
 /**
- * Optional lifecycle hook for middlewares that need to be initialized with the initial state
- * asynchronously (e.g. time-travel debugging). This avoids blocking the initialization thread.
+ * An optional interface for middlewares that require asynchronous initialization.
  *
- * Implement this interface instead of performing initialization in a constructor or init block
- * when that initialization is suspendable. The [StateHolder] will call [initialize] from its
- * [kotlinx.coroutines.CoroutineScope] after construction.
+ * If a middleware needs to perform setup work (e.g., loading history from disk or
+ * connecting to a debugger service) that is suspendable, it should implement this interface.
+ * The [DefaultStateHolder] will call [initialize] once after construction.
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
  */
 interface InitializableMiddleware<S, I> {
     /**
-     * Called once after the state holder is constructed, with the initial state.
-     * Implementations can use this to register the initial state (e.g. for history).
+     * Called once by the [StateHolder] after its creation.
+     *
+     * @param state The initial state of the [StateHolder].
      */
     suspend fun initialize(state: S)
 }

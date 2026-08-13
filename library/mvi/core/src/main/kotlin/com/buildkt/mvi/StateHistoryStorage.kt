@@ -4,37 +4,36 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Interface for persisting time-travel debugging history.
- * Implementations should handle serialization/deserialization of state and intent types.
+ * A strategy for persisting and retrieving time-travel debugging history.
  *
- * **Serialization validation:**
- * State and intent types are generic and may not be serializable. Implementations that persist
- * to disk (e.g. JSON, Parcelable) should validate that state and intent are serializable and
- * throw a clear exception when they are not, for example:
- * `throw IllegalStateException("State type ${State::class.simpleName} must be serializable for persistence. Consider using @Serializable or Parcelable.")`
+ * Implementations of this interface are responsible for handling the serialization
+ * and deserialization of the UI state and intents. This allows debugging sessions
+ * to be saved across app restarts or exported for bug reports.
  *
- * Use a serialization library (kotlinx.serialization, Gson, Moshi) and catch serialization
- * errors to rethrow with a descriptive message so callers can fix their types.
+ * ### Implementation Notes:
+ * - Since `S` and `I` are generic, implementations should verify that the types are
+ *   actually serializable by the chosen library (e.g., `kotlinx.serialization`).
+ * - For disk-based storage, it is recommended to catch serialization errors and provide
+ *   descriptive feedback to the developer.
  */
 interface StateHistoryStorage<S, I> {
     /**
-     * Saves the history to persistent storage.
+     * Persists the provided history snapshots to permanent storage.
      *
-     * @param history The list of state histories to save.
-     * @throws IllegalStateException If state or intent types are not serializable (implementations
-     * that persist to disk should validate and throw with a clear message).
+     * @param history The list of [StateSnapshot]s to be saved.
+     * @throws IllegalStateException If the state or intent types cannot be serialized.
      */
     suspend fun saveHistory(history: List<StateSnapshot<S, I>>)
 
     /**
-     * Loads the history from persistent storage.
+     * Retrieves the persisted history from permanent storage.
      *
-     * @return The list of state histories, or empty list if none exists.
+     * @return A list of [StateSnapshot]s, or an empty list if no history is found.
      */
     suspend fun loadHistory(): List<StateSnapshot<S, I>>
 
     /**
-     * Clears the persisted history.
+     * Permanently deletes all persisted history.
      */
     suspend fun clearHistory()
 }
