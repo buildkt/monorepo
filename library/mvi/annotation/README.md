@@ -1,66 +1,22 @@
-# MVI Annotation Module
-This module contains the core annotations that power the MVI framework's code generation engine. 
-By annotating your code, you provide the necessary metadata for the `:mvi:annotation-processor` to generate the required boilerplate, 
-seamlessly integrating your UI with the MVI pattern.
+# BuildKt MVI Annotations
 
-## Core Annotations
-1. `@MviScreen` This is the most important annotation in the framework. It designates a Composable 
-function as the main entry point for a screen, acting as the "View" in the MVI pattern. 
-Applying @MviScreen to a Composable function triggers the annotation processor to generate all the necessary components to run the MVI loop.
+This module contains the annotations used to drive the BuildKt MVI code generation process.
 
-Usage:
-```kotlin
-@MviScreen(
-    uiState = CreateAddressState::class,
-    intent = CreateAddressIntent::class
-)
-@Composable
-fun CreateAddressPane(
-    state: CreateAddressState,
-    onIntent: (CreateAddressIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
-    @NavArgument addressId: String? // Example of a navigation parameter
-) {
-// Your UI implementation here...
-}
-```
+## Annotations
 
-Key Parameters:
-- `uiState`: The KClass of the data class representing your screen's state (e.g., CreateAddressState::class).
-- `intent`: The KClass of the sealed interface representing all possible user actions and async results for the screen (e.g., CreateAddressIntent::class).
-- `platform`: The target platform for code generation. It defaults to `Platform.ANDROID`, which generates an Android-specific ViewModel, ViewModelProvider.Factory, and a NavGraphBuilder extension function.
+### `@MviScreen`
+Marks a Composable function as the entry point for an MVI-powered screen.
+- `uiState`: The KClass of your State data class.
+- `intent`: The KClass of your Intent sealed hierarchy.
+- `requiresInitialState`: Set to `true` if your state doesn't have a default constructor.
 
-2. Side effect DSL The annotation processor automatically generates a property in the `...SideEffectBuilder` class and a branch in the `...SideEffectMap` for every leaf intent in your sealed Intent hierarchy. Builder properties default to `noOpSideEffect()`; assign a side effect only for intents that need asynchronous work.
+### `@MviSideEffects`
+Marks a class as the container for business logic (side effects).
+- `uiState`: The KClass of the screen's state.
+- Triggers the generation of a Hilt module to bind the annotated class to the generated `SideEffectMap` interface.
 
-Usage:
+### `@NavArgument`
+Marks a parameter of an `@MviScreen` composable as a navigation argument. The processor will automatically extract it from the `NavBackStackEntry`.
 
-```kotlin
-sealed interface CreateAddressIntent {
-    data class OnAddressLine1Changed(val value: String) : CreateAddressIntent
-
-    data object OnSaveClicked : CreateAddressIntent
-
-    data class OnSaveSuccess(val addressId: String) : CreateAddressIntent
-}
-```
-
-3. `@NavArgument` This annotation marks a parameter within a Composable function annotated with `@MviScreen` as a navigation argument. 
-The annotation processor uses this to identify which parameters need to be extracted from the NavBackStackEntry's arguments inside the generated NavGraphBuilder function. 
-This makes the passing of arguments from a navigation route to your screen's Pane explicit and robust.
-
-Usage:
-```kotlin
-@MviScreen(/* ... */)
-@Composable
-fun EditAddressPane(
-    state: EditAddressState,
-    onIntent: (EditAddressIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
-    @NavArgument addressId: String? // The processor will generate code to get "addressId" from the arguments
-) {
-}
-
-```
-
-By using these annotations, you opt into the MVI framework's convention-over-configuration approach, 
-significantly reducing boilerplate and ensuring your screens are structured in a consistent, predictable, and robust way.
+---
+For full documentation and usage instructions, see the [Main README](../README.md).
