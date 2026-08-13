@@ -42,6 +42,7 @@ fun interface SideEffect<S, I> {
  * - [NewIntent]: A single new intent to be dispatched back into the MVI loop.
  * - [NewIntents]: A stream ([Flow]) of new intents to be dispatched over time.
  * - [Navigation]: A one-shot command for the UI to navigate to another screen.
+ * - [Combined]: A combination of intents and navigation events.
  *
  * Multiple results can be combined using the `plus` operator, allowing a side effect to
  * trigger both navigation and a state update simultaneously.
@@ -53,56 +54,74 @@ sealed class SideEffectResult<out I> {
      * Combines this result with another result.
      *
      * The combination logic ensures that intent streams are merged, while navigation
-     * events are prioritized according to internal rules.
+     * events are preserved (the latest navigation event takes precedence if multiple are combined).
      */
-    abstract operator fun plus(other: SideEffectResult<@UnsafeVariance I>): SideEffectResult<I>
+    @Suppress("UNCHECKED_CAST")
+    operator fun plus(other: SideEffectResult<@UnsafeVariance I>): SideEffectResult<I> {
+        if (this is NoOp) return other
+        if (other is NoOp) return this
+
+        val intents1 = when (this) {
+            is NewIntent -> flowOf(this.intent)
+            is NewIntents -> this.intents
+            is Combined -> this.intents ?: emptyFlow()
+            else -> emptyFlow()
+        }
+
+        val intents2 = when (other) {
+            is NewIntent -> flowOf(other.intent)
+            is NewIntents -> other.intents
+            is Combined -> other.intents ?: emptyFlow()
+            else -> emptyFlow()
+        }
+
+        val nav1 = when (this) {
+            is Navigation -> this.event
+            is Combined -> this.navigation
+            else -> null
+        }
+
+        val nav2 = when (other) {
+            is Navigation -> other.event
+            is Combined -> other.navigation
+            else -> null
+        }
+
+        val mergedIntents = if (intents1 == emptyFlow<Any>()) intents2 else if (intents2 == emptyFlow<Any>()) intents1 else merge(intents1, intents2)
+        val mergedNav = nav2 ?: nav1
+
+        return when {
+            mergedIntents != emptyFlow<Any>() && mergedNav != null -> Combined(mergedIntents, mergedNav) as SideEffectResult<I>
+            mergedIntents != emptyFlow<Any>() -> NewIntents(mergedIntents) as SideEffectResult<I>
+            mergedNav != null -> Navigation(mergedNav) as SideEffectResult<I>
+            else -> NoOp
+        }
+    }
 
     /** Indicates that the side effect completed without producing any further action. */
-    data object NoOp : SideEffectResult<Nothing>() {
-        override fun plus(other: SideEffectResult<Nothing>): SideEffectResult<Nothing> {
-            // NoOp + anything = anything
-            return other
-        }
-    }
+    data object NoOp : SideEffectResult<Nothing>()
 
     /** Indicates that the side effect produced a single new intent to be processed. */
-    data class NewIntent<I>(val intent: I,) : SideEffectResult<I>() {
-        override fun plus(other: SideEffectResult<I>): SideEffectResult<I> {
-            val thisAsFlow = flowOf(this.intent)
-            return when (other) {
-                is NewIntent -> NewIntents(merge(thisAsFlow, flowOf(other.intent)))
-                is NewIntents -> NewIntents(merge(thisAsFlow, other.intents))
-                // For NoOp, Navigation, etc., just promote this to NewIntents
-                else -> NewIntents(thisAsFlow)
-            }
-        }
-    }
+    data class NewIntent<I>(val intent: I) : SideEffectResult<I>()
 
     /** Indicates that the side effect produced a stream of new intents to be processed over time. */
-    data class NewIntents<I>(val intents: Flow<I>,) : SideEffectResult<I>() {
-        override fun plus(other: SideEffectResult<I>): SideEffectResult<I> =
-            when (other) {
-                is NewIntent -> NewIntents(merge(this.intents, flowOf(other.intent)))
-                is NewIntents -> NewIntents(merge(this.intents, other.intents))
-                // Ignore NoOp, Navigation, etc. from the right-hand side
-                else -> this
-            }
-    }
+    data class NewIntents<I>(val intents: Flow<I>) : SideEffectResult<I>()
 
     /**
      * Indicates that the side effect triggered a navigation event.
      * The [event] is a generic object to be interpreted by a platform-specific navigation handler,
      * ensuring this core library remains platform-agnostic.
      */
-    data class Navigation(val event: Any,) : SideEffectResult<Nothing>() {
-        override fun plus(other: SideEffectResult<Nothing>): SideEffectResult<Nothing> {
-            // Navigation combined with anything that has intents results in the intents taking precedence.
-            return when (other) {
-                is NewIntent, is NewIntents -> other
-                else -> this // Otherwise, keep this navigation event
-            }
-        }
-    }
+    data class Navigation(val event: Any) : SideEffectResult<Nothing>()
+
+    /**
+     * A combination of multiple intent streams and/or a navigation event.
+     * Usually created via the `plus` operator on other [SideEffectResult]s.
+     */
+    data class Combined<I>(
+        val intents: Flow<I>? = null,
+        val navigation: Any? = null
+    ) : SideEffectResult<I>()
 }
 
 /**
@@ -110,7 +129,7 @@ sealed class SideEffectResult<out I> {
  * This is the most common type of side effect for simple request-response patterns.
  *
  * @param block A suspendable lambda that receives the current state and the triggering intent.
- *              If it returns a non-null [Intent], it will be dispatched as a [SideEffectResult.NewIntent].
+ *              If it returns a non-null [I], it will be dispatched as a [SideEffectResult.NewIntent].
  *              If it returns `null`, it becomes a [SideEffectResult.NoOp].
  */
 fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S, I> =

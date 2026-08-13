@@ -166,9 +166,14 @@ class DefaultStateHolder<State, Intent : Any, NavEvent>(
                     is SideEffectResult.NewIntent -> onIntent(intent = result.intent)
                     is SideEffectResult.NewIntents -> result.intents.collect(collector = ::onIntent)
                     is SideEffectResult.Navigation -> _navigationEvents.emit(
-                        value =
-                        result.event as? NavEvent ?: return@let
+                        value = result.event as? NavEvent ?: return@let
                     )
+                    is SideEffectResult.Combined -> {
+                        result.navigation?.let { navEvent ->
+                            _navigationEvents.emit(value = navEvent as? NavEvent ?: return@let)
+                        }
+                        result.intents?.collect(collector = ::onIntent)
+                    }
                     is SideEffectResult.NoOp -> { /* Do nothing */ }
                 }
             }

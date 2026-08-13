@@ -43,10 +43,10 @@ plugins {
 
 dependencies {
     // Core MVI & Android helpers
-    implementation("com.buildkt.mvi:android:1.0.0")
+    implementation("com.buildkt.mvi:android:0.5.0")
 
     // KSP Annotation Processor
-    ksp("com.buildkt.mvi:annotation-processor:1.0.0")
+    ksp("com.buildkt.mvi:annotation-processor:0.5.0")
 }
 ```
 

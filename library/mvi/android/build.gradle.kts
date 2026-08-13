@@ -11,6 +11,10 @@ version = "0.5.0"
 
 android {
     namespace = "com.buildkt.mvi.android"
+
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
 }
 
 dependencies {
@@ -24,6 +28,10 @@ dependencies {
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.navigation.runtime.android)
+
+    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
 }
 
 tasks.register<Jar>(name = "dokkaHtmlJar") {

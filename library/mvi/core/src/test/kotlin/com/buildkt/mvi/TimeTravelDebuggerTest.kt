@@ -26,7 +26,7 @@ class TimeTravelDebuggerTest {
                     maxHistorySize = 100,
                     preloadedStates = emptyList(),
                 )
-            val debugger = TimeTravelDebugger(mockStateHolder, middleware)
+            val debugger = TimeTravelDebugger<TestState, TestIntent, String>(mockStateHolder, middleware)
 
             val state = TestState(value = 42)
             debugger.restoreState(state)
@@ -49,7 +49,7 @@ class TimeTravelDebuggerTest {
             middleware.onStateReduced(TestState(value = 1), TestIntent.Increment)
             middleware.onStateReduced(TestState(value = 2), TestIntent.Increment)
 
-            val debugger = TimeTravelDebugger(mockStateHolder, middleware)
+            val debugger = TimeTravelDebugger<TestState, TestIntent, String>(mockStateHolder, middleware)
 
             val success = debugger.restoreStateFromHistory(1)
 
@@ -68,7 +68,7 @@ class TimeTravelDebuggerTest {
                     preloadedStates = emptyList(),
                 )
 
-            val debugger = TimeTravelDebugger(mockStateHolder, middleware)
+            val debugger = TimeTravelDebugger<TestState, TestIntent, String>(mockStateHolder, middleware)
 
             val success = debugger.restoreStateFromHistory(100)
 
@@ -90,11 +90,11 @@ class TimeTravelDebuggerTest {
             middleware.initialize(TestState(value = 0))
             middleware.onStateReduced(TestState(value = 1), TestIntent.Increment)
 
-            val debugger = TimeTravelDebugger(mockStateHolder, middleware)
+            val debugger = TimeTravelDebugger<TestState, TestIntent, String>(mockStateHolder, middleware)
 
             val history = debugger.getHistoryStateFlow()
             assertNotNull(history)
-            val historyList = history!!.first()
+            val historyList = history.first()
             assertEquals(2, historyList.size)
         }
 
@@ -112,15 +112,15 @@ class TimeTravelDebuggerTest {
             middleware.initialize(TestState(value = 0))
             middleware.onStateReduced(TestState(value = 1), TestIntent.Increment)
 
-            val debugger = TimeTravelDebugger(mockStateHolder, middleware)
+            val debugger = TimeTravelDebugger<TestState, TestIntent, String>(mockStateHolder, middleware)
 
             val currentIndex = debugger.getCurrentIndexStateFlow()
             assertNotNull(currentIndex)
-            assertEquals(1, currentIndex!!.first())
+            assertEquals(1, currentIndex.first())
         }
 
-    private class MockDebuggableStateHolder(private val shouldThrow: Boolean = false,) :
-        DebuggableStateHolder<TestState, TestIntent, String, String> {
+    private class MockDebuggableStateHolder(private val shouldThrow: Boolean = false) :
+        DebuggableStateHolder<TestState, TestIntent, String> {
         var restoredState: TestState? = null
         val intentCalls = mutableListOf<TestIntent>()
 
@@ -129,9 +129,6 @@ class TimeTravelDebuggerTest {
 
         private val _navigationEvents = MutableSharedFlow<String>()
         override val navigationEvents: SharedFlow<String> = _navigationEvents.asSharedFlow()
-
-        private val _uiEvents = MutableSharedFlow<String>()
-        override val uiEvents: SharedFlow<String> = _uiEvents.asSharedFlow()
 
         override fun restoreState(state: TestState) {
             restoredState = state
@@ -146,7 +143,7 @@ class TimeTravelDebuggerTest {
         }
     }
 
-    private data class TestState(val value: Int,)
+    private data class TestState(val value: Int)
 
     private sealed interface TestIntent {
         data object Increment : TestIntent

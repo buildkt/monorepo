@@ -6,7 +6,7 @@ plugins {
 
 val artifactId = "core"
 group = "com.buildkt.mvi"
-version = "0.4.0"
+version = "0.5.0"
 
 android {
     namespace = "com.buildkt.mvi"
@@ -34,7 +34,7 @@ mavenPublishing {
     )
 
     pom {
-        name = "MVI Annotation Library"
+        name = "MVI Core Library"
         description =
             "The platform-agnostic core of the buildkt MVI framework, providing fundamental components like Reducer, SideEffect, and Middleware."
         inceptionYear = "2025"

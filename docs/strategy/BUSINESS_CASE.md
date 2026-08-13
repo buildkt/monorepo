@@ -1,25 +1,29 @@
 # Business Case: BuildKT Monorepo & MVI System
 
 ## Executive Summary
-BuildKT is a next-generation Android monorepo designed for the age of AI-assisted development. While traditional boilerplates focus on human-centric Developer Experience (DX), BuildKT prioritizes **Agent Experience (AX)**. By enforcing a strict, predictable, and KSP-enhanced MVI architecture, we create a codebase that is "inherently legible" to AI coding agents (Cursor, Windsurf, GitHub Copilot), enabling a 10x reduction in feature time-to-market.
+BuildKT is a next-generation Android monorepo designed for the age of AI-assisted development. While traditional boilerplates
+focus on human-centric Developer Experience (DX), BuildKT prioritizes **Agent Experience (AX)**. By enforcing a strict,
+predictable, and KSP-enhanced MVI architecture, we create a codebase that is "inherently legible" to AI coding agents (Cursor, Windsurf, GitHub Copilot),
+enabling a 10x reduction in feature time-to-market.
 
 ---
 
 ## The Value Proposition: From DX to AX
-
 ### 1. Structural Predictability
-AI agents excel when they don't have to guess. BuildKT's strict module separation (Domain, Data, Feature) and the 5-file MVI pattern (`Pane`, `UiState`, `Intent`, `Reducer`, `SideEffects`) provide a rigid "sandbox" for AI implementation.
+AI agents excel when they don't have to guess. BuildKT's strict module separation (Domain, Data, Feature) and
+the 5-file MVI pattern (`Pane`, `UiState`, `Intent`, `Reducer`, `SideEffects`) provide a rigid "sandbox" for AI implementation.
 
 ### 2. KSP-Enhanced Legibility
-Our custom KSP processor generates boilerplate (Navigation, Hilt wiring, MVI scaffolding) that humans usually mess up. Agents can focus on pure business logic in Reducers and SideEffects, while the system handles the "glue."
+Our custom KSP processor generates boilerplate (Navigation, Hilt wiring, MVI scaffolding) that humans usually mess up.
+Agents can focus on pure business logic in Reducers and SideEffects, while the system handles the "glue."
 
 ### 3. The "Spec-to-Code" Pipeline
-With the `AGENTS.md` guide and the `FEATURE_GENERATION.md` template, a developer can hand an AI agent a markdown spec or a screenshot, and the agent can generate a production-ready module with 90%+ accuracy.
+With the `AGENTS.md` guide and the `FEATURE_GENERATION.md` template, a developer can hand an AI agent a markdown spec or
+a screenshot, and the agent can generate a production-ready module with 90%+ accuracy.
 
 ---
 
 ## Target Audience
-
 *   **Agile Startups:** Teams needing to pivot quickly without technical debt compounding.
 *   **Software Agencies:** Firms looking to increase margins by automating the "CRUD" parts of feature development.
 *   **Solo Founders:** AI-native developers who want a "senior architect" in their pocket via the framework's constraints.
@@ -27,11 +31,11 @@ With the `AGENTS.md` guide and the `FEATURE_GENERATION.md` template, a developer
 ---
 
 ## Monetization Strategies
-
 ### 1. The "SaaS Starter" (One-Time License)
 A premium commercial license for the full monorepo stack.
 *   **Price:** $149 (Solo) - $499 (Team).
-*   **Includes:** CI/CD (GitHub Actions), Design System, Production-ready Auth, and the **"AI Prompt Kit"**—a collection of system prompts optimized for Cursor/Copilot to work with this specific repo.
+*   **Includes:** CI/CD (GitHub Actions), Design System, Production-ready Auth, and the **"AI Prompt Kit"**—a collection of
+    system prompts optimized for Cursor/Copilot to work with this specific repo.
 
 ### 2. Subscription-Based Support (Professional/Enterprise)
 Ongoing architectural oversight and maintenance.
