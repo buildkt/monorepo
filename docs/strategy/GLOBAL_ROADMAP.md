@@ -1,0 +1,24 @@
+# Global 1-Year Roadmap: BuildKT Launch
+
+## Phase 1: Foundation & "Golden" Polish (Months 1-3)
+*   **Code Cleanup:** Standardize all modules to match the `AGENTS.md` guidelines.
+*   **MVI Library Extraction:** Prepare `library/mvi` for standalone publishing.
+*   **Documentation:** Rewrite `FEATURE_GENERATION.md` to be a "Product Guide."
+*   **Golden Sample:** Finalize PriceTrack as the flagship reference app.
+
+## Phase 2: Open Source Launch & Presence (Months 4-6)
+*   **Publish MVI:** Release `com.buildkt.mvi` to MavenCentral.
+*   **Landing Page:** Build a high-conversion website (Next.js/Tailwind) showcasing the "AX" speed.
+*   **Technical Content:** Publish 3-5 blog posts (Medium/Dev.to) on "Architecting Android Apps for AI Agents."
+*   **Community:** Open a Discord/Slack for early adopters.
+
+## Phase 3: Productization & The "Boilerplate" (Months 7-9)
+*   **Paid Template:** Bundle the monorepo, Auth, and Design System into a downloadable product.
+*   **AI Prompt Library:** Create a repository of prompts for Cursor/Windsurf users to use with the template.
+*   **Beta Launch:** Invite 10-20 devs to use the paid template for a discounted price in exchange for testimonials.
+
+## Phase 4: Scaling & Enterprise (Months 10-12)
+*   **Enterprise Tier:** Launch the support subscription model.
+*   **Marketplace:** Allow other devs to contribute "Feature Modules" (e.g., a Chat module) to your ecosystem.
+*   **V2 MVI:** Add Kotlin Multiplatform (KMP) support to the core library.
+"""
