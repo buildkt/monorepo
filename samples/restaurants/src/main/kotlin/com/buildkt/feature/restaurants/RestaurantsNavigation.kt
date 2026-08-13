@@ -5,15 +5,12 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
 import com.buildkt.feature.restaurants.domain.RestaurantRepository
 import com.buildkt.feature.restaurants.presentation.RestaurantsIntent
-import com.buildkt.feature.restaurants.presentation.detail.loadPaginatedMenus
-import com.buildkt.feature.restaurants.presentation.detail.loadRestaurantInfo
 import com.buildkt.feature.restaurants.presentation.detail.restaurantDetailPane
 import com.buildkt.feature.restaurants.presentation.detail.restaurantDetailReducer
 import com.buildkt.feature.restaurants.presentation.loadPaginatedRestaurants
 import com.buildkt.feature.restaurants.presentation.restaurantsPane
 import com.buildkt.feature.restaurants.presentation.restaurantsReducer
 import com.buildkt.mvi.android.navigateToRoute
-import com.buildkt.mvi.parallelSideEffect
 
 fun NavGraphBuilder.restaurantsFlowNavigation(
     navController: NavController,
@@ -39,10 +36,6 @@ fun NavGraphBuilder.restaurantsFlowNavigation(
         reducer = restaurantDetailReducer()
 
         sideEffects {
-            paneLaunched = parallelSideEffect(
-                loadRestaurantInfo(repository = restaurantRepository),
-                loadPaginatedMenus(repository = restaurantRepository)
-            )
         }
     }
 }

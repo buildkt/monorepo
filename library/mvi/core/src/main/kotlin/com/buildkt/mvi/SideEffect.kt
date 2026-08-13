@@ -1,8 +1,5 @@
 package com.buildkt.mvi
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -99,49 +96,6 @@ sealed class SideEffectResult<out I> {
 }
 
 /**
- * A [SideEffect] that executes multiple child side effects in parallel.
- *
- * It launches all provided side effects concurrently, awaits their completion, and merges
- * their results into a single [SideEffectResult] using the `plus` operator.
- * This is ideal for when a single user action needs to trigger multiple independent data loads.
- *
- * @param S The type of the screen's state.
- * @param I The type of the screen's intents.
- */
-class ParallelSideEffect<S, I : Any> internal constructor(private vararg val sideEffects: SideEffect<S, I>?,) :
-    SideEffect<S, I> {
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override suspend fun invoke(
-        state: S,
-        intent: I,
-    ): SideEffectResult<I> =
-        coroutineScope {
-            // 1. Launch all non-null side effects in parallel and await their results.
-            val results =
-                sideEffects
-                    .filterNotNull()
-                    .map { async { it(state, intent) } }
-                    .map { it.await() }
-
-            // 2. Combine all results. Start with a NoOp, which correctly handles empty lists
-            //    and delegates to the first meaningful result.
-            val combinedResult =
-                results.fold<SideEffectResult<I>, SideEffectResult<I>>(
-                    SideEffectResult.NoOp,
-                ) { acc, next -> acc + next }
-
-            // 3. Ensure a consistent return type for downstream consumers.
-            //    If the final result is just a single intent, wrap it in NewIntents.
-            //    If it's NoOp or Navigation, return an empty NewIntents.
-            return@coroutineScope when (combinedResult) {
-                is SideEffectResult.NewIntents -> combinedResult
-                is SideEffectResult.NewIntent -> SideEffectResult.NewIntents(flowOf(combinedResult.intent))
-                else -> SideEffectResult.NewIntents(emptyFlow())
-            }
-        }
-}
-
-/**
  * Creates a [SideEffect] that performs a one-shot async operation and may return a single new [I]ntent.
  * This is the most common type of side effect for simple request-response patterns.
  *
@@ -159,16 +113,6 @@ fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S,
  * Useful for defaults or for intents that require no asynchronous work.
  */
 fun <S, I> noOpSideEffect(): SideEffect<S, I> = SideEffect { _, _ -> SideEffectResult.NoOp }
-
-/**
- * Creates a [SideEffect] that executes multiple other side effects in parallel using [ParallelSideEffect].
- *
- * @param sideEffects A vararg of `SideEffect` instances to be executed concurrently.
- * @return A [ParallelSideEffect] instance.
- */
-fun <S, I : Any> parallelSideEffect(
-    vararg sideEffects: SideEffect<S, I>?
-): SideEffect<S, I> = ParallelSideEffect(*sideEffects)
 
 /**
  * Creates a [SideEffect] that starts an observable stream of work and can emit multiple new intents

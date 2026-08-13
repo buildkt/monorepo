@@ -26,8 +26,6 @@ import com.buildkt.habit.feature.quickhabits.QuickHabitsUiState
 import com.buildkt.habit.feature.quickhabits.loadPredefinedHabits
 import com.buildkt.habit.feature.quickhabits.quickHabitsPane
 import com.buildkt.habit.feature.quickhabits.searchInPredefinedHabits
-import com.buildkt.habit.feature.settings.observeLanguage
-import com.buildkt.habit.feature.settings.observeThemeMode
 import com.buildkt.habit.feature.settings.saveLanguage
 import com.buildkt.habit.feature.settings.saveThemeMode
 import com.buildkt.habit.feature.settings.settingsPane
@@ -36,7 +34,6 @@ import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.android.showSnackbar
-import com.buildkt.mvi.parallelSideEffect
 
 /**
  * Registers the app flow navigation graph. The repositories must be obtained from Hilt
@@ -70,10 +67,6 @@ fun NavGraphBuilder.habitFlowNavigation(
         reducer = settingsReducer()
 
         sideEffects {
-            paneLaunched = parallelSideEffect(
-                observeThemeMode(repository = themeRepository),
-                observeLanguage(repository = languageRepository)
-            )
             themeModeSelected = saveThemeMode(repository = themeRepository)
             languageSelected = saveLanguage(repository = languageRepository)
             habitsTabClicked = navigateToRoute { _, _ -> HabitRoute.HabitList.route }

@@ -35,17 +35,13 @@ import com.buildkt.electronics.feature.listing.listingPane
 import com.buildkt.electronics.feature.listing.loadProducts
 import com.buildkt.electronics.feature.listing.toggleFavorite
 import com.buildkt.electronics.feature.profile.ProfileReducer
-import com.buildkt.electronics.feature.profile.loadProfile
 import com.buildkt.electronics.feature.profile.logout
-import com.buildkt.electronics.feature.profile.observeLanguage
-import com.buildkt.electronics.feature.profile.observeThemeMode
 import com.buildkt.electronics.feature.profile.profilePane
 import com.buildkt.electronics.feature.profile.saveLanguage
 import com.buildkt.electronics.feature.profile.saveThemeMode
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
-import com.buildkt.mvi.parallelSideEffect
 
 sealed class ElectronicsRoute(val route: String) {
 
@@ -172,11 +168,6 @@ fun NavGraphBuilder.electronicsNavigation(
         reducer = ProfileReducer
 
         sideEffects {
-            paneLaunched = parallelSideEffect(
-                loadProfile(userRepository, favoriteRepository, orderRepository, productRepository),
-                observeThemeMode(settingsRepository),
-                observeLanguage(settingsRepository),
-            )
             themeModeSelected = saveThemeMode(settingsRepository)
             languageSelected = saveLanguage(settingsRepository)
             logoutClicked = logout(userRepository)

@@ -6,7 +6,7 @@
      - [ ] Add test to all the layers
      - [ ] Improve documentation
      - [x] Remove UI Events class
-     - [ ] Remove ParallelSideEffect class
+     - [x] Remove ParallelSideEffect class
 - [ ] **Documentation:** Rewrite `FEATURE_GENERATION.md` to be a "Product Guide."
 - [ ] **Golden Sample:** Finalize PriceTrack as the flagship reference app.
 
