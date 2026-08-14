@@ -3,28 +3,23 @@ package com.buildkt.pricetrack.feature.productlist
 import androidx.compose.runtime.Immutable
 import androidx.paging.PagingData
 import com.buildkt.pricetrack.domain.Product
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Immutable
 data class ProductListUiState(
     val products: Flow<PagingData<ProductUiState>> = emptyFlow<PagingData<ProductUiState>>(),
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: Throwable? = null,
     val deletedProductSnackbar: ProductSnackbarUiState? = null,
     val errorOnRestoringDeletedProductSnackbar: ProductSnackbarUiState? = null,
 )
 
 @Immutable
-data class ProductUiState(
-    val id: String,
-    val name: String,
-    val sincePrice: String?,
-    val helperText: String? = null,
-) {
+data class ProductUiState(val id: String, val name: String, val sincePrice: String?, val helperText: String? = null,) {
 
     companion object {
 
@@ -41,13 +36,7 @@ data class ProductUiState(
 }
 
 @Immutable
-data class ProductSnackbarUiState(
-    val productId: String,
-    val snackbarUiState: SnackbarUiState?,
-)
+data class ProductSnackbarUiState(val productId: String, val snackbarUiState: SnackbarUiState?,)
 
 @Immutable
-data class SnackbarUiState(
-    val message: String,
-    val actionLabel: String? = null,
-)
+data class SnackbarUiState(val message: String, val actionLabel: String? = null,)

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="price_track_supermarket_list_title">Supermarkets</string>
+    <string name="pricetrack_supermarket_list_screen_title">Supermarkets</string>
 
-    <string name="price_track_supermarket_list_add_action_content_desc">Add supermarket</string>
+    <string name="pricetrack_supermarket_list_add_button_content_description">Add supermarket</string>
 
-    <string name="price_track_supermarket_list_empty_state_title">Add supermarkets with name, logo URL, and Google Maps link.</string>
-    <string name="price_track_supermarket_list_empty_state_description">Tap + to add one </string>
+    <string name="pricetrack_supermarket_list_empty_state_title">No supermarkets yet.</string>
+    <string name="pricetrack_supermarket_list_empty_state_description">Tap + to add one with name, logo URL, and Google Maps link.</string>
 
-    <string name="price_track_supermarket_list_error_state_title">Something went wrong</string>
-    <string name="price_track_supermarket_list_error_state_description">We couldn\'t load the supermarkets. Please try again.</string>
-    <string name="price_track_supermarket_list_error_state_retry">Retry</string>
+    <string name="pricetrack_supermarket_list_error_state_title">Something went wrong</string>
+    <string name="pricetrack_supermarket_list_error_state_description">We couldn\'t load the supermarkets. Please try again.</string>
+    <string name="pricetrack_supermarket_list_error_state_retry_button_label">Retry</string>
 </resources>

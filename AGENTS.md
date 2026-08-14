@@ -37,7 +37,7 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
 4. **Implementation checklist** (must align with `template/FEATURE_GENERATION.md`):
    - Domain: pure Kotlin, repository interfaces only.
    - Data: Room + mappers in `data/local/` unless remote is explicitly required. If remote is required, implement a cache-first strategy (see `samples/railguide` for in-memory and Room-based examples) and provide a mock data source for simulation.
-   - Each screen: `*Pane`, `*UiState`, `*Intent`, `*Reducer`, `SideEffects` in `feature/<screen>/`.
+   - Each screen: `*Pane`, `*UiState`, `*Intent`, `*Reducer`, `*SideEffects` in `feature/<screen>/`.
    - Business logic in reducers/side effects / domain — **not** in `Pane` composables.
    - Wire navigation and Hilt in the app module; register new Gradle modules in `settings.gradle.kts`.
 

@@ -10,7 +10,7 @@ sealed interface ProductDetailIntent {
 
     sealed interface DeleteProductResult : ProductDetailIntent {
         data class Success(val productId: String) : DeleteProductResult
-        data class Failure(val message: String) : DeleteProductResult
+        data class Failure(val error: Throwable) : DeleteProductResult
     }
 
     data class EditPrice(val priceId: String) : ProductDetailIntent
@@ -21,7 +21,7 @@ sealed interface ProductDetailIntent {
 
     sealed interface LoadProductResult : ProductDetailIntent {
         data class Success(val product: Product, val prices: List<PriceWithSupermarket>) : LoadProductResult
-        data class Failure(val message: String) : LoadProductResult
+        data class Failure(val error: Throwable) : LoadProductResult
     }
 
     data object NavigateBack : ProductDetailIntent

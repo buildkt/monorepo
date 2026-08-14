@@ -2,35 +2,18 @@ package com.buildkt.pricetrack.feature.productdetail
 
 import androidx.compose.runtime.Immutable
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
-import com.buildkt.pricetrack.domain.Product
 import java.text.DateFormat
 import java.util.Date
 
-sealed interface ProductDetailUiState {
-
-    data object Loading : ProductDetailUiState
-
-    @Immutable
-    data class Success(
-        val productId: String,
-        val productName: String,
-        val productHelperText: String?,
-        val prices: List<PriceWithSupermarketUiState> = emptyList()
-    ) : ProductDetailUiState {
-
-        companion object {
-
-            operator fun invoke(product: Product, prices: List<PriceWithSupermarket>) = Success(
-                productId = product.id,
-                productName = product.name,
-                productHelperText = product.helperText,
-                prices = prices.map { priceWithSupermarket -> PriceWithSupermarketUiState(priceWithSupermarket) }
-            )
-        }
-    }
-
-    data class Failure(val error: String) : ProductDetailUiState
-}
+@Immutable
+data class ProductDetailUiState(
+    val productId: String = "",
+    val productName: String = "",
+    val productHelperText: String? = null,
+    val prices: List<PriceWithSupermarketUiState> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: Throwable? = null,
+)
 
 data class PriceWithSupermarketUiState(
     val priceAmountCents: String,

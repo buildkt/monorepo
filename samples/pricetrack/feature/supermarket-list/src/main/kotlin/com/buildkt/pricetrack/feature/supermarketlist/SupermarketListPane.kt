@@ -49,32 +49,36 @@ fun SupermarketListPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = stringResource(id = R.string.price_track_supermarket_list_title),
+        title = stringResource(id = R.string.pricetrack_supermarket_list_screen_title),
         isLoading = state.isLoading,
         onBackClicked = { onIntent(SupermarketListIntent.NavigateBack) },
         floatingActionButton = {
             FloatingActionButton(onClick = { onIntent(SupermarketListIntent.AddSupermarketClicked) }) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(id = R.string.price_track_supermarket_list_add_action_content_desc)
+                    contentDescription = stringResource(
+                        id = R.string.pricetrack_supermarket_list_add_button_content_description
+                    )
                 )
             }
         },
         content = {
             when {
-                state.error != null && state.supermarkets.isEmpty() -> {
+                state.loadError != null && state.supermarkets.isEmpty() -> {
                     EmptyState(
-                        title = stringResource(id = R.string.price_track_supermarket_list_error_state_title),
-                        description = state.error,
-                        actionText = stringResource(id = R.string.price_track_supermarket_list_error_state_retry),
+                        title = stringResource(id = R.string.pricetrack_supermarket_list_error_state_title),
+                        description = state.loadError.message ?: "",
+                        actionText = stringResource(
+                            id = R.string.pricetrack_supermarket_list_error_state_retry_button_label
+                        ),
                         onActionClick = { onIntent(SupermarketListIntent.LoadSupermarketList) }
                     )
                 }
 
                 state.supermarkets.isEmpty() && !state.isLoading -> {
                     EmptyState(
-                        title = stringResource(id = R.string.price_track_supermarket_list_empty_state_title),
-                        description = stringResource(id = R.string.price_track_supermarket_list_empty_state_description)
+                        title = stringResource(id = R.string.pricetrack_supermarket_list_empty_state_title),
+                        description = stringResource(id = R.string.pricetrack_supermarket_list_empty_state_description)
                     )
                 }
 
@@ -87,7 +91,9 @@ fun SupermarketListPane(
                         items(state.supermarkets, key = { it.id }) { supermarket ->
                             ListItem(
                                 showDivider = true,
-                                onClick = { onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id)) },
+                                onClick = {
+                                    onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id))
+                                },
                                 leadingContent = {
                                     if (supermarket.logoUri.isNotBlank()) {
                                         AsyncImage(
@@ -99,7 +105,13 @@ fun SupermarketListPane(
                                     }
                                 },
                                 trailingContent = {
-                                    IconButton(onClick = { onIntent(SupermarketListIntent.OpenSupermarketWebsite(supermarketUrl = supermarket.mapsLink)) }) {
+                                    IconButton(onClick = {
+                                        onIntent(
+                                            SupermarketListIntent.OpenSupermarketWebsite(
+                                                supermarketUrl = supermarket.mapsLink
+                                            )
+                                        )
+                                    }) {
                                         Icon(
                                             imageVector = Icons.Default.Language,
                                             contentDescription = "",

@@ -9,7 +9,7 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
             editingPriceId = intent.priceId,
             isLoading = true,
             isEditMode = intent.priceId != null,
-            saveError = null,
+            error = null,
             isPriceSaved = null,
         )
 
@@ -20,11 +20,12 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
             amountInput = intent.amountInput,
             recordedAtLabel = intent.recordedAtLabel,
             isEditMode = intent.isEditMode,
+            error = null,
         )
 
         is PriceFormIntent.LoadPriceFormResult.Failure -> state.copy(
             isLoading = false,
-            saveError = intent.error,
+            error = intent.error,
         )
 
         is PriceFormIntent.SupermarketSelected -> state.copy(
@@ -38,7 +39,7 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
 
         is PriceFormIntent.SaveChanges -> state.copy(
             isLoading = true,
-            saveError = null,
+            error = null,
             isPriceSaved = null,
         )
 
@@ -50,7 +51,7 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
         is PriceFormIntent.SaveChangesResult.Failure -> state.copy(
             isLoading = false,
             isPriceSaved = false,
-            saveError = intent.error,
+            error = intent.error,
         )
 
         is PriceFormIntent.SaveChangesResult.FieldsValidationError -> state.copy(
@@ -60,7 +61,7 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
 
         is PriceFormIntent.DeletePrice -> state.copy(
             isLoading = true,
-            saveError = null,
+            error = null,
         )
 
         is PriceFormIntent.DeletePriceResult.Success -> state.copy(
@@ -69,7 +70,7 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
 
         is PriceFormIntent.DeletePriceResult.Failure -> state.copy(
             isLoading = false,
-            saveError = intent.error,
+            error = intent.error,
         )
 
         else -> state

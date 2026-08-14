@@ -1,7 +1,9 @@
 # Global 1-Year Roadmap: BuildKT Launch
 
 ## Phase 1: Foundation & "Golden" Polish (Months 1-3)
-- [ ] **Code Cleanup:** Standardize all modules to match the `AGENTS.md` guidelines.
+- [x] **Code Cleanup:** Standardize all modules to match the `AGENTS.md` guidelines.
+     - [x] Create CLEANUP_GUIDE.md
+     - [x] Execute guide using agents (Phase 5 of 5 done)
 - [x] **MVI Library Extraction:** Prepare `library/mvi` for standalone publishing.
      - [x] Add test to all the layers
      - [x] Improve documentation

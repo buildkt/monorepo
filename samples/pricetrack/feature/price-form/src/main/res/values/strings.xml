@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pricetrack_price_form_add_screen_title">Add price</string>
+    <string name="pricetrack_price_form_edit_screen_title">Edit price</string>
+    <string name="pricetrack_price_form_delete_action_content_description">Delete price</string>
+    <string name="pricetrack_price_form_save_button_label">Save price</string>
+    <string name="pricetrack_price_form_update_button_label">Update price</string>
+    <string name="pricetrack_price_form_originally_recorded_label">Originally recorded: %1$s</string>
+    <string name="pricetrack_price_form_update_warning_label">Saving will update the price and set a new recorded time.</string>
+    <string name="pricetrack_price_form_supermarket_field_label">Supermarket</string>
+    <string name="pricetrack_price_form_price_field_label">Price (€)</string>
+</resources>

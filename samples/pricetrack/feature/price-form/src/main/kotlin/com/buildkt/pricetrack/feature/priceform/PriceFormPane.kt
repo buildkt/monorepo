@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -58,13 +59,22 @@ fun PriceFormPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = if (state.isEditMode) "Edit price" else "Add price",
+        title = if (state.isEditMode) {
+            stringResource(id = R.string.pricetrack_price_form_edit_screen_title)
+        } else {
+            stringResource(id = R.string.pricetrack_price_form_add_screen_title)
+        },
         isLoading = state.isLoading,
         onBackClicked = { onIntent(PriceFormIntent.NavigateBack) },
         actions = {
             if (state.isEditMode) {
                 IconButton(onClick = { onIntent(PriceFormIntent.DeletePrice) }) {
-                    Icon(imageVector = Icons.Outlined.Delete, contentDescription = "Delete price")
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = stringResource(
+                            id = R.string.pricetrack_price_form_delete_action_content_description
+                        )
+                    )
                 }
             }
         },
@@ -72,7 +82,11 @@ fun PriceFormPane(
             Button(
                 onClick = { onIntent(PriceFormIntent.SaveChanges) },
                 enabled = state.isFormValid && !state.isLoading,
-                text = if (state.isEditMode) "Update price" else "Save price",
+                text = if (state.isEditMode) {
+                    stringResource(id = R.string.pricetrack_price_form_update_button_label)
+                } else {
+                    stringResource(id = R.string.pricetrack_price_form_save_button_label)
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(MaterialTheme.spacers.medium),
@@ -88,12 +102,12 @@ fun PriceFormPane(
             ) {
                 state.recordedAtLabel?.let { label ->
                     Text(
-                        text = "Originally recorded: $label",
+                        text = stringResource(id = R.string.pricetrack_price_form_originally_recorded_label, label),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "Saving will update the price and set a new recorded time.",
+                        text = stringResource(id = R.string.pricetrack_price_form_update_warning_label),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -109,7 +123,7 @@ fun PriceFormPane(
                             .menuAnchor(),
                         value = selectedName,
                         onValueChange = { /* supermarket chosen from dropdown */ },
-                        label = "Supermarket",
+                        label = stringResource(id = R.string.pricetrack_price_form_supermarket_field_label),
                         errorText = state.supermarketError,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownExpanded) },
                     )
@@ -136,7 +150,7 @@ fun PriceFormPane(
                     modifier = Modifier.fillMaxWidth(),
                     value = state.amountInput,
                     onValueChange = { onIntent(PriceFormIntent.AmountChanged(it)) },
-                    label = "Price (€)",
+                    label = stringResource(id = R.string.pricetrack_price_form_price_field_label),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                     ),
@@ -146,7 +160,7 @@ fun PriceFormPane(
                     Text(text = it, color = MaterialTheme.colorScheme.error)
                 }
 
-                state.saveError?.let {
+                state.error?.let {
                     Text(text = it.message.orEmpty(), color = MaterialTheme.colorScheme.error)
                 }
             }

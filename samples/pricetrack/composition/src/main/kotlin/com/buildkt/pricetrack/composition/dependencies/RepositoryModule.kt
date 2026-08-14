@@ -4,14 +4,14 @@ import com.buildkt.pricetrack.data.AuthRepositoryImpl
 import com.buildkt.pricetrack.data.PriceRepositoryImpl
 import com.buildkt.pricetrack.data.ProductRepositoryImpl
 import com.buildkt.pricetrack.data.SupermarketRepositoryImpl
+import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
+import com.buildkt.pricetrack.data.local.ProductDao
 import com.buildkt.pricetrack.data.local.SessionManager
-import com.buildkt.pricetrack.data.local.price.PriceDao
-import com.buildkt.pricetrack.data.local.product.ProductDao
-import com.buildkt.pricetrack.data.local.supermarket.SupermarketDao
-import com.buildkt.pricetrack.data.remote.auth.AuthRemoteDataSource
-import com.buildkt.pricetrack.data.remote.product.ProductRemoteDataSource
-import com.buildkt.pricetrack.data.remote.supermarket.SupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.local.SupermarketDao
+import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
+import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.ProductRepository
@@ -40,7 +40,7 @@ internal object RepositoryModule {
 
     @Provides
     @Singleton
-    fun providePriceRepository(priceDao: PriceDao, supermarketDao: SupermarketDao, ): PriceRepository =
+    fun providePriceRepository(priceDao: PriceDao, supermarketDao: SupermarketDao,): PriceRepository =
         PriceRepositoryImpl(priceDao = priceDao, supermarketDao = supermarketDao)
 
     @Provides

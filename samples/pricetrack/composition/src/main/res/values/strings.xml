@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="price_track_app_name">PriceTrack</string>
+    <string name="pricetrack_app_name">PriceTrack</string>
 
-    <string name="price_track_app_tab_account">Account</string>
-    <string name="price_track_app_tab_products">Products</string>
+    <string name="pricetrack_app_navigation_tab_account_label">Account</string>
+    <string name="pricetrack_app_navigation_tab_products_label">Products</string>
 </resources>

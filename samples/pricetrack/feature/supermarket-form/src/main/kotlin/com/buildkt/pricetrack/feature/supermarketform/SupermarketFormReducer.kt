@@ -8,7 +8,7 @@ val SupermarketFormReducer: Reducer<SupermarketFormUiState, SupermarketFormInten
             editingSupermarketId = intent.supermarketId,
             isLoading = intent.supermarketId != null,
             isEditMode = intent.supermarketId != null,
-            saveSupermarketError = null,
+            error = null,
             isSupermarketSaved = null,
         )
 
@@ -17,11 +17,12 @@ val SupermarketFormReducer: Reducer<SupermarketFormUiState, SupermarketFormInten
             name = intent.name,
             logoUri = intent.logoUri,
             mapsLink = intent.mapsLink,
+            error = null,
         )
 
         is SupermarketFormIntent.LoadSupermarketResult.Failure -> state.copy(
             isLoading = false,
-            saveSupermarketError = intent.error,
+            error = intent.error,
         )
 
         is SupermarketFormIntent.NameChanged -> state.copy(name = intent.value, nameError = null)
@@ -32,7 +33,7 @@ val SupermarketFormReducer: Reducer<SupermarketFormUiState, SupermarketFormInten
 
         is SupermarketFormIntent.SaveChanges -> state.copy(
             isLoading = true,
-            saveSupermarketError = null,
+            error = null,
             isSupermarketSaved = null,
         )
         is SupermarketFormIntent.SaveChangesResult.Success -> state.copy(
@@ -42,7 +43,7 @@ val SupermarketFormReducer: Reducer<SupermarketFormUiState, SupermarketFormInten
         is SupermarketFormIntent.SaveChangesResult.Failure -> state.copy(
             isLoading = false,
             isSupermarketSaved = false,
-            saveSupermarketError = intent.error,
+            error = intent.error,
         )
         is SupermarketFormIntent.SaveChangesResult.FieldsValidationError -> state.copy(
             isLoading = false,

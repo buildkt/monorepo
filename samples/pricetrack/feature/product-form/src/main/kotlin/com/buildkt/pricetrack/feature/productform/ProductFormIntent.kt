@@ -12,6 +12,8 @@ sealed interface ProductFormIntent {
 
         data class Success(val name: String, val helperText: String) : LoadProductResult
 
+        data class Failure(val error: Throwable) : LoadProductResult
+
         data object ProductNotFoundError : LoadProductResult
     }
 

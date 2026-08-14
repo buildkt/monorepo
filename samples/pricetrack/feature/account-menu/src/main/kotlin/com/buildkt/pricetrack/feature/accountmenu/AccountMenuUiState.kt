@@ -3,7 +3,4 @@ package com.buildkt.pricetrack.feature.accountmenu
 import androidx.compose.runtime.Immutable
 
 @Immutable
-data class AccountMenuUiState(
-    val isLoggedIn: Boolean = false,
-    val userId: String? = null,
-)
+data class AccountMenuUiState(val isLoggedIn: Boolean = false, val userId: String? = null,)

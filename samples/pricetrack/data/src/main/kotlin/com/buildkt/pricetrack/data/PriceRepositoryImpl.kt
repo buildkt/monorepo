@@ -1,17 +1,15 @@
 package com.buildkt.pricetrack.data
 
-import com.buildkt.pricetrack.data.local.price.PriceDao
-import com.buildkt.pricetrack.data.local.supermarket.SupermarketDao
-import com.buildkt.pricetrack.data.local.price.toEntity
+import com.buildkt.pricetrack.data.local.PriceDao
+import com.buildkt.pricetrack.data.local.SupermarketDao
+import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.ProductPrice
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import java.util.UUID
 
-class PriceRepositoryImpl(
-    private val priceDao: PriceDao,
-    private val supermarketDao: SupermarketDao,
-) : PriceRepository {
+class PriceRepositoryImpl(private val priceDao: PriceDao, private val supermarketDao: SupermarketDao,) :
+    PriceRepository {
 
     override suspend fun getPricesForProduct(productId: String): List<PriceWithSupermarket> {
         val supermarkets = supermarketDao.getAll().associateBy { it.id }

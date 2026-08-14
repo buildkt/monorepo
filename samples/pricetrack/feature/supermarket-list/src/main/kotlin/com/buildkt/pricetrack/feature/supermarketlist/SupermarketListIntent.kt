@@ -15,6 +15,6 @@ sealed interface SupermarketListIntent {
 
     sealed interface LoadSupermarketsResult : SupermarketListIntent {
         data class Success(val supermarkets: List<Supermarket>) : LoadSupermarketsResult
-        data class Failure(val message: String) : LoadSupermarketsResult
+        data class Failure(val error: Throwable) : LoadSupermarketsResult
     }
 }

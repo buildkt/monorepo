@@ -25,9 +25,11 @@ class PriceFormSideEffectsImpl @Inject constructor(
 
     override val deletePrice = deletePrice(priceRepository)
 
-    override val saveChangesResultSuccess = sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> PriceFormIntent.NavigateBack }
+    override val saveChangesResultSuccess =
+        sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> PriceFormIntent.NavigateBack }
 
-    override val deletePriceResultSuccess = sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> PriceFormIntent.NavigateBack }
+    override val deletePriceResultSuccess =
+        sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> PriceFormIntent.NavigateBack }
 }
 
 fun parseEurosToCents(input: String): Long? {
@@ -122,7 +124,9 @@ fun savePrice(priceRepository: PriceRepository) =
                 )
             } else {
                 val existing = priceRepository.getById(priceId)
-                    ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(error = Exception("Price not found."))
+                    ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
+                        error = Exception("Price not found.")
+                    )
                 priceRepository.update(
                     existing.copy(
                         supermarketId = supermarketId,
@@ -140,7 +144,9 @@ fun savePrice(priceRepository: PriceRepository) =
 fun deletePrice(priceRepository: PriceRepository) =
     sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
         val priceId = state.editingPriceId
-            ?: return@sideEffect PriceFormIntent.DeletePriceResult.Failure(error = Exception("Missing price to delete."))
+            ?: return@sideEffect PriceFormIntent.DeletePriceResult.Failure(
+                error = Exception("Missing price to delete.")
+            )
         try {
             priceRepository.delete(priceId)
             PriceFormIntent.DeletePriceResult.Success
@@ -148,6 +154,5 @@ fun deletePrice(priceRepository: PriceRepository) =
             PriceFormIntent.DeletePriceResult.Failure(error = e)
         }
     }
-
 
 fun formatEuros(amountCents: Long): String = "€%.2f".format(amountCents / 100.0)

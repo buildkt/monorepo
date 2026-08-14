@@ -6,18 +6,17 @@ val SupermarketListReducer: Reducer<SupermarketListUiState, SupermarketListInten
     when (intent) {
         is SupermarketListIntent.OpenSupermarketWebsite -> state
 
-        is SupermarketListIntent.LoadSupermarketList -> state.copy(isLoading = true, error = null)
-
+        is SupermarketListIntent.LoadSupermarketList -> state.copy(isLoading = true, loadError = null)
 
         is SupermarketListIntent.LoadSupermarketsResult.Success -> state.copy(
             isLoading = false,
             supermarkets = intent.supermarkets,
-            error = null,
+            loadError = null,
         )
 
         is SupermarketListIntent.LoadSupermarketsResult.Failure -> state.copy(
             isLoading = false,
-            error = intent.message,
+            loadError = intent.error,
         )
 
         is SupermarketListIntent.NavigateBack -> state

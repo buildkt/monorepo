@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
@@ -37,14 +38,22 @@ fun SupermarketFormPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = if (state.isEditMode) "Edit supermarket" else "Add supermarket",
+        title = if (state.isEditMode) {
+            stringResource(id = R.string.pricetrack_supermarket_form_edit_screen_title)
+        } else {
+            stringResource(id = R.string.pricetrack_supermarket_form_add_screen_title)
+        },
         isLoading = state.isLoading,
         onBackClicked = { onIntent(SupermarketFormIntent.NavigateBack) },
         bottomBar = {
             Button(
                 onClick = { onIntent(SupermarketFormIntent.SaveChanges) },
                 enabled = state.isFormValid && !state.isLoading,
-                text = if (state.isEditMode) "Save" else "Add",
+                text = if (state.isEditMode) {
+                    stringResource(id = R.string.pricetrack_supermarket_form_save_button_label)
+                } else {
+                    stringResource(id = R.string.pricetrack_supermarket_form_add_button_label)
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(MaterialTheme.spacers.medium),
@@ -61,7 +70,7 @@ fun SupermarketFormPane(
                 TextField(
                     value = state.name,
                     onValueChange = { onIntent(SupermarketFormIntent.NameChanged(it)) },
-                    label = "Supermarket name",
+                    label = stringResource(id = R.string.pricetrack_supermarket_form_name_field_label),
                     errorText = state.nameError,
                 )
                 state.nameError?.let { Text(text = it, color = MaterialTheme.colorScheme.error) }
@@ -69,19 +78,21 @@ fun SupermarketFormPane(
                 TextField(
                     value = state.logoUri,
                     onValueChange = { onIntent(SupermarketFormIntent.LogoUriChanged(it)) },
-                    label = "Logo URL",
-                    supportingText = "Image URL for the supermarket logo (optional)",
+                    label = stringResource(id = R.string.pricetrack_supermarket_form_logo_url_field_label),
+                    supportingText = stringResource(
+                        id = R.string.pricetrack_supermarket_form_logo_url_field_supporting_text
+                    ),
                 )
 
                 TextField(
                     value = state.mapsLink,
                     onValueChange = { onIntent(SupermarketFormIntent.MapsLinkChanged(it)) },
-                    label = "Google Maps link",
+                    label = stringResource(id = R.string.pricetrack_supermarket_form_maps_link_field_label),
                     errorText = state.mapsLinkError,
                 )
                 state.mapsLinkError?.let { Text(text = it, color = MaterialTheme.colorScheme.error) }
 
-                state.saveSupermarketError?.let { Text(text = it.message.orEmpty(), color = MaterialTheme.colorScheme.error) }
+                state.error?.let { Text(text = it.message.orEmpty(), color = MaterialTheme.colorScheme.error) }
             }
         },
     )

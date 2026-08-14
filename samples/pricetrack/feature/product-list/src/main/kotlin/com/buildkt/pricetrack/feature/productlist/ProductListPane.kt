@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.paging.PagingData
-import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.RemoveShoppingCart
@@ -30,6 +26,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.SavedStateHandle
 import androidx.paging.LoadState
+import androidx.paging.PagingData
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ListItem
@@ -80,14 +80,16 @@ fun ProductListPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = stringResource(id = R.string.price_track_product_list_title),
+        title = stringResource(id = R.string.pricetrack_product_list_screen_title),
         isLoading = isLoading,
         snackbarHostState = snackbarHostState,
         actions = {
             IconButton(onClick = { onIntent(ProductListIntent.NavigateToSupermarketList) }) {
                 Icon(
                     imageVector = Icons.Outlined.Store,
-                    contentDescription = stringResource(id = R.string.price_track_product_list_content_desc_supermarkets)
+                    contentDescription = stringResource(
+                        id = R.string.pricetrack_product_list_supermarkets_content_description
+                    )
                 )
             }
         },
@@ -95,18 +97,20 @@ fun ProductListPane(
             FloatingActionButton(onClick = { onIntent(ProductListIntent.AddNewProduct) }) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(id = R.string.price_track_product_list_content_desc_add_product_action)
+                    contentDescription = stringResource(
+                        id = R.string.pricetrack_product_list_add_product_action_content_description
+                    )
                 )
             }
         },
         content = {
-            if (pagingItems.itemCount == 0 && !state.isLoading)
+            if (pagingItems.itemCount == 0 && !state.isLoading) {
                 EmptyState(
-                    title = stringResource(id = R.string.price_track_product_list_empty_product_list_title),
-                    description = stringResource(id = R.string.price_track_product_list_empty_product_list_desc),
+                    title = stringResource(id = R.string.pricetrack_product_list_empty_state_title),
+                    description = stringResource(id = R.string.pricetrack_product_list_empty_state_description),
                     icon = Icons.Default.RemoveShoppingCart
                 )
-            else {
+            } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
@@ -129,7 +133,9 @@ fun ProductListPane(
                                     {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(
-                                                text = stringResource(id = R.string.price_track_product_list_price_since_label),
+                                                text = stringResource(
+                                                    id = R.string.pricetrack_product_list_price_since_label
+                                                ),
                                                 style = TextStyle.BodySubtle
                                             )
                                             Text(
@@ -145,7 +151,7 @@ fun ProductListPane(
                     }
                 }
             }
-            state.error?.let { error ->
+            state.error?.message?.let { error ->
                 Text(
                     text = error,
                     color = MaterialTheme.colorScheme.error,

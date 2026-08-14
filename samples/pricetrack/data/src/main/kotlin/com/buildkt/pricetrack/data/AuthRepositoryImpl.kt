@@ -2,19 +2,19 @@ package com.buildkt.pricetrack.data
 
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
-import com.buildkt.pricetrack.data.remote.auth.AuthRemoteDataSource
-import com.buildkt.pricetrack.data.remote.auth.dto.AuthErrorResponseDto
-import com.buildkt.pricetrack.data.remote.auth.dto.AuthResponseDto.Companion.toSession
+import com.buildkt.pricetrack.data.remote.AuthErrorResponseDto
+import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.AuthResponseDto.Companion.toSession
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authRemoteDataSource: AuthRemoteDataSource,
@@ -26,17 +26,19 @@ class AuthRepositoryImpl @Inject constructor(
 
     override val session: Flow<Session?> = sessionManager
         .session
-        .onEach { session -> if (session != null && session.isExpired()) { refreshSession() } }
+        .onEach { session ->
+            if (session != null && session.isExpired()) {
+                refreshSession()
+            }
+        }
         .distinctUntilChanged()
 
-    override suspend fun login(email: String, password: String): Session {
-        return runAuthCatching {
-            val response = authRemoteDataSource.login(email, password)
-            val session = response.toSession()
-            database.clearAllTables()
-            sessionManager.saveSession(session)
-            session
-        }
+    override suspend fun login(email: String, password: String): Session = runAuthCatching {
+        val response = authRemoteDataSource.login(email, password)
+        val session = response.toSession()
+        database.clearAllTables()
+        sessionManager.saveSession(session)
+        session
     }
 
     override suspend fun logout() {
@@ -65,22 +67,18 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    private suspend fun <T> runAuthCatching(block: suspend () -> T): T {
-        return try {
-            block()
-        } catch (e: ResponseException) {
-            val errorBody = try {
-                e.response.body<AuthErrorResponseDto>()
-            } catch (_: Exception) {
-                null
-            }
-            throw Exception(errorBody?.msg ?: e.message)
+    private suspend fun <T> runAuthCatching(block: suspend () -> T): T = try {
+        block()
+    } catch (e: ResponseException) {
+        val errorBody = try {
+            e.response.body<AuthErrorResponseDto>()
+        } catch (_: Exception) {
+            null
         }
+        throw Exception(errorBody?.msg ?: e.message)
     }
 
-    private fun Session.isExpired(): Boolean {
-        return expiresAt?.let { it <= currentTimeSeconds() } ?: false
-    }
+    private fun Session.isExpired(): Boolean = expiresAt?.let { it <= currentTimeSeconds() } ?: false
 
     private fun currentTimeSeconds(): Long = System.currentTimeMillis() / 1000
 }

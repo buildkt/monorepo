@@ -3,13 +3,12 @@ package com.buildkt.pricetrack.feature.accountdetail
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.repository.AuthRepository
-import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
+import kotlinx.coroutines.flow.firstOrNull
 
 @MviSideEffects(uiState = AccountDetailUiState::class)
-class AccountDetailSideEffects @Inject constructor(
-    private val authRepository: AuthRepository
-) : AccountDetailSideEffectMap() {
+class AccountDetailSideEffects @Inject constructor(private val authRepository: AuthRepository) :
+    AccountDetailSideEffectMap() {
     override val loadAccountDetail = loadDetail(authRepository)
 }
 

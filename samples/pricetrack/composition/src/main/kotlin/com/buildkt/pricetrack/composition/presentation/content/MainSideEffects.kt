@@ -8,8 +8,10 @@ import com.buildkt.mvi.observableSideEffect
 import com.buildkt.pricetrack.composition.navigation.PriceTrackRoute
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 @MviSideEffects(uiState = MainUiState::class)
 class MainSideEffects @Inject constructor(
@@ -21,7 +23,9 @@ class MainSideEffects @Inject constructor(
 
     override val sessionUpdate: SideEffect<MainUiState, MainIntent> = SideEffect { _, intent ->
         if (intent is MainIntent.SessionUpdate && intent.session == null) {
-            database.clearAllTables()
+            withContext(Dispatchers.IO) {
+                database.clearAllTables()
+            }
             SideEffectResult.Navigation(
                 event = NavigationEvent.To(
                     route = PriceTrackRoute.Login.route,
@@ -48,5 +52,5 @@ class MainSideEffects @Inject constructor(
 }
 
 private fun listenSessionUpdates(sessionManager: SessionManager) = observableSideEffect<MainUiState, MainIntent> { _ ->
-    sessionManager.session.map { session -> MainIntent.SessionUpdate(session)  }
+    sessionManager.session.map { session -> MainIntent.SessionUpdate(session) }
 }

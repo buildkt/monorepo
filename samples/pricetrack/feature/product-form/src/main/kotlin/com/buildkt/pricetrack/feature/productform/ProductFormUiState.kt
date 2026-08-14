@@ -16,7 +16,7 @@ data class ProductFormUiState(
     val isProductFound: Boolean? = null,
 
     val isProductSaved: Boolean? = null,
-    val saveProductError: Throwable? = null
+    val error: Throwable? = null
 ) {
     val isFormValid: Boolean
         get() = nameError == null && (helperText.isNotBlank() || name.isNotBlank())

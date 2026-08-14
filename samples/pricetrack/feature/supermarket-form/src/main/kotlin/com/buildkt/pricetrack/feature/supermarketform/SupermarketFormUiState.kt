@@ -13,9 +13,11 @@ data class SupermarketFormUiState(
     val isLoading: Boolean = false,
     val isEditMode: Boolean = false,
     val isSupermarketSaved: Boolean? = null,
-    val saveSupermarketError: Throwable? = null,
+    val error: Throwable? = null,
 ) {
     val isFormValid: Boolean
-        get() = nameError == null && mapsLinkError == null &&
-            name.isNotBlank() && mapsLink.isNotBlank()
+        get() = nameError == null &&
+            mapsLinkError == null &&
+            name.isNotBlank() &&
+            mapsLink.isNotBlank()
 }

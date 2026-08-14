@@ -31,43 +31,37 @@ fun AccountDetailPane(
     }
 
     ScreenScaffold(
-        title = stringResource(id = R.string.account_detail_title),
+        title = stringResource(id = R.string.pricetrack_account_detail_screen_title),
         onBackClicked = { onIntent(AccountDetailIntent.NavigateBack) },
-        isLoading = state is AccountDetailUiState.Loading,
+        isLoading = state.isLoading,
         modifier = modifier
     ) {
-        when (state) {
-            AccountDetailUiState.Loading -> {
-                // Content is usually hidden or shows a placeholder when loading
-            }
-            is AccountDetailUiState.Success -> {
-                AccountDetailContent(
-                    state = state,
-                    modifier = Modifier.padding(MaterialTheme.spacers.medium)
-                )
-            }
-            is AccountDetailUiState.Error -> {
-                Text(
-                    text = state.message,
-                    style = TextStyle.Body,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(MaterialTheme.spacers.medium)
-                )
-            }
+        if (state.loadError != null) {
+            Text(
+                text = state.loadError.message ?: "Unknown error",
+                style = TextStyle.Body,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(MaterialTheme.spacers.medium)
+            )
+        } else if (!state.isLoading && state.userId.isNotEmpty()) {
+            AccountDetailContent(
+                state = state,
+                modifier = Modifier.padding(MaterialTheme.spacers.medium)
+            )
         }
     }
 }
 
 @Composable
 private fun AccountDetailContent(
-    state: AccountDetailUiState.Success,
+    state: AccountDetailUiState,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier.fillMaxSize()
     ) {
         Text(
-            text = stringResource(id = R.string.account_detail_user_id_label),
+            text = stringResource(id = R.string.pricetrack_account_detail_user_id_label),
             style = TextStyle.BodySubtle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -86,7 +80,7 @@ private fun AccountDetailContent(
 private fun AccountDetailPanePreview_Success() {
     ExtendedMaterialTheme {
         AccountDetailPane(
-            state = AccountDetailUiState.Success(userId = "user123", email = "user@example.com"),
+            state = AccountDetailUiState(userId = "user123", email = "user@example.com"),
             onIntent = {}
         )
     }
@@ -97,7 +91,7 @@ private fun AccountDetailPanePreview_Success() {
 private fun AccountDetailPanePreview_Loading() {
     ExtendedMaterialTheme {
         AccountDetailPane(
-            state = AccountDetailUiState.Loading,
+            state = AccountDetailUiState(isLoading = true),
             onIntent = {}
         )
     }
@@ -108,7 +102,7 @@ private fun AccountDetailPanePreview_Loading() {
 private fun AccountDetailPanePreview_Error() {
     ExtendedMaterialTheme {
         AccountDetailPane(
-            state = AccountDetailUiState.Error(message = "Something went wrong"),
+            state = AccountDetailUiState(loadError = Throwable("Something went wrong")),
             onIntent = {}
         )
     }

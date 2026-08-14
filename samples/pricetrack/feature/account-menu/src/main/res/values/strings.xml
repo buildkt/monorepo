@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_menu_title">Account</string>
-    <string name="account_menu_my_profile_label">My Profile</string>
-    <string name="account_menu_my_profile_desc">View your profile information</string>
-    <string name="account_menu_logout_action">Logout</string>
-    <string name="account_menu_login_action">Login</string>
+    <string name="pricetrack_account_menu_screen_title">Account</string>
+    <string name="pricetrack_account_menu_profile_item_label">My Profile</string>
+    <string name="pricetrack_account_menu_profile_item_description">View your profile information</string>
+    <string name="pricetrack_account_menu_logout_button_label">Logout</string>
+    <string name="pricetrack_account_menu_login_button_label">Login</string>
 </resources>

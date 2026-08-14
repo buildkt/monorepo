@@ -16,7 +16,7 @@ sealed interface ProductListIntent {
 
         data class Success(val products: Flow<PagingData<Product>>) : LoadProductListResult
 
-        data class Failure(val message: String) : LoadProductListResult
+        data class Failure(val error: Throwable) : LoadProductListResult
     }
 
     data object NavigateToSupermarketList : ProductListIntent
@@ -35,6 +35,6 @@ sealed interface ProductListIntent {
 
         data class Success(val product: Product) : RestoreDeletedProductResult
 
-        data class Failure(val productId: String, val message: String) : RestoreDeletedProductResult
+        data class Failure(val productId: String, val error: Throwable) : RestoreDeletedProductResult
     }
 }

@@ -8,7 +8,4 @@ data class ProductPrice(
     val recordedAtMillis: Long,
 )
 
-data class PriceWithSupermarket(
-    val price: ProductPrice,
-    val supermarket: Supermarket,
-)
+data class PriceWithSupermarket(val price: ProductPrice, val supermarket: Supermarket,)

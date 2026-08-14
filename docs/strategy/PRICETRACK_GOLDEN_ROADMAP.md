@@ -5,6 +5,7 @@ To sell the monorepo, PriceTrack must look and feel like a top-tier production a
 *   **Animations:** Implement shared element transitions between the List and Detail screens.
 *   **Edge-to-Edge:** Ensure full compliance with Android 15 edge-to-edge requirements.
 *   **Design System:** Use 100% of the `library/design-system` tokens; no hardcoded values.
+*   **Product image:** Allow the user to load an image from the camera or gallery.
 
 ## 2. Advanced Features
 *   **Data Visualization:** Add a "Price History" chart in `product-detail` using a library like Vico (themed via BuildKT).

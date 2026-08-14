@@ -35,8 +35,6 @@ import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
-import com.buildkt.pricetrack.domain.PriceWithSupermarket
-import com.buildkt.pricetrack.domain.Product
 
 @MviScreen(
     uiState = ProductDetailUiState::class,
@@ -50,25 +48,29 @@ fun ProductDetailPane(
     @NavArgument productId: String = "",
 ) {
     val snackbarHostState = SnackbarHostState()
-    LaunchedEffect(key1 =  productId) { onIntent(ProductDetailIntent.LoadProduct(productId = productId)) }
+    LaunchedEffect(key1 = productId) { onIntent(ProductDetailIntent.LoadProduct(productId = productId)) }
 
     ScreenScaffold(
         modifier = modifier,
-        title = stringResource(id = R.string.price_track_product_detail_product_screen_title),
-        isLoading = state is ProductDetailUiState.Loading,
+        title = stringResource(id = R.string.pricetrack_product_detail_screen_title),
+        isLoading = state.isLoading,
         onBackClicked = { onIntent(ProductDetailIntent.NavigateBack) },
         snackbarHostState = snackbarHostState,
         actions = {
             IconButton(onClick = { onIntent(ProductDetailIntent.DeleteProduct) }) {
                 Icon(
                     imageVector = Icons.Outlined.Delete,
-                    contentDescription = stringResource(id = R.string.price_track_product_detail_content_desc_delete_product_action)
+                    contentDescription = stringResource(
+                        id = R.string.pricetrack_product_detail_delete_product_action_content_description
+                    )
                 )
             }
             IconButton(onClick = { onIntent(ProductDetailIntent.EditProduct) }) {
                 Icon(
                     imageVector = Icons.Outlined.Edit,
-                    contentDescription = stringResource(id = R.string.price_track_product_detail_content_desc_edit_product_action)
+                    contentDescription = stringResource(
+                        id = R.string.pricetrack_product_detail_edit_product_action_content_description
+                    )
                 )
             }
         },
@@ -76,57 +78,59 @@ fun ProductDetailPane(
             FloatingActionButton(onClick = { onIntent(ProductDetailIntent.AddPrice) }) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription =  stringResource(id = R.string.price_track_product_detail_content_desc_add_price_action)
+                    contentDescription = stringResource(
+                        id = R.string.pricetrack_product_detail_add_price_action_content_description
+                    )
                 )
             }
         },
         content = {
-            when(val state = state) {
-                is ProductDetailUiState.Failure -> {
-                    ErrorState(
-                        title = stringResource(id = R.string.price_track_product_detail_something_went_wrong),
-                        description = state.error,
-                        onRetryClick = { TODO()  },
-                        icon = Icons.Outlined.ErrorOutline,
-                    )
-                }
-                is ProductDetailUiState.Loading -> {
-                    LoadingIndicator()
-                }
-                is ProductDetailUiState.Success -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
-                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
-                    ) {
-                        item {
-                            Text(
-                                text = state.productName,
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
-                        }
+            if (state.error != null) {
+                ErrorState(
+                    title = stringResource(id = R.string.pricetrack_product_detail_error_state_title),
+                    description = state.error.message ?: "",
+                    onRetryClick = { onIntent(ProductDetailIntent.LoadProduct(productId = productId)) },
+                    icon = Icons.Outlined.ErrorOutline,
+                )
+            } else if (state.isLoading && state.productId.isEmpty()) {
+                LoadingIndicator()
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
+                ) {
+                    item {
+                        Text(
+                            text = state.productName,
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
+                    }
 
+                    item {
+                        Text(
+                            text = stringResource(id = R.string.pricetrack_product_detail_prices_by_supermarket_label),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(bottom = MaterialTheme.spacers.small),
+                        )
+                    }
+                    if (state.prices.isEmpty()) {
                         item {
-                            Text(
-                                text = stringResource(id = R.string.price_track_product_detail_prices_by_supermarket),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(bottom = MaterialTheme.spacers.small),
+                            EmptyState(
+                                title = stringResource(
+                                    id = R.string.pricetrack_product_detail_empty_state_no_prices_title
+                                ),
+                                description = stringResource(
+                                    id = R.string.pricetrack_product_detail_empty_state_no_prices_description
+                                )
                             )
                         }
-                        if (state.prices.isEmpty()) {
-                            item {
-                                EmptyState(
-                                    title = stringResource(id = R.string.price_track_product_detail_no_prices),
-                                    description = stringResource(id = R.string.price_track_product_detail_no_prices_desc)
-                                )
-                            }
-                        } else {
-                            items(state.prices, key = { it.priceId }) { uiState ->
-                                PriceListItem(
-                                    uiState = uiState,
-                                    onEdit = { onIntent(ProductDetailIntent.EditPrice(priceId = uiState.priceId)) },
-                                )
-                            }
+                    } else {
+                        items(state.prices, key = { it.priceId }) { uiState ->
+                            PriceListItem(
+                                uiState = uiState,
+                                onEdit = { onIntent(ProductDetailIntent.EditPrice(priceId = uiState.priceId)) },
+                            )
                         }
                     }
                 }
@@ -145,7 +149,7 @@ private fun PriceListItem(
         modifier = modifier.fillMaxWidth(),
         firstLine = uiState.supermarketName,
         secondLine = uiState.priceAmountCents,
-        thirdLine = stringResource(R.string.price_track_product_detail_recorded, uiState.recordedLabel),
+        thirdLine = stringResource(R.string.pricetrack_product_detail_recorded_label, uiState.recordedLabel),
         onClick = onEdit,
         leadingContent = {
             if (uiState.supermarketLogoUri.isNotBlank()) {
@@ -165,8 +169,8 @@ private fun PriceListItem(
 private fun ProductDetailPanePreview_Error() {
     ExtendedMaterialTheme {
         ProductDetailPane(
-            state = ProductDetailUiState.Failure(
-                error = "Cannot load the prices at the moment.",
+            state = ProductDetailUiState(
+                error = Throwable("Cannot load the prices at the moment."),
             ),
             onIntent = {},
             productId = "1",
@@ -179,7 +183,7 @@ private fun ProductDetailPanePreview_Error() {
 private fun ProductDetailPanePreview_Loading() {
     ExtendedMaterialTheme {
         ProductDetailPane(
-            state = ProductDetailUiState.Loading,
+            state = ProductDetailUiState(isLoading = true),
             onIntent = {},
             productId = "1",
         )
@@ -191,23 +195,17 @@ private fun ProductDetailPanePreview_Loading() {
 private fun ProductDetailPanePreview_Success() {
     ExtendedMaterialTheme {
         ProductDetailPane(
-            state = ProductDetailUiState.Success(
-                product = Product(id = "1", name = "Campina melk", helperText = "Leche Campina"),
+            state = ProductDetailUiState(
+                productId = "1",
+                productName = "Campina melk",
+                productHelperText = "Leche Campina",
                 prices = listOf(
-                    PriceWithSupermarket(
-                        price = com.buildkt.pricetrack.domain.ProductPrice(
-                            id = "p1",
-                            productId = "1",
-                            supermarketId = "s1",
-                            amountCents = 300,
-                            recordedAtMillis = System.currentTimeMillis(),
-                        ),
-                        supermarket = com.buildkt.pricetrack.domain.Supermarket(
-                            id = "s1",
-                            name = "Albert Heijn",
-                            logoUri = "",
-                            mapsLink = "https://maps.google.com",
-                        ),
+                    PriceWithSupermarketUiState(
+                        priceAmountCents = "€3.00",
+                        priceId = "p1",
+                        supermarketLogoUri = "",
+                        supermarketName = "Albert Heijn",
+                        recordedLabel = "Aug 14, 2026",
                     ),
                 ),
             ),

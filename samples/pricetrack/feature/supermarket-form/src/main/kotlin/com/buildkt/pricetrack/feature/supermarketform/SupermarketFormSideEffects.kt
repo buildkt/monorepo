@@ -7,9 +7,8 @@ import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import javax.inject.Inject
 
 @MviSideEffects(uiState = SupermarketFormUiState::class)
-class SupermarketFormSideEffectsImpl @Inject constructor(
-    private val repository: SupermarketRepository,
-) : SupermarketFormSideEffectMap() {
+class SupermarketFormSideEffectsImpl @Inject constructor(private val repository: SupermarketRepository,) :
+    SupermarketFormSideEffectMap() {
 
     override val mapsLinkChanged = validateSupermarketMapsLink
     override val nameChanged = validateSupermarketName
@@ -17,7 +16,6 @@ class SupermarketFormSideEffectsImpl @Inject constructor(
     override val loadSupermarket = loadSupermarket(repository)
     override val saveChanges = saveSupermarket(repository)
 }
-
 
 val validateSupermarketName =
     sideEffect<SupermarketFormUiState, SupermarketFormIntent> { state, _ ->
@@ -37,7 +35,9 @@ fun loadSupermarket(repository: SupermarketRepository) =
         val id = intent.supermarketId ?: return@sideEffect null
         try {
             val supermarket = repository.getById(id)
-                ?: return@sideEffect SupermarketFormIntent.LoadSupermarketResult.Failure(Exception("Supermarket not found."))
+                ?: return@sideEffect SupermarketFormIntent.LoadSupermarketResult.Failure(
+                    Exception("Supermarket not found.")
+                )
             SupermarketFormIntent.LoadSupermarketResult.Success(
                 name = supermarket.name,
                 logoUri = supermarket.logoUri,

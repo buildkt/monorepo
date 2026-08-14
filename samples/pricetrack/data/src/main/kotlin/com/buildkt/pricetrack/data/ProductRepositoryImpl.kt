@@ -5,23 +5,23 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
+import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
-import com.buildkt.pricetrack.data.local.price.PriceDao
-import com.buildkt.pricetrack.data.local.product.ProductDao
-import com.buildkt.pricetrack.data.local.product.toEntity
-import com.buildkt.pricetrack.data.remote.product.ProductRemoteDataSource
-import com.buildkt.pricetrack.data.remote.product.ProductRemoteMediator
-import com.buildkt.pricetrack.data.remote.product.toEntity
+import com.buildkt.pricetrack.data.local.ProductDao
+import com.buildkt.pricetrack.data.local.toEntity
+import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
+import com.buildkt.pricetrack.data.remote.ProductRemoteMediator
+import com.buildkt.pricetrack.data.remote.toEntity
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.repository.ProductRepository
+import java.math.BigDecimal
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.math.BigDecimal
-import java.util.UUID
-import javax.inject.Inject
 
 class ProductRepositoryImpl @Inject constructor(
     private val database: PriceTrackDatabase,
@@ -33,20 +33,18 @@ class ProductRepositoryImpl @Inject constructor(
     private val _deletedProductCache = mutableMapOf<String, Product>()
 
     @OptIn(ExperimentalPagingApi::class)
-    override fun getPagedAll(): Flow<PagingData<Product>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = 20,
-                enablePlaceholders = false
-            ),
-            remoteMediator = ProductRemoteMediator(
-                database = database,
-                remoteDataSource = remoteDataSource
-            ),
-            pagingSourceFactory = { productDao.getPagedAllWithMinPrice() }
-        ).flow.map { pagingData ->
-            pagingData.map { it.toDomain() }
-        }
+    override fun getPagedAll(): Flow<PagingData<Product>> = Pager(
+        config = PagingConfig(
+            pageSize = 20,
+            enablePlaceholders = false
+        ),
+        remoteMediator = ProductRemoteMediator(
+            database = database,
+            remoteDataSource = remoteDataSource
+        ),
+        pagingSourceFactory = { productDao.getPagedAllWithMinPrice() }
+    ).flow.map { pagingData ->
+        pagingData.map { it.toDomain() }
     }
 
     override suspend fun getAll(): List<Product> = coroutineScope {
@@ -94,7 +92,7 @@ class ProductRepositoryImpl @Inject constructor(
 
     override suspend fun create(name: String, helperText: String?): Product {
         val id = UUID.randomUUID().toString()
-        val productEntity = com.buildkt.pricetrack.data.local.product.ProductEntity(
+        val productEntity = com.buildkt.pricetrack.data.local.ProductEntity(
             id = id,
             name = name,
             helperText = helperText

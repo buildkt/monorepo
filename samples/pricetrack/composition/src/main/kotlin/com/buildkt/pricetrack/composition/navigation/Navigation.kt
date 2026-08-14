@@ -10,12 +10,10 @@ import com.buildkt.pricetrack.feature.accountdetail.AccountDetailReducer
 import com.buildkt.pricetrack.feature.accountdetail.accountDetailPane
 import com.buildkt.pricetrack.feature.accountmenu.AccountMenuReducer
 import com.buildkt.pricetrack.feature.accountmenu.accountMenuPane
-import com.buildkt.pricetrack.feature.authentication.create.CreateAccountReducer
-import com.buildkt.pricetrack.feature.authentication.create.createAccountPane
-import com.buildkt.pricetrack.feature.authentication.login.LoginReducer
-import com.buildkt.pricetrack.feature.authentication.login.loginPane
-import com.buildkt.pricetrack.feature.supermarketform.SupermarketFormReducer
-import com.buildkt.pricetrack.feature.supermarketform.supermarketFormPane
+import com.buildkt.pricetrack.feature.authenticationcreate.CreateAccountReducer
+import com.buildkt.pricetrack.feature.authenticationcreate.createAccountPane
+import com.buildkt.pricetrack.feature.authenticationlogin.LoginReducer
+import com.buildkt.pricetrack.feature.authenticationlogin.loginPane
 import com.buildkt.pricetrack.feature.priceform.PriceFormReducer
 import com.buildkt.pricetrack.feature.priceform.priceFormPane
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailIntent
@@ -29,6 +27,8 @@ import com.buildkt.pricetrack.feature.productlist.ProductListReducer
 import com.buildkt.pricetrack.feature.productlist.ProductListSavedState
 import com.buildkt.pricetrack.feature.productlist.ProductListUiState
 import com.buildkt.pricetrack.feature.productlist.productListPane
+import com.buildkt.pricetrack.feature.supermarketform.SupermarketFormReducer
+import com.buildkt.pricetrack.feature.supermarketform.supermarketFormPane
 import com.buildkt.pricetrack.feature.supermarketlist.SupermarketListIntent
 import com.buildkt.pricetrack.feature.supermarketlist.SupermarketListReducer
 import com.buildkt.pricetrack.feature.supermarketlist.SupermarketListUiState
@@ -90,36 +90,32 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         sideEffects {
             addNewProduct = navigateToRoute { _, _ -> PriceTrackRoute.AddProduct.route }
 
-            productSelected = navigateToRoute<ProductListUiState, ProductListIntent, ProductListIntent.ProductSelected> { _, intent ->
-                PriceTrackRoute.ProductDetail(productId = intent.productId)
-            }
+            productSelected =
+                navigateToRoute<ProductListUiState, ProductListIntent, ProductListIntent.ProductSelected> { _, intent ->
+                    PriceTrackRoute.ProductDetail(productId = intent.productId)
+                }
 
             navigateToSupermarketList = navigateToRoute { _, _ -> PriceTrackRoute.SupermarketList.route }
         }
     }
 
     productDetailPane(navController, route = PriceTrackRoute.ProductDetail.route) {
-        initialState = ProductDetailUiState.Loading
+        initialState = ProductDetailUiState(isLoading = true)
 
         reducer = ProductDetailReducer
 
         sideEffects {
             addPrice = navigateToRoute { state, _ ->
-                if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
-
                 PriceTrackRoute.AddPrice(productId = state.productId)
             }
 
             editPrice = navigateToRoute { state, intent ->
-                if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
                 val priceId = (intent as ProductDetailIntent.EditPrice).priceId
 
                 PriceTrackRoute.EditPrice(productId = state.productId, priceId = priceId)
             }
 
             editProduct = navigateToRoute { state, _ ->
-                if (state !is ProductDetailUiState.Success) error("Invalid ui state $state")
-
                 PriceTrackRoute.EditProduct(productId = state.productId)
             }
 
@@ -164,9 +160,13 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
             addSupermarketClicked = navigateToRoute { _, _ -> PriceTrackRoute.AddSupermarket.route }
 
-            supermarketClicked = navigateToRoute<SupermarketListUiState, SupermarketListIntent, SupermarketListIntent.SupermarketClicked> { _, intent ->
-                PriceTrackRoute.EditSupermarket(supermarketId = intent.supermarketId)
-            }
+            supermarketClicked =
+                navigateToRoute<SupermarketListUiState, SupermarketListIntent, SupermarketListIntent.SupermarketClicked> {
+                        _,
+                        intent
+                    ->
+                    PriceTrackRoute.EditSupermarket(supermarketId = intent.supermarketId)
+                }
         }
     }
 

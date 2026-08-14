@@ -4,13 +4,19 @@ import com.buildkt.mvi.Reducer
 
 val AccountDetailReducer: Reducer<AccountDetailUiState, AccountDetailIntent> = Reducer { state, intent ->
     when (intent) {
-        AccountDetailIntent.LoadAccountDetail -> AccountDetailUiState.Loading
-        is AccountDetailIntent.LoadAccountDetailResult.Success -> AccountDetailUiState.Success(
-            userId = intent.userId,
-            email = "user@example.com" // Placeholder since we don't have it in Session
+        AccountDetailIntent.LoadAccountDetail -> state.copy(
+            isLoading = true,
+            loadError = null
         )
-        is AccountDetailIntent.LoadAccountDetailResult.Failure -> AccountDetailUiState.Error(
-            message = intent.error.message ?: "Unknown error"
+        is AccountDetailIntent.LoadAccountDetailResult.Success -> state.copy(
+            isLoading = false,
+            userId = intent.userId,
+            email = "user@example.com", // Placeholder since we don't have it in Session
+            loadError = null,
+        )
+        is AccountDetailIntent.LoadAccountDetailResult.Failure -> state.copy(
+            isLoading = false,
+            loadError = intent.error
         )
         AccountDetailIntent.NavigateBack -> state
     }

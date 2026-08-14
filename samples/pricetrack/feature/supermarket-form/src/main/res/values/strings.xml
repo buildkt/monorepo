@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pricetrack_supermarket_form_add_screen_title">Add supermarket</string>
+    <string name="pricetrack_supermarket_form_edit_screen_title">Edit supermarket</string>
+    <string name="pricetrack_supermarket_form_save_button_label">Save</string>
+    <string name="pricetrack_supermarket_form_add_button_label">Add</string>
+    <string name="pricetrack_supermarket_form_name_field_label">Supermarket name</string>
+    <string name="pricetrack_supermarket_form_logo_url_field_label">Logo URL</string>
+    <string name="pricetrack_supermarket_form_logo_url_field_supporting_text">Image URL for the supermarket logo (optional)</string>
+    <string name="pricetrack_supermarket_form_maps_link_field_label">Google Maps link</string>
+</resources>

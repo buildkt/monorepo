@@ -6,9 +6,8 @@ import com.buildkt.pricetrack.domain.repository.ProductRepository
 import javax.inject.Inject
 
 @MviSideEffects(uiState = ProductListUiState::class)
-class ProductListSideEffectsImpl @Inject constructor(
-    private val productRepository: ProductRepository,
-) : ProductListSideEffectMap() {
+class ProductListSideEffectsImpl @Inject constructor(private val productRepository: ProductRepository,) :
+    ProductListSideEffectMap() {
 
     override val handleSavedState = handleSavedState()
 
@@ -27,7 +26,9 @@ internal fun handleSavedState() = sideEffect<ProductListUiState, ProductListInte
     }
 
     when (val result = intent.savedState) {
-        is ProductListSavedState.ProductDeleted -> ProductListIntent.PromptForRestoreDeletedProduct(productId = result.productId)
+        is ProductListSavedState.ProductDeleted -> ProductListIntent.PromptForRestoreDeletedProduct(
+            productId = result.productId
+        )
     }
 }
 
@@ -36,11 +37,14 @@ internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductLis
         val productsFlow = repository.getPagedAll()
         ProductListIntent.LoadProductListResult.Success(products = productsFlow)
     } catch (e: Exception) {
-        ProductListIntent.LoadProductListResult.Failure(message = e.message.orEmpty())
+        ProductListIntent.LoadProductListResult.Failure(error = e)
     }
 }
 
-internal fun restoreProduct(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> { _, intent ->
+internal fun restoreProduct(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> {
+        _,
+        intent
+    ->
     if (intent !is ProductListIntent.RestoreDeletedProductAccepted) {
         error("restoreProduct only handles ProductListIntent.RestoreProductAccepted. Current intent is $intent")
     }
@@ -48,7 +52,7 @@ internal fun restoreProduct(repository: ProductRepository) = sideEffect<ProductL
     when (val restoredProduct = repository.restore(intent.productId)) {
         null -> ProductListIntent.RestoreDeletedProductResult.Failure(
             productId = intent.productId,
-            message = "Cannot restore product ${intent.productId}"
+            error = IllegalStateException("Cannot restore product ${intent.productId}")
         )
         else -> ProductListIntent.RestoreDeletedProductResult.Success(
             product = restoredProduct

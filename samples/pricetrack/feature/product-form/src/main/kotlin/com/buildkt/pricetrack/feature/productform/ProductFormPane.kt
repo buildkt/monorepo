@@ -39,9 +39,9 @@ fun ProductFormPane(
     ScreenScaffold(
         modifier = modifier,
         title = if (state.isEditMode) {
-            stringResource(id = R.string.price_track_product_form_edit_title)
+            stringResource(id = R.string.pricetrack_product_form_edit_screen_title)
         } else {
-            stringResource(id = R.string.price_track_product_form_add_title)
+            stringResource(id = R.string.pricetrack_product_form_add_screen_title)
         },
         isLoading = state.isLoading,
         onBackClicked = { onIntent(ProductFormIntent.NavigateBack) },
@@ -50,9 +50,9 @@ fun ProductFormPane(
                 onClick = { onIntent(ProductFormIntent.SaveChanges) },
                 enabled = state.isFormValid && !state.isLoading,
                 text = if (state.isEditMode) {
-                    stringResource(id = R.string.price_track_product_form_save_action)
+                    stringResource(id = R.string.pricetrack_product_form_save_button_label)
                 } else {
-                    stringResource(id = R.string.price_track_product_form_add_action)
+                    stringResource(id = R.string.pricetrack_product_form_add_button_label)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -71,16 +71,18 @@ fun ProductFormPane(
                     modifier = Modifier.fillMaxWidth(),
                     value = state.name,
                     onValueChange = { onIntent(ProductFormIntent.NameChanged(value = it)) },
-                    label = stringResource(id = R.string.price_track_product_name_label),
-                    supportingText = stringResource(id = R.string.price_track_product_name_supporting_text),
+                    label = stringResource(id = R.string.pricetrack_product_form_name_field_label),
+                    supportingText = stringResource(id = R.string.pricetrack_product_form_name_field_supporting_text),
                     errorText = state.nameError,
                 )
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
                     value = state.helperText,
                     onValueChange = { onIntent(ProductFormIntent.HelperTextChanged(value = it)) },
-                    label = stringResource(id = R.string.price_track_product_helper_text_label),
-                    supportingText = stringResource(id = R.string.price_track_product_helper_text_supporting_text),
+                    label = stringResource(id = R.string.pricetrack_product_form_helper_text_field_label),
+                    supportingText = stringResource(
+                        id = R.string.pricetrack_product_form_helper_text_field_supporting_text
+                    ),
                     errorText = state.nameError,
                 )
                 state.nameError?.let { error ->
@@ -91,22 +93,22 @@ fun ProductFormPane(
                 }
                 if (state.isProductFound == false) {
                     Text(
-                        text = stringResource(id = R.string.price_track_product_form_product_not_found_error),
+                        text = stringResource(id = R.string.pricetrack_product_form_error_not_found),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
 
-                if (state.saveProductError != null) {
+                if (state.error != null) {
                     Text(
                         text = stringResource(
-                            R.string.price_track_product_form_product_generic_parametrizable_error,
-                            state.saveProductError.message.orEmpty()
+                            R.string.pricetrack_product_form_error_generic,
+                            state.error.message.orEmpty()
                         ),
                         color = MaterialTheme.colorScheme.error,
                     )
                 } else if (state.isProductSaved == false) {
                     Text(
-                        text = stringResource(id = R.string.price_track_product_form_product_cannot_save_product_error),
+                        text = stringResource(id = R.string.pricetrack_product_form_error_cannot_save),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }

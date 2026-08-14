@@ -7,9 +7,8 @@ import com.buildkt.pricetrack.domain.repository.ProductRepository
 import javax.inject.Inject
 
 @MviSideEffects(uiState = ProductFormUiState::class)
-class ProductFormSideEffectsImpl @Inject constructor(
-    private val productRepository: ProductRepository,
-) : ProductFormSideEffectMap() {
+class ProductFormSideEffectsImpl @Inject constructor(private val productRepository: ProductRepository,) :
+    ProductFormSideEffectMap() {
 
     override val helperTextChanged = validateProductNames
 
@@ -20,17 +19,24 @@ class ProductFormSideEffectsImpl @Inject constructor(
     override val saveChanges = saveProduct(productRepository)
 }
 
-private fun loadProduct(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> { _, intent ->
+private fun loadProduct(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> {
+        _,
+        intent
+    ->
     intent as ProductFormIntent.LoadProduct
     val productId = intent.productId ?: return@sideEffect null
-    val product = repository
-        .getById(productId)
-        ?: return@sideEffect ProductFormIntent.LoadProductResult.ProductNotFoundError
+    try {
+        val product = repository
+            .getById(productId)
+            ?: return@sideEffect ProductFormIntent.LoadProductResult.ProductNotFoundError
 
-    ProductFormIntent.LoadProductResult.Success(
-        name = product.name,
-        helperText = product.helperText.orEmpty()
-    )
+        ProductFormIntent.LoadProductResult.Success(
+            name = product.name,
+            helperText = product.helperText.orEmpty()
+        )
+    } catch (e: Exception) {
+        ProductFormIntent.LoadProductResult.Failure(error = e)
+    }
 }
 
 private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> { state, _ ->
@@ -59,7 +65,6 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormU
         ProductFormIntent.SaveChangesResult.Failure(error = e)
     }
 }
-
 
 private val validateProductNames = sideEffect<ProductFormUiState, ProductFormIntent> { state, _ ->
     val error = when {

@@ -9,18 +9,16 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.buildkt.pricetrack.domain.Session
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import javax.inject.Singleton
 
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session_prefs")
 
 @Singleton
-class  SessionManager @Inject constructor(
-    @ApplicationContext private val context: Context
-) {
+class SessionManager @Inject constructor(@ApplicationContext private val context: Context) {
     private val accessTokenKey = stringPreferencesKey("access_token")
 
     private val expiresAtKey = longPreferencesKey("expires_at")
@@ -61,5 +59,4 @@ class  SessionManager @Inject constructor(
     }
 
     suspend fun getSession() = session.first()
-
 }

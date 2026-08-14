@@ -39,7 +39,7 @@ fun AccountMenuPane(
     }
 
     ScreenScaffold(
-        title = stringResource(id = R.string.account_menu_title),
+        title = stringResource(id = R.string.pricetrack_account_menu_screen_title),
         modifier = modifier
     ) {
         Column(
@@ -49,12 +49,12 @@ fun AccountMenuPane(
                 ListItem(
                     content = {
                         Text(
-                            text = stringResource(id = R.string.account_menu_my_profile_label),
+                            text = stringResource(id = R.string.pricetrack_account_menu_profile_item_label),
                             style = TextStyle.Body,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = stringResource(id = R.string.account_menu_my_profile_desc),
+                            text = stringResource(id = R.string.pricetrack_account_menu_profile_item_description),
                             style = TextStyle.BodySubtle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -76,7 +76,7 @@ fun AccountMenuPane(
                 ListItem(
                     content = {
                         Text(
-                            text = stringResource(id = R.string.account_menu_logout_action),
+                            text = stringResource(id = R.string.pricetrack_account_menu_logout_button_label),
                             style = TextStyle.Body,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -90,7 +90,7 @@ fun AccountMenuPane(
                 ListItem(
                     content = {
                         Text(
-                            text = stringResource(id = R.string.account_menu_login_action),
+                            text = stringResource(id = R.string.pricetrack_account_menu_login_button_label),
                             style = TextStyle.Body,
                             color = MaterialTheme.colorScheme.onSurface,
                         )

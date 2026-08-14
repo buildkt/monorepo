@@ -2,10 +2,10 @@ package com.buildkt.pricetrack.composition.dependencies
 
 import android.content.Context
 import androidx.room.Room
-import com.buildkt.pricetrack.data.local.price.PriceDao
+import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
-import com.buildkt.pricetrack.data.local.product.ProductDao
-import com.buildkt.pricetrack.data.local.supermarket.SupermarketDao
+import com.buildkt.pricetrack.data.local.ProductDao
+import com.buildkt.pricetrack.data.local.SupermarketDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,7 +14,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Module
-@InstallIn(/* ...value = */ SingletonComponent::class)
+@InstallIn(SingletonComponent::class)
 internal object LocalModule {
 
     private const val DatabaseName = "price_track.db"

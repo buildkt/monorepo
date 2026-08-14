@@ -1,0 +1,188 @@
+package com.buildkt.pricetrack.feature.authenticationlogin
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ScreenScaffold
+import com.buildkt.material3.components.Text
+import com.buildkt.material3.components.TextField
+import com.buildkt.material3.components.TextStyle
+import com.buildkt.material3.tokens.spacers
+import com.buildkt.mvi.MviScreen
+
+@MviScreen(
+    uiState = LoginUiState::class,
+    intent = LoginIntent::class,
+)
+@Composable
+fun LoginPane(
+    state: LoginUiState,
+    onIntent: (LoginIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ScreenScaffold(
+        modifier = modifier,
+        title = stringResource(id = R.string.authentication_login_screen_title),
+        isLoading = state.isLoading,
+        content = {
+            Column(
+                modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)
+            ) {
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.extraLarge))
+
+                Text(
+                    text = stringResource(id = R.string.authentication_login_welcome_headline),
+                    style = TextStyle.Headline
+                )
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
+
+                TextField(
+                    label = stringResource(id = R.string.authentication_login_email_field_label),
+                    supportingText = stringResource(id = R.string.authentication_login_email_field_supporting_text),
+                    value = state.email,
+                    onValueChange = { onIntent(LoginIntent.EmailChanged(email = it)) },
+                    errorText = when (state.emailError) {
+                        EmailValidationErrorType.REQUIRED -> stringResource(
+                            id = R.string.authentication_login_email_required_error
+                        )
+                        EmailValidationErrorType.INVALID_FORMAT -> stringResource(
+                            id = R.string.authentication_login_email_invalid_format_error
+                        )
+                        null -> null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                TextField(
+                    label = stringResource(id = R.string.authentication_login_password_field_label),
+                    supportingText = stringResource(id = R.string.authentication_login_password_field_supporting_text),
+                    value = state.password,
+                    onValueChange = { onIntent(LoginIntent.PasswordChanged(password = it)) },
+                    errorText = when (state.passwordError) {
+                        PasswordValidationErrorType.REQUIRED -> stringResource(
+                            id = R.string.authentication_login_password_required_error
+                        )
+                        PasswordValidationErrorType.AT_LEAST_8_CHARS -> stringResource(
+                            id = R.string.authentication_login_password_min_length_error
+                        )
+                        null -> null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = state.passwordVisualTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    trailingIcon = {
+                        IconButton(onClick = { onIntent(LoginIntent.TogglePasswordVisibility) }) {
+                            Icon(
+                                imageVector = when {
+                                    state.isPasswordVisible -> Icons.Default.VisibilityOff
+                                    else -> Icons.Default.Visibility
+                                },
+                                contentDescription = when {
+                                    state.isPasswordVisible -> stringResource(
+                                        id = R.string.authentication_login_hide_password_content_description
+                                    )
+                                    else -> stringResource(
+                                        id = R.string.authentication_login_show_password_content_description
+                                    )
+                                }
+                            )
+                        }
+                    }
+                )
+
+                if (state.error != null) {
+                    Text(
+                        text = state.error.message ?: "",
+                        style = TextStyle.Body,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.align(alignment = Alignment.Start)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
+
+                Button(
+                    onClick = { onIntent(LoginIntent.Login) },
+                    text = stringResource(id = R.string.authentication_login_login_button_label),
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !state.isLoading && state.email.isNotBlank() && state.password.isNotBlank()
+                )
+
+                val annotatedString = buildAnnotatedString {
+                    append(stringResource(id = R.string.authentication_login_dont_have_account_label))
+
+                    withLink(
+                        LinkAnnotation.Clickable(
+                            tag = stringResource(id = R.string.authentication_login_create_account_link_label),
+                            styles = TextLinkStyles(
+                                style = SpanStyle(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    textDecoration = TextDecoration.Underline
+                                )
+                            ),
+                            linkInteractionListener = { onIntent(LoginIntent.NavigateToCreateAccount) }
+                        )
+                    ) {
+                        append(stringResource(id = R.string.authentication_login_create_account_link_label))
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacers.small))
+
+                Text(text = annotatedString)
+            }
+        }
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun LoginPanePreview() {
+    ExtendedMaterialTheme {
+        LoginPane(
+            state = LoginUiState(),
+            onIntent = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LoginPanePreview_error() {
+    ExtendedMaterialTheme {
+        LoginPane(
+            state = LoginUiState(
+                error = Throwable("Invalid login credentials")
+            ),
+            onIntent = {}
+        )
+    }
+}

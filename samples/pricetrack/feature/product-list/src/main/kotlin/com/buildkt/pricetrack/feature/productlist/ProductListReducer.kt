@@ -22,7 +22,7 @@ val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer
 
         is ProductListIntent.LoadProductListResult.Failure -> state.copy(
             isLoading = false,
-            error = intent.message,
+            error = intent.error,
         )
 
         is ProductListIntent.PromptForRestoreDeletedProduct -> state.copy(
@@ -34,7 +34,9 @@ val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer
 
         is ProductListIntent.RestoreDeletedProductAccepted -> state.copy(
             deletedProductSnackbar = state.deletedProductSnackbar?.copy(snackbarUiState = null),
-            errorOnRestoringDeletedProductSnackbar = state.errorOnRestoringDeletedProductSnackbar?.copy(snackbarUiState = null),
+            errorOnRestoringDeletedProductSnackbar = state.errorOnRestoringDeletedProductSnackbar?.copy(
+                snackbarUiState = null
+            ),
         )
 
         is ProductListIntent.RestoreDeletedProductRejected -> state.copy(

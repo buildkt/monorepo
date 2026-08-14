@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
-    <string name="price_track_product_list_content_desc_add_product_action">Add a product</string>
-    <string name="price_track_product_list_content_desc_supermarkets">Supermarkets</string>
+    <string name="pricetrack_product_list_add_product_action_content_description">Add a product</string>
+    <string name="pricetrack_product_list_supermarkets_content_description">Supermarkets</string>
 
-    <string name="price_track_product_list_empty_product_list_title">No products yet.</string>
-    <string name="price_track_product_list_empty_product_list_desc">Tap + to add one (e.g. Campina milk).</string>
+    <string name="pricetrack_product_list_empty_state_title">No products yet.</string>
+    <string name="pricetrack_product_list_empty_state_description">Tap + to add one (e.g. Campina milk).</string>
 
-    <string name="price_track_product_list_title">Products</string>
+    <string name="pricetrack_product_list_screen_title">Products</string>
 
-    <string name="price_track_product_list_price_since_label">Since</string>
+    <string name="pricetrack_product_list_price_since_label">Since</string>
 </resources>

@@ -4,13 +4,12 @@ import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.observableSideEffect
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.repository.AuthRepository
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlinx.coroutines.flow.map
 
 @MviSideEffects(uiState = AccountMenuUiState::class)
-class AccountMenuSideEffects @Inject constructor(
-    private val authRepository: AuthRepository
-) : AccountMenuSideEffectMap() {
+class AccountMenuSideEffects @Inject constructor(private val authRepository: AuthRepository) :
+    AccountMenuSideEffectMap() {
     override val loadAccountInfo = observeSession(authRepository)
     override val logoutClicked = logout(authRepository)
 }

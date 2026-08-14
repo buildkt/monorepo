@@ -5,15 +5,23 @@ import com.buildkt.mvi.Reducer
 val ProductDetailReducer: Reducer<ProductDetailUiState, ProductDetailIntent> = Reducer { state, intent ->
     when (intent) {
         is ProductDetailIntent.LoadProduct,
-        is ProductDetailIntent.DeleteProduct -> ProductDetailUiState.Loading
-
-        is ProductDetailIntent.LoadProductResult.Success -> ProductDetailUiState.Success(
-            product = intent.product,
-            prices = intent.prices,
+        is ProductDetailIntent.DeleteProduct -> state.copy(
+            isLoading = true,
+            error = null
         )
 
-        is ProductDetailIntent.LoadProductResult.Failure -> ProductDetailUiState.Failure(
-            error = intent.message,
+        is ProductDetailIntent.LoadProductResult.Success -> state.copy(
+            isLoading = false,
+            productId = intent.product.id,
+            productName = intent.product.name,
+            productHelperText = intent.product.helperText,
+            prices = intent.prices.map { PriceWithSupermarketUiState(it) },
+            error = null,
+        )
+
+        is ProductDetailIntent.LoadProductResult.Failure -> state.copy(
+            isLoading = false,
+            error = intent.error,
         )
 
         is ProductDetailIntent.DeleteProductResult.Success,

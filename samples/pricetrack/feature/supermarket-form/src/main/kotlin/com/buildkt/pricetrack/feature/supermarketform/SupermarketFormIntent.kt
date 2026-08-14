@@ -18,11 +18,7 @@ sealed interface SupermarketFormIntent {
     data object SaveChanges : SupermarketFormIntent
 
     sealed interface LoadSupermarketResult : SupermarketFormIntent {
-        data class Success(
-            val name: String,
-            val logoUri: String,
-            val mapsLink: String,
-        ) : LoadSupermarketResult
+        data class Success(val name: String, val logoUri: String, val mapsLink: String,) : LoadSupermarketResult
 
         data class Failure(val error: Throwable) : LoadSupermarketResult
     }

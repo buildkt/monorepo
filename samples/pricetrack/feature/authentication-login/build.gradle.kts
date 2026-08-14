@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.buildkt.pricetrack.feature.authentication.login"
+    namespace = "com.buildkt.pricetrack.feature.authenticationlogin"
 }
 
 dependencies {

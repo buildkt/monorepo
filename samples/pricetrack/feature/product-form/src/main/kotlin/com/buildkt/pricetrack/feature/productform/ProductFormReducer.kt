@@ -15,6 +15,7 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
             isLoading = intent.productId != null,
             isEditMode = intent.productId != null,
             isProductFound = null,
+            error = null,
         )
 
         is ProductFormIntent.LoadProductResult.Success -> state.copy(
@@ -22,6 +23,12 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
             name = intent.name,
             isLoading = false,
             isProductFound = true,
+            error = null,
+        )
+
+        is ProductFormIntent.LoadProductResult.Failure -> state.copy(
+            isLoading = false,
+            error = intent.error,
         )
 
         is ProductFormIntent.LoadProductResult.ProductNotFoundError -> state.copy(
@@ -42,7 +49,8 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
 
         is ProductFormIntent.SaveChanges -> state.copy(
             isLoading = true,
-            isProductSaved = null
+            isProductSaved = null,
+            error = null,
         )
 
         is ProductFormIntent.SaveChangesResult.Success -> state.copy(
@@ -53,7 +61,7 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
         is ProductFormIntent.SaveChangesResult.Failure -> state.copy(
             isLoading = false,
             isProductSaved = false,
-            saveProductError = intent.error,
+            error = intent.error,
         )
 
         is ProductFormIntent.SaveChangesResult.FieldsValidationError -> state.copy(

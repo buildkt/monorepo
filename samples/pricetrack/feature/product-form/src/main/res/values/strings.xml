@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="price_track_product_form_add_title">Add product</string>
-    <string name="price_track_product_form_edit_title">Edit product</string>
+    <string name="pricetrack_product_form_add_screen_title">Add product</string>
+    <string name="pricetrack_product_form_edit_screen_title">Edit product</string>
 
-    <string name="price_track_product_form_add_action">Add</string>
-    <string name="price_track_product_form_save_action">Save</string>
+    <string name="pricetrack_product_form_add_button_label">Add</string>
+    <string name="pricetrack_product_form_save_button_label">Save</string>
 
-    <string name="price_track_product_name_label">Name</string>
-    <string name="price_track_product_name_supporting_text">Example: Milk Campina 1 liter</string>
-    <string name="price_track_product_helper_text_label">Helper text</string>
-    <string name="price_track_product_helper_text_supporting_text">Short description that will help you to remember the product.</string>
+    <string name="pricetrack_product_form_name_field_label">Name</string>
+    <string name="pricetrack_product_form_name_field_supporting_text">Example: Milk Campina 1 liter</string>
+    <string name="pricetrack_product_form_helper_text_field_label">Helper text</string>
+    <string name="pricetrack_product_form_helper_text_field_supporting_text">Short description that will help you to remember the product.</string>
 
-    <string name="price_track_product_form_product_not_found_error">Product not found!</string>
-    <string name="price_track_product_form_product_cannot_save_product_error">Something went wrong and we could not update the product.</string>
-    <string name="price_track_product_form_product_generic_parametrizable_error">Error: %1$s</string>
+    <string name="pricetrack_product_form_error_not_found">Product not found!</string>
+    <string name="pricetrack_product_form_error_cannot_save">Something went wrong and we could not update the product.</string>
+    <string name="pricetrack_product_form_error_generic">Error: %1$s</string>
 </resources>

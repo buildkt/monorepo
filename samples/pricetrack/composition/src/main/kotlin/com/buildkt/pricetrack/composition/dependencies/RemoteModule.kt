@@ -2,12 +2,12 @@ package com.buildkt.pricetrack.composition.dependencies
 
 import android.util.Log
 import com.buildkt.pricetrack.data.local.SessionManager
-import com.buildkt.pricetrack.data.remote.auth.AuthRemoteDataSource
-import com.buildkt.pricetrack.data.remote.auth.KtorAuthRemoteDataSource
-import com.buildkt.pricetrack.data.remote.product.ProductRemoteDataSource
-import com.buildkt.pricetrack.data.remote.product.KtorProductRemoteDataSource
-import com.buildkt.pricetrack.data.remote.supermarket.SupermarketRemoteDataSource
-import com.buildkt.pricetrack.data.remote.supermarket.KtorSupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.KtorAuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.KtorProductRemoteDataSource
+import com.buildkt.pricetrack.data.remote.KtorSupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
+import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,10 +27,10 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)

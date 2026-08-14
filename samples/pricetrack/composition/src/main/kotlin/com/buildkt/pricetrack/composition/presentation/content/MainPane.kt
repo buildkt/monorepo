@@ -40,7 +40,9 @@ fun MainPane(
                 NavHost(
                     navController = navController,
                     startDestination = PriceTrackRoute.navGraphRoute,
-                    builder = { priceTrackNavigation(isUserAuthenticated = state.isAuthenticated, navController = navController) }
+                    builder = {
+                        priceTrackNavigation(isUserAuthenticated = state.isAuthenticated, navController = navController)
+                    }
                 )
             }
         )

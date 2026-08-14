@@ -1,0 +1,31 @@
+package com.buildkt.pricetrack.feature.authenticationlogin
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+
+@Immutable
+data class LoginUiState(
+    val email: String = "",
+    val emailError: EmailValidationErrorType? = null,
+
+    val password: String = "",
+    val passwordError: PasswordValidationErrorType? = null,
+    val isPasswordVisible: Boolean = false,
+
+    val isLoading: Boolean = false,
+    val error: Throwable? = null,
+) {
+    val passwordVisualTransformation: VisualTransformation =
+        if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()
+}
+
+enum class EmailValidationErrorType {
+    REQUIRED,
+    INVALID_FORMAT,
+}
+
+enum class PasswordValidationErrorType {
+    REQUIRED,
+    AT_LEAST_8_CHARS,
+}

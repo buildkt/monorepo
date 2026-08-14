@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="authentication_create_title">Create Account</string>
+    <string name="authentication_create_screen_title">Create Account</string>
 
     <string name="authentication_create_welcome_headline">Welcome!</string>
 
-    <string name="authentication_create_email_label">Email</string>
-    <string name="authentication_create_email_supporting_text">Ex: jhon-doe@internet.com</string>
+    <string name="authentication_create_email_field_label">Email</string>
+    <string name="authentication_create_email_field_supporting_text">Ex: jhon-doe@internet.com</string>
     <string name="authentication_create_email_required_error">Required</string>
     <string name="authentication_create_email_invalid_format_error">Invalid format. Example valid email: xxx@yyyy.com</string>
 
-    <string name="authentication_create_password_label">Password</string>
-    <string name="authentication_create_password_supporting_text">At least 8 characters. It should include at least 1 number.</string>
+    <string name="authentication_create_password_field_label">Password</string>
+    <string name="authentication_create_password_field_supporting_text">At least 8 characters. It should include at least 1 number.</string>
     <string name="authentication_create_password_required_error">Required</string>
     <string name="authentication_create_password_min_length_error">At least 8 characters</string>
-    <string name="authentication_create_hide_password_cont_desc">Hide password</string>
-    <string name="authentication_create_show_password_content_desc">Show password</string>
+    <string name="authentication_create_hide_password_content_description">Hide password</string>
+    <string name="authentication_create_show_password_content_description">Show password</string>
 
     <string name="authentication_create_already_have_an_account_label">"Already have an account? "</string>
-    <string name="authentication_create_login_action">Login</string>
-    <string name="authentication_create_account_action">Create Account</string>
+    <string name="authentication_create_login_link_label">Login</string>
+    <string name="authentication_create_account_button_label">Create Account</string>
 </resources>
