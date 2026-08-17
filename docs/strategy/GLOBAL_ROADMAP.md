@@ -9,7 +9,7 @@
      - [x] Improve documentation
      - [x] Remove UI Events class
      - [x] Remove ParallelSideEffect class
-- [ ] **Documentation:** Rewrite `FEATURE_GENERATION.md` to be a "Product Guide."
+- [x] **Documentation:** Rewrite `FEATURE_GENERATION.md` to be a "Product Guide."
 - [ ] **Golden Sample:** Finalize PriceTrack as the flagship reference app.
 
 ## Phase 2: Open Source Launch & Presence (Months 4-6)
