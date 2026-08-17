@@ -82,6 +82,11 @@ internal class MviGenerator(
         val getFunctionBody =
             FunSpec
                 .builder("get")
+                .addAnnotation(
+                    AnnotationSpec.builder(Suppress::class)
+                        .addMember("%S", "REDUNDANT_ELSE_IN_WHEN")
+                        .build()
+                )
                 .addModifiers(KModifier.OVERRIDE)
                 .addParameter("intent", intentTypeName)
                 .returns(sideEffectInterface.copy(nullable = true))
@@ -192,6 +197,11 @@ internal class MviGenerator(
         val getFunctionBody =
             FunSpec
                 .builder("get")
+                .addAnnotation(
+                    AnnotationSpec.builder(Suppress::class)
+                        .addMember("%S", "REDUNDANT_ELSE_IN_WHEN")
+                        .build()
+                )
                 .addModifiers(KModifier.OVERRIDE)
                 .addParameter("intent", intentTypeName)
                 .returns(sideEffectInterface.copy(nullable = true))
@@ -447,6 +457,11 @@ internal class MviGenerator(
                 .addFunction(
                     FunSpec
                         .builder("create")
+                        .addAnnotation(
+                            AnnotationSpec.builder(Suppress::class)
+                                .addMember("%S", "UNCHECKED_CAST")
+                                .build()
+                        )
                         .addModifiers(KModifier.OVERRIDE)
                         .addTypeVariable(
                             TypeVariableName(
