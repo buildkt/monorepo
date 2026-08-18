@@ -27,20 +27,21 @@ class MainActivity : AppCompatActivity() {
 
         enableEdgeToEdge()
         setContent {
-            val entryPoint = EntryPointAccessors.fromApplication(
-                context = LocalContext.current,
-                entryPoint = MainEntryPoint::class.java
-            )
+            val navController = rememberNavController()
             val viewModel = viewModel<MainViewModel>(
                 factory = MainViewModelFactory(
                     initialState = MainUiState(),
                     reducer = MainReducer,
-                    sideEffects = entryPoint.getMainSideEffectMap(),
+                    sideEffects = EntryPointAccessors
+                        .fromApplication(
+                            context = LocalContext.current,
+                            entryPoint = MainEntryPoint::class.java
+                        )
+                        .getMainSideEffectMap(),
                     middlewares = emptyList()
                 )
             )
             val state by viewModel.uiState.collectAsState()
-            val navController = rememberNavController()
 
             CollectNavigationEvents(
                 viewModel = viewModel,

@@ -11,5 +11,6 @@ extensions.configure<LibraryExtension> {
 
 dependencies {
     implementation(libs.bundles.android.data)
+    implementation(libs.hilt.android)
     implementation(projects.samples.pricetrack.domain)
 }

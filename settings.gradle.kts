@@ -37,7 +37,6 @@ include(":library:mvi:core")
 
 /* region: apps */
 include(":apps:playground")
-include(":apps:pricetrack")
 /* endregion: apps */
 
 /* region: samples */
@@ -58,6 +57,7 @@ include(":samples:railguide:feature:article-detail")
 /* endregion: railguide sample */
 
 /* region: pricetrack sample */
+include(":samples:pricetrack:app")
 include(":samples:pricetrack:composition")
 include(":samples:pricetrack:data")
 include(":samples:pricetrack:domain")
