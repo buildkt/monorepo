@@ -48,7 +48,6 @@ fun LoginPane(
     ScreenScaffold(
         modifier = modifier,
         title = stringResource(id = R.string.authentication_login_screen_title),
-        isLoading = state.isLoading,
         content = {
             Column(
                 modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
@@ -65,6 +64,7 @@ fun LoginPane(
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
 
                 TextField(
+                    enabled = !state.isLoading,
                     label = stringResource(id = R.string.authentication_login_email_field_label),
                     supportingText = stringResource(id = R.string.authentication_login_email_field_supporting_text),
                     value = state.email,
@@ -82,6 +82,7 @@ fun LoginPane(
                 )
 
                 TextField(
+                    enabled = !state.isLoading,
                     label = stringResource(id = R.string.authentication_login_password_field_label),
                     supportingText = stringResource(id = R.string.authentication_login_password_field_supporting_text),
                     value = state.password,
@@ -133,7 +134,8 @@ fun LoginPane(
                     onClick = { onIntent(LoginIntent.Login) },
                     text = stringResource(id = R.string.authentication_login_login_button_label),
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.isLoading && state.email.isNotBlank() && state.password.isNotBlank()
+                    isLoading = state.isLoading,
+                    enabled = state.passwordError == null && state.emailError == null
                 )
 
                 val annotatedString = buildAnnotatedString {
@@ -165,7 +167,20 @@ fun LoginPane(
 
 @PreviewLightDark
 @Composable
-private fun LoginPanePreview() {
+private fun LoginPanePreview_Loading() {
+    ExtendedMaterialTheme {
+        LoginPane(
+            state = LoginUiState(
+                isLoading = true,
+            ),
+            onIntent = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LoginPanePreview_Success() {
     ExtendedMaterialTheme {
         LoginPane(
             state = LoginUiState(),
