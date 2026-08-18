@@ -24,6 +24,9 @@ dependencyResolutionManagement {
 }
 
 /* region: library */
+include(":library:coroutines:app")
+include(":library:coroutines:core")
+
 include(":library:design-system")
 
 include(":library:mvi:android")

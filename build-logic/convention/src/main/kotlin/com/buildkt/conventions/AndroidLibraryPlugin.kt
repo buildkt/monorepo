@@ -1,6 +1,6 @@
 package com.buildkt.conventions
 
-import com.android.build.gradle.LibraryExtension
+import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -11,7 +11,9 @@ class AndroidLibraryPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         project.plugins.apply("com.android.library")
         project.plugins.apply("org.jetbrains.dokka")
+        project.plugins.apply("com.google.devtools.ksp")
         project.plugins.apply("org.jetbrains.kotlin.android")
+        project.plugins.apply("org.jlleitschuh.gradle.ktlint")
 
         project.extensions.configure<LibraryExtension> {
             compileSdk = SDK_COMPILE

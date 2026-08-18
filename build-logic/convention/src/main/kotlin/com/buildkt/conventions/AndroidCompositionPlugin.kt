@@ -1,12 +1,10 @@
 package com.buildkt.conventions
 
-import com.android.build.gradle.LibraryExtension
+import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
-import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 class AndroidCompositionPlugin : Plugin<Project> {
@@ -52,8 +50,9 @@ class AndroidCompositionPlugin : Plugin<Project> {
 
         project.dependencies {
             // Common modules
-            add("implementation", project.project(":library:mvi:android"))
+            add("implementation", project.project(":library:coroutines:core"))
             add("implementation", project.project(":library:design-system"))
+            add("implementation", project.project(":library:mvi:android"))
             // Annotation processors
             add("ksp", project.project(":library:mvi:annotation-processor"))
         }

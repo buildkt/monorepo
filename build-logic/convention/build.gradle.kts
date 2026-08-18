@@ -18,6 +18,10 @@ gradlePlugin {
             id = libs.plugins.convention.android.composition.get().pluginId
             implementationClass = "com.buildkt.conventions.AndroidCompositionPlugin"
         }
+        register("androidData") {
+            id = libs.plugins.convention.android.data.get().pluginId
+            implementationClass = "com.buildkt.conventions.AndroidDataPlugin"
+        }
         register("androidFeature") {
             id = libs.plugins.convention.android.feature.get().pluginId
             implementationClass = "com.buildkt.conventions.AndroidFeaturePlugin"

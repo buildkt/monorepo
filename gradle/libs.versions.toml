@@ -3,6 +3,7 @@ agp = "9.2.1"
 
 hilt = "2.57.2"
 
+javaxInject = "1"
 ktor = "3.5.2"
 kotlin = "2.4.10"
 kotlinxCoroutines = "1.11.0"
@@ -60,6 +61,7 @@ hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", ve
 hilt-compiler = { module = "androidx.hilt:hilt-compiler", version = "1.3.0" }
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version = "1.3.0" }
 
+javax-inject = { module = "javax.inject:javax.inject", version.ref = "javaxInject" }
 junit = { module = "junit:junit", version = "4.13.2" }
 
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version = "2.0.0" }
@@ -96,6 +98,7 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 
 convention-android-application = { id = "convention.android.application" }
 convention-android-composition = { id = "convention.android.composition" }
+convention-android-data = { id = "convention.android.data" }
 convention-android-feature = { id = "convention.android.feature" }
 convention-android-library = { id = "convention.android.library" }
 convention-kotlin-library = { id = "convention.kotlin.library" }
@@ -117,6 +120,22 @@ maven-publish = { id = "com.vanniktech.maven.publish", version = "0.35.0" }
 roborazzi = {id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 
 [bundles]
+android-app = [
+    # Compose dependencies
+    "androidx-activity-compose",
+    "androidx-material3",
+    "androidx-navigation-compose",
+    "androidx-ui-tooling-preview",
+    "coil-compose",
+    "coil-network-okhttp",
+    # Hilt dependencies
+    "hilt-android",
+    # Other dependencies
+    "androidx-appcompat",
+    "androidx-core-ktx",
+    "androidx-lifecycle-runtime-ktx",
+]
+
 android-composition = [
     # Database dependencies
     "room-runtime",
@@ -141,8 +160,12 @@ android-composition = [
 android-data = [
     # Coroutines dependencies
     "kotlinx-coroutines-core",
+    # Data store dependencies
+    "androidx-datastore-preferences",
     # Serialization dependencies
     "kotlinx-serialization-json",
+    # DI dependencies
+    "javax-inject",
     # ktor dependencies
     "ktor-client-core",
     "ktor-client-okhttp",

@@ -1,21 +1,15 @@
+import com.android.build.api.dsl.LibraryExtension
+import org.gradle.kotlin.dsl.configure
+
 plugins {
-    alias(libs.plugins.convention.android.library)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.ktlint)
+    alias(libs.plugins.convention.android.data)
 }
 
-android {
+extensions.configure<LibraryExtension> {
     namespace = "com.buildkt.pricetrack.data"
 }
 
 dependencies {
-    implementation(projects.samples.pricetrack.domain)
-
     implementation(libs.bundles.android.data)
-    implementation(libs.androidx.datastore.preferences)
-    implementation(libs.hilt.android)
-
-    ksp(libs.hilt.android.compiler)
-    ksp(libs.room.compiler)
+    implementation(projects.samples.pricetrack.domain)
 }

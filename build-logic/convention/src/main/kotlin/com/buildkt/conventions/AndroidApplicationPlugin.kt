@@ -4,6 +4,7 @@ import com.android.build.api.dsl.ApplicationExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 class AndroidApplicationPlugin : Plugin<Project> {
@@ -34,17 +35,6 @@ class AndroidApplicationPlugin : Plugin<Project> {
                 compose = true
             }
 
-            buildTypes {
-                release {
-                    isMinifyEnabled = true
-                    isShrinkResources = true
-                    proguardFiles(
-                        getDefaultProguardFile("proguard-android-optimize.txt"),
-                        "proguard-rules.pro"
-                    )
-                }
-            }
-
             packaging {
                 resources {
                     excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -54,6 +44,12 @@ class AndroidApplicationPlugin : Plugin<Project> {
 
         project.extensions.configure<KotlinAndroidProjectExtension> {
             jvmToolchain(jdkVersion = AndroidLibraryPlugin.JDK_VERSION)
+        }
+
+        project.dependencies {
+            add("implementation", project.project(":library:coroutines:app"))
+            add("implementation", project.project(":library:design-system"))
+            add("implementation", project.project(":library:mvi:android"))
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.data
 
+import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.remote.AuthErrorResponseDto
@@ -9,17 +10,20 @@ import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
+import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 class AuthRepositoryImpl @Inject constructor(
     private val authRemoteDataSource: AuthRemoteDataSource,
     private val sessionManager: SessionManager,
     private val database: PriceTrackDatabase,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : AuthRepository {
 
     private val refreshMutex = Mutex()
@@ -33,12 +37,16 @@ class AuthRepositoryImpl @Inject constructor(
         }
         .distinctUntilChanged()
 
-    override suspend fun login(email: String, password: String): Session = runAuthCatching {
-        val response = authRemoteDataSource.login(email, password)
-        val session = response.toSession()
-        database.clearAllTables()
-        sessionManager.saveSession(session)
-        session
+    override suspend fun login(email: String, password: String): Session = withContext(ioDispatcher) {
+        runAuthCatching {
+            val response = authRemoteDataSource.login(email, password)
+            val session = response.toSession()
+
+            database.clearAllTables()
+            sessionManager.saveSession(session)
+
+            session
+        }
     }
 
     override suspend fun logout() {
@@ -77,8 +85,4 @@ class AuthRepositoryImpl @Inject constructor(
         }
         throw Exception(errorBody?.msg ?: e.message)
     }
-
-    private fun Session.isExpired(): Boolean = expiresAt?.let { it <= currentTimeSeconds() } ?: false
-
-    private fun currentTimeSeconds(): Long = System.currentTimeMillis() / 1000
 }

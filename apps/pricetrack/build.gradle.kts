@@ -1,8 +1,10 @@
+import com.android.build.api.dsl.ApplicationExtension
+
 plugins {
     alias(libs.plugins.convention.android.application)
 }
 
-android {
+extensions.configure<ApplicationExtension> {
     namespace = "com.buildkt.pricetrack"
 
     defaultConfig {
@@ -18,28 +20,15 @@ android {
             isShrinkResources = false
 
             proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+                getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             )
         }
     }
 }
 
 dependencies {
-    implementation(projects.library.mvi.android)
-    implementation(projects.library.designSystem)
+    implementation(libs.bundles.android.app)
     implementation(projects.samples.pricetrack.composition)
-
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
-    implementation(libs.hilt.android)
 
     debugImplementation(libs.androidx.ui.tooling)
 

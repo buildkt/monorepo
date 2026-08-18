@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.composition.dependencies
 
+import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.pricetrack.data.AuthRepositoryImpl
 import com.buildkt.pricetrack.data.PriceRepositoryImpl
 import com.buildkt.pricetrack.data.ProductRepositoryImpl
@@ -20,6 +21,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Singleton
 
 @Module
@@ -32,10 +34,12 @@ internal object RepositoryModule {
         authRemoteDataSource: AuthRemoteDataSource,
         sessionManager: SessionManager,
         database: PriceTrackDatabase,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): AuthRepository = AuthRepositoryImpl(
         authRemoteDataSource = authRemoteDataSource,
         sessionManager = sessionManager,
-        database = database
+        database = database,
+        ioDispatcher = ioDispatcher,
     )
 
     @Provides
