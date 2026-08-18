@@ -74,7 +74,10 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
     - **Side Effects**:
         - **Validation & Business Logic**: Implement in the feature's `SideEffects` class (e.g., `LoginSideEffects`).
         - **Navigation**: Implement in `Navigation.kt` DSL using `sideEffects { ... }`.
-    - **UI**: Use `OutlinedTextField` with `isError` and `supportingText` for validation feedback. Use `passwordVisualTransformation` from `UiState` for visibility toggling.
+    - **UI**:
+        - Use `OutlinedTextField` with `isError` and `supportingText` for validation feedback.
+        - Use `passwordVisualTransformation` from `UiState` for visibility toggling.
+        - **Loading in Forms**: Do NOT use `ScreenScaffold(isLoading = true)` for forms as it masks the entire screen. Instead, apply `isLoading` or `enabled` states to individual components (e.g., `Button(isLoading = state.isLoading)`, `TextField(enabled = !state.isLoading)`). See `samples/pricetrack/feature/authentication-login/` for the reference implementation.
 
 ## What not to do
 

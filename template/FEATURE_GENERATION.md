@@ -88,6 +88,9 @@ productListPane(navController, route = "products") {
 ## 🎨 UI & Design System
 Building UI in BuildKT is about assembly, not just coding.
 - **`library:design-system`**: Contains `ScreenScaffold`, `ExtendedMaterialTheme`, and specialized tokens for spacing and typography.
+- **Loading States**:
+    - For **Lists/Details**: Use `ScreenScaffold(isLoading = state.isLoading)` to show a full-screen loading indicator while initial data is fetched.
+    - For **Forms**: Do **NOT** use `ScreenScaffold(isLoading = ...)`. Instead, pass the loading state to individual components (e.g., `Button(isLoading = state.isLoading)` and `TextField(enabled = !state.isLoading)`). This allows the user to see the form content while an action (like "Saving") is in progress. Refer to `LoginPane.kt` in `samples/pricetrack` for an example.
 - **Previews**: Every `Pane` must have a `@PreviewLightDark` at the bottom of the file covering Loading, Success, and Error states.
 
 ---
@@ -104,7 +107,7 @@ BuildKT is optimized for AI assistance. When asking an agent to build a feature:
 - [ ] **Domain**: Pure Kotlin, no Android imports.
 - [ ] **Data**: Repository implements an offline-first strategy.
 - [ ] **MVI**: Reducer is a PascalCase `val`, SideEffects are pure and testable.
-- [ ] **UI**: Uses `ScreenScaffold` and handles loading/error states.
+- [ ] **UI**: Uses `ScreenScaffold` and handles loading/error states correctly (individual component loading for forms, full-screen for lists).
 - [ ] **DI**: Hilt modules provided for Database and Repositories.
 - [ ] **Tests**: Reducer and SideEffects have unit tests.
 - [ ] **Strings**: All hardcoded strings moved to `strings.xml` with proper prefixing.
