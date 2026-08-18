@@ -113,6 +113,6 @@ BuildKT is optimized for AI assistance. When asking an agent to build a feature:
 
 ## 📚 Reference Implementations
 - **`samples/habit`**: The "Golden Standard" for offline-first CRUD.
-- **`samples/pricetrack`**: Comprehensive example of multi-feature navigation and Room.
+- **`samples/pricetrack`**: Comprehensive example of multi-feature navigation, Room, and the canonical `app` module structure.
 - **`samples/railguide`**: Example of cache-first strategies and simulated APIs.
 - **`samples/restaurants`**: Implementation of Paging 3 within BuildKT MVI.

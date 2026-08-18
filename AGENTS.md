@@ -31,7 +31,7 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
 3. **Choose a reference app**:
    - Full-stack offline-first pattern: `samples/habit` (referenced in `template/FEATURE_GENERATION.md`).
    - Richer data/sync examples: `samples/railguide` (called out in that guide).
-   - Offline-first CRUD with multi-module structure: `samples/pricetrack` or `samples/supermarket`.
+   - Offline-first CRUD with multi-module structure: `samples/pricetrack` (primary example for `app` and `composition` modules) or `samples/supermarket`.
    - Paging 3 and API simulation: `samples/restaurants`.
    - Narrow UI/MVI only: a matching module under `samples/`.
 
