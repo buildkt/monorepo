@@ -7,7 +7,7 @@ plugins {
 }
 
 extensions.configure<LibraryExtension> {
-    namespace = "com.buildkt.coroutines.app"
+    namespace = "com.buildkt.coroutines.di"
 }
 
 dependencies {

@@ -19,6 +19,9 @@ monorepo/
 │   ├── app-{compositionName}/       # Launcher of a specific composition
 │   └── playground/         # Experimentation
 ├── library/                 # Shared libraries
+│   ├── coroutines/         # Standard dispatchers and scopes
+│   │   ├── core/          # Qualifiers and annotations
+│   │   └── di/            # Hilt module (auto-applied to apps)
 │   ├── mvi/                # MVI framework (publishable)
 │   │   ├── core/          # Platform-agnostic core
 │   │   ├── android/       # Android extensions

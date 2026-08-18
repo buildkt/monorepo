@@ -47,7 +47,7 @@ class AndroidApplicationPlugin : Plugin<Project> {
         }
 
         project.dependencies {
-            add("implementation", project.project(":library:coroutines:app"))
+            add("implementation", project.project(":library:coroutines:di"))
             add("implementation", project.project(":library:design-system"))
             add("implementation", project.project(":library:mvi:android"))
         }

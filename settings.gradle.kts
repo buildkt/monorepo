@@ -24,8 +24,8 @@ dependencyResolutionManagement {
 }
 
 /* region: library */
-include(":library:coroutines:app")
 include(":library:coroutines:core")
+include(":library:coroutines:di")
 
 include(":library:design-system")
 

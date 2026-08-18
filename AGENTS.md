@@ -7,6 +7,7 @@ This file is the **primary map** for coding agents and humans using AI in this r
 | Area | Role |
 |------|------|
 | `apps/` | Full Android apps (multi-module: `app`, `domain`, `data`, `feature/*`) |
+| `library/coroutines/` | Standard dispatchers and scopes (`core`, `di`) |
 | `library/mvi/` | Custom MVI framework (reducers, side effects, `@MviScreen`, KSP) |
 | `library/design-system/` | Compose Material 3 components and tokens |
 | `template/` | Blueprints and **feature generation** docs for new work |
@@ -57,6 +58,11 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
 - **Feature modules**: kebab-case directory names; screen package segment is one lowercase word (see `FEATURE_GENERATION.md`).
 - **Gradle**: prefer existing convention plugins from `build-logic/` rather than ad-hoc config.
 - **Resources**: extract all hardcoded strings to `strings.xml`. Use the naming convention: `<module_name>_<descriptive_text>_<purpose>`. Examples: `authentication_create_password_label`, `authentication_login_error_message`.
+
+### Coroutines
+- **Dispatchers**: Do not use `Dispatchers.IO` or `Dispatchers.Main` directly. Inject them using `@IoDispatcher`, `@MainDispatcher`, or `@DefaultDispatcher` qualifiers from `:library:coroutines:core`. This ensures consistency and enables testing.
+- **Application Scope**: Use `@ApplicationScope` to inject a `CoroutineScope` that is tied to the application's lifecycle.
+- **Integration**: The `:library:coroutines:di` module is automatically included in all apps via the `AndroidApplicationPlugin`.
 
 ### Data layer
 - **Configuration**: Use `RemoteModule` in `composition` to configure `HttpClient`. Centralize the `apikey` and use an `AuthInterceptor` to inject the `Authorization: Bearer <token>` header automatically.
