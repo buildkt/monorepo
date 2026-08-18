@@ -19,4 +19,10 @@
     <string name="authentication_create_already_have_an_account_label">"Already have an account? "</string>
     <string name="authentication_create_login_link_label">Login</string>
     <string name="authentication_create_account_button_label">Create Account</string>
+
+    <string name="authentication_create_error_unauthorized">Invalid credentials</string>
+    <string name="authentication_create_error_conflict">An account with this email already exists</string>
+    <string name="authentication_create_error_no_internet">No internet connection. Please check your network.</string>
+    <string name="authentication_create_error_server">Server error. Please try again later.</string>
+    <string name="authentication_create_error_unknown">An unexpected error occurred</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.buildkt.pricetrack.feature.authenticationcreate
 
+import com.buildkt.pricetrack.domain.AppError
+
 sealed interface CreateAccountIntent {
 
     data object CreateAccount : CreateAccountIntent
@@ -8,7 +10,7 @@ sealed interface CreateAccountIntent {
 
         data object Success : CreateAccountResult
 
-        data class Failure(val error: Throwable) : CreateAccountResult
+        data class Failure(val error: AppError) : CreateAccountResult
     }
 
     data class EmailChanged(val email: String) : CreateAccountIntent

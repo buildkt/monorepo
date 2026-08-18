@@ -13,5 +13,5 @@ interface AuthRepository {
 
     suspend fun refreshSession()
 
-    suspend fun signUp(email: String, password: String): Result<Session>
+    suspend fun signUp(email: String, password: String): Session
 }

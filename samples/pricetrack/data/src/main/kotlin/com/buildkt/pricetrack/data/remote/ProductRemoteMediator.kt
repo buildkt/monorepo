@@ -8,6 +8,8 @@ import androidx.room.withTransaction
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductRemoteKeysEntity
 import com.buildkt.pricetrack.data.local.ProductWithMinPrice
+import com.buildkt.pricetrack.data.mapper.toAppError
+import com.buildkt.pricetrack.domain.AppErrorException
 
 @OptIn(ExperimentalPagingApi::class)
 class ProductRemoteMediator(
@@ -59,7 +61,7 @@ class ProductRemoteMediator(
             }
             return MediatorResult.Success(endOfPaginationReached = endOfPaginationReached)
         } catch (e: Exception) {
-            return MediatorResult.Error(e)
+            return MediatorResult.Error(AppErrorException(e.toAppError()))
         }
     }
 

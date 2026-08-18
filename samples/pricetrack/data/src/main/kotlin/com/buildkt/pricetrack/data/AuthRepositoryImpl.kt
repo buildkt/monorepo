@@ -3,13 +3,11 @@ package com.buildkt.pricetrack.data
 import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
-import com.buildkt.pricetrack.data.remote.AuthErrorResponseDto
+import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.AuthResponseDto.Companion.toSession
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.domain.repository.AuthRepository
-import io.ktor.client.call.body
-import io.ktor.client.plugins.ResponseException
 import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -38,7 +36,7 @@ class AuthRepositoryImpl @Inject constructor(
         .distinctUntilChanged()
 
     override suspend fun login(email: String, password: String): Session = withContext(ioDispatcher) {
-        runAuthCatching {
+        runDataCatching {
             val response = authRemoteDataSource.login(email, password)
             val session = response.toSession()
 
@@ -49,40 +47,35 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun logout() {
-        sessionManager.clearSession()
-        database.clearAllTables()
-    }
-
-    override suspend fun refreshSession() {
-        refreshMutex.withLock {
-            val session = sessionManager.getSession() ?: return
-            if (!session.isExpired()) return
-
-            runCatching { authRemoteDataSource.refreshToken(refreshToken = session.refreshToken).toSession() }
-                .onSuccess { sessionManager.saveSession(it) }
-                .onFailure { sessionManager.clearSession() }
+    override suspend fun logout(): Unit = withContext(ioDispatcher) {
+        runDataCatching {
+            sessionManager.clearSession()
+            database.clearAllTables()
         }
     }
 
-    override suspend fun signUp(email: String, password: String): Result<Session> = runCatching {
-        runAuthCatching {
+    override suspend fun refreshSession(): Unit = withContext(ioDispatcher) {
+        runDataCatching {
+            refreshMutex.withLock {
+                val session = sessionManager.getSession() ?: return@runDataCatching
+                if (!session.isExpired()) return@runDataCatching
+
+                runCatching { authRemoteDataSource.refreshToken(refreshToken = session.refreshToken).toSession() }
+                    .onSuccess { sessionManager.saveSession(it) }
+                    .onFailure { sessionManager.clearSession() }
+            }
+        }
+    }
+
+    override suspend fun signUp(email: String, password: String): Session = withContext(ioDispatcher) {
+        runDataCatching {
             val response = authRemoteDataSource.signUp(email, password)
             val session = response.toSession()
+
             database.clearAllTables()
             sessionManager.saveSession(session)
+
             session
         }
-    }
-
-    private suspend fun <T> runAuthCatching(block: suspend () -> T): T = try {
-        block()
-    } catch (e: ResponseException) {
-        val errorBody = try {
-            e.response.body<AuthErrorResponseDto>()
-        } catch (_: Exception) {
-            null
-        }
-        throw Exception(errorBody?.msg ?: e.message)
     }
 }

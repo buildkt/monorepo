@@ -2,9 +2,12 @@ package com.buildkt.pricetrack.feature.authenticationcreate
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import java.util.regex.Pattern
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = CreateAccountUiState::class)
 class CreateAccountSideEffects @Inject constructor(private val authRepository: AuthRepository) :
@@ -21,9 +24,15 @@ private fun createAccount(repository: AuthRepository) = sideEffect<CreateAccount
         state,
         _
     ->
-    val result = repository.signUp(state.email, state.password)
-
-    CreateAccountIntent.CreateAccountResult.Success
+    try {
+        repository.signUp(state.email, state.password)
+        CreateAccountIntent.CreateAccountResult.Success
+    } catch (e: AppErrorException) {
+        CreateAccountIntent.CreateAccountResult.Failure(error = e.error)
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        CreateAccountIntent.CreateAccountResult.Failure(error = AppError.Unknown(e))
+    }
 }
 
 private val ValidateEmail = sideEffect<CreateAccountUiState, CreateAccountIntent> { state, _ ->

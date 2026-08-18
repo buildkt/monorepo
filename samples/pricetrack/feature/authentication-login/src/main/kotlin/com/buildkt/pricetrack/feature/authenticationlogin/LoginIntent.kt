@@ -1,5 +1,7 @@
 package com.buildkt.pricetrack.feature.authenticationlogin
 
+import com.buildkt.pricetrack.domain.AppError
+
 sealed interface LoginIntent {
 
     data object Login : LoginIntent
@@ -8,7 +10,7 @@ sealed interface LoginIntent {
 
         data object Success : LoginResult
 
-        data class Failure(val error: Throwable) : LoginResult
+        data class Failure(val error: AppError) : LoginResult
     }
 
     data class EmailChanged(val email: String) : LoginIntent

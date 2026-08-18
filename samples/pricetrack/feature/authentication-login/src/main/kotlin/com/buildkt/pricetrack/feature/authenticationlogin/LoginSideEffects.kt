@@ -2,6 +2,8 @@ package com.buildkt.pricetrack.feature.authenticationlogin
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import java.util.regex.Pattern
 import javax.inject.Inject
@@ -21,10 +23,11 @@ private fun login(repository: AuthRepository) = sideEffect<LoginUiState, LoginIn
     try {
         repository.login(state.email, state.password)
         LoginIntent.LoginResult.Success
-    } catch (error: Exception) {
-        if (error is CancellationException) throw error
-
-        LoginIntent.LoginResult.Failure(error = error)
+    } catch (e: AppErrorException) {
+        LoginIntent.LoginResult.Failure(error = e.error)
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        LoginIntent.LoginResult.Failure(error = AppError.Unknown(e))
     }
 }
 

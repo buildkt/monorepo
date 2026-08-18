@@ -13,4 +13,6 @@ dependencies {
     implementation(libs.bundles.android.data)
     implementation(libs.hilt.android)
     implementation(projects.samples.pricetrack.domain)
+
+    ksp(libs.room.compiler)
 }

@@ -5,10 +5,12 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
+import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductDao
 import com.buildkt.pricetrack.data.local.toEntity
+import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteMediator
 import com.buildkt.pricetrack.data.remote.toEntity
@@ -17,17 +19,20 @@ import com.buildkt.pricetrack.domain.repository.ProductRepository
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 class ProductRepositoryImpl @Inject constructor(
     private val database: PriceTrackDatabase,
     private val productDao: ProductDao,
     private val priceDao: PriceDao,
     private val remoteDataSource: ProductRemoteDataSource,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ProductRepository {
 
     private val _deletedProductCache = mutableMapOf<String, Product>()
@@ -43,115 +48,120 @@ class ProductRepositoryImpl @Inject constructor(
             remoteDataSource = remoteDataSource
         ),
         pagingSourceFactory = { productDao.getPagedAllWithMinPrice() }
-    ).flow.map { pagingData ->
-        pagingData.map { it.toDomain() }
-    }
+    ).flow.map { pagingData -> pagingData.map { it.toDomain() } }
 
-    override suspend fun getAll(): List<Product> = coroutineScope {
-        try {
-            val remoteProducts = remoteDataSource.getProducts(offset = 0, limit = 100)
-            productDao.insertAll(remoteProducts.map { it.toEntity() })
-        } catch (e: Exception) {
-            // Log error or handle as needed, but continue to return cached data
-        }
-
-        val productEntities = productDao.getAll()
-        val deferredPrices = productEntities.map { productEntity ->
-            async { priceDao.getByProductId(productId = productEntity.id) }
-        }
-        val pricesPerProduct = deferredPrices.awaitAll()
-
-        productEntities.zip(other = pricesPerProduct).map { (productEntity, prices) ->
-            val minPriceCents = prices.minOfOrNull { it.amountCents }
-            val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
-
-            productEntity.toDomain(sincePrice = sincePrice)
-        }
-    }
-
-    override suspend fun getById(id: String): Product? = coroutineScope {
-        try {
-            remoteDataSource.getProduct(id)?.let {
-                productDao.insert(it.toEntity())
+    override suspend fun getAll(): List<Product> = withContext(ioDispatcher) {
+        runDataCatching {
+            try {
+                val remoteProducts = remoteDataSource.getProducts(offset = 0, limit = 100)
+                productDao.insertAll(remoteProducts.map { it.toEntity() })
+            } catch (e: Exception) {
+                // Log error or handle as needed, but continue to return cached data
             }
-        } catch (e: Exception) {
-            // Handle error, but try to return from local DB
+
+            val productEntities = productDao.getAll()
+            coroutineScope {
+                val deferredPrices = productEntities.map { productEntity ->
+                    async { priceDao.getByProductId(productId = productEntity.id) }
+                }
+                val pricesPerProduct = deferredPrices.awaitAll()
+
+                productEntities.zip(other = pricesPerProduct).map { (productEntity, prices) ->
+                    val minPriceCents = prices.minOfOrNull { it.amountCents }
+                    val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
+
+                    productEntity.toDomain(sincePrice = sincePrice)
+                }
+            }
         }
-
-        val productDeferred = async { productDao.getById(id) }
-        val pricesDeferred = async { priceDao.getByProductId(productId = id) }
-
-        val entity = productDeferred.await() ?: return@coroutineScope null
-        val prices = pricesDeferred.await()
-
-        val minPriceCents = prices.minOfOrNull { it.amountCents }
-        val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
-
-        entity.toDomain(sincePrice = sincePrice)
     }
 
-    override suspend fun create(name: String, helperText: String?): Product {
-        val id = UUID.randomUUID().toString()
-        val productEntity = com.buildkt.pricetrack.data.local.ProductEntity(
-            id = id,
-            name = name,
-            helperText = helperText
-        )
-        // Insert locally first (optimistic)
-        productDao.insert(product = productEntity)
+    override suspend fun getById(id: String): Product? = withContext(ioDispatcher) {
+        runDataCatching {
+            try {
+                remoteDataSource.getProduct(id)?.let {
+                    productDao.insert(it.toEntity())
+                }
+            } catch (e: Exception) {
+                // Handle error, but try to return from local DB
+            }
 
-        try {
-            val remoteDto = remoteDataSource.createProduct(id, name, helperText)
-            productDao.insert(remoteDto.toEntity())
-        } catch (e: Exception) {
-            // In a robust app, we'd queue this for later sync.
-            // For now, we propagate the error but the local insert stays.
-            throw e
+            coroutineScope {
+                val productDeferred = async { productDao.getById(id) }
+                val pricesDeferred = async { priceDao.getByProductId(productId = id) }
+
+                val entity = productDeferred.await() ?: return@coroutineScope null
+                val prices = pricesDeferred.await()
+
+                val minPriceCents = prices.minOfOrNull { it.amountCents }
+                val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
+
+                entity.toDomain(sincePrice = sincePrice)
+            }
         }
-
-        return getById(id)!!
     }
 
-    override suspend fun update(product: Product) {
-        // Optimistic local update
-        productDao.insert(product.toEntity())
+    override suspend fun create(name: String, helperText: String?): Product = withContext(ioDispatcher) {
+        runDataCatching {
+            val id = UUID.randomUUID().toString()
+            val productEntity = com.buildkt.pricetrack.data.local.ProductEntity(
+                id = id,
+                name = name,
+                helperText = helperText
+            )
+            // Insert locally first (optimistic)
+            productDao.insert(product = productEntity)
 
-        try {
+            try {
+                val remoteDto = remoteDataSource.createProduct(id, name, helperText)
+                productDao.insert(remoteDto.toEntity())
+            } catch (e: Exception) {
+                // In a robust app, we'd queue this for later sync.
+                // For now, we propagate the error but the local insert stays.
+                throw e
+            }
+
+            getById(id)!!
+        }
+    }
+
+    override suspend fun update(product: Product): Unit = withContext(ioDispatcher) {
+        runDataCatching {
+            // Optimistic local update
+            productDao.insert(product.toEntity())
+
             remoteDataSource.updateProduct(product.id, product.name, product.helperText)
-        } catch (e: Exception) {
-            throw e
         }
     }
 
-    override suspend fun delete(id: String) {
-        val product = getById(id) ?: return
+    override suspend fun delete(id: String): Unit = withContext(ioDispatcher) {
+        runDataCatching {
+            val product = getById(id) ?: return@runDataCatching
 
-        try {
             remoteDataSource.deleteProduct(id)
             productDao.deleteById(id)
             _deletedProductCache[id] = product
-        } catch (e: Exception) {
-            // If remote delete fails, we keep the local data to stay in sync
-            throw e
         }
     }
 
-    override suspend fun restore(productId: String): Product? {
-        val product = _deletedProductCache[productId]
+    override suspend fun restore(productId: String): Product? = withContext(ioDispatcher) {
+        runDataCatching {
+            val product = _deletedProductCache[productId]
 
-        return when (product != null) {
-            true -> {
-                productDao.insert(product = product.toEntity())
-                try {
-                    remoteDataSource.createProduct(product.id, product.name, product.helperText)
-                    _deletedProductCache.remove(key = productId)
-                    product
-                } catch (e: Exception) {
-                    throw e
+            when (product != null) {
+                true -> {
+                    productDao.insert(product = product.toEntity())
+                    try {
+                        remoteDataSource.createProduct(product.id, product.name, product.helperText)
+                        _deletedProductCache.remove(key = productId)
+                        product
+                    } catch (e: Exception) {
+                        throw e
+                    }
                 }
-            }
 
-            else -> null
+                else -> null
+            }
         }
     }
 }

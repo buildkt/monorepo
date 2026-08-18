@@ -3,6 +3,7 @@ package com.buildkt.pricetrack.feature.authenticationcreate
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import com.buildkt.pricetrack.domain.AppError
 
 @Immutable
 data class CreateAccountUiState(
@@ -14,7 +15,7 @@ data class CreateAccountUiState(
     val isPasswordVisible: Boolean = false,
 
     val isLoading: Boolean = false,
-    val error: Throwable? = null,
+    val error: AppError? = null,
 ) {
     val passwordVisualTransformation: VisualTransformation =
         if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()

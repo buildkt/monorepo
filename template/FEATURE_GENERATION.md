@@ -17,7 +17,11 @@ We follow a Clean Architecture approach where every feature is split into:
 - **`feature/<name>`**: Presentation layer (MVI).
 - **`composition`**: The composition root. Wires navigation, DI, and global theme.
 
-### 2. MVI Presentation Layer
+### 2. Coroutines & Threading
+- **Dispatchers**: Do not use `Dispatchers.IO` directly. Always inject them using `@IoDispatcher`, `@MainDispatcher`, or `@DefaultDispatcher` qualifiers.
+- **Application Scope**: Use `@ApplicationScope` for long-running work tied to the application lifecycle.
+
+### 3. MVI Presentation Layer
 Each screen is governed by five standard components:
 1. **`UiState`**: Immutable snapshot of the screen.
 2. **`Intent`**: Sealed interface representing all user actions.
@@ -48,6 +52,7 @@ BuildKT mandates an **offline-first** strategy. The local database (Room) is you
 2. **Repository Implementation**:
    - Return data from the DAO via `Flow`.
    - Trigger network sync in a `refresh()` method that updates the DAO.
+   - **Error Handling**: Wrap all repository operations with `runDataCatching` (from the `data` layer's `ErrorMapper.kt`) and inject a `@IoDispatcher CoroutineDispatcher` for execution. This ensures all platform/library exceptions are mapped to a domain-level `AppError` and consistently propagated.
 
 ### Step 3: Scaffold the MVI Screen
 Use the `@MviScreen` annotation on your `Pane`. This triggers KSP to generate the boilerplate needed for Hilt and Navigation.
@@ -92,6 +97,7 @@ Building UI in BuildKT is about assembly, not just coding.
     - For **Lists/Details**: Use `ScreenScaffold(isLoading = state.isLoading)` to show a full-screen loading indicator while initial data is fetched.
     - For **Forms**: Do **NOT** use `ScreenScaffold(isLoading = ...)`. Instead, pass the loading state to individual components (e.g., `Button(isLoading = state.isLoading)` and `TextField(enabled = !state.isLoading)`). This allows the user to see the form content while an action (like "Saving") is in progress. Refer to `LoginPane.kt` in `samples/pricetrack` for an example.
 - **Previews**: Every `Pane` must have a `@PreviewLightDark` at the bottom of the file covering Loading, Success, and Error states.
+- **Error Resolution**: Use `@Composable` extension functions on `AppError` within your `Pane` file to resolve errors into localized strings (e.g., `AppError.asString()`).
 
 ---
 
@@ -105,7 +111,7 @@ BuildKT is optimized for AI assistance. When asking an agent to build a feature:
 
 ## 📜 Checklist for Production-Ready Features
 - [ ] **Domain**: Pure Kotlin, no Android imports.
-- [ ] **Data**: Repository implements an offline-first strategy.
+- [ ] **Data**: Repository implements an offline-first strategy and uses `runDataCatching` for error mapping.
 - [ ] **MVI**: Reducer is a PascalCase `val`, SideEffects are pure and testable.
 - [ ] **UI**: Uses `ScreenScaffold` and handles loading/error states correctly (individual component loading for forms, full-screen for lists).
 - [ ] **DI**: Hilt modules provided for Database and Repositories.

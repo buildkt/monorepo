@@ -34,6 +34,7 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
+import com.buildkt.pricetrack.domain.AppError
 
 @MviScreen(
     uiState = CreateAccountUiState::class,
@@ -121,7 +122,7 @@ fun CreateAccountPane(
 
                 if (state.error != null) {
                     Text(
-                        text = state.error.message ?: "",
+                        text = state.error.asString(),
                         style = TextStyle.Body,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.align(alignment = Alignment.Start)
@@ -164,6 +165,26 @@ fun CreateAccountPane(
     )
 }
 
+/**
+ * Resolves [AppError] into a user-friendly string for the Create Account screen.
+ */
+@Composable
+private fun AppError.asString(): String {
+    return when (this) {
+        is AppError.Data.Network -> when (type) {
+            AppError.Data.NetworkType.UNAUTHORIZED -> stringResource(R.string.authentication_create_error_unauthorized)
+            AppError.Data.NetworkType.CONFLICT -> stringResource(R.string.authentication_create_error_conflict)
+            AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.authentication_create_error_no_internet)
+            AppError.Data.NetworkType.SERVER_ERROR,
+            AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.authentication_create_error_server)
+            else -> message ?: stringResource(R.string.authentication_create_error_unknown)
+        }
+        is AppError.Data.Local -> stringResource(R.string.authentication_create_error_unknown)
+        is AppError.Unknown -> stringResource(R.string.authentication_create_error_unknown)
+        is AppError.ValidationError -> stringResource(R.string.authentication_create_error_unknown)
+    }
+}
+
 @PreviewLightDark
 @Composable
 private fun CreateAccountPanePreview() {
@@ -181,7 +202,10 @@ private fun CreateAccountPanePreview_error() {
     ExtendedMaterialTheme {
         CreateAccountPane(
             state = CreateAccountUiState(
-                error = Throwable("Invalid credentials")
+                error = AppError.Data.Network(
+                    type = AppError.Data.NetworkType.UNAUTHORIZED,
+                    message = "Invalid credentials"
+                )
             ),
             onIntent = {}
         )

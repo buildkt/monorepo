@@ -44,8 +44,15 @@ internal object RepositoryModule {
 
     @Provides
     @Singleton
-    fun providePriceRepository(priceDao: PriceDao, supermarketDao: SupermarketDao,): PriceRepository =
-        PriceRepositoryImpl(priceDao = priceDao, supermarketDao = supermarketDao)
+    fun providePriceRepository(
+        priceDao: PriceDao,
+        supermarketDao: SupermarketDao,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): PriceRepository = PriceRepositoryImpl(
+        priceDao = priceDao,
+        supermarketDao = supermarketDao,
+        ioDispatcher = ioDispatcher,
+    )
 
     @Provides
     @Singleton
@@ -54,11 +61,13 @@ internal object RepositoryModule {
         priceDao: PriceDao,
         productDao: ProductDao,
         productRemoteDataSource: ProductRemoteDataSource,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): ProductRepository = ProductRepositoryImpl(
         database = database,
         productDao = productDao,
         priceDao = priceDao,
         remoteDataSource = productRemoteDataSource,
+        ioDispatcher = ioDispatcher,
     )
 
     @Provides
@@ -66,8 +75,10 @@ internal object RepositoryModule {
     fun provideSupermarketRepository(
         supermarketDao: SupermarketDao,
         supermarketRemoteDataSource: SupermarketRemoteDataSource,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): SupermarketRepository = SupermarketRepositoryImpl(
         supermarketDao = supermarketDao,
         supermarketRemoteDataSource = supermarketRemoteDataSource,
+        ioDispatcher = ioDispatcher,
     )
 }

@@ -1,10 +1,6 @@
 package com.buildkt.supermarket.domain
 
-import javax.inject.Inject
-import javax.inject.Singleton
-
-@Singleton
-class CheckoutSession @Inject constructor() {
+class CheckoutSession {
     var selectedAddress: Address? = null
     var selectedDeliveryMethod: DeliveryMethod = DeliveryMethod.STANDARD
     var selectedPaymentMethod: PaymentMethod? = null
