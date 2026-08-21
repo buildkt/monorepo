@@ -4,6 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
@@ -70,7 +71,11 @@ fun ScreenScaffold(
                 if (screenIsLoading) {
                     LoadingIndicator()
                 } else {
-                    Box(modifier = Modifier.padding(paddingValues)) {
+                    Box(
+                        modifier = Modifier
+                            .padding(paddingValues)
+                            .consumeWindowInsets(paddingValues)
+                    ) {
                         content()
                     }
                 }
@@ -129,7 +134,11 @@ fun ScreenScaffold(
                 if (screenIsLoading) {
                     LoadingIndicator()
                 } else {
-                    Box(modifier = Modifier.padding(paddingValues)) {
+                    Box(
+                        modifier = Modifier
+                            .padding(paddingValues)
+                            .consumeWindowInsets(paddingValues)
+                    ) {
                         content()
                     }
                 }
