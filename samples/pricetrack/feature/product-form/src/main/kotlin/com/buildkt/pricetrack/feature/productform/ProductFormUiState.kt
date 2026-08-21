@@ -13,6 +13,8 @@ data class ProductFormUiState(
     val editingProductId: String? = null,
     val isEditMode: Boolean = false,
 
+    val imageUrl: String? = null,
+
     val isLoading: Boolean = false,
     val isProductFound: Boolean? = null,
 

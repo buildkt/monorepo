@@ -101,19 +101,20 @@ class ProductRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun create(name: String, helperText: String?): Product = withContext(ioDispatcher) {
+    override suspend fun create(name: String, helperText: String?, imageUrl: String?): Product = withContext(ioDispatcher) {
         runDataCatching {
             val id = UUID.randomUUID().toString()
             val productEntity = com.buildkt.pricetrack.data.local.ProductEntity(
                 id = id,
                 name = name,
-                helperText = helperText
+                helperText = helperText,
+                imageUrl = imageUrl,
             )
             // Insert locally first (optimistic)
             productDao.insert(product = productEntity)
 
             try {
-                val remoteDto = remoteDataSource.createProduct(id, name, helperText)
+                val remoteDto = remoteDataSource.createProduct(id, name, helperText, imageUrl)
                 productDao.insert(remoteDto.toEntity())
             } catch (e: Exception) {
                 // In a robust app, we'd queue this for later sync.
@@ -130,7 +131,7 @@ class ProductRepositoryImpl @Inject constructor(
             // Optimistic local update
             productDao.insert(product.toEntity())
 
-            remoteDataSource.updateProduct(product.id, product.name, product.helperText)
+            remoteDataSource.updateProduct(product.id, product.name, product.helperText, product.imageUrl)
         }
     }
 
@@ -152,7 +153,7 @@ class ProductRepositoryImpl @Inject constructor(
                 true -> {
                     productDao.insert(product = product.toEntity())
                     try {
-                        remoteDataSource.createProduct(product.id, product.name, product.helperText)
+                        remoteDataSource.createProduct(product.id, product.name, product.helperText, product.imageUrl)
                         _deletedProductCache.remove(key = productId)
                         product
                     } catch (e: Exception) {

@@ -15,6 +15,7 @@ val ProductDetailReducer: Reducer<ProductDetailUiState, ProductDetailIntent> = R
             productId = intent.product.id,
             productName = intent.product.name,
             productHelperText = intent.product.helperText,
+            imageUrl = intent.product.imageUrl,
             prices = intent.prices.map { PriceWithSupermarketUiState(it) },
             error = null,
         )

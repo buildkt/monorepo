@@ -11,6 +11,7 @@ data class ProductDetailUiState(
     val productId: String = "",
     val productName: String = "",
     val productHelperText: String? = null,
+    val imageUrl: String? = null,
     val prices: List<PriceWithSupermarketUiState> = emptyList(),
     val isLoading: Boolean = false,
     val error: AppError? = null,

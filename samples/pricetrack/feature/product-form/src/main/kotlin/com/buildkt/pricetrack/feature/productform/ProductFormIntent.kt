@@ -8,11 +8,13 @@ sealed interface ProductFormIntent {
 
     data class HelperTextChangeValidationError(val error: String?) : ProductFormIntent
 
+    data class ImageChanged(val value: String?) : ProductFormIntent
+
     data class LoadProduct(val productId: String?) : ProductFormIntent
 
     sealed interface LoadProductResult : ProductFormIntent {
 
-        data class Success(val name: String, val helperText: String) : LoadProductResult
+        data class Success(val name: String, val helperText: String, val imageUrl: String?) : LoadProductResult
 
         data class Failure(val error: AppError) : LoadProductResult
 

@@ -15,8 +15,8 @@ import javax.inject.Inject
 interface ProductRemoteDataSource {
     suspend fun getProducts(offset: Int, limit: Int): List<ProductDto>
     suspend fun getProduct(id: String): ProductDto?
-    suspend fun createProduct(id: String, name: String, helperText: String?): ProductDto
-    suspend fun updateProduct(id: String, name: String, helperText: String?): ProductDto
+    suspend fun createProduct(id: String, name: String, helperText: String?, imageUrl: String? = null): ProductDto
+    suspend fun updateProduct(id: String, name: String, helperText: String?, imageUrl: String? = null): ProductDto
     suspend fun deleteProduct(id: String)
 }
 
@@ -34,21 +34,32 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
         return results.firstOrNull()
     }
 
-    override suspend fun createProduct(id: String, name: String, helperText: String?): ProductDto = httpClient.post(
+    override suspend fun createProduct(
+        id: String,
+        name: String,
+        helperText: String?,
+        imageUrl: String?
+    ): ProductDto = httpClient.post(
         "rest/v1/products"
     ) {
         contentType(ContentType.Application.Json)
         header("Prefer", "return=representation")
         setBody(
-            mapOf(
-                "id" to id,
-                "name" to name,
-                "helper_text" to helperText
-            )
+            buildMap {
+                put("id", id)
+                put("name", name)
+                put("helper_text", helperText)
+                imageUrl?.let { put("image_url", it) }
+            }
         )
     }.body<List<ProductDto>>().first()
 
-    override suspend fun updateProduct(id: String, name: String, helperText: String?): ProductDto = httpClient.patch(
+    override suspend fun updateProduct(
+        id: String,
+        name: String,
+        helperText: String?,
+        imageUrl: String?
+    ): ProductDto = httpClient.patch(
         "rest/v1/products"
     ) {
         url {
@@ -57,10 +68,11 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
         contentType(ContentType.Application.Json)
         header("Prefer", "return=representation")
         setBody(
-            mapOf(
-                "name" to name,
-                "helper_text" to helperText
-            )
+            buildMap {
+                put("name", name)
+                put("helper_text", helperText)
+                imageUrl?.let { put("image_url", it) }
+            }
         )
     }.body<List<ProductDto>>().first()
 

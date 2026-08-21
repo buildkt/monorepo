@@ -12,7 +12,7 @@ interface ProductRepository {
 
     suspend fun getById(id: String): Product?
 
-    suspend fun create(name: String, helperText: String?): Product
+    suspend fun create(name: String, helperText: String?, imageUrl: String? = null): Product
 
     suspend fun update(product: Product)
 

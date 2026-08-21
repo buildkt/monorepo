@@ -9,10 +9,12 @@ data class ProductDto(
     @SerialName("id") val id: String,
     @SerialName("name") val name: String,
     @SerialName("helper_text") val helperText: String?,
+    @SerialName("image_url") val imageUrl: String? = null,
 )
 
 fun ProductDto.toEntity(): ProductEntity = ProductEntity(
     id = id,
     name = name,
     helperText = helperText,
+    imageUrl = imageUrl,
 )

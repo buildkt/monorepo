@@ -1,24 +1,41 @@
 package com.buildkt.pricetrack.feature.productform
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
+import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
@@ -35,7 +52,30 @@ fun ProductFormPane(
     modifier: Modifier = Modifier,
     @NavArgument productId: String? = null,
 ) {
+    val context = LocalContext.current
     LaunchedEffect(key1 = productId) { onIntent(ProductFormIntent.LoadProduct(productId = productId)) }
+
+    var capturedImageUri by remember { mutableStateOf<android.net.Uri?>(null) }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = { uri ->
+            if (uri != null) {
+                onIntent(ProductFormIntent.ImageChanged(value = uri.toString()))
+            }
+        }
+    )
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture(),
+        onResult = { success ->
+            if (success) {
+                capturedImageUri?.let { uri ->
+                    onIntent(ProductFormIntent.ImageChanged(value = uri.toString()))
+                }
+            }
+        }
+    )
 
     ScreenScaffold(
         modifier = modifier,
@@ -86,6 +126,59 @@ fun ProductFormPane(
                     ),
                     errorText = state.nameError,
                 )
+
+                Text(
+                    text = stringResource(id = R.string.pricetrack_product_form_image_label),
+                    style = TextStyle.BodySubtle
+                )
+
+                if (state.imageUrl != null) {
+                    AsyncImage(
+                        model = state.imageUrl,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .clip(MaterialTheme.shapes.medium),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)
+                ) {
+                    TextButton(
+                        onClick = {
+                            galleryLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }
+                    ) {
+                        Text(text = stringResource(id = R.string.pricetrack_product_form_image_pick_gallery))
+                    }
+                    TextButton(
+                        onClick = {
+                            val directory = java.io.File(context.cacheDir, "images")
+                            directory.mkdirs()
+                            val file = java.io.File.createTempFile(
+                                "product_${System.currentTimeMillis()}",
+                                ".jpg",
+                                directory
+                            )
+                            val uri = FileProvider.getUriForFile(
+                                context,
+                                "${context.packageName}.fileprovider",
+                                file
+                            )
+                            capturedImageUri = uri
+                            cameraLauncher.launch(uri)
+                        }
+                    ) {
+                        Text(text = stringResource(id = R.string.pricetrack_product_form_image_take_photo))
+                    }
+                }
+
                 state.nameError?.let { error ->
                     Text(
                         text = error,

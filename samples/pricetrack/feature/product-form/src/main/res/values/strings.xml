@@ -11,6 +11,10 @@
     <string name="pricetrack_product_form_helper_text_field_label">Helper text</string>
     <string name="pricetrack_product_form_helper_text_field_supporting_text">Short description that will help you to remember the product.</string>
 
+    <string name="pricetrack_product_form_image_label">Product image</string>
+    <string name="pricetrack_product_form_image_pick_gallery">Pick from gallery</string>
+    <string name="pricetrack_product_form_image_take_photo">Take photo</string>
+
     <string name="pricetrack_product_form_error_not_found">Product not found!</string>
     <string name="pricetrack_product_form_error_cannot_save">Something went wrong and we could not update the product.</string>
     <string name="pricetrack_product_form_error_generic">Error: %1$s</string>

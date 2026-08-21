@@ -35,7 +35,8 @@ private fun loadProduct(repository: ProductRepository) = sideEffect<ProductFormU
 
         ProductFormIntent.LoadProductResult.Success(
             name = product.name,
-            helperText = product.helperText.orEmpty()
+            helperText = product.helperText.orEmpty(),
+            imageUrl = product.imageUrl
         )
     } catch (e: AppErrorException) {
         ProductFormIntent.LoadProductResult.Failure(error = e.error)
@@ -59,11 +60,12 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormU
     try {
         val local = state.helperText.trim().ifBlank { null }
         val dutch = state.name.trim().ifBlank { "" }
+        val imageUrl = state.imageUrl
         val productId = state.editingProductId
         if (productId == null) {
-            repository.create(helperText = local, name = dutch)
+            repository.create(helperText = local, name = dutch, imageUrl = imageUrl)
         } else {
-            repository.update(Product(id = productId, helperText = local, name = dutch))
+            repository.update(Product(id = productId, helperText = local, name = dutch, imageUrl = imageUrl))
         }
 
         ProductFormIntent.SaveChangesResult.Success

@@ -7,7 +7,7 @@ To sell the monorepo, PriceTrack must look and feel like a top-tier production a
 - [ ] **Design System:**
     - [ ] Use 100% of the `library/design-system` tokens; no hardcoded values.
     - [ ] Use the design system components when it is needed
-- [ ] **Product image:** Allow the user to load an image from the camera or gallery.
+- [x] **Product image:** Allow the user to load an image from the camera or gallery.
 
 ## 2. Advanced Features
 - [ ] **Data Visualization:** Add a "Price History" chart in `product-detail` using a library like Vico (themed via BuildKT).
