@@ -1,5 +1,7 @@
 package com.buildkt.pricetrack.feature.supermarketform
 
+import com.buildkt.pricetrack.domain.AppError
+
 sealed interface SupermarketFormIntent {
     data class LoadSupermarket(val supermarketId: String?) : SupermarketFormIntent
 
@@ -20,12 +22,12 @@ sealed interface SupermarketFormIntent {
     sealed interface LoadSupermarketResult : SupermarketFormIntent {
         data class Success(val name: String, val logoUri: String, val mapsLink: String,) : LoadSupermarketResult
 
-        data class Failure(val error: Throwable) : LoadSupermarketResult
+        data class Failure(val error: AppError) : LoadSupermarketResult
     }
 
     sealed interface SaveChangesResult : SupermarketFormIntent {
         data object Success : SaveChangesResult
-        data class Failure(val error: Throwable) : SaveChangesResult
+        data class Failure(val error: AppError) : SaveChangesResult
 
         data object FieldsValidationError : SaveChangesResult
     }

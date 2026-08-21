@@ -2,12 +2,15 @@ package com.buildkt.pricetrack.feature.priceform
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.ProductPrice
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import java.text.DateFormat
 import java.util.Date
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = PriceFormUiState::class)
 class PriceFormSideEffectsImpl @Inject constructor(
@@ -68,7 +71,7 @@ fun loadPriceForm(
         val supermarkets = supermarketRepository.getAll()
         if (supermarkets.isEmpty()) {
             return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(
-                error = Exception("Add a supermarket first before recording prices."),
+                error = AppError.Unknown(Exception("Add a supermarket first before recording prices.")),
             )
         }
         val options = supermarkets.map { it.toOption() }
@@ -83,7 +86,9 @@ fun loadPriceForm(
             )
         }
         val price = priceRepository.getById(priceId)
-            ?: return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(error = Exception("Price not found."))
+            ?: return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(
+                error = AppError.Unknown(Exception("Price not found."))
+            )
         val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
         PriceFormIntent.LoadPriceFormResult.Success(
             supermarkets = options,
@@ -92,8 +97,11 @@ fun loadPriceForm(
             recordedAtLabel = dateFormat.format(Date(price.recordedAtMillis)),
             isEditMode = true,
         )
+    } catch (e: AppErrorException) {
+        PriceFormIntent.LoadPriceFormResult.Failure(error = e.error)
     } catch (e: Exception) {
-        PriceFormIntent.LoadPriceFormResult.Failure(error = e)
+        if (e is CancellationException) throw e
+        PriceFormIntent.LoadPriceFormResult.Failure(error = AppError.Unknown(e))
     }
 }
 
@@ -103,12 +111,18 @@ fun savePrice(priceRepository: PriceRepository) =
             return@sideEffect PriceFormIntent.SaveChangesResult.FieldsValidationError
         }
         val cents = parseEurosToCents(state.amountInput)
-            ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(error = Exception("Invalid price amount."))
+            ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
+                error = AppError.Unknown(Exception("Invalid price amount."))
+            )
         val supermarketId = state.selectedSupermarketId
-            ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(error = Exception("Select a supermarket."))
+            ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
+                error = AppError.Unknown(Exception("Select a supermarket."))
+            )
         val productId = state.productId
         if (productId.isBlank()) {
-            return@sideEffect PriceFormIntent.SaveChangesResult.Failure(error = Exception("Missing product."))
+            return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
+                error = AppError.Unknown(Exception("Missing product."))
+            )
         }
         val priceId = state.editingPriceId
         try {
@@ -125,7 +139,7 @@ fun savePrice(priceRepository: PriceRepository) =
             } else {
                 val existing = priceRepository.getById(priceId)
                     ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
-                        error = Exception("Price not found.")
+                        error = AppError.Unknown(Exception("Price not found."))
                     )
                 priceRepository.update(
                     existing.copy(
@@ -136,8 +150,11 @@ fun savePrice(priceRepository: PriceRepository) =
                 )
             }
             PriceFormIntent.SaveChangesResult.Success
+        } catch (e: AppErrorException) {
+            PriceFormIntent.SaveChangesResult.Failure(error = e.error)
         } catch (e: Exception) {
-            PriceFormIntent.SaveChangesResult.Failure(error = e)
+            if (e is CancellationException) throw e
+            PriceFormIntent.SaveChangesResult.Failure(error = AppError.Unknown(e))
         }
     }
 
@@ -145,13 +162,16 @@ fun deletePrice(priceRepository: PriceRepository) =
     sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
         val priceId = state.editingPriceId
             ?: return@sideEffect PriceFormIntent.DeletePriceResult.Failure(
-                error = Exception("Missing price to delete.")
+                error = AppError.Unknown(Exception("Missing price to delete."))
             )
         try {
             priceRepository.delete(priceId)
             PriceFormIntent.DeletePriceResult.Success
+        } catch (e: AppErrorException) {
+            PriceFormIntent.DeletePriceResult.Failure(error = e.error)
         } catch (e: Exception) {
-            PriceFormIntent.DeletePriceResult.Failure(error = e)
+            if (e is CancellationException) throw e
+            PriceFormIntent.DeletePriceResult.Failure(error = AppError.Unknown(e))
         }
     }
 

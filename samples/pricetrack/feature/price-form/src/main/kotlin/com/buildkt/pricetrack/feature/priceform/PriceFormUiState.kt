@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.feature.priceform
 
 import androidx.compose.runtime.Immutable
+import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Supermarket
 
 @Immutable
@@ -19,7 +20,7 @@ data class PriceFormUiState(
     val isLoading: Boolean = false,
     val isEditMode: Boolean = false,
     val isPriceSaved: Boolean? = null,
-    val error: Throwable? = null,
+    val error: AppError? = null,
 ) {
     val isFormValid: Boolean
         get() = amountError == null &&

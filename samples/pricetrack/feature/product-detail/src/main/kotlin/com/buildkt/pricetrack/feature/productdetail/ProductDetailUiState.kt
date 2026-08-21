@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.feature.productdetail
 
 import androidx.compose.runtime.Immutable
+import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import java.text.DateFormat
 import java.util.Date
@@ -12,7 +13,7 @@ data class ProductDetailUiState(
     val productHelperText: String? = null,
     val prices: List<PriceWithSupermarketUiState> = emptyList(),
     val isLoading: Boolean = false,
-    val error: Throwable? = null,
+    val error: AppError? = null,
 )
 
 data class PriceWithSupermarketUiState(

@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.feature.productform
 
 import androidx.compose.runtime.Immutable
+import com.buildkt.pricetrack.domain.AppError
 
 @Immutable
 data class ProductFormUiState(
@@ -16,7 +17,7 @@ data class ProductFormUiState(
     val isProductFound: Boolean? = null,
 
     val isProductSaved: Boolean? = null,
-    val error: Throwable? = null
+    val error: AppError? = null
 ) {
     val isFormValid: Boolean
         get() = nameError == null && (helperText.isNotBlank() || name.isNotBlank())

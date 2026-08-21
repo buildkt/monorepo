@@ -2,9 +2,12 @@ package com.buildkt.pricetrack.feature.supermarketform
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = SupermarketFormUiState::class)
 class SupermarketFormSideEffectsImpl @Inject constructor(private val repository: SupermarketRepository,) :
@@ -36,15 +39,18 @@ fun loadSupermarket(repository: SupermarketRepository) =
         try {
             val supermarket = repository.getById(id)
                 ?: return@sideEffect SupermarketFormIntent.LoadSupermarketResult.Failure(
-                    Exception("Supermarket not found.")
+                    AppError.Unknown(Exception("Supermarket not found."))
                 )
             SupermarketFormIntent.LoadSupermarketResult.Success(
                 name = supermarket.name,
                 logoUri = supermarket.logoUri,
                 mapsLink = supermarket.mapsLink,
             )
+        } catch (e: AppErrorException) {
+            SupermarketFormIntent.LoadSupermarketResult.Failure(e.error)
         } catch (e: Exception) {
-            SupermarketFormIntent.LoadSupermarketResult.Failure(e)
+            if (e is CancellationException) throw e
+            SupermarketFormIntent.LoadSupermarketResult.Failure(AppError.Unknown(e))
         }
     }
 
@@ -67,7 +73,10 @@ fun saveSupermarket(repository: SupermarketRepository) =
                 repository.update(model)
             }
             SupermarketFormIntent.SaveChangesResult.Success
+        } catch (e: AppErrorException) {
+            SupermarketFormIntent.SaveChangesResult.Failure(e.error)
         } catch (e: Exception) {
-            SupermarketFormIntent.SaveChangesResult.Failure(e)
+            if (e is CancellationException) throw e
+            SupermarketFormIntent.SaveChangesResult.Failure(AppError.Unknown(e))
         }
     }

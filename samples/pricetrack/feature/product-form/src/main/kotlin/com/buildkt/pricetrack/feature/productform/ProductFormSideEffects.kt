@@ -2,9 +2,12 @@ package com.buildkt.pricetrack.feature.productform
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = ProductFormUiState::class)
 class ProductFormSideEffectsImpl @Inject constructor(private val productRepository: ProductRepository,) :
@@ -34,8 +37,11 @@ private fun loadProduct(repository: ProductRepository) = sideEffect<ProductFormU
             name = product.name,
             helperText = product.helperText.orEmpty()
         )
+    } catch (e: AppErrorException) {
+        ProductFormIntent.LoadProductResult.Failure(error = e.error)
     } catch (e: Exception) {
-        ProductFormIntent.LoadProductResult.Failure(error = e)
+        if (e is CancellationException) throw e
+        ProductFormIntent.LoadProductResult.Failure(error = AppError.Unknown(e))
     }
 }
 
@@ -61,8 +67,11 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormU
         }
 
         ProductFormIntent.SaveChangesResult.Success
+    } catch (e: AppErrorException) {
+        ProductFormIntent.SaveChangesResult.Failure(error = e.error)
     } catch (e: Exception) {
-        ProductFormIntent.SaveChangesResult.Failure(error = e)
+        if (e is CancellationException) throw e
+        ProductFormIntent.SaveChangesResult.Failure(error = AppError.Unknown(e))
     }
 }
 

@@ -11,4 +11,8 @@
     <string name="pricetrack_product_detail_prices_by_supermarket_label">Prices by supermarket</string>
     <string name="pricetrack_product_detail_recorded_label">Recorded: %1$s</string>
     <string name="pricetrack_product_detail_error_state_title">Ops! Something went wrong!</string>
+
+    <string name="pricetrack_product_detail_error_no_internet">No internet connection</string>
+    <string name="pricetrack_product_detail_error_server">Server error. Please try again later.</string>
+    <string name="pricetrack_product_detail_error_unknown">An unexpected error occurred</string>
 </resources>

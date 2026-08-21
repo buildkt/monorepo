@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.feature.productlist
 
 import androidx.paging.PagingData
+import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Product
 import kotlinx.coroutines.flow.Flow
 
@@ -16,7 +17,7 @@ sealed interface ProductListIntent {
 
         data class Success(val products: Flow<PagingData<Product>>) : LoadProductListResult
 
-        data class Failure(val error: Throwable) : LoadProductListResult
+        data class Failure(val error: AppError) : LoadProductListResult
     }
 
     data object NavigateToSupermarketList : ProductListIntent
@@ -35,6 +36,6 @@ sealed interface ProductListIntent {
 
         data class Success(val product: Product) : RestoreDeletedProductResult
 
-        data class Failure(val productId: String, val error: Throwable) : RestoreDeletedProductResult
+        data class Failure(val productId: String, val error: AppError) : RestoreDeletedProductResult
     }
 }

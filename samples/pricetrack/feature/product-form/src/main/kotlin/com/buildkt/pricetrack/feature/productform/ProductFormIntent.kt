@@ -1,5 +1,7 @@
 package com.buildkt.pricetrack.feature.productform
 
+import com.buildkt.pricetrack.domain.AppError
+
 sealed interface ProductFormIntent {
 
     data class HelperTextChanged(val value: String) : ProductFormIntent
@@ -12,7 +14,7 @@ sealed interface ProductFormIntent {
 
         data class Success(val name: String, val helperText: String) : LoadProductResult
 
-        data class Failure(val error: Throwable) : LoadProductResult
+        data class Failure(val error: AppError) : LoadProductResult
 
         data object ProductNotFoundError : LoadProductResult
     }
@@ -29,7 +31,7 @@ sealed interface ProductFormIntent {
 
         data object Success : SaveChangesResult
 
-        data class Failure(val error: Throwable) : SaveChangesResult
+        data class Failure(val error: AppError) : SaveChangesResult
 
         data object FieldsValidationError : SaveChangesResult
     }

@@ -10,4 +10,8 @@
     <string name="pricetrack_supermarket_list_error_state_title">Something went wrong</string>
     <string name="pricetrack_supermarket_list_error_state_description">We couldn\'t load the supermarkets. Please try again.</string>
     <string name="pricetrack_supermarket_list_error_state_retry_button_label">Retry</string>
+
+    <string name="pricetrack_supermarket_list_error_no_internet">No internet connection</string>
+    <string name="pricetrack_supermarket_list_error_server">Server error. Please try again later.</string>
+    <string name="pricetrack_supermarket_list_error_unknown">An unexpected error occurred</string>
 </resources>

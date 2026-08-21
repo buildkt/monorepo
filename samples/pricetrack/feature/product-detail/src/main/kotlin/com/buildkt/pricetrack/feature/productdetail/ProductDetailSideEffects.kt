@@ -2,9 +2,12 @@ package com.buildkt.pricetrack.feature.productdetail
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = ProductDetailUiState::class)
 class ProductDetailSideEffectsImpl @Inject constructor(
@@ -28,8 +31,11 @@ internal fun deleteProduct(productRepository: ProductRepository) = sideEffect<Pr
         productRepository.delete(id = state.productId)
 
         ProductDetailIntent.DeleteProductResult.Success(productId = state.productId)
+    } catch (e: AppErrorException) {
+        ProductDetailIntent.DeleteProductResult.Failure(e.error)
     } catch (e: Exception) {
-        ProductDetailIntent.DeleteProductResult.Failure(e)
+        if (e is CancellationException) throw e
+        ProductDetailIntent.DeleteProductResult.Failure(AppError.Unknown(e))
     }
 }
 
@@ -41,11 +47,14 @@ internal fun loadProductDetail(
     try {
         val product = productRepository.getById(intent.productId)
             ?: return@sideEffect ProductDetailIntent.LoadProductResult.Failure(
-                IllegalStateException("Product not found.")
+                AppError.Unknown(IllegalStateException("Product not found."))
             )
         val prices = priceRepository.getPricesForProduct(intent.productId)
         ProductDetailIntent.LoadProductResult.Success(product = product, prices = prices)
+    } catch (e: AppErrorException) {
+        ProductDetailIntent.LoadProductResult.Failure(e.error)
     } catch (e: Exception) {
-        ProductDetailIntent.LoadProductResult.Failure(e)
+        if (e is CancellationException) throw e
+        ProductDetailIntent.LoadProductResult.Failure(AppError.Unknown(e))
     }
 }

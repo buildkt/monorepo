@@ -1,5 +1,7 @@
 package com.buildkt.pricetrack.feature.priceform
 
+import com.buildkt.pricetrack.domain.AppError
+
 sealed interface PriceFormIntent {
     data class LoadPriceForm(val productId: String, val priceId: String?) : PriceFormIntent
 
@@ -23,14 +25,14 @@ sealed interface PriceFormIntent {
             val isEditMode: Boolean,
         ) : LoadPriceFormResult
 
-        data class Failure(val error: Throwable) : LoadPriceFormResult
+        data class Failure(val error: AppError) : LoadPriceFormResult
     }
 
     sealed interface SaveChangesResult : PriceFormIntent {
 
         data object Success : SaveChangesResult
 
-        data class Failure(val error: Throwable) : SaveChangesResult
+        data class Failure(val error: AppError) : SaveChangesResult
 
         data object FieldsValidationError : SaveChangesResult
     }
@@ -39,6 +41,6 @@ sealed interface PriceFormIntent {
 
         data object Success : DeletePriceResult
 
-        data class Failure(val error: Throwable) : DeletePriceResult
+        data class Failure(val error: AppError) : DeletePriceResult
     }
 }

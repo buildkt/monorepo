@@ -5,9 +5,12 @@ import android.content.Intent
 import androidx.core.net.toUri
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = SupermarketListUiState::class)
 class SupermarketListSideEffects @Inject constructor(
@@ -28,8 +31,11 @@ private fun loadSupermarkets(repository: SupermarketRepository) = sideEffect<Sup
         val supermarkets = repository.getAll()
 
         SupermarketListIntent.LoadSupermarketsResult.Success(supermarkets = supermarkets)
+    } catch (e: AppErrorException) {
+        SupermarketListIntent.LoadSupermarketsResult.Failure(e.error)
     } catch (e: Exception) {
-        SupermarketListIntent.LoadSupermarketsResult.Failure(e)
+        if (e is CancellationException) throw e
+        SupermarketListIntent.LoadSupermarketsResult.Failure(AppError.Unknown(e))
     }
 }
 

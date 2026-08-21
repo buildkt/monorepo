@@ -23,6 +23,7 @@ internal object LocalModule {
     @Singleton
     fun providePriceTrackDatabase(@ApplicationContext context: Context): PriceTrackDatabase = Room
         .databaseBuilder(context, PriceTrackDatabase::class.java, DatabaseName)
+        .fallbackToDestructiveMigration()
         .build()
 
     @Provides

@@ -33,6 +33,7 @@ import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
+import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Supermarket
 
 @MviScreen(
@@ -67,7 +68,7 @@ fun SupermarketListPane(
                 state.loadError != null && state.supermarkets.isEmpty() -> {
                     EmptyState(
                         title = stringResource(id = R.string.pricetrack_supermarket_list_error_state_title),
-                        description = state.loadError.message ?: "",
+                        description = state.loadError.asString(),
                         actionText = stringResource(
                             id = R.string.pricetrack_supermarket_list_error_state_retry_button_label
                         ),
@@ -126,6 +127,28 @@ fun SupermarketListPane(
             }
         },
     )
+}
+
+/**
+ * Resolves [AppError] into a user-friendly string for the Supermarket List screen.
+ */
+@Composable
+private fun AppError.asString(): String {
+    return when (this) {
+        is AppError.Data.Network -> when (type) {
+            AppError.Data.NetworkType.NO_INTERNET -> stringResource(
+                R.string.pricetrack_supermarket_list_error_no_internet
+            )
+            AppError.Data.NetworkType.SERVER_ERROR,
+            AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
+                R.string.pricetrack_supermarket_list_error_server
+            )
+            else -> message ?: stringResource(R.string.pricetrack_supermarket_list_error_unknown)
+        }
+        is AppError.Data.Local -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
+        is AppError.Unknown -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
+        is AppError.ValidationError -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
+    }
 }
 
 @OptIn(ExperimentalCoilApi::class)

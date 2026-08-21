@@ -8,4 +8,8 @@
     <string name="pricetrack_supermarket_form_logo_url_field_label">Logo URL</string>
     <string name="pricetrack_supermarket_form_logo_url_field_supporting_text">Image URL for the supermarket logo (optional)</string>
     <string name="pricetrack_supermarket_form_maps_link_field_label">Google Maps link</string>
+
+    <string name="pricetrack_supermarket_form_error_no_internet">No internet connection</string>
+    <string name="pricetrack_supermarket_form_error_server">Server error. Please try again later.</string>
+    <string name="pricetrack_supermarket_form_error_unknown">An unexpected error occurred</string>
 </resources>

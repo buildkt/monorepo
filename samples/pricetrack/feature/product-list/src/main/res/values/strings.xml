@@ -9,4 +9,8 @@
     <string name="pricetrack_product_list_screen_title">Products</string>
 
     <string name="pricetrack_product_list_price_since_label">Since</string>
+
+    <string name="pricetrack_product_list_error_no_internet">No internet connection</string>
+    <string name="pricetrack_product_list_error_server">Server error. Please try again later.</string>
+    <string name="pricetrack_product_list_error_unknown">An unexpected error occurred</string>
 </resources>

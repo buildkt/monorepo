@@ -2,8 +2,11 @@ package com.buildkt.pricetrack.feature.productlist
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = ProductListUiState::class)
 class ProductListSideEffectsImpl @Inject constructor(private val productRepository: ProductRepository,) :
@@ -36,8 +39,11 @@ internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductLis
     try {
         val productsFlow = repository.getPagedAll()
         ProductListIntent.LoadProductListResult.Success(products = productsFlow)
+    } catch (e: AppErrorException) {
+        ProductListIntent.LoadProductListResult.Failure(error = e.error)
     } catch (e: Exception) {
-        ProductListIntent.LoadProductListResult.Failure(error = e)
+        if (e is CancellationException) throw e
+        ProductListIntent.LoadProductListResult.Failure(error = AppError.Unknown(e))
     }
 }
 
@@ -49,13 +55,27 @@ internal fun restoreProduct(repository: ProductRepository) = sideEffect<ProductL
         error("restoreProduct only handles ProductListIntent.RestoreProductAccepted. Current intent is $intent")
     }
 
-    when (val restoredProduct = repository.restore(intent.productId)) {
-        null -> ProductListIntent.RestoreDeletedProductResult.Failure(
+    try {
+        val restoredProduct = repository.restore(intent.productId)
+        when (restoredProduct != null) {
+            true -> ProductListIntent.RestoreDeletedProductResult.Success(
+                product = restoredProduct
+            )
+            else -> ProductListIntent.RestoreDeletedProductResult.Failure(
+                productId = intent.productId,
+                error = AppError.Unknown(IllegalStateException("Cannot restore product ${intent.productId}"))
+            )
+        }
+    } catch (e: AppErrorException) {
+        ProductListIntent.RestoreDeletedProductResult.Failure(
             productId = intent.productId,
-            error = IllegalStateException("Cannot restore product ${intent.productId}")
+            error = e.error
         )
-        else -> ProductListIntent.RestoreDeletedProductResult.Success(
-            product = restoredProduct
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        ProductListIntent.RestoreDeletedProductResult.Failure(
+            productId = intent.productId,
+            error = AppError.Unknown(e)
         )
     }
 }

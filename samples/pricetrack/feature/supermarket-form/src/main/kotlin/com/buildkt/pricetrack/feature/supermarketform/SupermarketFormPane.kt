@@ -20,6 +20,7 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
+import com.buildkt.pricetrack.domain.AppError
 
 @MviScreen(
     uiState = SupermarketFormUiState::class,
@@ -92,10 +93,32 @@ fun SupermarketFormPane(
                 )
                 state.mapsLinkError?.let { Text(text = it, color = MaterialTheme.colorScheme.error) }
 
-                state.error?.let { Text(text = it.message.orEmpty(), color = MaterialTheme.colorScheme.error) }
+                state.error?.let { Text(text = it.asString(), color = MaterialTheme.colorScheme.error) }
             }
         },
     )
+}
+
+/**
+ * Resolves [AppError] into a user-friendly string for the Supermarket Form screen.
+ */
+@Composable
+private fun AppError.asString(): String {
+    return when (this) {
+        is AppError.Data.Network -> when (type) {
+            AppError.Data.NetworkType.NO_INTERNET -> stringResource(
+                R.string.pricetrack_supermarket_form_error_no_internet
+            )
+            AppError.Data.NetworkType.SERVER_ERROR,
+            AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
+                R.string.pricetrack_supermarket_form_error_server
+            )
+            else -> message ?: stringResource(R.string.pricetrack_supermarket_form_error_unknown)
+        }
+        is AppError.Data.Local -> stringResource(R.string.pricetrack_supermarket_form_error_unknown)
+        is AppError.Unknown -> stringResource(R.string.pricetrack_supermarket_form_error_unknown)
+        is AppError.ValidationError -> stringResource(R.string.pricetrack_supermarket_form_error_unknown)
+    }
 }
 
 @PreviewLightDark

@@ -2,8 +2,11 @@ package com.buildkt.pricetrack.feature.accountdetail
 
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
+import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.firstOrNull
 
 @MviSideEffects(uiState = AccountDetailUiState::class)
@@ -18,9 +21,12 @@ private fun loadDetail(repository: AuthRepository) = sideEffect<AccountDetailUiS
         if (session != null) {
             AccountDetailIntent.LoadAccountDetailResult.Success(userId = session.userId)
         } else {
-            AccountDetailIntent.LoadAccountDetailResult.Failure(IllegalStateException("No session found"))
+            AccountDetailIntent.LoadAccountDetailResult.Failure(AppError.Unknown(IllegalStateException("No session found")))
         }
+    } catch (e: AppErrorException) {
+        AccountDetailIntent.LoadAccountDetailResult.Failure(e.error)
     } catch (e: Exception) {
-        AccountDetailIntent.LoadAccountDetailResult.Failure(e)
+        if (e is CancellationException) throw e
+        AccountDetailIntent.LoadAccountDetailResult.Failure(AppError.Unknown(e))
     }
 }
