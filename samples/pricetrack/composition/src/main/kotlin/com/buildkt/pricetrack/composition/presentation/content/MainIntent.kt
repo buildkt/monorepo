@@ -9,4 +9,6 @@ sealed interface MainIntent {
     data class TabSelected(val tab: MainTab) : MainIntent
 
     data class SessionUpdate(val session: Session?) : MainIntent
+
+    data class RouteChanged(val route: String?) : MainIntent
 }

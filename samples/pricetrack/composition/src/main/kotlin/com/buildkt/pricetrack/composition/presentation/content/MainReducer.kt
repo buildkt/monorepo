@@ -12,5 +12,7 @@ val MainReducer = Reducer<MainUiState, MainIntent> { state, intent ->
         }
 
         is MainIntent.SessionUpdate -> state.copy(isAuthenticated = intent.session != null)
+
+        is MainIntent.RouteChanged -> state.copy(currentRoute = intent.route)
     }
 }
