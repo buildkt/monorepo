@@ -20,8 +20,6 @@ import androidx.compose.ui.unit.dp
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
-import com.buildkt.material3.components.Text
-import com.buildkt.material3.components.TextStyle
 import com.buildkt.mvi.MviScreen
 
 @Composable
@@ -47,24 +45,10 @@ fun AccountMenuPane(
         ) {
             if (state.isLoggedIn) {
                 ListItem(
-                    content = {
-                        Text(
-                            text = stringResource(id = R.string.pricetrack_account_menu_profile_item_label),
-                            style = TextStyle.Body,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = stringResource(id = R.string.pricetrack_account_menu_profile_item_description),
-                            style = TextStyle.BodySubtle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(Icons.Outlined.Person, contentDescription = null)
-                    },
-                    trailingContent = {
-                        Icon(Icons.Outlined.ChevronRight, contentDescription = null)
-                    },
+                    firstLine = stringResource(id = R.string.pricetrack_account_menu_profile_item_label),
+                    secondLine = stringResource(id = R.string.pricetrack_account_menu_profile_item_description),
+                    leadingContent = { Icon(imageVector = Icons.Outlined.Person, contentDescription = null) },
+                    trailingContent = { Icon(imageVector = Icons.Outlined.ChevronRight, contentDescription = null) },
                     onClick = { onIntent(AccountMenuIntent.ViewProfileClicked) },
                 )
 
@@ -74,30 +58,14 @@ fun AccountMenuPane(
                 )
 
                 ListItem(
-                    content = {
-                        Text(
-                            text = stringResource(id = R.string.pricetrack_account_menu_logout_button_label),
-                            style = TextStyle.Body,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null)
-                    },
+                    firstLine = stringResource(id = R.string.pricetrack_account_menu_logout_button_label),
+                    leadingContent = { Icon(imageVector = Icons.AutoMirrored.Outlined.Logout, contentDescription = null) },
                     onClick = { onIntent(AccountMenuIntent.LogoutClicked) },
                 )
             } else {
                 ListItem(
-                    content = {
-                        Text(
-                            text = stringResource(id = R.string.pricetrack_account_menu_login_button_label),
-                            style = TextStyle.Body,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(Icons.AutoMirrored.Outlined.Login, contentDescription = null)
-                    },
+                    firstLine =  stringResource(id = R.string.pricetrack_account_menu_login_button_label),
+                    leadingContent = { Icon(imageVector = Icons.AutoMirrored.Outlined.Login, contentDescription = null) },
                     onClick = { onIntent(AccountMenuIntent.LoginClicked) },
                 )
             }

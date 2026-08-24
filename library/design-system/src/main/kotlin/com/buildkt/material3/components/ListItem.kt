@@ -4,25 +4,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -49,52 +41,26 @@ import com.buildkt.material3.tokens.spacers
  */
 @Composable
 fun ListItem(
+    headlineContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     showDivider: Boolean = false,
     onClick: (() -> Unit)? = null,
-    leadingContent: @Composable (RowScope.() -> Unit)? = null,
-    trailingContent: @Composable (RowScope.() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
+    supportingContent: @Composable (() -> Unit)? = null,
+    leadingContent: @Composable (() -> Unit)? = null,
+    trailingContent: @Composable (() -> Unit)? = null,
 ) {
-    val clickableModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    val clickableModifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier
 
-    Column(
-        modifier = modifier
-            .clip(shape = MaterialTheme.shapes.medium)
+    ListItem(
+        modifier = clickableModifier,
+        leadingContent = leadingContent,
+        trailingContent = trailingContent,
+        headlineContent = headlineContent,
+        supportingContent = supportingContent,
+    )
 
-            .fillMaxWidth()
-            .then(other = clickableModifier),
-        verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall),
-    ) {
-        Row(
-            modifier = Modifier.defaultMinSize(minHeight = MaterialTheme.spacers.extraLarge),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (leadingContent != null) {
-                leadingContent()
-                Spacer(modifier = Modifier.width(width = MaterialTheme.spacers.medium))
-            }
-
-            // Main content area that takes up the available space
-            Column(
-                modifier = Modifier.weight(weight = 1f),
-                verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.extraSmall),
-            ) {
-                content()
-            }
-
-            if (trailingContent != null) {
-                Spacer(modifier = Modifier.width(width = MaterialTheme.spacers.medium))
-                trailingContent()
-            }
-        }
-
-        if (showDivider) {
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-        }
+    if (showDivider) {
+        HorizontalDivider()
     }
 }
 
@@ -118,8 +84,8 @@ fun ListItem(
     secondLine: String? = null,
     thirdLine: String? = null,
     onClick: (() -> Unit)? = null,
-    leadingContent: @Composable (RowScope.() -> Unit)? = null,
-    trailingContent: @Composable (RowScope.() -> Unit)? = null,
+    leadingContent: @Composable (() -> Unit)? = null,
+    trailingContent: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
         modifier = modifier,
@@ -127,13 +93,14 @@ fun ListItem(
         onClick = onClick,
         trailingContent = trailingContent,
         leadingContent = leadingContent,
-        content = {
+        headlineContent = {
             Text(
                 text = firstLine,
                 style = TextStyle.Body,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-
+        },
+        supportingContent = {
             if (secondLine != null) {
                 Text(
                     text = secondLine,
@@ -178,12 +145,15 @@ private fun ListItemPreview() = ExtendedMaterialTheme {
                     )
                 }
             },
-            content = {
+            headlineContent = {
                 Text(
                     text = "Ilpendamstraat 10",
                     style = TextStyle.Body,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+
+            },
+            supportingContent = {
                 Text(
                     text = "Zaandam",
                     style = TextStyle.BodySubtle,
@@ -194,7 +164,7 @@ private fun ListItemPreview() = ExtendedMaterialTheme {
 
         ListItem(
             showDivider = true,
-            content = {
+            headlineContent = {
                 Text(
                     text = "Ilpendamstraat 10",
                     style = TextStyle.Body,
@@ -213,12 +183,14 @@ private fun ListItemPreview() = ExtendedMaterialTheme {
                     )
                 }
             },
-            content = {
+            headlineContent = {
                 Text(
                     text = "Ilpendamstraat 10",
                     style = TextStyle.Body,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+            },
+            supportingContent = {
                 Text(
                     text = "Zaandam",
                     style = TextStyle.BodySubtle,

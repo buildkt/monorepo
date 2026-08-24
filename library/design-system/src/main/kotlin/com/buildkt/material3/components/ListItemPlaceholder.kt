@@ -43,25 +43,24 @@ fun ListItemPlaceholder(modifier: Modifier = Modifier) {
                     .placeholder(shape = MaterialTheme.shapes.extraLarge),
             )
         },
-        content = {
+        headlineContent = {
             // Placeholder for the main text line
             Box(
-                modifier =
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth(fraction = 0.7f)
                     .height(height = 20.dp)
                     .placeholder(),
             )
-            Spacer(Modifier.height(height = MaterialTheme.spacers.extraSmall))
+        },
+        supportingContent = {
             // Placeholder for the subtitle line
             Box(
-                modifier =
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth(fraction = 0.4f)
                     .height(height = 16.dp)
                     .placeholder(),
             )
-        },
+        }
     )
 }
 
