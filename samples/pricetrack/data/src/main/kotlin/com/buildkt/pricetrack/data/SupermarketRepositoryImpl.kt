@@ -21,7 +21,7 @@ class SupermarketRepositoryImpl(
             try {
                 val remoteSupermarkets = supermarketRemoteDataSource.getSupermarkets()
                 supermarketDao.insertAll(remoteSupermarkets.map { it.toEntity() })
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // Ignore remote errors if we have local data
             }
 

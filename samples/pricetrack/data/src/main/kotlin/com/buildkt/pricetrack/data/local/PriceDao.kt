@@ -17,6 +17,9 @@ interface PriceDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(price: PriceEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(prices: List<PriceEntity>)
+
     @Query("DELETE FROM product_prices WHERE id = :id")
     suspend fun deleteById(id: String)
 }

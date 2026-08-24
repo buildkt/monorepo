@@ -4,8 +4,10 @@ import android.util.Log
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorAuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.KtorPriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorSupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.PriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
 import dagger.Module
@@ -105,4 +107,9 @@ internal object RemoteModule {
     @Singleton
     fun provideSupermarketRemoteDataSource(httpClient: HttpClient): SupermarketRemoteDataSource =
         KtorSupermarketRemoteDataSource(httpClient = httpClient)
+
+    @Provides
+    @Singleton
+    fun providePriceRemoteDataSource(httpClient: HttpClient): PriceRemoteDataSource =
+        KtorPriceRemoteDataSource(httpClient = httpClient)
 }

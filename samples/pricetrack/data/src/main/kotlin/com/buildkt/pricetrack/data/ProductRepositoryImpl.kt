@@ -57,7 +57,7 @@ class ProductRepositoryImpl @Inject constructor(
             try {
                 val remoteProducts = remoteDataSource.getProducts(offset = 0, limit = 100)
                 productDao.insertAll(remoteProducts.map { it.toEntity() })
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // Log error or handle as needed, but continue to return cached data
             }
 
