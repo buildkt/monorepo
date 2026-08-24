@@ -19,6 +19,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -40,6 +42,9 @@ import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
 import com.buildkt.pricetrack.domain.AppError
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @MviScreen(
     uiState = ProductFormUiState::class,
@@ -53,15 +58,30 @@ fun ProductFormPane(
     @NavArgument productId: String? = null,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     LaunchedEffect(key1 = productId) { onIntent(ProductFormIntent.LoadProduct(productId = productId)) }
 
-    var capturedImageUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var capturedImageUri by rememberSaveable { mutableStateOf<android.net.Uri?>(null) }
+
+    val handleImageSelection: (android.net.Uri) -> Unit = { uri ->
+        onIntent(ProductFormIntent.ImageChanged(value = uri.toString()))
+        onIntent(ProductFormIntent.ImageProcessingStarted)
+        scope.launch {
+            val bytes = withContext(Dispatchers.IO) {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }
+            val contentType = context.contentResolver.getType(uri) ?: "image/jpeg"
+            if (bytes != null) {
+                onIntent(ProductFormIntent.ImageSelected(bytes = bytes, contentType = contentType))
+            }
+        }
+    }
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
         onResult = { uri ->
             if (uri != null) {
-                onIntent(ProductFormIntent.ImageChanged(value = uri.toString()))
+                handleImageSelection(uri)
             }
         }
     )
@@ -71,7 +91,7 @@ fun ProductFormPane(
         onResult = { success ->
             if (success) {
                 capturedImageUri?.let { uri ->
-                    onIntent(ProductFormIntent.ImageChanged(value = uri.toString()))
+                    handleImageSelection(uri)
                 }
             }
         }
@@ -89,7 +109,7 @@ fun ProductFormPane(
         bottomBar = {
             Button(
                 onClick = { onIntent(ProductFormIntent.SaveChanges) },
-                enabled = state.isFormValid && !state.isLoading,
+                enabled = state.isFormValid && !state.isLoading && !state.isImageLoading,
                 text = if (state.isEditMode) {
                     stringResource(id = R.string.pricetrack_product_form_save_button_label)
                 } else {
@@ -216,9 +236,11 @@ private fun AppError.asString(): String {
     return when (this) {
         is AppError.Data.Network -> when (type) {
             AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.pricetrack_product_form_error_no_internet)
+            AppError.Data.NetworkType.FORBIDDEN -> stringResource(R.string.pricetrack_product_form_error_forbidden)
+            AppError.Data.NetworkType.BAD_REQUEST -> stringResource(R.string.pricetrack_product_form_error_bad_request)
             AppError.Data.NetworkType.SERVER_ERROR,
             AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.pricetrack_product_form_error_server)
-            else -> message ?: stringResource(R.string.pricetrack_product_form_error_unknown)
+            else -> stringResource(R.string.pricetrack_product_form_error_unknown)
         }
         is AppError.Data.Local -> stringResource(R.string.pricetrack_product_form_error_unknown)
         is AppError.Unknown -> stringResource(R.string.pricetrack_product_form_error_unknown)

@@ -20,6 +20,8 @@
     <string name="pricetrack_product_form_error_generic">Error: %1$s</string>
 
     <string name="pricetrack_product_form_error_no_internet">No internet connection</string>
+    <string name="pricetrack_product_form_error_forbidden">You don\'t have permission to upload this image.</string>
+    <string name="pricetrack_product_form_error_bad_request">Invalid request. Please check the image and try again.</string>
     <string name="pricetrack_product_form_error_server">Server error. Please try again later.</string>
     <string name="pricetrack_product_form_error_unknown">An unexpected error occurred</string>
 </resources>

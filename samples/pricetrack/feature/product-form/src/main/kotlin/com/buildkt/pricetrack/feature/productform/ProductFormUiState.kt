@@ -16,6 +16,7 @@ data class ProductFormUiState(
     val imageUrl: String? = null,
     val selectedImageBytes: ByteArray? = null,
     val selectedImageContentType: String? = null,
+    val isImageLoading: Boolean = false,
 
     val isLoading: Boolean = false,
     val isProductFound: Boolean? = null,
@@ -43,6 +44,7 @@ data class ProductFormUiState(
             if (!selectedImageBytes.contentEquals(other.selectedImageBytes)) return false
         } else if (other.selectedImageBytes != null) return false
         if (selectedImageContentType != other.selectedImageContentType) return false
+        if (isImageLoading != other.isImageLoading) return false
         if (isLoading != other.isLoading) return false
         if (isProductFound != other.isProductFound) return false
         if (isProductSaved != other.isProductSaved) return false
@@ -60,6 +62,7 @@ data class ProductFormUiState(
         result = 31 * result + (imageUrl?.hashCode() ?: 0)
         result = 31 * result + (selectedImageBytes?.contentHashCode() ?: 0)
         result = 31 * result + (selectedImageContentType?.hashCode() ?: 0)
+        result = 31 * result + isImageLoading.hashCode()
         result = 31 * result + isLoading.hashCode()
         result = 31 * result + (isProductFound?.hashCode() ?: 0)
         result = 31 * result + (isProductSaved?.hashCode() ?: 0)
