@@ -12,6 +12,13 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
 
         is ProductFormIntent.ImageChanged -> state.copy(
             imageUrl = intent.value,
+            selectedImageBytes = null,
+            selectedImageContentType = null,
+        )
+
+        is ProductFormIntent.ImageSelected -> state.copy(
+            selectedImageBytes = intent.bytes,
+            selectedImageContentType = intent.contentType,
         )
 
         is ProductFormIntent.LoadProduct -> state.copy(

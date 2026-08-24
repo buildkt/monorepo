@@ -8,6 +8,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.request.put
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import javax.inject.Inject
@@ -15,9 +16,10 @@ import javax.inject.Inject
 interface ProductRemoteDataSource {
     suspend fun getProducts(offset: Int, limit: Int): List<ProductDto>
     suspend fun getProduct(id: String): ProductDto?
-    suspend fun createProduct(id: String, name: String, helperText: String?, imageUrl: String? = null): ProductDto
-    suspend fun updateProduct(id: String, name: String, helperText: String?, imageUrl: String? = null): ProductDto
+    suspend fun createProduct(id: String, name: String, helperText: String?, imagePath: String? = null): ProductDto
+    suspend fun updateProduct(id: String, name: String, helperText: String?, imagePath: String? = null): ProductDto
     suspend fun deleteProduct(id: String)
+    suspend fun uploadProductImage(path: String, imageBytes: ByteArray, contentType: ContentType): String
 }
 
 class KtorProductRemoteDataSource @Inject constructor(private val httpClient: HttpClient,) : ProductRemoteDataSource {
@@ -38,7 +40,7 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
         id: String,
         name: String,
         helperText: String?,
-        imageUrl: String?
+        imagePath: String?
     ): ProductDto = httpClient.post(
         "rest/v1/products"
     ) {
@@ -49,7 +51,7 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
                 put("id", id)
                 put("name", name)
                 put("helper_text", helperText)
-                imageUrl?.let { put("image_url", it) }
+                imagePath?.let { put("image_path", it) }
             }
         )
     }.body<List<ProductDto>>().first()
@@ -58,7 +60,7 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
         id: String,
         name: String,
         helperText: String?,
-        imageUrl: String?
+        imagePath: String?
     ): ProductDto = httpClient.patch(
         "rest/v1/products"
     ) {
@@ -71,7 +73,7 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
             buildMap {
                 put("name", name)
                 put("helper_text", helperText)
-                imageUrl?.let { put("image_url", it) }
+                imagePath?.let { put("image_path", it) }
             }
         )
     }.body<List<ProductDto>>().first()
@@ -82,5 +84,18 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
                 parameters.append("id", "eq.$id")
             }
         }
+    }
+
+    override suspend fun uploadProductImage(
+        path: String,
+        imageBytes: ByteArray,
+        contentType: ContentType
+    ): String {
+        httpClient.put("storage/v1/object/product-images/$path") {
+            header("x-upsert", "true")
+            contentType(contentType)
+            setBody(imageBytes)
+        }
+        return path
     }
 }

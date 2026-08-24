@@ -10,14 +10,15 @@ data class ProductEntity(
     @PrimaryKey val id: String,
     val name: String,
     val helperText: String?,
-    val imageUrl: String? = null,
+    val imagePath: String? = null,
 ) {
-    fun toDomain(sincePrice: BigDecimal? = null): Product = Product(
+    fun toDomain(sincePrice: BigDecimal? = null, imageUrl: String? = null): Product = Product(
         id = id,
         name = name,
         helperText = helperText,
         sincePrice = sincePrice,
         imageUrl = imageUrl,
+        imagePath = imagePath,
     )
 }
 
@@ -25,7 +26,7 @@ fun Product.toEntity(): ProductEntity = ProductEntity(
     id = id,
     name = name,
     helperText = helperText,
-    imageUrl = imageUrl,
+    imagePath = imagePath,
 )
 
 data class ProductWithMinPrice(
@@ -33,13 +34,14 @@ data class ProductWithMinPrice(
     val name: String,
     val helperText: String?,
     val minPriceCents: Long?,
-    val imageUrl: String? = null,
+    val imagePath: String? = null,
 ) {
-    fun toDomain(): Product = Product(
+    fun toDomain(imageUrl: String? = null): Product = Product(
         id = id,
         name = name,
         helperText = helperText,
         sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) },
         imageUrl = imageUrl,
+        imagePath = imagePath,
     )
 }

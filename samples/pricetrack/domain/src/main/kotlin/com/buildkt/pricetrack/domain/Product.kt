@@ -8,4 +8,5 @@ data class Product(
     val helperText: String?,
     val sincePrice: BigDecimal? = null,
     val imageUrl: String? = null,
+    val imagePath: String? = null,
 )

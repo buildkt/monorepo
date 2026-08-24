@@ -12,9 +12,18 @@ interface ProductRepository {
 
     suspend fun getById(id: String): Product?
 
-    suspend fun create(name: String, helperText: String?, imageUrl: String? = null): Product
+    suspend fun create(
+        name: String,
+        helperText: String?,
+        imageBytes: ByteArray? = null,
+        contentType: String? = null
+    ): Product
 
-    suspend fun update(product: Product)
+    suspend fun update(
+        product: Product,
+        imageBytes: ByteArray? = null,
+        contentType: String? = null
+    )
 
     suspend fun delete(id: String)
     suspend fun restore(productId: String): Product?

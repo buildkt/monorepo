@@ -14,6 +14,7 @@
 
 ## Phase 2: Open Source Launch & Presence (Months 4-6)
 - [ ] **Publish MVI:** Release `com.buildkt.mvi` to MavenCentral.
+     - [ ] Create an example app
      - [ ] Copy mvi to the public repository
      - [ ] Publish to MavenCentral
      - [ ] Write document in medium

@@ -61,11 +61,28 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormU
         val local = state.helperText.trim().ifBlank { null }
         val dutch = state.name.trim().ifBlank { "" }
         val imageUrl = state.imageUrl
+        val imageBytes = state.selectedImageBytes
+        val contentType = state.selectedImageContentType
         val productId = state.editingProductId
+
         if (productId == null) {
-            repository.create(helperText = local, name = dutch, imageUrl = imageUrl)
+            repository.create(
+                helperText = local,
+                name = dutch,
+                imageBytes = imageBytes,
+                contentType = contentType
+            )
         } else {
-            repository.update(Product(id = productId, helperText = local, name = dutch, imageUrl = imageUrl))
+            repository.update(
+                product = Product(
+                    id = productId,
+                    helperText = local,
+                    name = dutch,
+                    imageUrl = imageUrl
+                ),
+                imageBytes = imageBytes,
+                contentType = contentType
+            )
         }
 
         ProductFormIntent.SaveChangesResult.Success
