@@ -1,28 +1,50 @@
 package com.buildkt.pricetrack.feature.productform
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
+import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
 import com.buildkt.pricetrack.domain.AppError
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @MviScreen(
     uiState = ProductFormUiState::class,
@@ -35,7 +57,45 @@ fun ProductFormPane(
     modifier: Modifier = Modifier,
     @NavArgument productId: String? = null,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     LaunchedEffect(key1 = productId) { onIntent(ProductFormIntent.LoadProduct(productId = productId)) }
+
+    var capturedImageUri by rememberSaveable { mutableStateOf<android.net.Uri?>(null) }
+
+    val handleImageSelection: (android.net.Uri) -> Unit = { uri ->
+        onIntent(ProductFormIntent.ImageChanged(value = uri.toString()))
+        onIntent(ProductFormIntent.ImageProcessingStarted)
+        scope.launch {
+            val bytes = withContext(Dispatchers.IO) {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }
+            val contentType = context.contentResolver.getType(uri) ?: "image/jpeg"
+            if (bytes != null) {
+                onIntent(ProductFormIntent.ImageSelected(bytes = bytes, contentType = contentType))
+            }
+        }
+    }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = { uri ->
+            if (uri != null) {
+                handleImageSelection(uri)
+            }
+        }
+    )
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture(),
+        onResult = { success ->
+            if (success) {
+                capturedImageUri?.let { uri ->
+                    handleImageSelection(uri)
+                }
+            }
+        }
+    )
 
     ScreenScaffold(
         modifier = modifier,
@@ -49,7 +109,7 @@ fun ProductFormPane(
         bottomBar = {
             Button(
                 onClick = { onIntent(ProductFormIntent.SaveChanges) },
-                enabled = state.isFormValid && !state.isLoading,
+                enabled = state.isFormValid && !state.isLoading && !state.isImageLoading,
                 text = if (state.isEditMode) {
                     stringResource(id = R.string.pricetrack_product_form_save_button_label)
                 } else {
@@ -86,6 +146,59 @@ fun ProductFormPane(
                     ),
                     errorText = state.nameError,
                 )
+
+                Text(
+                    text = stringResource(id = R.string.pricetrack_product_form_image_label),
+                    style = TextStyle.BodySubtle
+                )
+
+                if (state.imageUrl != null) {
+                    AsyncImage(
+                        model = state.imageUrl,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .clip(MaterialTheme.shapes.medium),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)
+                ) {
+                    TextButton(
+                        onClick = {
+                            galleryLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }
+                    ) {
+                        Text(text = stringResource(id = R.string.pricetrack_product_form_image_pick_gallery))
+                    }
+                    TextButton(
+                        onClick = {
+                            val directory = java.io.File(context.cacheDir, "images")
+                            directory.mkdirs()
+                            val file = java.io.File.createTempFile(
+                                "product_${System.currentTimeMillis()}",
+                                ".jpg",
+                                directory
+                            )
+                            val uri = FileProvider.getUriForFile(
+                                context,
+                                "${context.packageName}.fileprovider",
+                                file
+                            )
+                            capturedImageUri = uri
+                            cameraLauncher.launch(uri)
+                        }
+                    ) {
+                        Text(text = stringResource(id = R.string.pricetrack_product_form_image_take_photo))
+                    }
+                }
+
                 state.nameError?.let { error ->
                     Text(
                         text = error,
@@ -123,9 +236,11 @@ private fun AppError.asString(): String {
     return when (this) {
         is AppError.Data.Network -> when (type) {
             AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.pricetrack_product_form_error_no_internet)
+            AppError.Data.NetworkType.FORBIDDEN -> stringResource(R.string.pricetrack_product_form_error_forbidden)
+            AppError.Data.NetworkType.BAD_REQUEST -> stringResource(R.string.pricetrack_product_form_error_bad_request)
             AppError.Data.NetworkType.SERVER_ERROR,
             AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.pricetrack_product_form_error_server)
-            else -> message ?: stringResource(R.string.pricetrack_product_form_error_unknown)
+            else -> stringResource(R.string.pricetrack_product_form_error_unknown)
         }
         is AppError.Data.Local -> stringResource(R.string.pricetrack_product_form_error_unknown)
         is AppError.Unknown -> stringResource(R.string.pricetrack_product_form_error_unknown)

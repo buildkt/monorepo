@@ -6,12 +6,19 @@ import com.buildkt.pricetrack.domain.Product
 import java.math.BigDecimal
 
 @Entity(tableName = "products")
-data class ProductEntity(@PrimaryKey val id: String, val name: String, val helperText: String?,) {
-    fun toDomain(sincePrice: BigDecimal? = null): Product = Product(
+data class ProductEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val helperText: String?,
+    val imagePath: String? = null,
+) {
+    fun toDomain(sincePrice: BigDecimal? = null, imageUrl: String? = null): Product = Product(
         id = id,
         name = name,
         helperText = helperText,
         sincePrice = sincePrice,
+        imageUrl = imageUrl,
+        imagePath = imagePath,
     )
 }
 
@@ -19,13 +26,22 @@ fun Product.toEntity(): ProductEntity = ProductEntity(
     id = id,
     name = name,
     helperText = helperText,
+    imagePath = imagePath,
 )
 
-data class ProductWithMinPrice(val id: String, val name: String, val helperText: String?, val minPriceCents: Long?,) {
-    fun toDomain(): Product = Product(
+data class ProductWithMinPrice(
+    val id: String,
+    val name: String,
+    val helperText: String?,
+    val minPriceCents: Long?,
+    val imagePath: String? = null,
+) {
+    fun toDomain(imageUrl: String? = null): Product = Product(
         id = id,
         name = name,
         helperText = helperText,
-        sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
+        sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) },
+        imageUrl = imageUrl,
+        imagePath = imagePath,
     )
 }

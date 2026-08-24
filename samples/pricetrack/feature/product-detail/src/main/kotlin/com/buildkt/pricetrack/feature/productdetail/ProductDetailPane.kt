@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.feature.productdetail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,12 +21,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import coil3.ColorImage
+import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePreviewHandler
+import coil3.compose.LocalAsyncImagePreviewHandler
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ErrorState
@@ -102,10 +112,30 @@ fun ProductDetailPane(
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
                 ) {
                     item {
-                        Text(
-                            text = state.productName,
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
+                            if (state.imageUrl != null) {
+                                AsyncImage(
+                                    model = state.imageUrl,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .size(200.dp)
+                                        .clip(shape = MaterialTheme.shapes.medium),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+                            Text(
+                                text = state.productName,
+                                style = MaterialTheme.typography.headlineSmall,
+                            )
+                            state.productHelperText?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
 
                     item {
@@ -209,27 +239,33 @@ private fun ProductDetailPanePreview_Loading() {
     }
 }
 
+@OptIn(ExperimentalCoilApi::class)
 @PreviewLightDark
 @Composable
 private fun ProductDetailPanePreview_Success() {
     ExtendedMaterialTheme {
-        ProductDetailPane(
-            state = ProductDetailUiState(
-                productId = "1",
-                productName = "Campina melk",
-                productHelperText = "Leche Campina",
-                prices = listOf(
-                    PriceWithSupermarketUiState(
-                        priceAmountCents = "€3.00",
-                        priceId = "p1",
-                        supermarketLogoUri = "",
-                        supermarketName = "Albert Heijn",
-                        recordedLabel = "Aug 14, 2026",
+        val previewHandler = AsyncImagePreviewHandler { ColorImage(color = Color.Gray.toArgb()) }
+
+        CompositionLocalProvider(LocalAsyncImagePreviewHandler provides previewHandler) {
+            ProductDetailPane(
+                state = ProductDetailUiState(
+                    productId = "1",
+                    productName = "Campina melk",
+                    productHelperText = "Leche Campina",
+                    imageUrl = "www.buildkt.com",
+                    prices = listOf(
+                        PriceWithSupermarketUiState(
+                            priceAmountCents = "€3.00",
+                            priceId = "p1",
+                            supermarketLogoUri = "",
+                            supermarketName = "Albert Heijn",
+                            recordedLabel = "Aug 14, 2026",
+                        ),
                     ),
                 ),
-            ),
-            onIntent = {},
-            productId = "1",
-        )
+                onIntent = {},
+                productId = "1",
+            )
+        }
     }
 }

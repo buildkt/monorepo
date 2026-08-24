@@ -20,7 +20,13 @@ data class ProductListUiState(
 )
 
 @Immutable
-data class ProductUiState(val id: String, val name: String, val sincePrice: String?, val helperText: String? = null,) {
+data class ProductUiState(
+    val id: String,
+    val name: String,
+    val sincePrice: String?,
+    val helperText: String? = null,
+    val imageUrl: String? = null,
+) {
 
     companion object {
 
@@ -28,7 +34,8 @@ data class ProductUiState(val id: String, val name: String, val sincePrice: Stri
             id = product.id,
             name = product.name,
             sincePrice = product.sincePrice?.formatCurrency(),
-            helperText = product.helperText
+            helperText = product.helperText,
+            imageUrl = product.imageUrl,
         )
 
         private fun BigDecimal.formatCurrency(locale: Locale = Locale.getDefault()): String =

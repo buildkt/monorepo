@@ -10,6 +10,23 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
 
         is ProductFormIntent.HelperTextChangeValidationError -> state
 
+        is ProductFormIntent.ImageChanged -> state.copy(
+            imageUrl = intent.value,
+            selectedImageBytes = null,
+            selectedImageContentType = null,
+            isImageLoading = false,
+        )
+
+        is ProductFormIntent.ImageProcessingStarted -> state.copy(
+            isImageLoading = true,
+        )
+
+        is ProductFormIntent.ImageSelected -> state.copy(
+            selectedImageBytes = intent.bytes,
+            selectedImageContentType = intent.contentType,
+            isImageLoading = false,
+        )
+
         is ProductFormIntent.LoadProduct -> state.copy(
             editingProductId = intent.productId,
             isLoading = intent.productId != null,
@@ -21,6 +38,7 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
         is ProductFormIntent.LoadProductResult.Success -> state.copy(
             helperText = intent.helperText,
             name = intent.name,
+            imageUrl = intent.imageUrl,
             isLoading = false,
             isProductFound = true,
             error = null,

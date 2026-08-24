@@ -16,6 +16,7 @@ import com.buildkt.pricetrack.data.remote.ProductRemoteMediator
 import com.buildkt.pricetrack.data.remote.toEntity
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.repository.ProductRepository
+import io.ktor.http.ContentType
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -48,7 +49,7 @@ class ProductRepositoryImpl @Inject constructor(
             remoteDataSource = remoteDataSource
         ),
         pagingSourceFactory = { productDao.getPagedAllWithMinPrice() }
-    ).flow.map { pagingData -> pagingData.map { it.toDomain() } }
+    ).flow.map { pagingData -> pagingData.map { it.toDomain(imageUrl = buildImageUrl(it.imagePath)) } }
 
     override suspend fun getAll(): List<Product> = withContext(ioDispatcher) {
         runDataCatching {
@@ -70,7 +71,10 @@ class ProductRepositoryImpl @Inject constructor(
                     val minPriceCents = prices.minOfOrNull { it.amountCents }
                     val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
 
-                    productEntity.toDomain(sincePrice = sincePrice)
+                    productEntity.toDomain(
+                        sincePrice = sincePrice,
+                        imageUrl = buildImageUrl(productEntity.imagePath)
+                    )
                 }
             }
         }
@@ -96,24 +100,41 @@ class ProductRepositoryImpl @Inject constructor(
                 val minPriceCents = prices.minOfOrNull { it.amountCents }
                 val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
 
-                entity.toDomain(sincePrice = sincePrice)
+                entity.toDomain(
+                    sincePrice = sincePrice,
+                    imageUrl = buildImageUrl(entity.imagePath)
+                )
             }
         }
     }
 
-    override suspend fun create(name: String, helperText: String?): Product = withContext(ioDispatcher) {
+    override suspend fun create(
+        name: String,
+        helperText: String?,
+        imageBytes: ByteArray?,
+        contentType: String?
+    ): Product = withContext(ioDispatcher) {
         runDataCatching {
             val id = UUID.randomUUID().toString()
+
+            var imagePath: String? = null
+            if (imageBytes != null) {
+                val path = "products/$id.jpg"
+                val ktContentType = contentType?.let { ContentType.parse(it) } ?: ContentType.Image.JPEG
+                imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
+            }
+
             val productEntity = com.buildkt.pricetrack.data.local.ProductEntity(
                 id = id,
                 name = name,
-                helperText = helperText
+                helperText = helperText,
+                imagePath = imagePath,
             )
             // Insert locally first (optimistic)
             productDao.insert(product = productEntity)
 
             try {
-                val remoteDto = remoteDataSource.createProduct(id, name, helperText)
+                val remoteDto = remoteDataSource.createProduct(id, name, helperText, imagePath)
                 productDao.insert(remoteDto.toEntity())
             } catch (e: Exception) {
                 // In a robust app, we'd queue this for later sync.
@@ -125,12 +146,29 @@ class ProductRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun update(product: Product): Unit = withContext(ioDispatcher) {
+    override suspend fun update(
+        product: Product,
+        imageBytes: ByteArray?,
+        contentType: String?
+    ): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            // Optimistic local update
-            productDao.insert(product.toEntity())
+            var updatedProduct = product
+            if (imageBytes != null) {
+                val path = "products/${product.id}.jpg"
+                val ktContentType = contentType?.let { ContentType.parse(it) } ?: ContentType.Image.JPEG
+                val imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
+                updatedProduct = product.copy(imagePath = imagePath)
+            }
 
-            remoteDataSource.updateProduct(product.id, product.name, product.helperText)
+            // Optimistic local update
+            productDao.insert(updatedProduct.toEntity())
+
+            remoteDataSource.updateProduct(
+                updatedProduct.id,
+                updatedProduct.name,
+                updatedProduct.helperText,
+                updatedProduct.imagePath
+            )
         }
     }
 
@@ -152,7 +190,7 @@ class ProductRepositoryImpl @Inject constructor(
                 true -> {
                     productDao.insert(product = product.toEntity())
                     try {
-                        remoteDataSource.createProduct(product.id, product.name, product.helperText)
+                        remoteDataSource.createProduct(product.id, product.name, product.helperText, product.imagePath)
                         _deletedProductCache.remove(key = productId)
                         product
                     } catch (e: Exception) {
@@ -163,5 +201,12 @@ class ProductRepositoryImpl @Inject constructor(
                 else -> null
             }
         }
+    }
+
+    private fun buildImageUrl(imagePath: String?): String? =
+        imagePath?.let { "${SUPABASE_URL.removeSuffix("/")}/storage/v1/object/public/product-images/$it" }
+
+    companion object {
+        private const val SUPABASE_URL = "https://tohdrpumaltxjftpyhef.supabase.co/"
     }
 }
