@@ -94,8 +94,9 @@ productListPane(navController, route = "products") {
 Building UI in BuildKT is about assembly, not just coding.
 - **`library:design-system`**: Contains `ScreenScaffold`, `ExtendedMaterialTheme`, and specialized tokens for spacing and typography.
 - **Loading States**:
-    - For **Lists/Details**: Use `ScreenScaffold(isLoading = state.isLoading)` to show a full-screen loading indicator while initial data is fetched.
-    - For **Forms**: Do **NOT** use `ScreenScaffold(isLoading = ...)`. Instead, pass the loading state to individual components (e.g., `Button(isLoading = state.isLoading)` and `TextField(enabled = !state.isLoading)`). This allows the user to see the form content while an action (like "Saving") is in progress. Refer to `LoginPane.kt` in `samples/pricetrack` for an example.
+    - **Lists/Details**: Use `ScreenScaffold(isLoading = state.isLoading)` to show a full-screen loading indicator while initial data is fetched.
+    - **Root Navigation/Auth**: When determining the `startDestination` (e.g., Login vs. Home), use a nullable `Boolean?` for the authentication state in `MainUiState`. Show `ScreenScaffold(isLoading = true)` while the state is `null` to avoid UI flashes during app startup.
+    - **Forms**: Do **NOT** use `ScreenScaffold(isLoading = ...)`. Instead, pass the loading state to individual components (e.g., `Button(isLoading = state.isLoading)` and `TextField(enabled = !state.isLoading)`). This allows the user to see the form content while an action (like "Saving") is in progress. Refer to `LoginPane.kt` in `samples/pricetrack` for an example.
 - **Previews**: Every `Pane` must have a `@PreviewLightDark` at the bottom of the file covering Loading, Success, and Error states.
 - **Error Resolution**: Use `@Composable` extension functions on `AppError` within your `Pane` file to resolve errors into localized strings (e.g., `AppError.asString()`).
 

@@ -77,6 +77,7 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
     - **UI**:
         - Use `OutlinedTextField` with `isError` and `supportingText` for validation feedback.
         - Use `passwordVisualTransformation` from `UiState` for visibility toggling.
+        - **Auth Flashes**: Use a nullable `Boolean?` for authentication state in the root `UiState`. Show a loading indicator while `null` to avoid navigation flashes on app start.
         - **Loading in Forms**: Do NOT use `ScreenScaffold(isLoading = true)` for forms as it masks the entire screen. Instead, apply `isLoading` or `enabled` states to individual components (e.g., `Button(isLoading = state.isLoading)`, `TextField(enabled = !state.isLoading)`). See `samples/pricetrack/feature/authentication-login/` for the reference implementation.
 
 ### Error handling

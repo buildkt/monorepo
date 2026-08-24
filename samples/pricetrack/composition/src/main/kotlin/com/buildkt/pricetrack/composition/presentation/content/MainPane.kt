@@ -29,21 +29,27 @@ fun MainPane(
     PriceTrackTheme {
         ScreenScaffold(
             modifier = modifier,
+            isLoading = state.isAuthenticated == null,
             bottomBar = {
                 BottomNavigationBar(
                     selectedTab = state.selectedTab,
                     tabSelected = { tab -> onIntent(MainIntent.TabSelected(tab)) },
-                    isUserAuthenticated = state.isAuthenticated,
+                    isUserAuthenticated = state.isAuthenticated ?: false,
                 )
             },
             content = {
-                NavHost(
-                    navController = navController,
-                    startDestination = PriceTrackRoute.navGraphRoute,
-                    builder = {
-                        priceTrackNavigation(isUserAuthenticated = state.isAuthenticated, navController = navController)
-                    }
-                )
+                if (state.isAuthenticated != null) {
+                    NavHost(
+                        navController = navController,
+                        startDestination = PriceTrackRoute.navGraphRoute,
+                        builder = {
+                            priceTrackNavigation(
+                                isUserAuthenticated = state.isAuthenticated,
+                                navController = navController
+                            )
+                        }
+                    )
+                }
             }
         )
     }
