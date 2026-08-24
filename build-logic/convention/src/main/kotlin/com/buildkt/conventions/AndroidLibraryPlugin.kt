@@ -27,6 +27,14 @@ class AndroidLibraryPlugin : Plugin<Project> {
                 consumerProguardFiles("consumer-rules.pro")
             }
 
+            testOptions {
+                unitTests {
+                    isIncludeAndroidResources = true
+
+                    all { it.useJUnitPlatform() }
+                }
+            }
+
             project.extensions.configure<KotlinAndroidProjectExtension> { jvmToolchain(jdkVersion = JDK_VERSION) }
         }
     }

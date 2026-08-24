@@ -4,8 +4,6 @@ import com.buildkt.mvi.Reducer
 
 val SupermarketListReducer: Reducer<SupermarketListUiState, SupermarketListIntent> = Reducer { state, intent ->
     when (intent) {
-        is SupermarketListIntent.OpenSupermarketWebsite -> state
-
         is SupermarketListIntent.LoadSupermarketList -> state.copy(isLoading = true, loadError = null)
 
         is SupermarketListIntent.LoadSupermarketsResult.Success -> state.copy(

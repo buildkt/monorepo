@@ -31,6 +31,8 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.compose.shimmer)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.svg)
 
     debugImplementation(libs.androidx.ui.tooling)
 

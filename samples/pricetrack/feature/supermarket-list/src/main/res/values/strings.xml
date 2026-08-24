@@ -3,6 +3,7 @@
     <string name="pricetrack_supermarket_list_screen_title">Supermarkets</string>
 
     <string name="pricetrack_supermarket_list_add_button_content_description">Add supermarket</string>
+    <string name="pricetrack_supermarket_list_custom_label">Custom</string>
 
     <string name="pricetrack_supermarket_list_empty_state_title">No supermarkets yet.</string>
     <string name="pricetrack_supermarket_list_empty_state_description">Tap + to add one with name, logo URL, and Google Maps link.</string>

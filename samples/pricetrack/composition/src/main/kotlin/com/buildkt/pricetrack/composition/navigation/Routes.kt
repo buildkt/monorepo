@@ -12,6 +12,12 @@ sealed class PriceTrackRoute(val route: String) {
     }
 
     object SupermarketList : PriceTrackRoute(route = "pricetrack/supermarkets")
+
+    object SupermarketDetail : PriceTrackRoute(route = "pricetrack/supermarkets/{supermarketId}") {
+
+        operator fun invoke(supermarketId: String) = "pricetrack/supermarkets/$supermarketId"
+    }
+
     object AddSupermarket : PriceTrackRoute(route = "pricetrack/supermarkets/add")
     object EditSupermarket : PriceTrackRoute(route = "pricetrack/supermarkets/edit/{supermarketId}") {
         operator fun invoke(supermarketId: String) = "pricetrack/supermarkets/edit/$supermarketId"

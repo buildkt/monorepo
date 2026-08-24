@@ -23,13 +23,19 @@ class AndroidDataPlugin : Plugin<Project> {
         project.extensions.configure<LibraryExtension> {
             compileSdk = SDK_COMPILE
 
-            buildTypes { release { isMinifyEnabled = false } }
-
             defaultConfig {
                 minSdk = SDK_MIN
 
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 consumerProguardFiles("consumer-rules.pro")
+            }
+
+            testOptions {
+                unitTests {
+                    isIncludeAndroidResources = true
+
+                    all { it.useJUnitPlatform() }
+                }
             }
 
             project.extensions.configure<KotlinAndroidProjectExtension> { jvmToolchain(jdkVersion = JDK_VERSION) }

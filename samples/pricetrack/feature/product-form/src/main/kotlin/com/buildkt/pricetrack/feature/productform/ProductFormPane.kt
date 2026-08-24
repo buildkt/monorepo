@@ -5,14 +5,20 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +40,8 @@ import androidx.core.content.FileProvider
 import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ButtonStyle
+import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
@@ -46,6 +54,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalMaterial3Api::class)
 @MviScreen(
     uiState = ProductFormUiState::class,
     intent = ProductFormIntent::class,
@@ -62,6 +71,7 @@ fun ProductFormPane(
     LaunchedEffect(key1 = productId) { onIntent(ProductFormIntent.LoadProduct(productId = productId)) }
 
     var capturedImageUri by rememberSaveable { mutableStateOf<android.net.Uri?>(null) }
+    var showImageSourcePicker by remember { mutableStateOf(false) }
 
     val handleImageSelection: (android.net.Uri) -> Unit = { uri ->
         onIntent(ProductFormIntent.ImageChanged(value = uri.toString()))
@@ -96,6 +106,61 @@ fun ProductFormPane(
             }
         }
     )
+
+    if (showImageSourcePicker) {
+        ModalBottomSheet(
+            onDismissRequest = { showImageSourcePicker = false },
+            sheetState = rememberModalBottomSheetState()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = MaterialTheme.spacers.extraLarge)
+            ) {
+                ListItem(
+                    firstLine = stringResource(id = R.string.pricetrack_product_form_image_pick_gallery),
+                    leadingContent = {
+                        Icon(
+                            imageVector = Icons.Default.PhotoLibrary,
+                            contentDescription = null
+                        )
+                    },
+                    onClick = {
+                        showImageSourcePicker = false
+                        galleryLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    }
+                )
+                ListItem(
+                    firstLine = stringResource(id = R.string.pricetrack_product_form_image_take_photo),
+                    leadingContent = {
+                        Icon(
+                            imageVector = Icons.Default.CameraAlt,
+                            contentDescription = null
+                        )
+                    },
+                    onClick = {
+                        showImageSourcePicker = false
+                        val directory = java.io.File(context.cacheDir, "images")
+                        directory.mkdirs()
+                        val file = java.io.File.createTempFile(
+                            "product_${System.currentTimeMillis()}",
+                            ".jpg",
+                            directory
+                        )
+                        val uri = FileProvider.getUriForFile(
+                            context,
+                            "${context.packageName}.fileprovider",
+                            file
+                        )
+                        capturedImageUri = uri
+                        cameraLauncher.launch(uri)
+                    }
+                )
+            }
+        }
+    }
 
     ScreenScaffold(
         modifier = modifier,
@@ -164,40 +229,12 @@ fun ProductFormPane(
                     )
                 }
 
-                Row(
+                Button(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)
-                ) {
-                    TextButton(
-                        onClick = {
-                            galleryLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        }
-                    ) {
-                        Text(text = stringResource(id = R.string.pricetrack_product_form_image_pick_gallery))
-                    }
-                    TextButton(
-                        onClick = {
-                            val directory = java.io.File(context.cacheDir, "images")
-                            directory.mkdirs()
-                            val file = java.io.File.createTempFile(
-                                "product_${System.currentTimeMillis()}",
-                                ".jpg",
-                                directory
-                            )
-                            val uri = FileProvider.getUriForFile(
-                                context,
-                                "${context.packageName}.fileprovider",
-                                file
-                            )
-                            capturedImageUri = uri
-                            cameraLauncher.launch(uri)
-                        }
-                    ) {
-                        Text(text = stringResource(id = R.string.pricetrack_product_form_image_take_photo))
-                    }
-                }
+                    text = stringResource(id = R.string.pricetrack_product_form_add_image_button_label),
+                    onClick = { showImageSourcePicker = true },
+                    style = ButtonStyle.Outlined
+                )
 
                 state.nameError?.let { error ->
                     Text(

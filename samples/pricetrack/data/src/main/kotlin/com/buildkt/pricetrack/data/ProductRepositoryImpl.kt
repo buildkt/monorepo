@@ -9,6 +9,7 @@ import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductDao
+import com.buildkt.pricetrack.data.local.ProductEntity
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
@@ -124,14 +125,12 @@ class ProductRepositoryImpl @Inject constructor(
                 imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
             }
 
-            val productEntity = com.buildkt.pricetrack.data.local.ProductEntity(
-                id = id,
-                name = name,
-                helperText = helperText,
-                imagePath = imagePath,
-            )
             // Insert locally first (optimistic)
-            productDao.insert(product = productEntity)
+            productDao.insert(
+                product = ProductEntity(
+                    id = id, name = name, helperText = helperText, imagePath = imagePath,
+                )
+            )
 
             try {
                 val remoteDto = remoteDataSource.createProduct(id, name, helperText, imagePath)

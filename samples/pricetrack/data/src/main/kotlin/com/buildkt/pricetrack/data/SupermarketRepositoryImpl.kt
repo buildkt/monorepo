@@ -2,7 +2,6 @@ package com.buildkt.pricetrack.data
 
 import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.pricetrack.data.local.SupermarketDao
-import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
 import com.buildkt.pricetrack.domain.Supermarket
@@ -46,19 +45,33 @@ class SupermarketRepositoryImpl(
     override suspend fun create(supermarket: Supermarket): Supermarket = withContext(ioDispatcher) {
         runDataCatching {
             val withId = supermarket.copy(id = UUID.randomUUID().toString())
-            supermarketDao.insert(withId.toEntity())
-            withId
+
+            val remote = supermarketRemoteDataSource.createSupermarket(
+                id = withId.id,
+                name = withId.name,
+                logoUri = withId.logoUri,
+                mapsLink = withId.mapsLink
+            )
+            supermarketDao.insert(remote.toEntity())
+            remote.toEntity().toDomain()
         }
     }
 
     override suspend fun update(supermarket: Supermarket): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            supermarketDao.insert(supermarket.toEntity())
+            val remote = supermarketRemoteDataSource.updateSupermarket(
+                id = supermarket.id,
+                name = supermarket.name,
+                logoUri = supermarket.logoUri,
+                mapsLink = supermarket.mapsLink
+            )
+            supermarketDao.insert(remote.toEntity())
         }
     }
 
     override suspend fun delete(id: String): Unit = withContext(ioDispatcher) {
         runDataCatching {
+            supermarketRemoteDataSource.deleteSupermarket(id)
             supermarketDao.deleteById(id)
         }
     }

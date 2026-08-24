@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pricetrack_supermarket_detail_screen_title">Supermarket Details</string>
+    <string name="pricetrack_supermarket_detail_edit_button_content_description">Edit supermarket</string>
+    <string name="pricetrack_supermarket_detail_delete_button_content_description">Delete supermarket</string>
+    <string name="pricetrack_supermarket_detail_open_map_button_label">Open in Maps</string>
+
+    <string name="pricetrack_supermarket_detail_error_state_title">Something went wrong</string>
+    <string name="pricetrack_supermarket_detail_error_state_retry_button_label">Retry</string>
+    <string name="pricetrack_supermarket_detail_error_not_found">Supermarket not found</string>
+    <string name="pricetrack_supermarket_detail_error_no_internet">No internet connection</string>
+    <string name="pricetrack_supermarket_detail_error_server">Server error. Please try again later.</string>
+    <string name="pricetrack_supermarket_detail_error_unknown">An unexpected error occurred</string>
+</resources>

@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -105,21 +104,8 @@ fun SupermarketListPane(
                                         )
                                     }
                                 },
-                                trailingContent = {
-                                    IconButton(onClick = {
-                                        onIntent(
-                                            SupermarketListIntent.OpenSupermarketWebsite(
-                                                supermarketUrl = supermarket.mapsLink
-                                            )
-                                        )
-                                    }) {
-                                        Icon(
-                                            imageVector = Icons.Default.Language,
-                                            contentDescription = "",
-                                        )
-                                    }
-                                },
                                 firstLine = supermarket.name,
+                                secondLine = if (supermarket.isCustom) stringResource(id = R.string.pricetrack_supermarket_list_custom_label) else null,
                             )
                         }
                     }
