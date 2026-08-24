@@ -11,6 +11,13 @@ data class PriceDto(
     @SerialName("supermarket_id") val supermarketId: String,
     @SerialName("amount_cents") val amountCents: Long,
     @SerialName("recorded_at_millis") val recordedAtMillis: Long,
+    @SerialName("user_id") val userId: String? = null,
+)
+
+@Serializable
+data class PriceUpdateDto(
+    @SerialName("amount_cents") val amountCents: Long,
+    @SerialName("recorded_at_millis") val recordedAtMillis: Long,
 )
 
 fun PriceDto.toEntity(): PriceEntity = PriceEntity(

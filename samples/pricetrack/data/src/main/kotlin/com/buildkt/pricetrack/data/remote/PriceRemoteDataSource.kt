@@ -56,13 +56,13 @@ class KtorPriceRemoteDataSource @Inject constructor(private val httpClient: Http
         contentType(ContentType.Application.Json)
         header("Prefer", "return=representation")
         setBody(
-            buildMap {
-                put("id", id)
-                put("product_id", productId)
-                put("supermarket_id", supermarketId)
-                put("amount_cents", amountCents)
-                put("recorded_at_millis", recordedAtMillis)
-            }
+            PriceDto(
+                id = id,
+                productId = productId,
+                supermarketId = supermarketId,
+                amountCents = amountCents,
+                recordedAtMillis = recordedAtMillis
+            )
         )
     }.body<List<PriceDto>>().first()
 
@@ -75,10 +75,10 @@ class KtorPriceRemoteDataSource @Inject constructor(private val httpClient: Http
         contentType(ContentType.Application.Json)
         header("Prefer", "return=representation")
         setBody(
-            buildMap {
-                put("amount_cents", amountCents)
-                put("recorded_at_millis", recordedAtMillis)
-            }
+            PriceUpdateDto(
+                amountCents = amountCents,
+                recordedAtMillis = recordedAtMillis
+            )
         )
     }.body<List<PriceDto>>().first()
 

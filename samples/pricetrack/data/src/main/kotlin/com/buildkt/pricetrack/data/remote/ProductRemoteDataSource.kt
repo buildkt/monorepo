@@ -47,12 +47,12 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
         contentType(ContentType.Application.Json)
         header("Prefer", "return=representation")
         setBody(
-            buildMap {
-                put("id", id)
-                put("name", name)
-                put("helper_text", helperText)
-                imagePath?.let { put("image_path", it) }
-            }
+            ProductDto(
+                id = id,
+                name = name,
+                helperText = helperText,
+                imagePath = imagePath
+            )
         )
     }.body<List<ProductDto>>().first()
 
@@ -70,11 +70,11 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
         contentType(ContentType.Application.Json)
         header("Prefer", "return=representation")
         setBody(
-            buildMap {
-                put("name", name)
-                put("helper_text", helperText)
-                imagePath?.let { put("image_path", it) }
-            }
+            ProductUpdateDto(
+                name = name,
+                helperText = helperText,
+                imagePath = imagePath
+            )
         )
     }.body<List<ProductDto>>().first()
 

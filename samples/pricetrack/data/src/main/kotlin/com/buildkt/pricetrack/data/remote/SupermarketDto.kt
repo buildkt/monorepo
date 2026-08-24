@@ -20,3 +20,10 @@ data class SupermarketDto(
         userId = userId,
     )
 }
+
+@Serializable
+data class SupermarketUpdateDto(
+    @SerialName("name") val name: String,
+    @SerialName("logo_uri") val logoUri: String,
+    @SerialName("maps_link") val mapsLink: String,
+)

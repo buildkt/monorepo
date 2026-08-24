@@ -48,12 +48,12 @@ class KtorSupermarketRemoteDataSource @Inject constructor(private val httpClient
         contentType(ContentType.Application.Json)
         header("Prefer", "return=representation")
         setBody(
-            buildMap {
-                put("id", id)
-                put("name", name)
-                put("logo_uri", logoUri)
-                put("maps_link", mapsLink)
-            }
+            SupermarketDto(
+                id = id,
+                name = name,
+                logoUri = logoUri,
+                mapsLink = mapsLink
+            )
         )
     }.body<List<SupermarketDto>>().first()
 
@@ -67,11 +67,11 @@ class KtorSupermarketRemoteDataSource @Inject constructor(private val httpClient
         contentType(ContentType.Application.Json)
         header("Prefer", "return=representation")
         setBody(
-            buildMap {
-                put("name", name)
-                put("logo_uri", logoUri)
-                put("maps_link", mapsLink)
-            }
+            SupermarketUpdateDto(
+                name = name,
+                logoUri = logoUri,
+                mapsLink = mapsLink
+            )
         )
     }.body<List<SupermarketDto>>().first()
 
