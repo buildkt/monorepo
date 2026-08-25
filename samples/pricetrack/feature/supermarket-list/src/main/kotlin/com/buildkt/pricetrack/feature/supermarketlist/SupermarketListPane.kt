@@ -1,7 +1,5 @@
 package com.buildkt.pricetrack.feature.supermarketlist
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,6 +29,7 @@ import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
+import com.buildkt.mvi.NavArgument
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Supermarket
 
@@ -44,12 +42,13 @@ fun SupermarketListPane(
     state: SupermarketListUiState,
     onIntent: (SupermarketListIntent) -> Unit,
     modifier: Modifier = Modifier,
+    @NavArgument isSelectionMode: Boolean = false,
 ) {
-    LaunchedEffect(Unit) { onIntent(SupermarketListIntent.LoadSupermarketList) }
+    LaunchedEffect(isSelectionMode) { onIntent(SupermarketListIntent.LoadSupermarketList(isSelectionMode)) }
 
     ScreenScaffold(
         modifier = modifier,
-        title = stringResource(id = R.string.pricetrack_supermarket_list_screen_title),
+        title = if (state.isSelectionMode) stringResource(id = R.string.pricetrack_supermarket_list_selection_title) else stringResource(id = R.string.pricetrack_supermarket_list_screen_title),
         isLoading = state.isLoading,
         onBackClicked = { onIntent(SupermarketListIntent.NavigateBack) },
         floatingActionButton = {
@@ -71,7 +70,7 @@ fun SupermarketListPane(
                         actionText = stringResource(
                             id = R.string.pricetrack_supermarket_list_error_state_retry_button_label
                         ),
-                        onActionClick = { onIntent(SupermarketListIntent.LoadSupermarketList) }
+                        onActionClick = { onIntent(SupermarketListIntent.LoadSupermarketList(state.isSelectionMode)) }
                     )
                 }
 
@@ -84,9 +83,7 @@ fun SupermarketListPane(
 
                 else -> {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(MaterialTheme.spacers.medium),
-                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         items(state.supermarkets, key = { it.id }) { supermarket ->
                             ListItem(

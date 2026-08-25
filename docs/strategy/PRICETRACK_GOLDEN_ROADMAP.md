@@ -2,7 +2,6 @@
 To sell the monorepo, PriceTrack must look and feel like a top-tier production app.
 
 ## 1. UI/UX Polish
-- [ ] **Animations:** Implement shared element transitions between the List and Detail screens.
 - [x] **Edge-to-Edge:** Ensure full compliance with Android 15 edge-to-edge requirements.
 - [ ] **Design System:**
     - [ ] Use 100% of the `library/design-system` tokens; no hardcoded values.

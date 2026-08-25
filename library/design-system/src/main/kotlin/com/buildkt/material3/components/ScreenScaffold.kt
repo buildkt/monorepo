@@ -51,13 +51,7 @@ fun ScreenScaffold(
         color = MaterialTheme.colorScheme.background,
     ) {
         Scaffold(
-            topBar = if (title.isNotEmpty()) {
-                {
-                    SurfaceTopAppBar(title = title, onBackClicked = onBackClicked, actions = actions)
-                }
-            } else {
-                { }
-            },
+            topBar = { SurfaceTopAppBar(title = title, onBackClicked = onBackClicked, actions = actions) },
             bottomBar = bottomBar,
             floatingActionButton = floatingActionButton,
             floatingActionButtonPosition = FabPosition.End,

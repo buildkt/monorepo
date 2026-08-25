@@ -15,6 +15,7 @@ import com.buildkt.pricetrack.feature.authenticationcreate.createAccountPane
 import com.buildkt.pricetrack.feature.authenticationlogin.LoginReducer
 import com.buildkt.pricetrack.feature.authenticationlogin.loginPane
 import com.buildkt.pricetrack.feature.priceform.PriceFormReducer
+import com.buildkt.pricetrack.feature.priceform.PriceFormSavedState
 import com.buildkt.pricetrack.feature.priceform.priceFormPane
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailIntent
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailReducer
@@ -163,13 +164,22 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
             addSupermarketClicked = navigateToRoute { _, _ -> PriceTrackRoute.AddSupermarket.route }
 
-            supermarketClicked =
-                navigateToRoute<SupermarketListUiState, SupermarketListIntent, SupermarketListIntent.SupermarketClicked> {
-                        _,
-                        intent
-                    ->
-                    PriceTrackRoute.SupermarketDetail(supermarketId = intent.supermarketId)
+            supermarketClicked = navigateToEvent<SupermarketListUiState, SupermarketListIntent, SupermarketListIntent.SupermarketClicked> { state, intent ->
+                val supermarketId = intent.supermarketId
+
+                if (state.isSelectionMode) {
+                    val supermarketName = state.supermarkets.find { it.id == supermarketId }?.name.orEmpty()
+                    NavigationEvent.PopBackWithResult(
+                        key = PriceFormSavedState::class.qualifiedName!!,
+                        result = PriceFormSavedState.SupermarketSelected(
+                            supermarketId = supermarketId,
+                            supermarketName = supermarketName
+                        )
+                    )
+                } else {
+                    NavigationEvent.To(route = PriceTrackRoute.SupermarketDetail(supermarketId = supermarketId))
                 }
+            }
         }
     }
 
@@ -216,6 +226,10 @@ internal fun NavGraphBuilder.priceTrackNavigation(
             navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
             saveChangesResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+
+            selectSupermarket = navigateToRoute { _, _ ->
+                PriceTrackRoute.SupermarketList(isSelectionMode = true)
+            }
         }
     }
 
@@ -228,6 +242,10 @@ internal fun NavGraphBuilder.priceTrackNavigation(
             saveChangesResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
 
             deletePriceResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+
+            selectSupermarket = navigateToRoute { _, _ ->
+                PriceTrackRoute.SupermarketList(isSelectionMode = true)
+            }
         }
     }
 }

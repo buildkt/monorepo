@@ -54,6 +54,7 @@ fun TextField(
     errorText: String? = null,
     minLines: Int = 1,
     singleLine: Boolean = true,
+    readOnly: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     leadingIcon: @Composable (() -> Unit)? = null,
@@ -80,6 +81,7 @@ fun TextField(
         singleLine = singleLine,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
+        readOnly = readOnly,
         shape = MaterialTheme.shapes.medium,
         colors = colors,
         supportingText = {

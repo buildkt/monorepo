@@ -7,7 +7,6 @@
     <string name="pricetrack_product_detail_empty_state_no_prices_title">No prices recorded yet.</string>
     <string name="pricetrack_product_detail_empty_state_no_prices_description">Tap + to add a price at a supermarket.</string>
 
-    <string name="pricetrack_product_detail_screen_title">Product</string>
     <string name="pricetrack_product_detail_prices_by_supermarket_label">Prices by supermarket</string>
     <string name="pricetrack_product_detail_recorded_label">Recorded: %1$s</string>
     <string name="pricetrack_product_detail_error_state_title">Ops! Something went wrong!</string>

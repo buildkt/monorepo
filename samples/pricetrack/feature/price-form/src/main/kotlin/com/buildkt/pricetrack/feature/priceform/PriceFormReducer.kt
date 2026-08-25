@@ -16,8 +16,8 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
         is PriceFormIntent.LoadPriceFormResult.Success -> state.copy(
             isLoading = false,
             supermarkets = intent.supermarkets,
-            selectedSupermarketId = intent.selectedSupermarketId,
-            amountInput = intent.amountInput,
+            selectedSupermarketId = state.selectedSupermarketId ?: intent.selectedSupermarketId,
+            amountInput = state.amountInput.ifBlank { intent.amountInput },
             recordedAtLabel = intent.recordedAtLabel,
             isEditMode = intent.isEditMode,
             error = null,
@@ -28,14 +28,30 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
             error = intent.error,
         )
 
+        is PriceFormIntent.HandleSavedState -> when (val savedState = intent.savedState) {
+            is PriceFormSavedState.SupermarketSelected -> {
+                val alreadyInList = state.supermarkets.any { it.id == savedState.supermarketId }
+                val updatedSupermarkets = if (alreadyInList) {
+                    state.supermarkets
+                } else {
+                    state.supermarkets + SupermarketOption(
+                        id = savedState.supermarketId,
+                        name = savedState.supermarketName
+                    )
+                }
+                state.copy(
+                    selectedSupermarketId = savedState.supermarketId,
+                    supermarkets = updatedSupermarkets,
+                )
+            }
+        }
+
         is PriceFormIntent.SupermarketSelected -> state.copy(
             selectedSupermarketId = intent.supermarketId,
-            supermarketError = null,
         )
 
         is PriceFormIntent.AmountChanged -> state.copy(amountInput = intent.value, amountError = null)
         is PriceFormIntent.AmountValidationError -> state.copy(amountError = intent.error)
-        is PriceFormIntent.SupermarketValidationError -> state.copy(supermarketError = intent.error)
 
         is PriceFormIntent.SaveChanges -> state.copy(
             isLoading = true,

@@ -5,7 +5,7 @@ import com.buildkt.pricetrack.domain.Supermarket
 
 sealed interface SupermarketListIntent {
 
-    data object LoadSupermarketList : SupermarketListIntent
+    data class LoadSupermarketList(val isSelectionMode: Boolean = false) : SupermarketListIntent
 
     data object NavigateBack : SupermarketListIntent
 

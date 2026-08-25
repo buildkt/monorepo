@@ -63,7 +63,6 @@ fun ProductDetailPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = stringResource(id = R.string.pricetrack_product_detail_screen_title),
         isLoading = state.isLoading,
         onBackClicked = { onIntent(ProductDetailIntent.NavigateBack) },
         snackbarHostState = snackbarHostState,
@@ -121,7 +120,7 @@ fun ProductDetailPane(
                                         .fillMaxWidth()
                                         .size(200.dp)
                                         .clip(shape = MaterialTheme.shapes.medium),
-                                    contentScale = ContentScale.Crop
+                                    contentScale = ContentScale.Fit
                                 )
                             }
                             Text(

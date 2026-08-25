@@ -22,7 +22,9 @@ class PriceFormSideEffectsImpl @Inject constructor(
 
     override val amountChanged = validatePriceAmount
 
-    override val supermarketSelected = validatePriceSupermarket
+    override val selectSupermarket = sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> null }
+
+    override val handleSavedState = sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> null }
 
     override val saveChanges = savePrice(priceRepository)
 
@@ -50,16 +52,6 @@ val validatePriceAmount =
             else -> null
         }
         PriceFormIntent.AmountValidationError(error)
-    }
-
-val validatePriceSupermarket =
-    sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
-        val error = if (state.selectedSupermarketId.isNullOrBlank()) {
-            "Select a supermarket."
-        } else {
-            null
-        }
-        PriceFormIntent.SupermarketValidationError(error)
     }
 
 fun loadPriceForm(

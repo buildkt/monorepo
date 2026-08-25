@@ -1,32 +1,28 @@
 package com.buildkt.pricetrack.feature.priceform
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.lifecycle.SavedStateHandle
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.ScreenScaffold
@@ -34,6 +30,7 @@ import com.buildkt.material3.components.TextField
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
+import com.buildkt.mvi.android.CollectSavedStateResults
 import com.buildkt.pricetrack.domain.AppError
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,11 +42,11 @@ import com.buildkt.pricetrack.domain.AppError
 fun PriceFormPane(
     state: PriceFormUiState,
     onIntent: (PriceFormIntent) -> Unit,
+    savedStateHandle: SavedStateHandle,
     modifier: Modifier = Modifier,
     @NavArgument productId: String = "",
     @NavArgument priceId: String? = null,
 ) {
-    var dropdownExpanded by remember { mutableStateOf(false) }
     val selectedName = state.supermarkets
         .find { it.id == state.selectedSupermarketId }
         ?.name
@@ -57,6 +54,10 @@ fun PriceFormPane(
 
     LaunchedEffect(productId, priceId) {
         onIntent(PriceFormIntent.LoadPriceForm(productId = productId, priceId = priceId))
+    }
+
+    CollectSavedStateResults<PriceFormSavedState>(savedStateHandle) { result ->
+        onIntent(PriceFormIntent.HandleSavedState(result))
     }
 
     ScreenScaffold(
@@ -115,37 +116,27 @@ fun PriceFormPane(
                     )
                 }
 
-                ExposedDropdownMenuBox(
-                    expanded = dropdownExpanded,
-                    onExpandedChange = { dropdownExpanded = it },
+                Box(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     TextField(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true),
+                        modifier = Modifier.fillMaxWidth(),
                         value = selectedName,
-                        onValueChange = { /* supermarket chosen from dropdown */ },
+                        onValueChange = { /* supermarket chosen from list screen */ },
                         label = stringResource(id = R.string.pricetrack_price_form_supermarket_field_label),
-                        errorText = state.supermarketError,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownExpanded) },
-                    )
-                    ExposedDropdownMenu(
-                        expanded = dropdownExpanded,
-                        onDismissRequest = { dropdownExpanded = false },
-                    ) {
-                        state.supermarkets.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option.name) },
-                                onClick = {
-                                    dropdownExpanded = false
-                                    onIntent(PriceFormIntent.SupermarketSelected(option.id))
-                                },
+                        readOnly = true,
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null
                             )
-                        }
-                    }
-                }
-                state.supermarketError?.let {
-                    Text(text = it, color = MaterialTheme.colorScheme.error)
+                        },
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clickable { onIntent(PriceFormIntent.SelectSupermarket) }
+                    )
                 }
 
                 TextField(
@@ -199,6 +190,7 @@ private fun PriceFormPanePreview() {
                 amountInput = "3.00",
             ),
             onIntent = {},
+            savedStateHandle = SavedStateHandle(),
             productId = "p1",
         )
     }

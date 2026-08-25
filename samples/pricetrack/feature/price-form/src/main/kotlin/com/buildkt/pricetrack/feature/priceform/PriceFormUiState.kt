@@ -16,17 +16,13 @@ data class PriceFormUiState(
     val editingPriceId: String? = null,
     val recordedAtLabel: String? = null,
     val amountError: String? = null,
-    val supermarketError: String? = null,
     val isLoading: Boolean = false,
     val isEditMode: Boolean = false,
     val isPriceSaved: Boolean? = null,
     val error: AppError? = null,
 ) {
     val isFormValid: Boolean
-        get() = amountError == null &&
-            supermarketError == null &&
-            !selectedSupermarketId.isNullOrBlank() &&
-            amountInput.isNotBlank()
+        get() = amountError == null && !selectedSupermarketId.isNullOrBlank() && amountInput.isNotBlank()
 }
 
 fun Supermarket.toOption(): SupermarketOption = SupermarketOption(id = id, name = name)

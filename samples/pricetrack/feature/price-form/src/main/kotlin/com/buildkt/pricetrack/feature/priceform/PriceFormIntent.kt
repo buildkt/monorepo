@@ -5,12 +5,13 @@ import com.buildkt.pricetrack.domain.AppError
 sealed interface PriceFormIntent {
     data class LoadPriceForm(val productId: String, val priceId: String?) : PriceFormIntent
 
+    data class HandleSavedState(val savedState: PriceFormSavedState) : PriceFormIntent
     data object NavigateBack : PriceFormIntent
+    data object SelectSupermarket : PriceFormIntent
     data class SupermarketSelected(val supermarketId: String) : PriceFormIntent
     data class AmountChanged(val value: String) : PriceFormIntent
 
     data class AmountValidationError(val error: String?) : PriceFormIntent
-    data class SupermarketValidationError(val error: String?) : PriceFormIntent
 
     data object SaveChanges : PriceFormIntent
 

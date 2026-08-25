@@ -119,7 +119,6 @@ fun ProductListPane(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                   // contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
                 ) {
                     items(
                         count = pagingItems.itemCount,

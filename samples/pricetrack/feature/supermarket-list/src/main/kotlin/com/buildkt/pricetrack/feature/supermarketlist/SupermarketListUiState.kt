@@ -8,5 +8,6 @@ import com.buildkt.pricetrack.domain.Supermarket
 data class SupermarketListUiState(
     val supermarkets: List<Supermarket> = emptyList(),
     val isLoading: Boolean = false,
+    val isSelectionMode: Boolean = false,
     val loadError: AppError? = null,
 )

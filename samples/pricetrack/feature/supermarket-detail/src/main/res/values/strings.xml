@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pricetrack_supermarket_detail_screen_title">Supermarket Details</string>
     <string name="pricetrack_supermarket_detail_edit_button_content_description">Edit supermarket</string>
     <string name="pricetrack_supermarket_detail_delete_button_content_description">Delete supermarket</string>
     <string name="pricetrack_supermarket_detail_open_map_button_label">Open in Maps</string>

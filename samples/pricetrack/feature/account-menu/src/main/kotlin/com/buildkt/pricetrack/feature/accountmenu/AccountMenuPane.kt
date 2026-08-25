@@ -2,21 +2,17 @@ package com.buildkt.pricetrack.feature.accountmenu
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
@@ -50,11 +46,7 @@ fun AccountMenuPane(
                     leadingContent = { Icon(imageVector = Icons.Outlined.Person, contentDescription = null) },
                     trailingContent = { Icon(imageVector = Icons.Outlined.ChevronRight, contentDescription = null) },
                     onClick = { onIntent(AccountMenuIntent.ViewProfileClicked) },
-                )
-
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.padding(start = 56.dp, end = 16.dp),
+                    showDivider = true,
                 )
 
                 ListItem(
