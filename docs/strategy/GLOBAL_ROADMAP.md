@@ -4,6 +4,7 @@
 - [x] **Code Cleanup:** Standardize all modules to match the `AGENTS.md` guidelines.
      - [x] Create CLEANUP_GUIDE.md
      - [x] Execute guide using agents (Phase 5 of 5 done)
+- [x] **Material 3 Expressive:** Migrate design system and PriceTrack to the modern expressive styling.
 - [x] **MVI Library Extraction:** Prepare `library/mvi` for standalone publishing.
      - [x] Add test to all the layers
      - [x] Improve documentation

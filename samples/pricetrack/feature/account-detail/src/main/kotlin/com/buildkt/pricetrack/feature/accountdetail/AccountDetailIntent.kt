@@ -7,7 +7,7 @@ sealed interface AccountDetailIntent {
     data object NavigateBack : AccountDetailIntent
 
     sealed interface LoadAccountDetailResult : AccountDetailIntent {
-        data class Success(val userId: String) : LoadAccountDetailResult
+        data class Success(val userId: String, val email: String?) : LoadAccountDetailResult
         data class Failure(val error: AppError) : LoadAccountDetailResult
     }
 }

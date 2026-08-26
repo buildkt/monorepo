@@ -8,16 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +39,9 @@ import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.ButtonStyle
+import com.buildkt.material3.components.Icon
 import com.buildkt.material3.components.ListItem
+import com.buildkt.material3.components.ModalBottomSheet
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
@@ -189,7 +189,6 @@ fun ProductFormPane(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(all = MaterialTheme.spacers.medium)
                     .verticalScroll(state = rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
             ) {
@@ -214,7 +213,8 @@ fun ProductFormPane(
 
                 Text(
                     text = stringResource(id = R.string.pricetrack_product_form_image_label),
-                    style = TextStyle.BodySubtle
+                    style = TextStyle.BodySubtle,
+                    modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium)
                 )
 
                 if (state.imageUrl != null) {
@@ -223,17 +223,17 @@ fun ProductFormPane(
                         contentDescription = null,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp)
-                            .clip(MaterialTheme.shapes.medium),
+                            .size(240.dp)
+                            .clip(shape = MaterialTheme.shapes.large),
                         contentScale = ContentScale.Crop
                     )
                 }
 
                 Button(
-                    modifier = Modifier.fillMaxWidth(),
                     text = stringResource(id = R.string.pricetrack_product_form_add_image_button_label),
                     onClick = { showImageSourcePicker = true },
-                    style = ButtonStyle.Outlined
+                    style = ButtonStyle.Outlined,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacers.medium)
                 )
 
                 state.nameError?.let { error ->

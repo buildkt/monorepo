@@ -64,34 +64,32 @@ fun SupermarketFormPane(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(MaterialTheme.spacers.medium)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
             ) {
                 TextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = state.name,
                     onValueChange = { onIntent(SupermarketFormIntent.NameChanged(it)) },
                     label = stringResource(id = R.string.pricetrack_supermarket_form_name_field_label),
                     errorText = state.nameError,
                 )
-                state.nameError?.let { Text(text = it, color = MaterialTheme.colorScheme.error) }
 
                 TextField(
-                    value = state.logoUri,
-                    onValueChange = { onIntent(SupermarketFormIntent.LogoUriChanged(it)) },
-                    label = stringResource(id = R.string.pricetrack_supermarket_form_logo_url_field_label),
-                    supportingText = stringResource(
-                        id = R.string.pricetrack_supermarket_form_logo_url_field_supporting_text
-                    ),
-                )
-
-                TextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = state.mapsLink,
                     onValueChange = { onIntent(SupermarketFormIntent.MapsLinkChanged(it)) },
                     label = stringResource(id = R.string.pricetrack_supermarket_form_maps_link_field_label),
                     errorText = state.mapsLinkError,
                 )
-                state.mapsLinkError?.let { Text(text = it, color = MaterialTheme.colorScheme.error) }
+
+                TextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = state.logoUri,
+                    onValueChange = { onIntent(SupermarketFormIntent.LogoUriChanged(it)) },
+                    label = stringResource(id = R.string.pricetrack_supermarket_form_logo_url_field_label),
+                    supportingText = stringResource(id = R.string.pricetrack_supermarket_form_logo_url_field_supporting_text),
+                )
 
                 state.error?.let { Text(text = it.asString(), color = MaterialTheme.colorScheme.error) }
             }

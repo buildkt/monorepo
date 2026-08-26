@@ -6,23 +6,24 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.VisualTransformation
 import com.buildkt.material3.ExtendedMaterialTheme
 
 /**
- * A themed, opinionated wrapper around Material 3's `OutlinedTextField`, designed to be the
+ * A themed, opinionated wrapper around Material 3's [TextField], designed to be the
  * default text field implementation within the buildkt design system.
  *
  * This component simplifies text field usage by being pre-configured with colors and shapes
  * from the [ExtendedMaterialTheme]. It enforces a consistent look and feel for all text
- * input across the application. It also provides built-in support for displaying helper
- * text and error messages.
+ * input across the application, specifically using the expressive "underlined" style.
+ * It also provides built-in support for displaying helper text and error messages.
  *
  * @param value The input text to be shown in the text field.
  * @param onValueChange The callback that is triggered when the input service updates the text. An
@@ -41,7 +42,7 @@ import com.buildkt.material3.ExtendedMaterialTheme
  *                             password fields.
  * @param leadingIcon An optional icon to be displayed at the beginning of the text field container.
  * @param trailingIcon An optional icon to be displayed at the end of the text field container.
- * @param colors The [TextFieldColors] to be used. Defaults to themed colors from [OutlinedTextFieldDefaults].
+ * @param colors The [TextFieldColors] to be used. Defaults to themed colors from [TextFieldDefaults].
  */
 @Composable
 fun TextField(
@@ -60,15 +61,18 @@ fun TextField(
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
     colors: TextFieldColors =
-        OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
+        TextFieldDefaults.colors(
+            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
             focusedLabelColor = MaterialTheme.colorScheme.primary,
             cursorColor = MaterialTheme.colorScheme.primary,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            errorContainerColor = Color.Transparent,
         ),
 ) {
     val isError = !errorText.isNullOrBlank()
 
-    OutlinedTextField(
+    TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,

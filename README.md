@@ -6,6 +6,7 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 
 - **Clean Architecture** - Clear separation between domain, data, and presentation layers
 - **Custom MVI Framework** - Type-safe, annotation-driven state management with KSP code generation
+- **Material 3 Expressive** - Modern design language with bold typography and adaptive components
 - **AI-Ready Templates** - Structured templates for generating new apps and features with AI assistance
 - **Modern Stack** - Kotlin 2.2.x, Jetpack Compose, Hilt, Room, Coroutines
 - **Screenshot Testing** - Roborazzi integration for visual regression testing
@@ -200,7 +201,7 @@ These serve as reference implementations for common UI patterns and can be compo
 | Category | Technology |
 |----------|------------|
 | Language | Kotlin 2.2.x |
-| UI | Jetpack Compose |
+| UI | Jetpack Compose (Material 3 Expressive) |
 | Architecture | Clean Architecture + MVI |
 | DI | Hilt |
 | Database | Room |

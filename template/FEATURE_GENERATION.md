@@ -91,8 +91,12 @@ productListPane(navController, route = "products") {
 ---
 
 ## 🎨 UI & Design System
-Building UI in BuildKT is about assembly, not just coding.
+Building UI in BuildKT is about assembly, not just coding. We follow the **Material 3 Expressive** design language.
 - **`library:design-system`**: Contains `ScreenScaffold`, `ExtendedMaterialTheme`, and specialized tokens for spacing and typography.
+- **Expressive Styling**:
+    - **Typography**: Use `TextStyle.Display` for prominent headers.
+    - **Shapes**: Components like `Button` and `TextField` use larger corner radii (20dp).
+    - **Fields**: Use the design system `TextField` for the expressive underlined style.
 - **Loading States**:
     - **Lists/Details**: Use `ScreenScaffold(isLoading = state.isLoading)` to show a full-screen loading indicator while initial data is fetched.
     - **Root Navigation/Auth**: When determining the `startDestination` (e.g., Login vs. Home), use a nullable `Boolean?` for the authentication state in `MainUiState`. Show `ScreenScaffold(isLoading = true)` while the state is `null` to avoid UI flashes during app startup.

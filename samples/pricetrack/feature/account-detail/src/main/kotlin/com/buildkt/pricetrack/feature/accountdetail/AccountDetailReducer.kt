@@ -11,7 +11,7 @@ val AccountDetailReducer: Reducer<AccountDetailUiState, AccountDetailIntent> = R
         is AccountDetailIntent.LoadAccountDetailResult.Success -> state.copy(
             isLoading = false,
             userId = intent.userId,
-            email = "user@example.com", // Placeholder since we don't have it in Session
+            email = intent.email,
             loadError = null,
         )
         is AccountDetailIntent.LoadAccountDetailResult.Failure -> state.copy(

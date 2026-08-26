@@ -9,7 +9,7 @@ This file is the **primary map** for coding agents and humans using AI in this r
 | `apps/` | Full Android apps (multi-module: `app`, `domain`, `data`, `feature/*`) |
 | `library/coroutines/` | Standard dispatchers and scopes (`core`, `di`) |
 | `library/mvi/` | Custom MVI framework (reducers, side effects, `@MviScreen`, KSP) |
-| `library/design-system/` | Compose Material 3 components and tokens |
+| `library/design-system/` | Compose Material 3 Expressive components and tokens |
 | `template/` | Blueprints and **feature generation** docs for new work |
 | `samples/` | Small standalone feature modules and multi-module reference apps (create new samples here) |
 | `build-logic/` | Gradle convention plugins |
@@ -75,7 +75,11 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
         - **Validation & Business Logic**: Implement in the feature's `SideEffects` class (e.g., `LoginSideEffects`).
         - **Navigation**: Implement in `Navigation.kt` DSL using `sideEffects { ... }`.
     - **UI**:
-        - Use `OutlinedTextField` with `isError` and `supportingText` for validation feedback.
+        - **Material 3 Expressive**: Follow the expressive design language:
+            - Use `TextStyle.Display` for bold, prominent headlines.
+            - Use `TextField` for the expressive underlined style (avoid `OutlinedTextField` unless explicitly requested).
+            - Buttons and TextFields inherit the expressive 20dp corner radius from `ExpressiveShapes`.
+        - Use `TextField` with `errorText` and `supportingText` for validation feedback.
         - Use `passwordVisualTransformation` from `UiState` for visibility toggling.
         - **Auth Flashes**: Use a nullable `Boolean?` for authentication state in the root `UiState`. Show a loading indicator while `null` to avoid navigation flashes on app start.
         - **Loading in Forms**: Do NOT use `ScreenScaffold(isLoading = true)` for forms as it masks the entire screen. Instead, apply `isLoading` or `enabled` states to individual components (e.g., `Button(isLoading = state.isLoading)`, `TextField(enabled = !state.isLoading)`). See `samples/pricetrack/feature/authentication-login/` for the reference implementation.

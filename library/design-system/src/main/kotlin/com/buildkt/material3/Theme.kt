@@ -11,6 +11,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import com.buildkt.material3.tokens.DarkColorScheme
 import com.buildkt.material3.tokens.DefaultSpacers
+import com.buildkt.material3.tokens.ExpressiveShapes
+import com.buildkt.material3.tokens.ExpressiveTypography
 import com.buildkt.material3.tokens.LightColorScheme
 import com.buildkt.material3.tokens.LocalSpacers
 import com.buildkt.material3.tokens.Spacers
@@ -72,6 +74,8 @@ fun ExtendedMaterialTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
+            typography = ExpressiveTypography,
+            shapes = ExpressiveShapes,
             content = content,
         )
     }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pricetrack_account_detail_screen_title">Profile Details</string>
+    <string name="pricetrack_account_detail_screen_title">Profile</string>
+    <string name="pricetrack_account_detail_email_label">Email</string>
     <string name="pricetrack_account_detail_user_id_label">User ID</string>
 
     <string name="pricetrack_account_detail_error_no_internet">No internet connection</string>

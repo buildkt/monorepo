@@ -10,10 +10,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,11 +20,14 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.Icon
+import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
@@ -48,12 +48,11 @@ fun CreateAccountPane(
 ) {
     ScreenScaffold(
         modifier = modifier,
-        title = stringResource(id = R.string.authentication_create_screen_title),
         isLoading = state.isLoading,
         onBackClicked = { onIntent(CreateAccountIntent.NavigateBack) },
         content = {
             Column(
-                modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
+                modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)
             ) {
@@ -61,7 +60,14 @@ fun CreateAccountPane(
 
                 Text(
                     text = stringResource(id = R.string.authentication_create_welcome_headline),
-                    style = TextStyle.Headline
+                    style = TextStyle.Display
+                )
+
+                Text(
+                    text = stringResource(id = R.string.authentication_create_welcome_body),
+                    style = TextStyle.Body,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
                 )
 
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))

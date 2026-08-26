@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="authentication_create_screen_title">Create Account</string>
-
     <string name="authentication_create_welcome_headline">Welcome!</string>
+    <string name="authentication_create_welcome_body">Enter an email and password to create an account</string>
 
     <string name="authentication_create_email_field_label">Email</string>
     <string name="authentication_create_email_field_supporting_text">Ex: jhon-doe@internet.com</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="authentication_login_screen_title">Login</string>
-    <string name="authentication_login_welcome_headline">Welcome Back!</string>
+    <string name="authentication_login_welcome_headline">Welcome back!</string>
+    <string name="authentication_login_welcome_body">Enter your email and password to login</string>
 
     <string name="authentication_login_email_field_label">Email</string>
     <string name="authentication_login_email_field_supporting_text">Enter your email address</string>

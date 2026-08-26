@@ -12,9 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.RemoveShoppingCart
 import androidx.compose.material.icons.outlined.Store
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -36,7 +33,11 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.Card
 import com.buildkt.material3.components.EmptyState
+import com.buildkt.material3.components.FloatingActionButton
+import com.buildkt.material3.components.Icon
+import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
@@ -119,6 +120,8 @@ fun ProductListPane(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
+                    verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small),
                 ) {
                     items(
                         count = pagingItems.itemCount,
@@ -126,19 +129,20 @@ fun ProductListPane(
                         contentType = pagingItems.itemContentType { "product" }
                     ) { index ->
                         val product = pagingItems[index] ?: return@items
+
                         ListItem(
                             modifier = Modifier.fillMaxWidth(),
-                            showDivider = index < pagingItems.itemCount - 1,
                             firstLine = product.name,
                             secondLine = product.helperText,
+                            onClick = { onIntent(ProductListIntent.ProductSelected(productId = product.id)) },
                             leadingContent = product.imageUrl?.let {
                                 {
                                     AsyncImage(
                                         model = it,
                                         contentDescription = null,
                                         modifier = Modifier
-                                            .size(size = 56.dp)
-                                            .clip(shape = MaterialTheme.shapes.small),
+                                            .size(size = 64.dp)
+                                            .clip(shape = MaterialTheme.shapes.medium),
                                         contentScale = ContentScale.Crop
                                     )
                                 }
@@ -152,17 +156,17 @@ fun ProductListPane(
                                                 text = stringResource(
                                                     id = R.string.pricetrack_product_list_price_since_label
                                                 ),
-                                                style = TextStyle.BodySubtle
+                                                style = TextStyle.Label
                                             )
                                             Text(
                                                 text = sincePrice,
-                                                style = TextStyle.Body
+                                                style = TextStyle.Title,
+                                                color = MaterialTheme.colorScheme.primary
                                             )
                                         }
                                     }
                                 }
                             },
-                            onClick = { onIntent(ProductListIntent.ProductSelected(productId = product.id)) },
                         )
                     }
                 }

@@ -6,18 +6,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import coil3.ColorImage
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImage
@@ -25,9 +25,10 @@ import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
+import com.buildkt.material3.components.FloatingActionButton
+import com.buildkt.material3.components.Icon
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
-import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
 import com.buildkt.pricetrack.domain.AppError
@@ -87,16 +88,15 @@ fun SupermarketListPane(
                     ) {
                         items(state.supermarkets, key = { it.id }) { supermarket ->
                             ListItem(
-                                showDivider = true,
-                                onClick = {
-                                    onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id))
-                                },
+                                onClick = { onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id)) },
                                 leadingContent = {
                                     if (supermarket.logoUri.isNotBlank()) {
                                         AsyncImage(
                                             model = supermarket.logoUri,
                                             contentDescription = supermarket.name,
-                                            modifier = Modifier.size(size = MaterialTheme.spacers.extraLarge),
+                                            modifier = Modifier
+                                                .size(size = 64.dp)
+                                                .clip(shape = MaterialTheme.shapes.medium),
                                             contentScale = ContentScale.Fit,
                                         )
                                     }

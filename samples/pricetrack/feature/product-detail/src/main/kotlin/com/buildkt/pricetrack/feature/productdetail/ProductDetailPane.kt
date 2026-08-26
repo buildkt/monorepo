@@ -14,12 +14,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -39,9 +35,14 @@ import coil3.compose.LocalAsyncImagePreviewHandler
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ErrorState
+import com.buildkt.material3.components.FloatingActionButton
+import com.buildkt.material3.components.Icon
+import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.LoadingIndicator
 import com.buildkt.material3.components.ScreenScaffold
+import com.buildkt.material3.components.Text
+import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
@@ -118,20 +119,19 @@ fun ProductDetailPane(
                                     contentDescription = null,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .size(200.dp)
-                                        .clip(shape = MaterialTheme.shapes.medium),
-                                    contentScale = ContentScale.Fit
+                                        .size(size = 240.dp)
+                                        .clip(shape = MaterialTheme.shapes.large),
+                                    contentScale = ContentScale.Crop
                                 )
                             }
                             Text(
                                 text = state.productName,
-                                style = MaterialTheme.typography.headlineSmall,
+                                style = TextStyle.Headline,
                             )
                             state.productHelperText?.let {
                                 Text(
                                     text = it,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = TextStyle.BodySubtle
                                 )
                             }
                         }
@@ -140,7 +140,7 @@ fun ProductDetailPane(
                     item {
                         Text(
                             text = stringResource(id = R.string.pricetrack_product_detail_prices_by_supermarket_label),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = TextStyle.Title,
                             modifier = Modifier.padding(bottom = MaterialTheme.spacers.small),
                         )
                     }
@@ -157,9 +157,24 @@ fun ProductDetailPane(
                         }
                     } else {
                         items(state.prices, key = { it.priceId }) { uiState ->
-                            PriceListItem(
-                                uiState = uiState,
-                                onEdit = { onIntent(ProductDetailIntent.EditPrice(priceId = uiState.priceId)) },
+                            ListItem(
+                                modifier = modifier.fillMaxWidth(),
+                                firstLine = uiState.supermarketName,
+                                secondLine = uiState.priceAmountCents,
+                                thirdLine = stringResource(R.string.pricetrack_product_detail_recorded_label, uiState.recordedLabel),
+                                onClick = { onIntent(ProductDetailIntent.EditPrice(priceId = uiState.priceId)) },
+                                leadingContent = {
+                                    if (uiState.supermarketLogoUri.isNotBlank()) {
+                                        AsyncImage(
+                                            model = uiState.supermarketLogoUri,
+                                            contentDescription = uiState.supermarketName,
+                                            modifier = Modifier
+                                                .size(size = MaterialTheme.spacers.extraLarge)
+                                                .clip(shape = MaterialTheme.shapes.small),
+                                            contentScale = ContentScale.Fit,
+                                        )
+                                    }
+                                },
                             )
                         }
                     }
@@ -185,31 +200,6 @@ private fun AppError.asString(): String {
         is AppError.Unknown -> stringResource(R.string.pricetrack_product_detail_error_unknown)
         is AppError.ValidationError -> stringResource(R.string.pricetrack_product_detail_error_unknown)
     }
-}
-
-@Composable
-private fun PriceListItem(
-    onEdit: () -> Unit,
-    uiState: PriceWithSupermarketUiState,
-    modifier: Modifier = Modifier,
-) {
-    ListItem(
-        modifier = modifier.fillMaxWidth(),
-        firstLine = uiState.supermarketName,
-        secondLine = uiState.priceAmountCents,
-        thirdLine = stringResource(R.string.pricetrack_product_detail_recorded_label, uiState.recordedLabel),
-        onClick = onEdit,
-        leadingContent = {
-            if (uiState.supermarketLogoUri.isNotBlank()) {
-                AsyncImage(
-                    model = uiState.supermarketLogoUri,
-                    contentDescription = uiState.supermarketName,
-                    modifier = Modifier.size(size = MaterialTheme.spacers.extraLarge),
-                    contentScale = ContentScale.Fit,
-                )
-            }
-        },
-    )
 }
 
 @PreviewLightDark

@@ -3,15 +3,16 @@ To sell the monorepo, PriceTrack must look and feel like a top-tier production a
 
 ## 1. UI/UX Polish
 - [x] **Edge-to-Edge:** Ensure full compliance with Android 15 edge-to-edge requirements.
-- [ ] **Design System:**
-    - [ ] Use 100% of the `library/design-system` tokens; no hardcoded values.
-    - [ ] Use the design system components when it is needed
+- [x] **Design System:**
+    - [x] Use 100% of the `library/design-system` tokens; no hardcoded values.
+    - [x] Use the design system components when it is needed
 - [x] **Product image:** Allow the user to load an image from the camera or gallery.
 
 ## 2. Advanced Features
 - [ ] **Data Visualization:** Add a "Price History" chart in `product-detail` using a library like Vico (themed via BuildKT).
 - [ ] **Search & Filter:** Implement a high-performance search in the `product-list` using Room's FTS4 or simple filtering.
 - [ ] **Scanning:** (Optional) Add a Barcode scanning feature to "Add Product" to show how to integrate 3rd party SDKs.
+- [ ] **Credential Manager:** Store the login credentials into https://developer.android.com/identity/credential-manager
 
 ## 3. Real Sync Strategy
 - [ ] **Conflict Resolution:** Implement a simple "Last write wins" or manual resolution flow for offline edits.

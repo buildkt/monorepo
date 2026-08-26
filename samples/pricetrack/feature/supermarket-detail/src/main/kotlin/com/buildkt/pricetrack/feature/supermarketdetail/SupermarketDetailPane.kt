@@ -2,6 +2,7 @@ package com.buildkt.pricetrack.feature.supermarketdetail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,16 +11,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
@@ -32,8 +29,14 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ButtonStyle
 import com.buildkt.material3.components.EmptyState
+import com.buildkt.material3.components.Icon
+import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ScreenScaffold
+import com.buildkt.material3.components.Text
+import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
@@ -100,35 +103,36 @@ fun SupermarketDetailPane(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(MaterialTheme.spacers.medium),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium)
+                        verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium)
                     ) {
-                        if (supermarket.logoUri.isNotBlank()) {
-                            AsyncImage(
-                                model = supermarket.logoUri,
-                                contentDescription = supermarket.name,
-                                modifier = Modifier.size(120.dp),
-                                contentScale = ContentScale.Fit
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium)
+                        ) {
+                            if (supermarket.logoUri.isNotBlank()) {
+                                AsyncImage(
+                                    model = supermarket.logoUri,
+                                    contentDescription = supermarket.name,
+                                    modifier = Modifier
+                                        .size(size = 64.dp)
+                                        .clip(shape = MaterialTheme.shapes.medium),
+                                    contentScale = ContentScale.Fit
+                                )
+                            }
+
+                            Text(
+                                text = supermarket.name,
+                                style = TextStyle.Display
                             )
                         }
-
-                        Text(
-                            text = supermarket.name,
-                            style = MaterialTheme.typography.headlineMedium
-                        )
 
                         if (supermarket.mapsLink.isNotBlank()) {
                             Button(
                                 onClick = { onIntent(SupermarketDetailIntent.OpenMap) },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Map,
-                                    contentDescription = null,
-                                    modifier = Modifier.padding(end = MaterialTheme.spacers.small)
-                                )
-                                Text(text = stringResource(id = R.string.pricetrack_supermarket_detail_open_map_button_label))
-                            }
+                                text = stringResource(id = R.string.pricetrack_supermarket_detail_open_map_button_label),
+                                leadingIcon = Icons.Default.Map,
+                                modifier = Modifier.fillMaxWidth(),
+                                style = ButtonStyle.Outlined,
+                            )
                         }
                     }
                 }
@@ -175,7 +179,7 @@ private fun SupermarketDetailPanePreview() {
                     supermarket = Supermarket(
                         id = "1",
                         name = "Albert Heijn",
-                        logoUri = "",
+                        logoUri = "https://logo.png",
                         mapsLink = "https://maps.google.com",
                     ),
                 ),

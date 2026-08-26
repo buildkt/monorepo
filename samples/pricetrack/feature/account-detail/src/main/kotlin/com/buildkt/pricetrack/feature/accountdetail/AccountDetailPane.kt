@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.HorizontalDivider
+import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
@@ -83,18 +85,20 @@ private fun AccountDetailContent(
     Column(
         modifier = modifier.fillMaxSize()
     ) {
-        Text(
-            text = stringResource(id = R.string.pricetrack_account_detail_user_id_label),
-            style = TextStyle.BodySubtle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ListItem(
+            firstLine = stringResource(id = R.string.pricetrack_account_detail_user_id_label),
+            secondLine = state.userId,
+            modifier = modifier,
         )
-        Text(
-            text = state.userId,
-            style = TextStyle.Body,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        state.email?.let { email ->
+            HorizontalDivider()
 
-        // Add more fields if needed
+            ListItem(
+                firstLine = stringResource(id = R.string.pricetrack_account_detail_email_label),
+                secondLine = email,
+                modifier = modifier
+            )
+        }
     }
 }
 

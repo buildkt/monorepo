@@ -19,7 +19,7 @@ private fun loadDetail(repository: AuthRepository) = sideEffect<AccountDetailUiS
     try {
         val session = repository.session.firstOrNull()
         if (session != null) {
-            AccountDetailIntent.LoadAccountDetailResult.Success(userId = session.userId)
+            AccountDetailIntent.LoadAccountDetailResult.Success(userId = session.userId, email = session.email)
         } else {
             AccountDetailIntent.LoadAccountDetailResult.Failure(AppError.Unknown(IllegalStateException("No session found")))
         }
