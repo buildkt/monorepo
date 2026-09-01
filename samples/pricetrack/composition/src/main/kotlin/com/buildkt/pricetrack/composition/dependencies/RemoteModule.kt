@@ -4,9 +4,11 @@ import android.util.Log
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorAuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.KtorOpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorPriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorSupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.PriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
@@ -26,6 +28,7 @@ import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.HttpRequestPipeline
 import io.ktor.client.request.header
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
@@ -33,23 +36,64 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import javax.inject.Qualifier
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class OpenFoodFactsHttpClient
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class SupabaseHttpClient
 
 @Module
 @InstallIn(SingletonComponent::class)
 internal object RemoteModule {
 
-    private const val BASE_URL = "https://tohdrpumaltxjftpyhef.supabase.co/"
-    private const val API_KEY = "sb_publishable_3hV6wLK3J-So4Fmk6oWmvg_y-XRHFr-"
-
     @Provides
     @Singleton
-    fun provideHttpClient(sessionManager: SessionManager): HttpClient = HttpClient(OkHttp) {
+    @OpenFoodFactsHttpClient
+    fun provideHttpClient(): HttpClient = HttpClient(OkHttp) {
         expectSuccess = true
 
         defaultRequest {
-            url(urlString = BASE_URL)
+            url(urlString = "https://world.openfoodfacts.org/api/v2/")
 
-            header("apikey", API_KEY)
+            header(HttpHeaders.UserAgent, "PriceTrack/1.0 (matiasdelbel@gmail.com)")
+            header(HttpHeaders.Accept, "application/json")
+        }
+
+        install(ContentNegotiation) {
+            json(
+                Json {
+                    ignoreUnknownKeys = true
+                    coerceInputValues = true
+                }
+            )
+        }
+
+        install(Logging) {
+            level = LogLevel.ALL
+            logger = object : Logger {
+                override fun log(message: String) {
+                    Log.d("Ktor", message)
+                }
+            }
+        }
+    }
+
+    @Provides
+    @Singleton
+    @SupabaseHttpClient
+    fun provideSupabaseHttpClient(sessionManager: SessionManager): HttpClient = HttpClient(OkHttp) {
+        val apiKey = "sb_publishable_3hV6wLK3J-So4Fmk6oWmvg_y-XRHFr-"
+
+        expectSuccess = true
+
+        defaultRequest {
+            url(urlString = "https://tohdrpumaltxjftpyhef.supabase.co/")
+
+            header("apikey", apiKey)
             contentType(ContentType.Application.Json)
         }
 
@@ -86,7 +130,7 @@ internal object RemoteModule {
                 if (session != null) {
                     context.header("Authorization", "Bearer ${session.accessToken}")
                 } else {
-                    context.header("Authorization", "Bearer $API_KEY")
+                    context.header("Authorization", "Bearer $apiKey")
                 }
                 proceed()
             }
@@ -95,21 +139,26 @@ internal object RemoteModule {
 
     @Provides
     @Singleton
-    fun provideAuthRemoteDataSource(httpClient: HttpClient): AuthRemoteDataSource =
+    fun provideAuthRemoteDataSource(@SupabaseHttpClient httpClient: HttpClient): AuthRemoteDataSource =
         KtorAuthRemoteDataSource(httpClient = httpClient)
 
     @Provides
     @Singleton
-    fun provideProductRemoteDataSource(httpClient: HttpClient): ProductRemoteDataSource =
+    fun provideOpenFoodFactsRemoteDataSource(@OpenFoodFactsHttpClient httpClient: HttpClient): OpenFoodFactsRemoteDataSource =
+        KtorOpenFoodFactsRemoteDataSource(httpClient = httpClient)
+
+    @Provides
+    @Singleton
+    fun provideProductRemoteDataSource(@SupabaseHttpClient httpClient: HttpClient): ProductRemoteDataSource =
         KtorProductRemoteDataSource(httpClient = httpClient)
 
     @Provides
     @Singleton
-    fun provideSupermarketRemoteDataSource(httpClient: HttpClient): SupermarketRemoteDataSource =
+    fun provideSupermarketRemoteDataSource(@SupabaseHttpClient httpClient: HttpClient): SupermarketRemoteDataSource =
         KtorSupermarketRemoteDataSource(httpClient = httpClient)
 
     @Provides
     @Singleton
-    fun providePriceRemoteDataSource(httpClient: HttpClient): PriceRemoteDataSource =
+    fun providePriceRemoteDataSource(@SupabaseHttpClient httpClient: HttpClient): PriceRemoteDataSource =
         KtorPriceRemoteDataSource(httpClient = httpClient)
 }

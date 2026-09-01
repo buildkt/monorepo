@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -34,12 +35,15 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import coil3.compose.AsyncImage
+import com.buildkt.barcode.BarcodeScannerPane
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.ButtonStyle
 import com.buildkt.material3.components.Icon
+import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ModalBottomSheet
 import com.buildkt.material3.components.ScreenScaffold
@@ -105,6 +109,11 @@ fun ProductFormPane(
                 }
             }
         }
+    )
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted -> if (isGranted) { onIntent(ProductFormIntent.ScanBarcodeClicked) } }
     )
 
     if (showImageSourcePicker) {
@@ -202,6 +211,36 @@ fun ProductFormPane(
                 )
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
+                    value = state.barcode.orEmpty(),
+                    onValueChange = { onIntent(ProductFormIntent.BarcodeChanged(value = it)) },
+                    label = stringResource(id = R.string.pricetrack_product_form_barcode_field_label),
+                    supportingText = stringResource(id = R.string.pricetrack_product_form_barcode_field_supporting_text),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                val permission = android.Manifest.permission.CAMERA
+                                if (ContextCompat.checkSelfPermission(context, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                    onIntent(ProductFormIntent.ScanBarcodeClicked)
+                                } else {
+                                    permissionLauncher.launch(permission)
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.QrCodeScanner,
+                                contentDescription = stringResource(id = R.string.pricetrack_product_form_scan_barcode_label)
+                            )
+                        }
+                    }
+                )
+                TextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = state.brand,
+                    onValueChange = { onIntent(ProductFormIntent.BrandChanged(value = it)) },
+                    label = stringResource(id = R.string.pricetrack_product_form_brand_field_label),
+                )
+                TextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = state.helperText,
                     onValueChange = { onIntent(ProductFormIntent.HelperTextChanged(value = it)) },
                     label = stringResource(id = R.string.pricetrack_product_form_helper_text_field_label),
@@ -263,6 +302,13 @@ fun ProductFormPane(
             }
         },
     )
+
+    if (state.isScanning) {
+        BarcodeScannerPane(
+            onBarcodeDetected = { onIntent(ProductFormIntent.BarcodeScanned(value = it)) },
+            onDismiss = { onIntent(ProductFormIntent.ScanningDismissed) }
+        )
+    }
 }
 
 /**

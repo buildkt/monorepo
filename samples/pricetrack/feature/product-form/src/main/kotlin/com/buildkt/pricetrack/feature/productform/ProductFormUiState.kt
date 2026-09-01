@@ -10,6 +10,9 @@ data class ProductFormUiState(
     val name: String = "",
     val nameError: String? = null,
 
+    val brand: String = "",
+    val barcode: String? = null,
+
     val editingProductId: String? = null,
     val isEditMode: Boolean = false,
 
@@ -22,7 +25,10 @@ data class ProductFormUiState(
     val isProductFound: Boolean? = null,
 
     val isProductSaved: Boolean? = null,
-    val error: AppError? = null
+    val error: AppError? = null,
+
+    val isScanning: Boolean = false,
+    val scannedBarcode: String? = null,
 ) {
     val isFormValid: Boolean
         get() = nameError == null && (helperText.isNotBlank() || name.isNotBlank())
@@ -37,6 +43,8 @@ data class ProductFormUiState(
         if (name != other.name) return false
         if (nameError != other.nameError) return false
         if (editingProductId != other.editingProductId) return false
+        if (brand != other.brand) return false
+        if (barcode != other.barcode) return false
         if (isEditMode != other.isEditMode) return false
         if (imageUrl != other.imageUrl) return false
         if (selectedImageBytes != null) {
@@ -48,6 +56,8 @@ data class ProductFormUiState(
         if (isLoading != other.isLoading) return false
         if (isProductFound != other.isProductFound) return false
         if (isProductSaved != other.isProductSaved) return false
+        if (isScanning != other.isScanning) return false
+        if (scannedBarcode != other.scannedBarcode) return false
         if (error != other.error) return false
 
         return true
@@ -58,6 +68,8 @@ data class ProductFormUiState(
         result = 31 * result + name.hashCode()
         result = 31 * result + (nameError?.hashCode() ?: 0)
         result = 31 * result + (editingProductId?.hashCode() ?: 0)
+        result = 31 * result + brand.hashCode()
+        result = 31 * result + (barcode?.hashCode() ?: 0)
         result = 31 * result + isEditMode.hashCode()
         result = 31 * result + (imageUrl?.hashCode() ?: 0)
         result = 31 * result + (selectedImageBytes?.contentHashCode() ?: 0)
@@ -67,6 +79,8 @@ data class ProductFormUiState(
         result = 31 * result + (isProductFound?.hashCode() ?: 0)
         result = 31 * result + (isProductSaved?.hashCode() ?: 0)
         result = 31 * result + (error?.hashCode() ?: 0)
+        result = 31 * result + (isScanning.hashCode())
+        result = 31 * result + (scannedBarcode?.hashCode() ?: 0)
         return result
     }
 }

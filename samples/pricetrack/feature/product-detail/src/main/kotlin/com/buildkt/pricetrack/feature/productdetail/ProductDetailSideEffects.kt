@@ -45,7 +45,7 @@ internal fun loadProductDetail(
 ) = sideEffect<ProductDetailUiState, ProductDetailIntent> { _, intent ->
     intent as ProductDetailIntent.LoadProduct
     try {
-        val product = productRepository.getById(intent.productId)
+        val product = productRepository.getProductById(intent.productId)
             ?: return@sideEffect ProductDetailIntent.LoadProductResult.Failure(
                 AppError.Unknown(IllegalStateException("Product not found."))
             )

@@ -7,7 +7,10 @@
     <string name="pricetrack_product_form_save_button_label">Save</string>
 
     <string name="pricetrack_product_form_name_field_label">Name</string>
-    <string name="pricetrack_product_form_name_field_supporting_text">Example: Milk Campina 1 liter</string>
+    <string name="pricetrack_product_form_name_field_supporting_text">e.g. Whole Milk 1L</string>
+    <string name="pricetrack_product_form_barcode_field_label">Barcode</string>
+    <string name="pricetrack_product_form_barcode_field_supporting_text">Scan to fetch product info automatically</string>
+    <string name="pricetrack_product_form_brand_field_label">Brand</string>
     <string name="pricetrack_product_form_helper_text_field_label">Helper text</string>
     <string name="pricetrack_product_form_helper_text_field_supporting_text">Short description that will help you to remember the product.</string>
 
@@ -15,6 +18,8 @@
     <string name="pricetrack_product_form_add_image_button_label">Add image</string>
     <string name="pricetrack_product_form_image_pick_gallery">Pick from gallery</string>
     <string name="pricetrack_product_form_image_take_photo">Take photo</string>
+
+    <string name="pricetrack_product_form_scan_barcode_label">Scan barcode</string>
 
     <string name="pricetrack_product_form_error_not_found">Product not found!</string>
     <string name="pricetrack_product_form_error_cannot_save">Something went wrong and we could not update the product.</string>

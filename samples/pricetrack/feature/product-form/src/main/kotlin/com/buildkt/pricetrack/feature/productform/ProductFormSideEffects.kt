@@ -15,6 +15,8 @@ class ProductFormSideEffectsImpl @Inject constructor(private val productReposito
 
     override val helperTextChanged = validateProductNames
 
+    override val barcodeScanned = lookupBarcode(productRepository)
+
     override val loadProduct = loadProduct(productRepository)
 
     override val nameChanged = validateProductNames
@@ -30,12 +32,14 @@ private fun loadProduct(repository: ProductRepository) = sideEffect<ProductFormU
     val productId = intent.productId ?: return@sideEffect null
     try {
         val product = repository
-            .getById(productId)
+            .getProductById(productId)
             ?: return@sideEffect ProductFormIntent.LoadProductResult.ProductNotFoundError
 
         ProductFormIntent.LoadProductResult.Success(
             name = product.name,
             helperText = product.helperText.orEmpty(),
+            barcode = product.barcode,
+            brand = product.brand,
             imageUrl = product.imageUrl
         )
     } catch (e: AppErrorException) {
@@ -43,6 +47,29 @@ private fun loadProduct(repository: ProductRepository) = sideEffect<ProductFormU
     } catch (e: Exception) {
         if (e is CancellationException) throw e
         ProductFormIntent.LoadProductResult.Failure(error = AppError.Unknown(e))
+    }
+}
+
+private fun lookupBarcode(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> {
+        _,
+        intent
+    ->
+    intent as ProductFormIntent.BarcodeScanned
+    try {
+        val info = repository.getProductInfoByBarcode(intent.value)
+        if (info != null) {
+            ProductFormIntent.BarcodeLookupResult.Success(
+                barcode = info.barcode,
+                name = info.name,
+                brand = info.brand,
+                imageUrl = info.imageUrl
+            )
+        } else {
+            ProductFormIntent.BarcodeLookupResult.Failure
+        }
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        ProductFormIntent.BarcodeLookupResult.Failure
     }
 }
 
@@ -60,6 +87,8 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormU
     try {
         val local = state.helperText.trim().ifBlank { null }
         val dutch = state.name.trim().ifBlank { "" }
+        val brand = state.brand.trim().ifBlank { null }
+        val barcode = state.barcode
         val imageUrl = state.imageUrl
         val imageBytes = state.selectedImageBytes
         val contentType = state.selectedImageContentType
@@ -69,6 +98,8 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormU
             repository.create(
                 helperText = local,
                 name = dutch,
+                barcode = barcode,
+                brand = brand,
                 imageBytes = imageBytes,
                 contentType = contentType
             )
@@ -78,6 +109,8 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormU
                     id = productId,
                     helperText = local,
                     name = dutch,
+                    barcode = barcode,
+                    brand = brand,
                     imageUrl = imageUrl
                 ),
                 imageBytes = imageBytes,

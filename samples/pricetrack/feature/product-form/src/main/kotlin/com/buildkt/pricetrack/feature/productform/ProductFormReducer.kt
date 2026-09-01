@@ -38,6 +38,8 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
         is ProductFormIntent.LoadProductResult.Success -> state.copy(
             helperText = intent.helperText,
             name = intent.name,
+            brand = intent.brand.orEmpty(),
+            barcode = intent.barcode,
             imageUrl = intent.imageUrl,
             isLoading = false,
             isProductFound = true,
@@ -85,6 +87,41 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
         is ProductFormIntent.SaveChangesResult.FieldsValidationError -> state.copy(
             isLoading = false,
             isProductSaved = false,
+        )
+
+        is ProductFormIntent.ScanBarcodeClicked -> state.copy(
+            isScanning = true,
+        )
+
+        is ProductFormIntent.BarcodeScanned -> state.copy(
+            isScanning = false,
+            scannedBarcode = intent.value,
+            barcode = intent.value,
+            isLoading = true,
+        )
+
+        is ProductFormIntent.ScanningDismissed -> state.copy(
+            isScanning = false,
+        )
+
+        is ProductFormIntent.BarcodeChanged -> state.copy(
+            barcode = intent.value
+        )
+
+        is ProductFormIntent.BrandChanged -> state.copy(
+            brand = intent.value
+        )
+
+        is ProductFormIntent.BarcodeLookupResult.Success -> state.copy(
+            barcode = intent.barcode,
+            name = intent.name ?: state.name,
+            brand = intent.brand ?: state.brand,
+            imageUrl = intent.imageUrl ?: state.imageUrl,
+            isLoading = false
+        )
+
+        is ProductFormIntent.BarcodeLookupResult.Failure -> state.copy(
+            isLoading = false
         )
     }
 }

@@ -10,12 +10,16 @@ data class ProductEntity(
     @PrimaryKey val id: String,
     val name: String,
     val helperText: String?,
+    val barcode: String? = null,
+    val brand: String? = null,
     val imagePath: String? = null,
 ) {
     fun toDomain(sincePrice: BigDecimal? = null, imageUrl: String? = null): Product = Product(
         id = id,
         name = name,
         helperText = helperText,
+        barcode = barcode,
+        brand = brand,
         sincePrice = sincePrice,
         imageUrl = imageUrl,
         imagePath = imagePath,

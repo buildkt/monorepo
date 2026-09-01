@@ -18,7 +18,13 @@ sealed interface ProductFormIntent {
 
     sealed interface LoadProductResult : ProductFormIntent {
 
-        data class Success(val name: String, val helperText: String, val imageUrl: String?) : LoadProductResult
+        data class Success(
+            val name: String,
+            val helperText: String,
+            val barcode: String? = null,
+            val brand: String? = null,
+            val imageUrl: String?
+        ) : LoadProductResult
 
         data class Failure(val error: AppError) : LoadProductResult
 
@@ -40,5 +46,27 @@ sealed interface ProductFormIntent {
         data class Failure(val error: AppError) : SaveChangesResult
 
         data object FieldsValidationError : SaveChangesResult
+    }
+
+    data object ScanBarcodeClicked : ProductFormIntent
+
+    data class BarcodeScanned(val value: String) : ProductFormIntent
+
+    data object ScanningDismissed : ProductFormIntent
+
+    data class BarcodeChanged(val value: String) : ProductFormIntent
+
+    data class BrandChanged(val value: String) : ProductFormIntent
+
+    sealed interface BarcodeLookupResult : ProductFormIntent {
+
+        data class Success(
+            val barcode: String,
+            val name: String?,
+            val brand: String?,
+            val imageUrl: String?
+        ) : BarcodeLookupResult
+
+        data object Failure : BarcodeLookupResult
     }
 }

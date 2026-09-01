@@ -12,10 +12,12 @@ import com.buildkt.pricetrack.data.local.ProductDao
 import com.buildkt.pricetrack.data.local.ProductEntity
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
+import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteMediator
 import com.buildkt.pricetrack.data.remote.toEntity
 import com.buildkt.pricetrack.domain.Product
+import com.buildkt.pricetrack.domain.ProductInfo
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import io.ktor.http.ContentType
 import java.math.BigDecimal
@@ -34,6 +36,7 @@ class ProductRepositoryImpl @Inject constructor(
     private val productDao: ProductDao,
     private val priceDao: PriceDao,
     private val remoteDataSource: ProductRemoteDataSource,
+    private val openFoodFactsRemoteDataSource: OpenFoodFactsRemoteDataSource,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ProductRepository {
 
@@ -81,7 +84,7 @@ class ProductRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getById(id: String): Product? = withContext(ioDispatcher) {
+    override suspend fun getProductById(id: String): Product? = withContext(ioDispatcher) {
         runDataCatching {
             try {
                 remoteDataSource.getProduct(id)?.let {
@@ -109,9 +112,24 @@ class ProductRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getProductInfoByBarcode(barcode: String): ProductInfo? = withContext(ioDispatcher) {
+        runDataCatching {
+            openFoodFactsRemoteDataSource.getProductInfo(barcode)?.let {
+                ProductInfo(
+                    barcode = barcode,
+                    name = it.productName,
+                    brand = it.brands,
+                    imageUrl = it.imageFrontUrl ?: it.imageUrl
+                )
+            }
+        }
+    }
+
     override suspend fun create(
         name: String,
         helperText: String?,
+        barcode: String?,
+        brand: String?,
         imageBytes: ByteArray?,
         contentType: String?
     ): Product = withContext(ioDispatcher) {
@@ -128,20 +146,30 @@ class ProductRepositoryImpl @Inject constructor(
             // Insert locally first (optimistic)
             productDao.insert(
                 product = ProductEntity(
-                    id = id, name = name, helperText = helperText, imagePath = imagePath,
+                    id = id,
+                    name = name,
+                    helperText = helperText,
+                    barcode = barcode,
+                    brand = brand,
+                    imagePath = imagePath,
                 )
             )
 
             try {
-                val remoteDto = remoteDataSource.createProduct(id, name, helperText, imagePath)
+                val remoteDto = remoteDataSource.createProduct(
+                    id = id,
+                    name = name,
+                    helperText = helperText,
+                    barcode = barcode,
+                    brand = brand,
+                    imagePath = imagePath
+                )
                 productDao.insert(remoteDto.toEntity())
             } catch (e: Exception) {
-                // In a robust app, we'd queue this for later sync.
-                // For now, we propagate the error but the local insert stays.
                 throw e
             }
 
-            getById(id)!!
+            getProductById(id)!!
         }
     }
 
@@ -163,17 +191,19 @@ class ProductRepositoryImpl @Inject constructor(
             productDao.insert(updatedProduct.toEntity())
 
             remoteDataSource.updateProduct(
-                updatedProduct.id,
-                updatedProduct.name,
-                updatedProduct.helperText,
-                updatedProduct.imagePath
+                id = updatedProduct.id,
+                name = updatedProduct.name,
+                helperText = updatedProduct.helperText,
+                barcode = updatedProduct.barcode,
+                brand = updatedProduct.brand,
+                imagePath = updatedProduct.imagePath
             )
         }
     }
 
     override suspend fun delete(id: String): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            val product = getById(id) ?: return@runDataCatching
+            val product = getProductById(id) ?: return@runDataCatching
 
             remoteDataSource.deleteProduct(id)
             productDao.deleteById(id)

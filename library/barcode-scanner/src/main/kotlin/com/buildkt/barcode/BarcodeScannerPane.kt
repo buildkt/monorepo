@@ -1,4 +1,4 @@
-package com.buildkt.pricetrack.feature.productform
+package com.buildkt.barcode
 
 import android.view.ViewGroup
 import androidx.camera.core.CameraSelector
@@ -17,9 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.Icon
 import com.buildkt.material3.tokens.spacers
@@ -74,7 +74,7 @@ fun BarcodeScannerPane(
                             preview,
                             imageAnalysis
                         )
-                    } catch (exc: Exception) {
+                    } catch (_: Exception) {
                         // Handle errors
                     }
                 }, ContextCompat.getMainExecutor(context))

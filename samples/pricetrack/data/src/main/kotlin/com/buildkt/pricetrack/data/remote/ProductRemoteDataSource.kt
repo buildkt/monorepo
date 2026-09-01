@@ -16,8 +16,22 @@ import javax.inject.Inject
 interface ProductRemoteDataSource {
     suspend fun getProducts(offset: Int, limit: Int): List<ProductDto>
     suspend fun getProduct(id: String): ProductDto?
-    suspend fun createProduct(id: String, name: String, helperText: String?, imagePath: String? = null): ProductDto
-    suspend fun updateProduct(id: String, name: String, helperText: String?, imagePath: String? = null): ProductDto
+    suspend fun createProduct(
+        id: String,
+        name: String,
+        helperText: String?,
+        barcode: String? = null,
+        brand: String? = null,
+        imagePath: String? = null
+    ): ProductDto
+    suspend fun updateProduct(
+        id: String,
+        name: String,
+        helperText: String?,
+        barcode: String? = null,
+        brand: String? = null,
+        imagePath: String? = null
+    ): ProductDto
     suspend fun deleteProduct(id: String)
     suspend fun uploadProductImage(path: String, imageBytes: ByteArray, contentType: ContentType): String
 }
@@ -40,6 +54,8 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
         id: String,
         name: String,
         helperText: String?,
+        barcode: String?,
+        brand: String?,
         imagePath: String?
     ): ProductDto = httpClient.post(
         "rest/v1/products"
@@ -51,6 +67,8 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
                 id = id,
                 name = name,
                 helperText = helperText,
+                barcode = barcode,
+                brand = brand,
                 imagePath = imagePath
             )
         )
@@ -60,6 +78,8 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
         id: String,
         name: String,
         helperText: String?,
+        barcode: String?,
+        brand: String?,
         imagePath: String?
     ): ProductDto = httpClient.patch(
         "rest/v1/products"
@@ -73,6 +93,8 @@ class KtorProductRemoteDataSource @Inject constructor(private val httpClient: Ht
             ProductUpdateDto(
                 name = name,
                 helperText = helperText,
+                barcode = barcode,
+                brand = brand,
                 imagePath = imagePath
             )
         )

@@ -11,6 +11,7 @@ import com.buildkt.pricetrack.data.local.ProductDao
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SupermarketDao
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
+import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.PriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
@@ -64,12 +65,14 @@ internal object RepositoryModule {
         priceDao: PriceDao,
         productDao: ProductDao,
         productRemoteDataSource: ProductRemoteDataSource,
+        openFoodFactsRemoteDataSource: OpenFoodFactsRemoteDataSource,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): ProductRepository = ProductRepositoryImpl(
         database = database,
         productDao = productDao,
         priceDao = priceDao,
         remoteDataSource = productRemoteDataSource,
+        openFoodFactsRemoteDataSource = openFoodFactsRemoteDataSource,
         ioDispatcher = ioDispatcher,
     )
 
