@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.RemoveShoppingCart
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Store
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -33,7 +34,6 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.components.Card
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.FloatingActionButton
 import com.buildkt.material3.components.Icon
@@ -91,6 +91,14 @@ fun ProductListPane(
         isLoading = isLoading,
         snackbarHostState = snackbarHostState,
         actions = {
+            IconButton(onClick = { onIntent(ProductListIntent.NavigateToSearch) }) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = stringResource(
+                        id = R.string.pricetrack_product_list_search_action_content_description
+                    )
+                )
+            }
             IconButton(onClick = { onIntent(ProductListIntent.NavigateToSupermarketList) }) {
                 Icon(
                     imageVector = Icons.Outlined.Store,
@@ -120,8 +128,6 @@ fun ProductListPane(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
-                    verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small),
                 ) {
                     items(
                         count = pagingItems.itemCount,
@@ -208,10 +214,11 @@ private fun LaunchProductSnackbar(
     productSnackbarUiState: ProductSnackbarUiState?,
 ) {
     LaunchedEffect(productSnackbarUiState) {
-        if (productSnackbarUiState != null && productSnackbarUiState.snackbarUiState != null) {
+        val snackbarUiState = productSnackbarUiState?.snackbarUiState
+        if (snackbarUiState != null) {
             val result = snackbarHostState.showSnackbar(
-                message = productSnackbarUiState.snackbarUiState.message,
-                actionLabel = productSnackbarUiState.snackbarUiState.actionLabel
+                message = snackbarUiState.message,
+                actionLabel = snackbarUiState.actionLabel
             )
 
             when (result) {

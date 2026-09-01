@@ -28,6 +28,10 @@ import com.buildkt.pricetrack.feature.productlist.ProductListReducer
 import com.buildkt.pricetrack.feature.productlist.ProductListSavedState
 import com.buildkt.pricetrack.feature.productlist.ProductListUiState
 import com.buildkt.pricetrack.feature.productlist.productListPane
+import com.buildkt.pricetrack.feature.productsearch.ProductSearchIntent
+import com.buildkt.pricetrack.feature.productsearch.ProductSearchReducer
+import com.buildkt.pricetrack.feature.productsearch.ProductSearchUiState
+import com.buildkt.pricetrack.feature.productsearch.productSearchPane
 import com.buildkt.pricetrack.feature.supermarketdetail.SupermarketDetailReducer
 import com.buildkt.pricetrack.feature.supermarketdetail.SupermarketDetailUiState
 import com.buildkt.pricetrack.feature.supermarketdetail.supermarketDetailPane
@@ -99,7 +103,21 @@ internal fun NavGraphBuilder.priceTrackNavigation(
                     PriceTrackRoute.ProductDetail(productId = intent.productId)
                 }
 
+            navigateToSearch = navigateToRoute { _, _ -> PriceTrackRoute.ProductSearch.route }
+
             navigateToSupermarketList = navigateToRoute { _, _ -> PriceTrackRoute.SupermarketList.route }
+        }
+    }
+
+    productSearchPane(navController, route = PriceTrackRoute.ProductSearch.route) {
+        reducer = ProductSearchReducer
+
+        sideEffects {
+            productSelected = navigateToRoute<ProductSearchUiState, ProductSearchIntent, ProductSearchIntent.ProductSelected> { _, intent ->
+                PriceTrackRoute.ProductDetail(productId = intent.productId)
+            }
+
+            navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 

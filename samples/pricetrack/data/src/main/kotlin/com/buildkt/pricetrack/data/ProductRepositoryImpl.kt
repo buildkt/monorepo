@@ -43,45 +43,29 @@ class ProductRepositoryImpl @Inject constructor(
     private val _deletedProductCache = mutableMapOf<String, Product>()
 
     @OptIn(ExperimentalPagingApi::class)
-    override fun getPagedAll(): Flow<PagingData<Product>> = Pager(
+    override fun getPagedAll(query: String?, brand: String?): Flow<PagingData<Product>> = Pager(
         config = PagingConfig(
             pageSize = 20,
             enablePlaceholders = false
         ),
         remoteMediator = ProductRemoteMediator(
             database = database,
-            remoteDataSource = remoteDataSource
+            remoteDataSource = remoteDataSource,
+            query = query,
+            brand = brand
         ),
-        pagingSourceFactory = { productDao.getPagedAllWithMinPrice() }
-    ).flow.map { pagingData -> pagingData.map { it.toDomain(imageUrl = buildImageUrl(it.imagePath)) } }
-
-    override suspend fun getAll(): List<Product> = withContext(ioDispatcher) {
-        runDataCatching {
-            try {
-                val remoteProducts = remoteDataSource.getProducts(offset = 0, limit = 100)
-                productDao.insertAll(remoteProducts.map { it.toEntity() })
-            } catch (_: Exception) {
-                // Log error or handle as needed, but continue to return cached data
-            }
-
-            val productEntities = productDao.getAll()
-            coroutineScope {
-                val deferredPrices = productEntities.map { productEntity ->
-                    async { priceDao.getByProductId(productId = productEntity.id) }
-                }
-                val pricesPerProduct = deferredPrices.awaitAll()
-
-                productEntities.zip(other = pricesPerProduct).map { (productEntity, prices) ->
-                    val minPriceCents = prices.minOfOrNull { it.amountCents }
-                    val sincePrice = minPriceCents?.let { BigDecimal.valueOf(it).movePointLeft(2) }
-
-                    productEntity.toDomain(
-                        sincePrice = sincePrice,
-                        imageUrl = buildImageUrl(productEntity.imagePath)
-                    )
-                }
+        pagingSourceFactory = {
+            when {
+                !query.isNullOrBlank() && !brand.isNullOrBlank() -> productDao.searchPagedAllWithMinPriceAndBrand(query = "*$query*", brand)
+                !query.isNullOrBlank() -> productDao.searchPagedAllWithMinPrice(query = "*$query*")
+                !brand.isNullOrBlank() -> productDao.getPagedAllWithMinPriceAndBrand(brand)
+                else -> productDao.getPagedAllWithMinPrice()
             }
         }
+    ).flow.map { pagingData -> pagingData.map { it.toDomain(imageUrl = buildImageUrl(it.imagePath)) } }
+
+    override suspend fun getBrands(): List<String> = withContext(ioDispatcher) {
+        runDataCatching { productDao.getBrands() }
     }
 
     override suspend fun getProductById(id: String): Product? = withContext(ioDispatcher) {

@@ -14,7 +14,7 @@ import io.ktor.http.contentType
 import javax.inject.Inject
 
 interface ProductRemoteDataSource {
-    suspend fun getProducts(offset: Int, limit: Int): List<ProductDto>
+    suspend fun getProducts(offset: Int, limit: Int, query: String? = null, brand: String? = null): List<ProductDto>
     suspend fun getProduct(id: String): ProductDto?
     suspend fun createProduct(
         id: String,
@@ -38,10 +38,20 @@ interface ProductRemoteDataSource {
 
 class KtorProductRemoteDataSource @Inject constructor(private val httpClient: HttpClient,) : ProductRemoteDataSource {
 
-    override suspend fun getProducts(offset: Int, limit: Int): List<ProductDto> = httpClient.get("rest/v1/products") {
-        header("Range", "$offset-${offset + limit - 1}")
-        header("Prefer", "count=exact")
-    }.body()
+    override suspend fun getProducts(offset: Int, limit: Int, query: String?, brand: String?): List<ProductDto> = httpClient
+        .get("rest/v1/products") {
+            header("Range", "$offset-${offset + limit - 1}")
+            header("Prefer", "count=exact")
+            url {
+                if (!query.isNullOrBlank()) {
+                    parameters.append("or", "(name.ilike.*$query*,brand.ilike.*$query*)")
+                }
+                if (!brand.isNullOrBlank()) {
+                    parameters.append("brand", "eq.$brand")
+                }
+            }
+        }
+        .body()
 
     override suspend fun getProduct(id: String): ProductDto? {
         val results: List<ProductDto> = httpClient.get("rest/v1/products") {

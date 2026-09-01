@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <resources>
     <string name="pricetrack_product_list_add_product_action_content_description">Add a product</string>
+    <string name="pricetrack_product_list_search_action_content_description">Search</string>
     <string name="pricetrack_product_list_supermarkets_content_description">Supermarkets</string>
 
     <string name="pricetrack_product_list_empty_state_title">No products yet.</string>
@@ -9,6 +10,7 @@
     <string name="pricetrack_product_list_screen_title">Products</string>
 
     <string name="pricetrack_product_list_price_since_label">Since</string>
+    <string name="pricetrack_product_list_search_label">Search products</string>
 
     <string name="pricetrack_product_list_error_no_internet">No internet connection</string>
     <string name="pricetrack_product_list_error_server">Server error. Please try again later.</string>

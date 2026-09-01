@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.buildkt.material3.R
 
 /**
  * A themed, opinionated wrapper around Material 3's `TopAppBar`, designed to be the
@@ -76,7 +78,7 @@ fun SurfaceTopAppBar(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = backArrowIcon,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(id = R.string.design_system_back),
                     )
                 }
             }
@@ -115,7 +117,7 @@ fun SurfaceTopAppBar(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = backArrowIcon,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(id = R.string.design_system_back),
                     )
                 }
             }
@@ -147,6 +149,8 @@ fun SurfaceTopAppBarSearch(
     query: String,
     onQueryChange: (String) -> Unit,
     placeholder: String,
+    onBackClicked: (() -> Unit)? = null,
+    backArrowIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
 ) {
     androidx.compose.material3.TextField(
         value = query,
@@ -156,12 +160,24 @@ fun SurfaceTopAppBarSearch(
         modifier = Modifier.fillMaxWidth(),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent
+            unfocusedContainerColor = Color.Transparent,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
         ),
+        leadingIcon = if (onBackClicked != null) {
+            {
+                IconButton(onClick = onBackClicked) {
+                    Icon(
+                        imageVector = backArrowIcon,
+                        contentDescription = stringResource(id = R.string.design_system_back),
+                    )
+                }
+            }
+        } else null,
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(imageVector = Icons.Default.Clear, contentDescription = "Clear")
+                    Icon(imageVector = Icons.Default.Clear, contentDescription = stringResource(id = R.string.design_system_clear))
                 }
             }
         }

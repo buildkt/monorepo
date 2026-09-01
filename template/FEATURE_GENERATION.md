@@ -104,6 +104,14 @@ Building UI in BuildKT is about assembly, not just coding. We follow the **Mater
 - **Previews**: Every `Pane` must have a `@PreviewLightDark` at the bottom of the file covering Loading, Success, and Error states.
 - **Error Resolution**: Use `@Composable` extension functions on `AppError` within your `Pane` file to resolve errors into localized strings (e.g., `AppError.asString()`).
 
+### 4. Search Pattern
+Choose between two primary search implementations:
+1. **Inline Filter**: Use for simple lists where the search input lives within the list screen (e.g., in a `TextField` above the list).
+2. **Dedicated Search Pane**: Use for complex apps (like Gmail or PriceTrack) where the search experience requires its own screen.
+    - Trigger search from an icon in the `TopAppBar`.
+    - Use `SurfaceTopAppBarSearch` in the search pane to provide a focused, full-screen input experience.
+    - Implement debounced results (300ms) to optimize repository calls.
+
 ---
 
 ## 🤖 Working with AI Agents

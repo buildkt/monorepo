@@ -59,6 +59,7 @@ val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer
         is ProductListIntent.AddNewProduct,
         is ProductListIntent.HandleSavedState,
         is ProductListIntent.ProductSelected,
+        is ProductListIntent.NavigateToSearch,
         is ProductListIntent.NavigateToSupermarketList -> state
     }
 }

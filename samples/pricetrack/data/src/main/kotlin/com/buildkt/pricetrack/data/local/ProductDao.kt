@@ -9,9 +9,6 @@ import androidx.room.Query
 @Dao
 interface ProductDao {
 
-    @Query("SELECT * FROM products ORDER BY COALESCE(name, helperText, '') ASC")
-    suspend fun getAll(): List<ProductEntity>
-
     @Query("SELECT * FROM products ORDER BY COALESCE(name, '') ASC")
     fun getPagedAll(): PagingSource<Int, ProductEntity>
 
@@ -25,6 +22,47 @@ interface ProductDao {
         """
     )
     fun getPagedAllWithMinPrice(): PagingSource<Int, ProductWithMinPrice>
+
+    @Query(
+        """
+        SELECT products.*, MIN(product_prices.amountCents) as minPriceCents
+        FROM products
+        JOIN products_fts ON products.name = products_fts.name
+        LEFT JOIN product_prices ON products.id = product_prices.productId
+        WHERE products_fts MATCH :query
+        GROUP BY products.id
+        ORDER BY COALESCE(products.name, '') ASC
+        """
+    )
+    fun searchPagedAllWithMinPrice(query: String): PagingSource<Int, ProductWithMinPrice>
+
+    @Query(
+        """
+        SELECT products.*, MIN(product_prices.amountCents) as minPriceCents
+        FROM products
+        JOIN products_fts ON products.name = products_fts.name
+        LEFT JOIN product_prices ON products.id = product_prices.productId
+        WHERE products_fts MATCH :query AND products.brand = :brand
+        GROUP BY products.id
+        ORDER BY COALESCE(products.name, '') ASC
+        """
+    )
+    fun searchPagedAllWithMinPriceAndBrand(query: String, brand: String): PagingSource<Int, ProductWithMinPrice>
+
+    @Query(
+        """
+        SELECT products.*, MIN(product_prices.amountCents) as minPriceCents
+        FROM products
+        LEFT JOIN product_prices ON products.id = product_prices.productId
+        WHERE products.brand = :brand
+        GROUP BY products.id
+        ORDER BY COALESCE(products.name, '') ASC
+        """
+    )
+    fun getPagedAllWithMinPriceAndBrand(brand: String): PagingSource<Int, ProductWithMinPrice>
+
+    @Query("SELECT DISTINCT brand FROM products WHERE brand IS NOT NULL AND brand != '' ORDER BY brand ASC")
+    suspend fun getBrands(): List<String>
 
     @Query("SELECT * FROM products WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): ProductEntity?

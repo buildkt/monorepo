@@ -2,6 +2,7 @@ package com.buildkt.pricetrack.composition.navigation
 
 sealed class PriceTrackRoute(val route: String) {
     object ProductList : PriceTrackRoute(route = "pricetrack/products")
+    object ProductSearch : PriceTrackRoute(route = "pricetrack/products/search")
     object ProductDetail : PriceTrackRoute(route = "pricetrack/products/{productId}") {
         operator fun invoke(productId: String) = "pricetrack/products/$productId"
     }

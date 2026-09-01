@@ -28,6 +28,8 @@ sealed interface ProductListIntent {
 
     data object RefreshProductList : ProductListIntent
 
+    data object NavigateToSearch : ProductListIntent
+
     data class RestoreDeletedProductAccepted(val productId: String) : ProductListIntent
 
     data object RestoreDeletedProductRejected : ProductListIntent

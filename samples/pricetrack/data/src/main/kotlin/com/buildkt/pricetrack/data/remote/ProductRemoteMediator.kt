@@ -15,6 +15,8 @@ import com.buildkt.pricetrack.domain.AppErrorException
 class ProductRemoteMediator(
     private val database: PriceTrackDatabase,
     private val remoteDataSource: ProductRemoteDataSource,
+    private val query: String? = null,
+    private val brand: String? = null,
 ) : RemoteMediator<Int, ProductWithMinPrice>() {
 
     override suspend fun load(
@@ -43,7 +45,7 @@ class ProductRemoteMediator(
         try {
             val offset = (page - 1) * state.config.pageSize
             val limit = state.config.pageSize
-            val products = remoteDataSource.getProducts(offset = offset, limit = limit)
+            val products = remoteDataSource.getProducts(offset = offset, limit = limit, query = query, brand = brand)
 
             val endOfPaginationReached = products.isEmpty()
             database.withTransaction {

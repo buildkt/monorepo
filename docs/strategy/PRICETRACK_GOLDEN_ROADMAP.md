@@ -10,7 +10,7 @@ To sell the monorepo, PriceTrack must look and feel like a top-tier production a
 
 ## 2. Advanced Features
 - [ ] **Data Visualization:** Add a "Price History" chart in `product-detail` using a library like Vico (themed via BuildKT).
-- [ ] **Search & Filter:** Implement a high-performance search in the `product-list` using Room's FTS4 or simple filtering.
+- [x] **Search & Filter:** Implement a high-performance search in the `product-list` using Room's FTS4 or simple filtering.
 - [x] **Scanning:** (Optional) Add a Barcode scanning feature to "Add Product" to show how to integrate 3rd party SDKs.
 - [ ] **Credential Manager:** Store the login credentials into https://developer.android.com/identity/credential-manager
 

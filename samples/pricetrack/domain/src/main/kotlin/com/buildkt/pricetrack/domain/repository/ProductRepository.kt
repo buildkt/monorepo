@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface ProductRepository {
 
-    fun getPagedAll(): Flow<PagingData<Product>>
+    fun getPagedAll(query: String? = null, brand: String? = null): Flow<PagingData<Product>>
 
-    suspend fun getAll(): List<Product>
+    suspend fun getBrands(): List<String>
 
     suspend fun getProductById(id: String): Product?
 

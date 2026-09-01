@@ -1,65 +1,211 @@
-# Business Case: BuildKT Monorepo & MVI System
+# BuildKT — The Architecture Layer for AI-Generated Android Apps
 
 ## Executive Summary
-BuildKT is a next-generation Android monorepo designed for the age of AI-assisted development. While traditional boilerplates
-focus on human-centric Developer Experience (DX), BuildKT prioritizes **Agent Experience (AX)**. By enforcing a strict,
-predictable, and KSP-enhanced MVI architecture, we create a codebase that is "inherently legible" to AI coding agents (Cursor, Windsurf, GitHub Copilot),
-enabling a 10x reduction in feature time-to-market.
 
----
+AI coding agents can already generate large amounts of Android code. The limiting factor is increasingly not code generation itself, but **maintaining architectural consistency, understanding repository conventions, and verifying that generated code is correct**.
 
-## The Value Proposition: From DX to AX
-### 1. Structural Predictability
-AI agents excel when they don't have to guess. BuildKT's strict module separation (Domain, Data, Feature) and
-the 5-file MVI pattern (`Pane`, `UiState`, `Intent`, `Reducer`, `SideEffects`) provide a rigid "sandbox" for AI implementation.
+BuildKT is an Android application architecture designed specifically for this environment.
 
-### 2. KSP-Enhanced Legibility
-Our custom KSP processor generates boilerplate (Navigation, Hilt wiring, MVI scaffolding) that humans usually mess up.
-Agents can focus on pure business logic in Reducers and SideEffects, while the system handles the "glue."
+Instead of asking AI agents to navigate an unconstrained codebase, BuildKT gives every feature a deterministic structure, explicit architectural boundaries, generated infrastructure, and machine-verifiable conventions.
 
-### 3. The "Spec-to-Code" Pipeline
-With the `AGENTS.md` guide and the `FEATURE_GENERATION.md` template, a developer can hand an AI agent a markdown spec or
-a screenshot, and the agent can generate a production-ready module with 90%+ accuracy.
+A typical BuildKT feature follows a predictable structure:
 
----
+`Pane → UiState → Intent → Reducer → SideEffects`
 
-## Target Audience
-*   **Agile Startups:** Teams needing to pivot quickly without technical debt compounding.
-*   **Software Agencies:** Firms looking to increase margins by automating the "CRUD" parts of feature development.
-*   **Solo Founders:** AI-native developers who want a "senior architect" in their pocket via the framework's constraints.
+Domain, Data, and Feature modules have explicit responsibilities, while KSP generates repetitive wiring such as navigation and dependency injection.
 
----
+This creates an **Agent Experience (AX)** optimized for AI-assisted development:
 
-## Monetization Strategies
-### 1. The "SaaS Starter" (One-Time License)
-A premium commercial license for the full monorepo stack.
-*   **Price:** $149 (Solo) - $499 (Team).
-*   **Includes:** CI/CD (GitHub Actions), Design System, Production-ready Auth, and the **"AI Prompt Kit"**—a collection of
-    system prompts optimized for Cursor/Copilot to work with this specific repo.
+* **Predictability** — agents know where code belongs.
+* **Locality** — implementing a feature requires understanding a small, well-defined part of the repository.
+* **Determinism** — common problems have one expected implementation pattern.
+* **Generation** — repetitive infrastructure is generated rather than manually implemented.
+* **Verification** — architecture rules, compilation, tests, and static validation can automatically detect incorrect implementations.
 
-### 2. Subscription-Based Support (Professional/Enterprise)
-Ongoing architectural oversight and maintenance.
-*   **Price:** $99/mo - $999/mo.
-*   **Includes:** Priority bug fixes for `library/mvi`, custom KSP processor extensions, and monthly architecture reviews for new features.
+The result is a development workflow in which a developer can provide a structured feature specification and an AI coding agent can implement the feature within a constrained, verifiable environment.
 
-### 3. The "Open Core" + "Pro" Modules
-The MVI core is free, but high-value modules are paid.
-*   **Pro Modules:** KMP (Kotlin Multiplatform) support, advanced Paging 3 integrations, specialized UI components (Charts, Data Grids), and offline-sync engines.
+The long-term vision is not simply to provide another Android boilerplate. BuildKT aims to become an **architecture and tooling layer for reliable AI-generated software**, starting with Android.
 
-### 4. BuildKT AI-Orchestration Service
-A proprietary CLI or SaaS tool that takes a natural language description and generates a pull request with the full module implementation.
-*   **Model:** $10 per "feature generation" or $200/mo unlimited.
+## The Core Problem
 
----
+AI has dramatically reduced the cost of writing individual pieces of software. However, generating a complete production feature remains difficult because agents must simultaneously understand:
+
+* where code belongs;
+* which modules may depend on each other;
+* how application state is represented;
+* how navigation is implemented;
+* how side effects are handled;
+* how data is persisted;
+* how existing conventions are applied;
+* and how to verify that the resulting implementation is architecturally correct.
+
+In an unconstrained repository, every new feature becomes an architectural decision.
+
+BuildKT attempts to remove those decisions from the generation process.
+
+## The BuildKT Approach
+
+BuildKT establishes a deterministic contract between the application architecture and the AI agent.
+
+A feature specification describes **what** should be built.
+
+BuildKT defines **how** it should be implemented.
+
+The agent performs the implementation inside those constraints.
+
+The resulting workflow becomes:
+
+**Specification → AI implementation → BuildKT validation → Tests → Pull Request**
+
+This distinction is important. BuildKT is not primarily selling prompts or code generation. It is selling a **constrained environment in which AI-generated code can be produced and verified reliably**.
+
+## Agent Experience (AX)
+
+BuildKT treats the repository itself as an interface for AI agents.
+
+Its AX principles are:
+
+### Predictability
+
+Every feature follows the same architectural structure.
+
+### Discoverability
+
+The agent can determine where a new piece of functionality belongs without exploring the entire repository.
+
+### Locality
+
+Most feature implementations can be completed within a small, well-defined set of modules and files.
+
+### Deterministic Conventions
+
+There is a preferred implementation for common problems rather than multiple competing patterns.
+
+### Generated Infrastructure
+
+Navigation, dependency wiring, and repetitive boilerplate are generated where possible.
+
+### Verifiability
+
+Architecture rules and automated checks can identify incorrect dependencies, missing components, invalid state transitions, and other common AI-generated errors.
+
+## Initial Product
+
+The initial BuildKT product consists of an open architecture core combined with commercial tooling.
+
+### BuildKT Core
+
+Open-source components establish the architecture and allow developers to evaluate the system:
+
+* MVI architecture
+* modular project structure
+* Compose-based UI
+* Domain/Data/Feature separation
+* Room-based persistence patterns
+* basic code generation
+* sample applications
+* agent development instructions
+
+### BuildKT Pro
+
+Paid tooling focuses on increasing development velocity and reducing AI-generated errors:
+
+* feature generation
+* advanced KSP generators
+* architecture validation
+* CI integration
+* agent configuration
+* production modules
+* advanced offline-first infrastructure
+* enterprise support
+
+### BuildKT Cloud
+
+The long-term product is a service that converts a structured feature specification into a validated pull request.
+
+For example:
+
+**Input**
+
+> Add a product detail screen showing the product image, name, current price, supermarket prices, loading state, error state, and offline support.
+
+**Output**
+
+A complete BuildKT feature module containing the UI, state management, reducers, side effects, repository integration, tests, navigation, and required generated infrastructure.
+
+## Target Customer
+
+The initial target market is small-to-medium Android teams, particularly teams of approximately 2–10 developers that:
+
+* actively use AI coding tools;
+* ship features frequently;
+* value architectural consistency;
+* are experiencing increasing AI-generated code-review and maintenance problems;
+* and do not want to sacrifice engineering quality for development speed.
+
+Startups and software agencies are particularly attractive because the value of reducing feature implementation time directly affects their ability to ship products and project work.
 
 ## Competitive Advantage
-*   **Anti-Fragile Architecture:** Unlike "flat" boilerplates, BuildKT's modularity prevents AI-generated code from "bleeding" into unrelated parts of the app.
-*   **Offline-First by Default:** We encode best practices (Room + Repository pattern) into the core generation templates, ensuring high-quality output.
-*   **Trend-Native:** We are not "adding AI support" to a legacy repo; we built the repo *for* AI agents.
 
----
+BuildKT's differentiation is not simply that it provides an Android architecture or better AI prompts.
 
-## Why this is a "Winner"
-*   **Low Maintenance:** Code generation reduces the surface area for manual errors.
-*   **High Retention:** The architectural "lock-in" is actually a feature; once a team sees how fast they can ship with the AX-optimized pattern, they won't go back to manual boilerplate.
-*   **Strategic Alignment:** As AI becomes the primary way code is written, the frameworks that facilitate AI-human collaboration will capture the most value.
+Its differentiation is the combination of:
+
+**Deterministic architecture + AI agent contract + code generation + automated verification.**
+
+An AI agent can be instructed to follow an architecture using an `AGENTS.md` file. BuildKT goes further by making important architectural assumptions enforceable through module boundaries, generated infrastructure, static validation, tests, and CI.
+
+This reduces the amount of architectural reasoning required from the agent and limits the ways in which generated code can damage the rest of the application.
+
+## Business Model
+
+The initial commercial model should focus on BuildKT Pro rather than attempting to monetize every component of the architecture.
+
+Potential pricing:
+
+* **Individual:** $199–299 one-time
+* **Team:** $999–2,500/year
+* **Enterprise:** $5,000+/year depending on support, customization, and deployment requirements
+
+A future BuildKT Cloud product could use a subscription or usage-based model for feature generation and validated pull requests.
+
+Pricing should ultimately be determined through customer interviews and willingness-to-pay experiments rather than fixed before product-market validation.
+
+## Validation Strategy
+
+Before building the full commercial platform, BuildKT should demonstrate a measurable advantage over a conventional Android project.
+
+A benchmark should compare BuildKT against a standard Android architecture across a representative set of real-world features.
+
+Metrics should include:
+
+* feature implementation time;
+* number of AI interventions;
+* compilation failures;
+* test failures;
+* architecture violations;
+* human-written code;
+* code-review corrections;
+* and percentage of features completed without architectural intervention.
+
+The objective is to establish a measurable claim such as:
+
+> "BuildKT enables AI agents to implement Android features X times faster with Y% fewer architectural corrections."
+
+This evidence would become the foundation of the product's marketing and sales strategy.
+
+## Long-Term Vision
+
+Android is the initial market because it provides a well-defined ecosystem and a strong foundation for testing the concept.
+
+The broader opportunity is to develop architecture and tooling specifically designed for AI-generated software.
+
+The long-term BuildKT platform could provide:
+
+**Specification → Generation → Validation → Pull Request**
+
+across multiple technology ecosystems.
+
+BuildKT's ultimate goal is therefore not to become another Android boilerplate.
+
+It is to become the **architecture and verification layer that makes AI-generated software predictable, maintainable, and production-ready.**
