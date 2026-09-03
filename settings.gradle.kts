@@ -89,17 +89,6 @@ include(":samples:electronics:feature:listing")
 include(":samples:electronics:feature:profile")
 /* endregion: electronics sample */
 
-/* region: habit sample */
-include(":samples:habit:app")
-include(":samples:habit:data")
-include(":samples:habit:domain")
-include(":samples:habit:feature:add-habit")
-include(":samples:habit:feature:analytics")
-include(":samples:habit:feature:habit-list")
-include(":samples:habit:feature:quick-habits")
-include(":samples:habit:feature:settings")
-/* endregion: habit sample */
-
 /* region: supermarket sample */
 include(":samples:supermarket:app")
 include(":samples:supermarket:data")
