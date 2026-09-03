@@ -12,7 +12,7 @@ To sell the monorepo, PriceTrack must look and feel like a top-tier production a
 - [ ] **Data Visualization:** Add a "Price History" chart in `product-detail` using a library like Vico (themed via BuildKT).
 - [x] **Search & Filter:** Implement a high-performance search in the `product-list` using Room's FTS4 or simple filtering.
 - [x] **Scanning:** (Optional) Add a Barcode scanning feature to "Add Product" to show how to integrate 3rd party SDKs.
-- [ ] **Credential Manager:** Store the login credentials into https://developer.android.com/identity/credential-manager
+- [x] **Credential Manager:** Store the login credentials into https://developer.android.com/identity/credential-manager
 
 ## 3. Real Sync Strategy
 - [ ] **Conflict Resolution:** Implement a simple "Last write wins" or manual resolution flow for offline edits.

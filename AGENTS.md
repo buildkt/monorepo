@@ -83,10 +83,21 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
         - Use `passwordVisualTransformation` from `UiState` for visibility toggling.
         - **Auth Flashes**: Use a nullable `Boolean?` for authentication state in the root `UiState`. Show a loading indicator while `null` to avoid navigation flashes on app start.
         - **Loading in Forms**: Do NOT use `ScreenScaffold(isLoading = true)` for forms as it masks the entire screen. Instead, apply `isLoading` or `enabled` states to individual components (e.g., `Button(isLoading = state.isLoading)`, `TextField(enabled = !state.isLoading)`). See `samples/pricetrack/feature/authentication-login/` for the reference implementation.
+        - **Biometrics & Credential Manager**:
+            - **Out of the Box**: Authentication flows must support biometrics and Passkeys by default.
+            - **Activity Context**: `CredentialManager` requires an `Activity` context to show the selector UI. Use the `ActivityProvider` from `:library:activity-provider` (included in `convention.android.feature`) in your `SideEffects` to obtain the current activity.
+            - **Side Effects**: Business logic involving credentials should reside in `SideEffects`. Inject `ActivityProvider` and use `activityProvider.currentActivity`.
+            - **Auto-Login**: Trigger automatic credential retrieval in the screen's `LaunchedEffect(Unit)`.
+            - **Persistence**: Prompt users to save credentials using `CredentialManager.createCredential` after a successful manual login.
+            - **Autofill**: Use `semantics { contentType = ... }` on text fields to enable system-level autocomplete suggestions.
 
 ### Error handling
 - **Domain**: Define a sealed interface `AppError` to represent business and technical errors. This ensures the domain layer is platform-agnostic (see `samples/pricetrack/domain/src/main/kotlin/com/buildkt/pricetrack/domain/AppError.kt`).
-- **Data**: Implement an `ErrorMapper.kt` in the data layer to map platform/library exceptions (e.g., Ktor's `ResponseException`, Room's `SQLiteException`) to `AppError`. Use a `runDataCatching` utility to wrap repository calls and consistently propagate these errors (see `samples/pricetrack/data/src/main/kotlin/com/buildkt/pricetrack/data/mapper/ErrorMapper.kt`).
+- **Data**: Implement an `ErrorMapper.kt` in the data layer to map platform/library exceptions to `AppError`:
+    - **Network**: Map Ktor's `ResponseException` to `AppError.Data.Network`.
+    - **Local**: Map Room's `SQLiteException` to `AppError.Data.Local`.
+    - **Auth**: Map Credential Manager's `NoCredentialException` or `GetCredentialCancellationException` to `AppError.Auth`.
+    - Use a `runDataCatching` utility to wrap repository calls and consistently propagate these errors (see `samples/pricetrack/data/src/main/kotlin/com/buildkt/pricetrack/data/mapper/ErrorMapper.kt`).
 - **Presentation**: Resolve `AppError` into user-friendly localized strings in the UI layer. Use `@Composable` extension functions to map errors to `stringResource` calls, ensuring consistent error messaging across the app (see `samples/pricetrack/feature/authentication-create/src/main/kotlin/com/buildkt/pricetrack/feature/authenticationcreate/CreateAccountPane.kt`).
 
 ## What not to do

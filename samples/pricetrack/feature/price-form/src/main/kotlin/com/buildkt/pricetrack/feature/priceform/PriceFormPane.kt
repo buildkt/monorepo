@@ -172,6 +172,7 @@ private fun AppError.asString(): String {
             else -> message ?: stringResource(R.string.pricetrack_price_form_error_unknown)
         }
         is AppError.Data.Local -> stringResource(R.string.pricetrack_price_form_error_unknown)
+        is AppError.Auth -> stringResource(R.string.pricetrack_price_form_error_unknown)
         is AppError.Unknown -> stringResource(R.string.pricetrack_price_form_error_unknown)
         is AppError.ValidationError -> stringResource(R.string.pricetrack_price_form_error_unknown)
     }

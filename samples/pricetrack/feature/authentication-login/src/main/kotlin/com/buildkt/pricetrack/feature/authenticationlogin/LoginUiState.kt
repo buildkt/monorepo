@@ -14,8 +14,9 @@ data class LoginUiState(
     val passwordError: PasswordValidationErrorType? = null,
     val isPasswordVisible: Boolean = false,
 
-    val isLoading: Boolean = false,
     val error: AppError? = null,
+    val isBiometricAvailable: Boolean = false,
+    val isLoading: Boolean = false,
 ) {
     val passwordVisualTransformation: VisualTransformation =
         if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()

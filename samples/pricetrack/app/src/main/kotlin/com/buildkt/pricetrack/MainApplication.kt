@@ -1,15 +1,7 @@
 package com.buildkt.pricetrack
 
-import android.app.Application
-import coil3.ImageLoader
-import coil3.PlatformContext
-import coil3.SingletonImageLoader
-import com.buildkt.material3.components.CoilImageLoader
+import com.buildkt.pricetrack.composition.Application
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
-class MainApplication : Application(), SingletonImageLoader.Factory {
-
-    override fun newImageLoader(context: PlatformContext): ImageLoader = CoilImageLoader.newImageLoader(context)
-
-}
+class MainApplication : Application()

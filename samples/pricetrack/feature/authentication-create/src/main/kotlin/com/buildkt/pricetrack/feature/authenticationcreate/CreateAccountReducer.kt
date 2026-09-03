@@ -7,6 +7,7 @@ val CreateAccountReducer: Reducer<CreateAccountUiState, CreateAccountIntent> = R
         is CreateAccountIntent.EmailChanged -> state.copy(
             email = intent.email,
             emailError = null,
+            error = null,
         )
 
         is CreateAccountIntent.EmailValidationError -> state.copy(
@@ -32,6 +33,7 @@ val CreateAccountReducer: Reducer<CreateAccountUiState, CreateAccountIntent> = R
         is CreateAccountIntent.PasswordChanged -> state.copy(
             password = intent.password,
             passwordError = null,
+            error = null,
         )
 
         is CreateAccountIntent.PasswordValidationError -> state.copy(

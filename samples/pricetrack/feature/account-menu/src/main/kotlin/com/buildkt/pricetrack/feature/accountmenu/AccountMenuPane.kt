@@ -7,8 +7,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -35,6 +37,7 @@ fun AccountMenuPane(
 ) {
     LaunchedEffect(Unit) {
         onIntent(AccountMenuIntent.LoadAccountInfo)
+        onIntent(AccountMenuIntent.LoadBiometricSettings)
     }
 
     ScreenScaffold(
@@ -53,6 +56,18 @@ fun AccountMenuPane(
                     leadingContent = { Icon(imageVector = Icons.Outlined.Person, contentDescription = null) },
                     trailingContent = { Icon(imageVector = Icons.Outlined.ChevronRight, contentDescription = null) },
                     onClick = { onIntent(AccountMenuIntent.ViewProfileClicked) },
+                )
+
+                ListItem(
+                    firstLine = stringResource(id = R.string.pricetrack_account_menu_biometric_item_label),
+                    secondLine = stringResource(id = R.string.pricetrack_account_menu_biometric_item_description),
+                    leadingContent = { Icon(imageVector = Icons.Outlined.Fingerprint, contentDescription = null) },
+                    trailingContent = {
+                        Switch(
+                            checked = state.isBiometricEnabled,
+                            onCheckedChange = { onIntent(AccountMenuIntent.SetBiometricEnabled(enabled = it)) }
+                        )
+                    }
                 )
 
                 ListItem(
@@ -88,7 +103,7 @@ fun AccountMenuPane(
 private fun AccountMenuPanePreview_LoggedIn() {
     ExtendedMaterialTheme {
         AccountMenuPane(
-            state = AccountMenuUiState(isLoggedIn = true, userId = "user123"),
+            state = AccountMenuUiState(isLoggedIn = true),
             onIntent = {}
         )
     }

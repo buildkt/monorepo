@@ -55,6 +55,7 @@ class AndroidFeaturePlugin : Plugin<Project> {
         }
 
         project.dependencies {
+            add("implementation", project.project(":library:activity-provider"))
             add("implementation", project.project(":library:mvi:android"))
             add("implementation", project.project(":library:design-system"))
             add("ksp", project.project(":library:mvi:annotation-processor"))

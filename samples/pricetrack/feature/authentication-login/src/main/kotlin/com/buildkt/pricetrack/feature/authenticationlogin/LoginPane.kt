@@ -2,19 +2,25 @@ package com.buildkt.pricetrack.feature.authenticationlogin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -46,6 +52,10 @@ fun LoginPane(
     onIntent: (LoginIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    LaunchedEffect(Unit) {
+        onIntent(LoginIntent.CheckBiometricAvailability)
+    }
+
     ScreenScaffold(
         modifier = modifier,
         title = "",
@@ -86,7 +96,9 @@ fun LoginPane(
                         )
                         null -> null
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentType = ContentType.EmailAddress },
                 )
 
                 TextField(
@@ -104,7 +116,9 @@ fun LoginPane(
                         )
                         null -> null
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentType = ContentType.Password },
                     visualTransformation = state.passwordVisualTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
@@ -138,13 +152,32 @@ fun LoginPane(
 
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
 
-                Button(
-                    onClick = { onIntent(LoginIntent.Login) },
-                    text = stringResource(id = R.string.authentication_login_login_button_label),
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    isLoading = state.isLoading,
-                    enabled = state.passwordError == null && state.emailError == null
-                )
+                    horizontalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = { onIntent(LoginIntent.Login) },
+                        text = stringResource(id = R.string.authentication_login_login_button_label),
+                        modifier = Modifier.weight(1f),
+                        isLoading = state.isLoading,
+                        enabled = state.passwordError == null && state.emailError == null
+                    )
+
+                    if (state.isBiometricAvailable) {
+                        IconButton(
+                            onClick = { onIntent(LoginIntent.BiometricLogin) },
+                            enabled = !state.isLoading
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Fingerprint,
+                                contentDescription = stringResource(id = R.string.authentication_login_biometric_button_content_description),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
 
                 val annotatedString = buildAnnotatedString {
                     append(stringResource(id = R.string.authentication_login_dont_have_account_label))
@@ -187,6 +220,12 @@ private fun AppError.asString(): String {
             else -> message ?: stringResource(R.string.authentication_login_error_unknown)
         }
         is AppError.Data.Local -> stringResource(R.string.authentication_login_error_unknown)
+        is AppError.Auth -> when (type) {
+            AppError.AuthType.NO_CREDENTIALS -> stringResource(R.string.authentication_login_error_no_credentials)
+            AppError.AuthType.CANCELLED -> stringResource(R.string.authentication_login_error_auth_cancelled)
+            AppError.AuthType.INTERRUPTED -> stringResource(R.string.authentication_login_error_interrupted)
+            AppError.AuthType.UNKNOWN -> stringResource(R.string.authentication_login_error_unknown)
+        }
         is AppError.Unknown -> stringResource(R.string.authentication_login_error_unknown)
         is AppError.ValidationError -> stringResource(R.string.authentication_login_error_unknown)
     }
@@ -199,6 +238,7 @@ private fun LoginPanePreview_Loading() {
         LoginPane(
             state = LoginUiState(
                 isLoading = true,
+                isBiometricAvailable = true,
             ),
             onIntent = {}
         )
@@ -210,7 +250,9 @@ private fun LoginPanePreview_Loading() {
 private fun LoginPanePreview_Success() {
     ExtendedMaterialTheme {
         LoginPane(
-            state = LoginUiState(),
+            state = LoginUiState(
+                isBiometricAvailable = true,
+            ),
             onIntent = {}
         )
     }

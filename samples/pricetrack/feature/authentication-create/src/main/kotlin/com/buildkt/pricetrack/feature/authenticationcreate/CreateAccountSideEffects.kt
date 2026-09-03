@@ -35,28 +35,26 @@ private fun createAccount(repository: AuthRepository) = sideEffect<CreateAccount
     }
 }
 
-private val ValidateEmail = sideEffect<CreateAccountUiState, CreateAccountIntent> { state, _ ->
+private val ValidateEmail = sideEffect<CreateAccountUiState, CreateAccountIntent> { _, intent ->
+    if (intent !is CreateAccountIntent.EmailChanged) return@sideEffect null
+
     val emailPattern = Pattern.compile(
         "[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+"
     )
 
     when {
-        state.email.isBlank() -> CreateAccountIntent.EmailValidationError(error = EmailValidationErrorType.REQUIRED)
-        !emailPattern.matcher(
-            state.email
-        ).matches() -> CreateAccountIntent.EmailValidationError(error = EmailValidationErrorType.INVALID_FORMAT)
+        intent.email.isBlank() -> CreateAccountIntent.EmailValidationError(error = EmailValidationErrorType.REQUIRED)
+        !emailPattern.matcher(intent.email).matches() -> CreateAccountIntent.EmailValidationError(error = EmailValidationErrorType.INVALID_FORMAT)
         else -> null
     }
 }
 
-private val ValidatePassword = sideEffect<CreateAccountUiState, CreateAccountIntent> { state, _ ->
+private val ValidatePassword = sideEffect<CreateAccountUiState, CreateAccountIntent> { _, intent ->
+    if (intent !is CreateAccountIntent.PasswordChanged) return@sideEffect null
+
     when {
-        state.password.isBlank() -> CreateAccountIntent.PasswordValidationError(
-            error = PasswordValidationErrorType.REQUIRED
-        )
-        state.password.length < 8 -> CreateAccountIntent.PasswordValidationError(
-            error = PasswordValidationErrorType.AT_LEAST_8_CHARS
-        )
+        intent.password.isBlank() -> CreateAccountIntent.PasswordValidationError(error = PasswordValidationErrorType.REQUIRED)
+        intent.password.length < 8 -> CreateAccountIntent.PasswordValidationError(error = PasswordValidationErrorType.AT_LEAST_8_CHARS)
         else -> null
     }
 }

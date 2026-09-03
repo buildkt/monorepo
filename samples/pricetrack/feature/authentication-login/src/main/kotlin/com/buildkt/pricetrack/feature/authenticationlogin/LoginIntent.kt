@@ -4,6 +4,12 @@ import com.buildkt.pricetrack.domain.AppError
 
 sealed interface LoginIntent {
 
+    data class BiometricAvailabilityUpdate(val isAvailable: Boolean) : LoginIntent
+
+    data object BiometricLogin : LoginIntent
+
+    data object CheckBiometricAvailability : LoginIntent
+
     data object Login : LoginIntent
 
     sealed interface LoginResult : LoginIntent {

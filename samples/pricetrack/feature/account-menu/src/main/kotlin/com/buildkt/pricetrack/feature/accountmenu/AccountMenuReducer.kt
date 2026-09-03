@@ -6,11 +6,15 @@ val AccountMenuReducer: Reducer<AccountMenuUiState, AccountMenuIntent> = Reducer
     when (intent) {
         is AccountMenuIntent.SessionChanged -> state.copy(
             isLoggedIn = intent.session != null,
-            userId = intent.session?.userId
         )
-        AccountMenuIntent.LoadAccountInfo,
-        AccountMenuIntent.LoginClicked,
-        AccountMenuIntent.LogoutClicked,
-        AccountMenuIntent.ViewProfileClicked -> state
+        is AccountMenuIntent.BiometricEnabledChanged -> state.copy(
+            isBiometricEnabled = intent.enabled
+        )
+        is AccountMenuIntent.LoadAccountInfo,
+        is AccountMenuIntent.LoadBiometricSettings,
+        is AccountMenuIntent.LoginClicked,
+        is AccountMenuIntent.LogoutClicked,
+        is AccountMenuIntent.SetBiometricEnabled,
+        is AccountMenuIntent.ViewProfileClicked -> state
     }
 }

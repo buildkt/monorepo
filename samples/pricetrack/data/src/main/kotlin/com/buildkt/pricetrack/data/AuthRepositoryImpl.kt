@@ -9,13 +9,13 @@ import com.buildkt.pricetrack.data.remote.AuthResponseDto.Companion.toSession
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import kotlinx.coroutines.CoroutineDispatcher
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authRemoteDataSource: AuthRemoteDataSource,
@@ -34,6 +34,8 @@ class AuthRepositoryImpl @Inject constructor(
             }
         }
         .distinctUntilChanged()
+
+    override val isBiometricEnabled: Flow<Boolean> = sessionManager.isBiometricEnabled
 
     override suspend fun login(email: String, password: String): Session = withContext(ioDispatcher) {
         runDataCatching {
@@ -77,5 +79,9 @@ class AuthRepositoryImpl @Inject constructor(
 
             session
         }
+    }
+
+    override suspend fun setBiometricEnabled(enabled: Boolean) {
+        sessionManager.setBiometricEnabled(enabled)
     }
 }

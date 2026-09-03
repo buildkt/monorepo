@@ -7,6 +7,8 @@ interface AuthRepository {
 
     val session: Flow<Session?>
 
+    val isBiometricEnabled: Flow<Boolean>
+
     suspend fun login(email: String, password: String): Session
 
     suspend fun logout()
@@ -14,4 +16,6 @@ interface AuthRepository {
     suspend fun refreshSession()
 
     suspend fun signUp(email: String, password: String): Session
+
+    suspend fun setBiometricEnabled(enabled: Boolean)
 }

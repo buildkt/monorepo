@@ -3,6 +3,8 @@
     <string name="pricetrack_account_menu_screen_title">Account</string>
     <string name="pricetrack_account_menu_profile_item_label">My Profile</string>
     <string name="pricetrack_account_menu_profile_item_description">View your profile information</string>
+    <string name="pricetrack_account_menu_biometric_item_label">Biometric Login</string>
+    <string name="pricetrack_account_menu_biometric_item_description">Use your fingerprint to log in</string>
     <string name="pricetrack_account_menu_logout_button_label">Logout</string>
     <string name="pricetrack_account_menu_login_button_label">Login</string>
 </resources>

@@ -3,6 +3,7 @@ package com.buildkt.pricetrack.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -12,6 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -28,6 +30,14 @@ class SessionManager @Inject constructor(@ApplicationContext private val context
     private val userEmailKey = stringPreferencesKey("user_email")
 
     private val refreshTokenKey = stringPreferencesKey("refresh_token")
+
+    private val isBiometricEnabledKey = booleanPreferencesKey("is_biometric_enabled")
+
+    val isBiometricEnabled: Flow<Boolean> = context
+        .sessionDataStore
+        .data
+        .map { prefs -> prefs[isBiometricEnabledKey] ?: false }
+        .distinctUntilChanged()
 
     val session: Flow<Session?> = context.sessionDataStore.data.map { prefs ->
         val accessToken = prefs[accessTokenKey]
@@ -55,8 +65,20 @@ class SessionManager @Inject constructor(@ApplicationContext private val context
     }
 
     suspend fun clearSession() {
-        context.sessionDataStore.edit { it.clear() }
+        context.sessionDataStore.edit { prefs ->
+            prefs.remove(accessTokenKey)
+            prefs.remove(refreshTokenKey)
+            prefs.remove(userIdKey)
+            prefs.remove(expiresAtKey)
+            prefs.remove(userEmailKey)
+        }
     }
 
     suspend fun getSession() = session.first()
+
+    suspend fun setBiometricEnabled(enabled: Boolean) {
+        context.sessionDataStore.edit { prefs ->
+            prefs[isBiometricEnabledKey] = enabled
+        }
+    }
 }

@@ -5,6 +5,21 @@ package com.buildkt.pricetrack.domain
  */
 sealed interface AppError {
 
+    /**
+     * Errors related to authentication and credential management.
+     */
+    data class Auth(
+        val type: AuthType,
+        val message: String? = null
+    ) : AppError
+
+    enum class AuthType {
+        NO_CREDENTIALS,
+        CANCELLED,
+        INTERRUPTED,
+        UNKNOWN
+    }
+
     sealed interface Data : AppError {
         /**
          * Errors related to network operations (API calls).

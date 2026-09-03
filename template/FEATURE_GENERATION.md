@@ -52,7 +52,7 @@ BuildKT mandates an **offline-first** strategy. The local database (Room) is you
 2. **Repository Implementation**:
    - Return data from the DAO via `Flow`.
    - Trigger network sync in a `refresh()` method that updates the DAO.
-   - **Error Handling**: Wrap all repository operations with `runDataCatching` (from the `data` layer's `ErrorMapper.kt`) and inject a `@IoDispatcher CoroutineDispatcher` for execution. This ensures all platform/library exceptions are mapped to a domain-level `AppError` and consistently propagated.
+   - **Error Handling**: Wrap all repository operations with `runDataCatching` (from the `data` layer's `ErrorMapper.kt`) and inject a `@IoDispatcher CoroutineDispatcher` for execution. This ensures all platform/library exceptions (Ktor, Room, Credential Manager) are mapped to a domain-level `AppError` and consistently propagated.
 
 ### Step 3: Scaffold the MVI Screen
 Use the `@MviScreen` annotation on your `Pane`. This triggers KSP to generate the boilerplate needed for Hilt and Navigation.
@@ -111,6 +111,13 @@ Choose between two primary search implementations:
     - Trigger search from an icon in the `TopAppBar`.
     - Use `SurfaceTopAppBarSearch` in the search pane to provide a focused, full-screen input experience.
     - Implement debounced results (300ms) to optimize repository calls.
+
+### 5. Authentication & Identity
+Authentication features must provide a simplified, production-ready experience:
+- **Biometrics & Passkeys**: Always implement `CredentialManager` and `androidx.biometric` out of the box.
+- **Activity Context**: Use `ActivityProvider` from `:library:activity-provider` in `SideEffects` to obtain the required `Activity` context for identity APIs.
+- **Autofill**: Annotate email and password `TextField`s with `semantics { contentType = ContentType.EmailAddress }` and `Password` to enable system-level autocomplete suggestions.
+- **Auto-Login**: Trigger automatic credential retrieval in `LaunchedEffect(Unit)` using an `AutoBiometricLogin` intent.
 
 ---
 
