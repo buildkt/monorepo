@@ -1,60 +1,83 @@
-# Feature: {short title}
+# Product Specification: {App or Feature Name}
 
-**Status:** Draft | Ready for implementation | Done  
-**Target:** {e.g. `apps/electronics` or new sample module}  
-**Author / date:** {name, YYYY-MM-DD}
+**Status:** Draft | Ready for Design | Ready for Implementation | Done
+**Target:** {e.g., `apps/new-app` or `apps/pricetrack:feature:new-feature`}
+**Author / Date:** {Name}, {YYYY-MM-DD}
 
-## Summary
+---
 
-One paragraph: what problem this solves and for whom.
+## 🎯 Executive Summary
+{Provide a concise overview of the product. What is the core value proposition? What problem are we solving? Who is the target audience?}
 
-## Actors and preconditions
+## 🏗️ Architecture & Scope
+- **App/Feature Type:** {Full App | Add-on Feature | Refactor}
+- **Module Structure:** {Expected modules, e.g., `:domain`, `:data`, `:feature:list`, `:feature:detail`}
+- **Offline Strategy:** {Offline-first (Room) | Cache-first | Remote-only}
+- **Authentication:** {Required | Optional | None}
 
-- **Primary actor:** {e.g. logged-in customer}
-- **Preconditions:** {e.g. cart non-empty, network available}
+---
 
-## User stories / flows
+## 👤 User Experience
+### Actors
+- **Primary:** {e.g., Guest User, Premium Subscriber}
+- **Secondary:** {e.g., Support Admin}
 
-### Flow 1: {name}
+### User Flows & Stories
+1. **{Flow Name}:** {Step-by-step interaction}
+   - *Example:* User opens app → Sees list → Taps item → Views detail.
+2. **{Flow Name}:** ...
 
-1. User …
-2. System …
-3. …
+### Screens (MVI Panes)
+| Screen Name | Route | Purpose | Key UI Components | Primary Intents |
+|-------------|-------|---------|-------------------|-----------------|
+| `{Name}Pane` | `{path}` | {What it does} | {Buttons, Lists, etc.} | {Add, Delete, Click} |
 
-### Flow 2: {name}
+> [!TIP]
+> Use **Material 3 Expressive** design patterns. Headers should use `TextStyle.Display`, and buttons/fields should use `ExpressiveShapes` (20dp corners).
 
-…
+### Visual Reference
+Add screenshots or wireframes to `docs/specs/{short-name}/images/`.
+- `![List Screen](images/01-list.png)`
+- `![Form Screen](images/02-form.png)`
 
-## Screens (map to MVI panes)
+---
 
-For each screen, list route (if known), purpose, main UI elements, and intents (user actions).
+## 📊 Data & Domain Logic
+### Domain Models
+```kotlin
+data class {ModelName}(
+    val id: String,
+    val {fieldName}: {Type},
+    // ...
+)
+```
 
-| # | Screen ID | Purpose | Key UI | Primary actions |
-|---|-----------|---------|--------|-----------------|
-| 1 | … | … | … | … |
+### Repository Operations
+- `observe{Models}(): Flow<List<{Model}>>`
+- `refresh{Models}(): Result<Unit>`
+- `save{Model}(model: {Model}): Result<Unit>`
 
-### Visual reference
+### Error Handling Strategy
+- Use `AppError` sealed interface in `domain`.
+- Map exceptions in `data` layer using `runDataCatching`.
+- Resolve to localized strings in the `Pane`.
 
-Link or relative paths to screenshots, for example:
+---
 
-- `images/01-list.png` — list state, empty state, error state if applicable
-- `images/02-form.png`
+## ✅ Acceptance Criteria
+- [ ] Feature complies with `FEATURE_GENERATION.md` patterns.
+- [ ] Offline-first implementation with Room.
+- [ ] MVI structure (UiState, Intent, Reducer, SideEffects) implemented.
+- [ ] UI uses `ScreenScaffold` and handles Loading/Error states.
+- [ ] Unit tests for Reducers and SideEffects.
+- [ ] All strings are localized in `strings.xml`.
 
-## Data and domain
+---
 
-- **Entities:** {fields and types}
-- **Repository operations:** {list methods}
-- **Source of truth:** local only / remote + cache / other
+## 🚫 Non-Goals & Out of Scope
+- {What are we NOT building in this phase?}
 
-## Acceptance criteria
+---
 
-- [ ] …
-- [ ] …
-
-## Non-goals (out of scope)
-
-- …
-
-## Open questions
-
-- …
+## ❓ Open Questions
+- {Ambiguities or decisions pending user/design input.}
