@@ -1,9 +1,7 @@
 plugins {
-    id("convention.kotlin.library")
-    alias(libs.plugins.ktlint)
+    alias(libs.plugins.convention.kotlin.domain)
 }
 
 dependencies {
-    implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.bundles.test.unit)
 }

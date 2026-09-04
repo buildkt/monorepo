@@ -34,5 +34,9 @@ gradlePlugin {
             id = "convention.kotlin.library"
             implementationClass = "com.buildkt.conventions.KotlinLibraryPlugin"
         }
+        register("kotlinDomain") {
+            id = "convention.kotlin.domain"
+            implementationClass = "com.buildkt.conventions.KotlinDomainPlugin"
+        }
     }
 }

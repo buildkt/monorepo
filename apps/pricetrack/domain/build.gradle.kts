@@ -1,9 +1,8 @@
 plugins {
-    alias(libs.plugins.convention.kotlin.library)
+    alias(libs.plugins.convention.kotlin.domain)
 }
 
 dependencies {
-    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.paging.common)
     testImplementation(libs.bundles.test.unit)
 }

@@ -52,12 +52,20 @@ Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subt
 - **Packages**: `com.buildkt.<appOrFeature>.…` as in existing modules.
 - **Feature modules**: kebab-case directory names; screen package segment is one lowercase word (see `FEATURE_GENERATION.md`).
 - **Gradle**: prefer existing convention plugins from `build-logic/` rather than ad-hoc config.
+    - Use `convention.android.application` for apps.
+    - Use `convention.android.library` for Android libraries.
+    - Use `convention.kotlin.domain` for pure Kotlin domain modules.
+    - Use `convention.android.data` for data modules.
+    - Use `convention.android.feature` for feature modules.
 - **Resources**: extract all hardcoded strings to `strings.xml`. Use the naming convention: `<module_name>_<descriptive_text>_<purpose>`. Examples: `authentication_create_password_label`, `authentication_login_error_message`.
 
 ### Coroutines
 - **Dispatchers**: Do not use `Dispatchers.IO` or `Dispatchers.Main` directly. Inject them using `@IoDispatcher`, `@MainDispatcher`, or `@DefaultDispatcher` qualifiers from `:library:coroutines:core`. This ensures consistency and enables testing.
 - **Application Scope**: Use `@ApplicationScope` to inject a `CoroutineScope` that is tied to the application's lifecycle.
-- **Integration**: The `:library:coroutines:di` module is automatically included in all apps via the `AndroidApplicationPlugin`.
+- **Integration**: The following modules are automatically included in all apps via the `AndroidApplicationPlugin`. Do NOT add them manually to `app/build.gradle.kts`:
+    - `:library:coroutines:di`
+    - `:library:design-system`
+    - `:library:mvi:android`
 
 ### Data layer
 - **Configuration**: Use `RemoteModule` in `composition` to configure `HttpClient`. Centralize the `apikey` and use an `AuthInterceptor` to inject the `Authorization: Bearer <token>` header automatically.
@@ -98,6 +106,7 @@ Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subt
 ## What not to do
 
 - Do not add Android dependencies to `domain/`.
+- Do not add serialization annotations (e.g., `@Serializable`) to domain entities. Keep the domain layer as pure Kotlin; handle serialization via DTOs and mappers in the `data` layer.
 - Do not put validation or repository calls inside `Pane` for “convenience”.
 - Avoid drive-by refactors outside the requested feature scope.
 
