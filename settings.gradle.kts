@@ -37,9 +37,21 @@ include(":library:mvi:annotation-processor")
 include(":library:mvi:core")
 /* endregion: library */
 
-/* region: apps */
+/* region: habit-tracker app */
+include(":apps:habit-tracker:app")
+include(":apps:habit-tracker:composition")
+include(":apps:habit-tracker:data")
+include(":apps:habit-tracker:domain")
+include(":apps:habit-tracker:feature:auth")
+include(":apps:habit-tracker:feature:habits")
+include(":apps:habit-tracker:feature:habit-detail")
+include(":apps:habit-tracker:feature:habit-editor")
+include(":apps:habit-tracker:feature:profile")
+/* endregion: habit-tracker app */
+
+/* region: playground */
 include(":apps:playground")
-/* endregion: apps */
+/* endregion: playground */
 
 /* region: samples */
 include(":samples:address")

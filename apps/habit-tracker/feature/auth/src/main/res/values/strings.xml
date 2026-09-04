@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habittracker_auth_login_welcome">Welcome Back</string>
+    <string name="habittracker_auth_signup_welcome">Create Account</string>
+    <string name="habittracker_auth_login_body">Log in to track your habits</string>
+    <string name="habittracker_auth_signup_body">Start your habit tracking journey</string>
+    <string name="habittracker_auth_email_label">Email</string>
+    <string name="habittracker_auth_password_label">Password</string>
+    <string name="habittracker_auth_login_button">Login</string>
+    <string name="habittracker_auth_signup_button">Sign Up</string>
+    <string name="habittracker_auth_toggle_signup">Don\'t have an account? Sign Up</string>
+    <string name="habittracker_auth_toggle_login">Already have an account? Login</string>
+    <string name="habittracker_auth_error_unknown">An unexpected error occurred</string>
+</resources>
