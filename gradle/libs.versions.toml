@@ -115,7 +115,7 @@ convention-android-feature = { id = "convention.android.feature" }
 convention-android-library = { id = "convention.android.library" }
 convention-kotlin-library = { id = "convention.kotlin.library" }
 
-dokka = { id = "org.jetbrains.dokka", version = "2.1.0" }
+dokka = { id = "org.jetbrains.dokka", version = "2.2.0" }
 
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
