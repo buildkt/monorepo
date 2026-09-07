@@ -39,18 +39,6 @@ include(":library:mvi:core")
 /* endregion: library */
 
 /* region: apps */
-include(":apps:playground")
-
-/* region: fieldservice */
-include(":apps:fieldservice:app")
-include(":apps:fieldservice:composition")
-include(":apps:fieldservice:data")
-include(":apps:fieldservice:domain")
-include(":apps:fieldservice:feature:jobs")
-include(":apps:fieldservice:feature:job-execution")
-include(":apps:fieldservice:feature:admin-dashboard")
-/* endregion: fieldservice */
-
 /* region: electronics sample */
 include(":apps:electronics:app")
 include(":apps:electronics:data")
@@ -62,6 +50,16 @@ include(":apps:electronics:feature:detail")
 include(":apps:electronics:feature:listing")
 include(":apps:electronics:feature:profile")
 /* endregion: electronics sample */
+
+/* region: fieldservice */
+include(":apps:fieldservice:app")
+include(":apps:fieldservice:composition")
+include(":apps:fieldservice:data")
+include(":apps:fieldservice:domain")
+include(":apps:fieldservice:feature:jobs")
+include(":apps:fieldservice:feature:job-execution")
+include(":apps:fieldservice:feature:admin-dashboard")
+/* endregion: fieldservice */
 
 /* region: supermarket sample */
 include(":apps:supermarket:app")

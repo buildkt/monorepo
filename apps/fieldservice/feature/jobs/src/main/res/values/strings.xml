@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fieldservice_jobs_list_screen_title">Jobs</string>
+    <string name="fieldservice_jobs_list_refresh_content_description">Refresh</string>
+    <string name="fieldservice_jobs_list_search_placeholder">Search jobs…</string>
+
+    <string name="fieldservice_jobs_list_error_network">Network error</string>
+    <string name="fieldservice_jobs_list_error_local">Storage error</string>
+    <string name="fieldservice_jobs_list_error_validation">Validation error</string>
+    <string name="fieldservice_jobs_list_error_unknown">Unknown error</string>
+
+    <string name="fieldservice_jobs_list_status_scheduled">Scheduled</string>
+    <string name="fieldservice_jobs_list_status_in_progress">In Progress</string>
+    <string name="fieldservice_jobs_list_status_draft">Draft</string>
+    <string name="fieldservice_jobs_list_status_completed">Completed</string>
+    <string name="fieldservice_jobs_list_status_cancelled">Cancelled</string>
+</resources>

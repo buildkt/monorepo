@@ -12,4 +12,6 @@ dependencies {
 
     implementation(libs.bundles.android.feature)
     implementation(projects.apps.fieldservice.domain)
+
+    testImplementation(libs.kotlin.test.junit5)
 }
