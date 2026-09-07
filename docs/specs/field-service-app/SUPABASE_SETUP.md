@@ -62,6 +62,16 @@ create table checklist_items (
   photo_url text,
   created_at timestamp with time zone default now()
 );
+
+-- Job photos (general purpose)
+create table job_photos (
+  id uuid default uuid_generate_v4() primary key,
+  job_id uuid references jobs(id) on delete cascade,
+  remote_url text,
+  thumbnail_url text,
+  is_full_res_uploaded boolean default false,
+  created_at timestamp with time zone default now()
+);
 ```
 
 ---

@@ -43,6 +43,7 @@ include(":apps:playground")
 
 /* region: fieldservice */
 include(":apps:fieldservice:app")
+include(":apps:fieldservice:composition")
 include(":apps:fieldservice:data")
 include(":apps:fieldservice:domain")
 include(":apps:fieldservice:feature:jobs")

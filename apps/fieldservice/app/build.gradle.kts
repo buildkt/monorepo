@@ -28,12 +28,7 @@ extensions.configure<ApplicationExtension> {
 
 dependencies {
     implementation(libs.bundles.android.app)
-
-    implementation(projects.apps.fieldservice.domain)
-    implementation(projects.apps.fieldservice.data)
-    implementation(projects.apps.fieldservice.feature.jobs)
-    implementation(projects.apps.fieldservice.feature.jobExecution)
-    implementation(projects.apps.fieldservice.feature.adminDashboard)
+    implementation(projects.apps.fieldservice.composition)
 
     debugImplementation(libs.androidx.ui.tooling)
 
