@@ -10,10 +10,10 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialInterruptedException
 import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.exceptions.NoCredentialException
-import com.buildkt.mvi.MviSideEffects
-import com.buildkt.mvi.sideEffect
 import com.buildkt.activityprovider.ActivityProvider
 import com.buildkt.activityprovider.requireCurrentActivity
+import com.buildkt.mvi.MviSideEffects
+import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.repository.AuthRepository
@@ -36,7 +36,7 @@ class LoginSideEffects @Inject constructor(
 
     override val biometricAvailabilityUpdate get() = launchAutoBiometricLoginBasedOnBiometricsAvailability()
 
-    override val biometricLogin get() = biometricLogin(credentialManager ,authRepository, activityProvider)
+    override val biometricLogin get() = biometricLogin(credentialManager, authRepository, activityProvider)
 
     override val login get() = login(credentialManager, authRepository, activityProvider)
 
@@ -73,7 +73,10 @@ private fun biometricLogin(
 ) = sideEffect<LoginUiState, LoginIntent> { _, _ ->
     try {
         val getCredRequest = GetCredentialRequest(credentialOptions = listOf(GetPasswordOption()))
-        val result = credentialManager.getCredential(context = activityProvider.requireCurrentActivity(), getCredRequest)
+        val result = credentialManager.getCredential(
+            context = activityProvider.requireCurrentActivity(),
+            getCredRequest
+        )
         val credential = result.credential
 
         if (credential is PasswordCredential) {
@@ -85,11 +88,16 @@ private fun biometricLogin(
     } catch (e: Exception) {
         if (e is CancellationException) throw e
 
-
         val appError = when (e) {
             is NoCredentialException -> AppError.Auth(type = AppError.AuthType.NO_CREDENTIALS, message = e.message)
-            is GetCredentialCancellationException -> AppError.Auth(type = AppError.AuthType.CANCELLED, message = e.message)
-            is GetCredentialInterruptedException -> AppError.Auth(type = AppError.AuthType.INTERRUPTED, message = e.message)
+            is GetCredentialCancellationException -> AppError.Auth(
+                type = AppError.AuthType.CANCELLED,
+                message = e.message
+            )
+            is GetCredentialInterruptedException -> AppError.Auth(
+                type = AppError.AuthType.INTERRUPTED,
+                message = e.message
+            )
             is GetCredentialUnknownException -> AppError.Auth(type = AppError.AuthType.UNKNOWN, message = e.message)
             is AppErrorException -> e.error
             else -> AppError.Unknown(e)
@@ -104,15 +112,21 @@ private fun checkBiometricAvailability(
     repository: AuthRepository
 ) = sideEffect<LoginUiState, LoginIntent> { _, _ ->
     val canAuthenticate = biometricManager.canAuthenticate(
-        /* authenticators = */ BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        /* authenticators = */
+        BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
     )
-    val isHardwareAvailable = canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS || canAuthenticate == BiometricManager.BIOMETRIC_STATUS_UNKNOWN
+    val isHardwareAvailable =
+        canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS ||
+            canAuthenticate == BiometricManager.BIOMETRIC_STATUS_UNKNOWN
     val isEnabled = repository.isBiometricEnabled.first()
 
     BiometricAvailabilityUpdate(isAvailable = isHardwareAvailable && isEnabled)
 }
 
-private fun launchAutoBiometricLoginBasedOnBiometricsAvailability() = sideEffect<LoginUiState, LoginIntent> { _, intent ->
+private fun launchAutoBiometricLoginBasedOnBiometricsAvailability() = sideEffect<LoginUiState, LoginIntent> {
+        _,
+        intent
+    ->
     when {
         intent !is BiometricAvailabilityUpdate -> null
         !intent.isAvailable -> null
@@ -124,11 +138,16 @@ private val ValidateEmail = sideEffect<LoginUiState, LoginIntent> { _, intent ->
     if (intent !is LoginIntent.EmailChanged) return@sideEffect null
 
     val emailPattern = Pattern
-        .compile(/* regex = */ "[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+")
+        .compile(
+            /* regex = */
+            "[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+"
+        )
 
     when {
         intent.email.isBlank() -> LoginIntent.EmailValidationError(error = EmailValidationErrorType.REQUIRED)
-        !emailPattern.matcher(intent.email).matches() -> LoginIntent.EmailValidationError(error = EmailValidationErrorType.INVALID_FORMAT)
+        !emailPattern.matcher(
+            intent.email
+        ).matches() -> LoginIntent.EmailValidationError(error = EmailValidationErrorType.INVALID_FORMAT)
         else -> null
     }
 }
@@ -138,7 +157,9 @@ private val ValidatePassword = sideEffect<LoginUiState, LoginIntent> { _, intent
 
     when {
         intent.password.isBlank() -> LoginIntent.PasswordValidationError(error = PasswordValidationErrorType.REQUIRED)
-        intent.password.length < 8 -> LoginIntent.PasswordValidationError(error = PasswordValidationErrorType.AT_LEAST_8_CHARS)
+        intent.password.length < 8 -> LoginIntent.PasswordValidationError(
+            error = PasswordValidationErrorType.AT_LEAST_8_CHARS
+        )
         else -> null
     }
 }

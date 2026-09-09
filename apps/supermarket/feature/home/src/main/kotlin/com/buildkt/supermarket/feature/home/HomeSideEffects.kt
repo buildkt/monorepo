@@ -1,13 +1,13 @@
 package com.buildkt.supermarket.feature.home
 
-import com.buildkt.mvi.sideEffect
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.android.navigateToRoute
+import com.buildkt.mvi.sideEffect
 import com.buildkt.supermarket.domain.repository.ProductRepository
 import com.buildkt.supermarket.domain.repository.PromotionRepository
 import com.buildkt.supermarket.domain.repository.UserRepository
-import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
+import kotlinx.coroutines.flow.firstOrNull
 
 @MviSideEffects(uiState = HomeUiState::class)
 class HomeSideEffects @Inject constructor(

@@ -21,7 +21,9 @@ class PriceRepositoryImpl(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : PriceRepository {
 
-    override suspend fun getPricesForProduct(productId: String): List<PriceWithSupermarket> = withContext(ioDispatcher) {
+    override suspend fun getPricesForProduct(productId: String): List<PriceWithSupermarket> = withContext(
+        ioDispatcher
+    ) {
         runDataCatching {
             try {
                 val remotePrices = remoteDataSource.getPrices(productId)

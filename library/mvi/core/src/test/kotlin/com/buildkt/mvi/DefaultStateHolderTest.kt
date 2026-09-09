@@ -1,13 +1,12 @@
 package com.buildkt.mvi
 
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultStateHolderTest {
@@ -72,7 +71,9 @@ class DefaultStateHolderTest {
         val sideEffects = SideEffectMap<TestState, TestIntent> { intent ->
             if (intent == TestIntent.AsyncIncrement) {
                 SideEffect { _, _ -> SideEffectResult.NewIntent(TestIntent.Increment) }
-            } else null
+            } else {
+                null
+            }
         }
 
         val stateHolder = DefaultStateHolder<TestState, TestIntent, TestNavEvent>(
@@ -92,7 +93,9 @@ class DefaultStateHolderTest {
         val sideEffects = SideEffectMap<TestState, TestIntent> { intent ->
             if (intent == TestIntent.NavIntent) {
                 SideEffect { _, _ -> SideEffectResult.Navigation(TestNavEvent.GoBack) }
-            } else null
+            } else {
+                null
+            }
         }
 
         val stateHolder = DefaultStateHolder<TestState, TestIntent, TestNavEvent>(
@@ -128,7 +131,9 @@ class DefaultStateHolderTest {
                     val nav: SideEffectResult<TestIntent> = SideEffectResult.Navigation(TestNavEvent.GoBack)
                     nav + SideEffectResult.NewIntent(TestIntent.Increment)
                 }
-            } else null
+            } else {
+                null
+            }
         }
 
         val stateHolder = DefaultStateHolder<TestState, TestIntent, TestNavEvent>(

@@ -10,11 +10,9 @@ android {
 
 dependencies {
     implementation(projects.apps.supermarket.domain)
-
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
-
     testImplementation(libs.bundles.test.unit)
 }

@@ -50,7 +50,9 @@ data class ProductFormUiState(
         if (selectedImageBytes != null) {
             if (other.selectedImageBytes == null) return false
             if (!selectedImageBytes.contentEquals(other.selectedImageBytes)) return false
-        } else if (other.selectedImageBytes != null) return false
+        } else if (other.selectedImageBytes != null) {
+            return false
+        }
         if (selectedImageContentType != other.selectedImageContentType) return false
         if (isImageLoading != other.isImageLoading) return false
         if (isLoading != other.isLoading) return false

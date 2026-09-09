@@ -20,24 +20,25 @@ class ProductDetailSideEffectsImpl @Inject constructor(
     override val deleteProduct = deleteProduct(productRepository)
 }
 
-internal fun deleteProduct(productRepository: ProductRepository) = sideEffect<ProductDetailUiState, ProductDetailIntent> {
-        state,
-        intent
-    ->
-    if (intent !is ProductDetailIntent.DeleteProduct) return@sideEffect null
-    if (state.productId.isEmpty()) return@sideEffect null
+internal fun deleteProduct(productRepository: ProductRepository) =
+    sideEffect<ProductDetailUiState, ProductDetailIntent> {
+            state,
+            intent
+        ->
+        if (intent !is ProductDetailIntent.DeleteProduct) return@sideEffect null
+        if (state.productId.isEmpty()) return@sideEffect null
 
-    try {
-        productRepository.delete(id = state.productId)
+        try {
+            productRepository.delete(id = state.productId)
 
-        ProductDetailIntent.DeleteProductResult.Success(productId = state.productId)
-    } catch (e: AppErrorException) {
-        ProductDetailIntent.DeleteProductResult.Failure(e.error)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        ProductDetailIntent.DeleteProductResult.Failure(AppError.Unknown(e))
+            ProductDetailIntent.DeleteProductResult.Success(productId = state.productId)
+        } catch (e: AppErrorException) {
+            ProductDetailIntent.DeleteProductResult.Failure(e.error)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            ProductDetailIntent.DeleteProductResult.Failure(AppError.Unknown(e))
+        }
     }
-}
 
 internal fun loadProductDetail(
     productRepository: ProductRepository,

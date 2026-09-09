@@ -28,10 +28,7 @@ internal data class MviScreenConfig(
  * This processor scans for `@MviScreen` and `@MviSideEffects` annotations and generates the
  * infrastructure required to run the MVI loop on Android.
  */
-class MviScaffoldingProcessor(
-    codeGenerator: CodeGenerator,
-    private val logger: KSPLogger
-) : SymbolProcessor {
+class MviScaffoldingProcessor(codeGenerator: CodeGenerator, private val logger: KSPLogger) : SymbolProcessor {
 
     private val scanner = MviScanner(logger)
     private val generator = MviGenerator(codeGenerator, logger)

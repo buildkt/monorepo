@@ -173,11 +173,16 @@ fun SurfaceTopAppBarSearch(
                     )
                 }
             }
-        } else null,
+        } else {
+            null
+        },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(imageVector = Icons.Default.Clear, contentDescription = stringResource(id = R.string.design_system_clear))
+                    Icon(
+                        imageVector = Icons.Default.Clear,
+                        contentDescription = stringResource(id = R.string.design_system_clear)
+                    )
                 }
             }
         }

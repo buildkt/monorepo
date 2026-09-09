@@ -8,11 +8,8 @@ android {
 
 dependencies {
     debugImplementation(libs.androidx.ui.tooling)
-
     implementation(libs.bundles.android.feature)
     implementation(projects.apps.pricetrack.domain)
-
     ksp(libs.hilt.android.compiler)
-
     testImplementation(libs.bundles.test.unit)
 }

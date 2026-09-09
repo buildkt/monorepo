@@ -21,7 +21,9 @@ private fun loadDetail(repository: AuthRepository) = sideEffect<AccountDetailUiS
         if (session != null) {
             AccountDetailIntent.LoadAccountDetailResult.Success(userId = session.userId, email = session.email)
         } else {
-            AccountDetailIntent.LoadAccountDetailResult.Failure(AppError.Unknown(IllegalStateException("No session found")))
+            AccountDetailIntent.LoadAccountDetailResult.Failure(
+                AppError.Unknown(IllegalStateException("No session found"))
+            )
         }
     } catch (e: AppErrorException) {
         AccountDetailIntent.LoadAccountDetailResult.Failure(e.error)

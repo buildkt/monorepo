@@ -2,6 +2,7 @@ package com.buildkt.mvi.android
 
 import com.buildkt.mvi.Reducer
 import com.buildkt.mvi.SideEffectMap
+import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -11,7 +12,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ViewModelTest {
@@ -23,15 +23,16 @@ class ViewModelTest {
         object Increment : TestIntent()
     }
 
-    class TestViewModel(initialState: TestState) : ViewModel<TestState, TestIntent>(
-        initialState = initialState,
-        reducer = Reducer { state, intent ->
-            when (intent) {
-                TestIntent.Increment -> state.copy(count = state.count + 1)
-            }
-        },
-        sideEffects = SideEffectMap { null }
-    )
+    class TestViewModel(initialState: TestState) :
+        ViewModel<TestState, TestIntent>(
+            initialState = initialState,
+            reducer = Reducer { state, intent ->
+                when (intent) {
+                    TestIntent.Increment -> state.copy(count = state.count + 1)
+                }
+            },
+            sideEffects = SideEffectMap { null }
+        )
 
     @BeforeEach
     fun setup() {

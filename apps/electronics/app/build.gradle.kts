@@ -18,12 +18,10 @@ dependencies {
     api(projects.apps.electronics.feature.detail)
     api(projects.apps.electronics.feature.listing)
     api(projects.apps.electronics.feature.profile)
-
     implementation(libs.androidx.navigation.compose)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.room.runtime)
-
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
 }

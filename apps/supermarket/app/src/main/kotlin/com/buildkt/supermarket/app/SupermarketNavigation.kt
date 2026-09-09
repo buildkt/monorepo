@@ -7,12 +7,8 @@ import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
 import com.buildkt.mvi.android.showSnackbar
-import com.buildkt.supermarket.feature.auth.LoginIntent
 import com.buildkt.supermarket.feature.auth.LoginReducer
-import com.buildkt.supermarket.feature.auth.LoginUiState
-import com.buildkt.supermarket.feature.cart.CartIntent
 import com.buildkt.supermarket.feature.cart.CartReducer
-import com.buildkt.supermarket.feature.cart.CartUiState
 import com.buildkt.supermarket.feature.cart.cartPane
 import com.buildkt.supermarket.feature.checkout.confirmation.ConfirmationReducer
 import com.buildkt.supermarket.feature.checkout.confirmation.confirmationPane
@@ -30,9 +26,7 @@ import com.buildkt.supermarket.feature.home.HomeUiState
 import com.buildkt.supermarket.feature.home.homePane
 import com.buildkt.supermarket.feature.orders.OrdersReducer
 import com.buildkt.supermarket.feature.orders.ordersPane
-import com.buildkt.supermarket.feature.products.ProductsIntent
 import com.buildkt.supermarket.feature.products.ProductsReducer
-import com.buildkt.supermarket.feature.products.ProductsUiState
 import com.buildkt.supermarket.feature.products.productsPane
 import com.buildkt.supermarket.feature.profile.ProfileReducer
 import com.buildkt.supermarket.feature.profile.profilePane
@@ -141,9 +135,13 @@ fun NavGraphBuilder.supermarketNavigation(
                 backClicked = navigateToEvent(NavigationEvent.PopBack)
                 editShippingClicked = navigateToRoute { _, _ -> SupermarketRoutes.SHIPPING }
                 editPaymentClicked = navigateToRoute { _, _ -> SupermarketRoutes.PAYMENT }
-                placeOrderResultSuccess = navigateToRoute<SummaryUiState, SummaryIntent, SummaryIntent.PlaceOrderResult.Success> { _, intent ->
-                    SupermarketRoutes.confirmation(intent.orderId)
-                }
+                placeOrderResultSuccess =
+                    navigateToRoute<SummaryUiState, SummaryIntent, SummaryIntent.PlaceOrderResult.Success> {
+                            _,
+                            intent
+                        ->
+                        SupermarketRoutes.confirmation(intent.orderId)
+                    }
             }
         }
 

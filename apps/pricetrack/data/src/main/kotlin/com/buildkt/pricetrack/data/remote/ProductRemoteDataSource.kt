@@ -7,8 +7,8 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
-import io.ktor.client.request.setBody
 import io.ktor.client.request.put
+import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import javax.inject.Inject
@@ -38,7 +38,12 @@ interface ProductRemoteDataSource {
 
 class KtorProductRemoteDataSource @Inject constructor(private val httpClient: HttpClient,) : ProductRemoteDataSource {
 
-    override suspend fun getProducts(offset: Int, limit: Int, query: String?, brand: String?): List<ProductDto> = httpClient
+    override suspend fun getProducts(
+        offset: Int,
+        limit: Int,
+        query: String?,
+        brand: String?
+    ): List<ProductDto> = httpClient
         .get("rest/v1/products") {
             header("Range", "$offset-${offset + limit - 1}")
             header("Prefer", "count=exact")

@@ -37,9 +37,9 @@ import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val SEARCH_DEBOUNCE_MS = 300L
 
@@ -102,7 +102,10 @@ fun ProductSearchPane(
                     }
                 }
 
-                if (pagingItems.itemCount == 0 && !state.isLoading && (state.query.isNotBlank() || state.selectedBrand != null)) {
+                if (pagingItems.itemCount == 0 &&
+                    !state.isLoading &&
+                    (state.query.isNotBlank() || state.selectedBrand != null)
+                ) {
                     EmptyState(
                         title = stringResource(id = R.string.pricetrack_product_search_empty_state_title),
                         description = stringResource(id = R.string.pricetrack_product_search_empty_state_description),

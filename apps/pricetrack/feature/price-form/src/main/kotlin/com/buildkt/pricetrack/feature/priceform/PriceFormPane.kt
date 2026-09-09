@@ -163,19 +163,17 @@ fun PriceFormPane(
  * Resolves [AppError] into a user-friendly string for the Price Form screen.
  */
 @Composable
-private fun AppError.asString(): String {
-    return when (this) {
-        is AppError.Data.Network -> when (type) {
-            AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.pricetrack_price_form_error_no_internet)
-            AppError.Data.NetworkType.SERVER_ERROR,
-            AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.pricetrack_price_form_error_server)
-            else -> message ?: stringResource(R.string.pricetrack_price_form_error_unknown)
-        }
-        is AppError.Data.Local -> stringResource(R.string.pricetrack_price_form_error_unknown)
-        is AppError.Auth -> stringResource(R.string.pricetrack_price_form_error_unknown)
-        is AppError.Unknown -> stringResource(R.string.pricetrack_price_form_error_unknown)
-        is AppError.ValidationError -> stringResource(R.string.pricetrack_price_form_error_unknown)
+private fun AppError.asString(): String = when (this) {
+    is AppError.Data.Network -> when (type) {
+        AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.pricetrack_price_form_error_no_internet)
+        AppError.Data.NetworkType.SERVER_ERROR,
+        AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.pricetrack_price_form_error_server)
+        else -> message ?: stringResource(R.string.pricetrack_price_form_error_unknown)
     }
+    is AppError.Data.Local -> stringResource(R.string.pricetrack_price_form_error_unknown)
+    is AppError.Auth -> stringResource(R.string.pricetrack_price_form_error_unknown)
+    is AppError.Unknown -> stringResource(R.string.pricetrack_price_form_error_unknown)
+    is AppError.ValidationError -> stringResource(R.string.pricetrack_price_form_error_unknown)
 }
 
 @PreviewLightDark

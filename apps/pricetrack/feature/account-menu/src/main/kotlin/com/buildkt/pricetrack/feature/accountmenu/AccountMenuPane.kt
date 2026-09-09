@@ -89,8 +89,10 @@ fun AccountMenuPane(
                 )
             } else {
                 ListItem(
-                    firstLine =  stringResource(id = R.string.pricetrack_account_menu_login_button_label),
-                    leadingContent = { Icon(imageVector = Icons.AutoMirrored.Outlined.Login, contentDescription = null) },
+                    firstLine = stringResource(id = R.string.pricetrack_account_menu_login_button_label),
+                    leadingContent = {
+                        Icon(imageVector = Icons.AutoMirrored.Outlined.Login, contentDescription = null)
+                    },
                     onClick = { onIntent(AccountMenuIntent.LoginClicked) },
                 )
             }

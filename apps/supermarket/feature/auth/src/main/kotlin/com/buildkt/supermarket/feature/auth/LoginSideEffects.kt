@@ -7,9 +7,7 @@ import com.buildkt.supermarket.domain.repository.UserRepository
 import javax.inject.Inject
 
 @MviSideEffects(uiState = LoginUiState::class)
-class LoginSideEffects @Inject constructor(
-    private val userRepository: UserRepository,
-) : LoginSideEffectMap {
+class LoginSideEffects @Inject constructor(private val userRepository: UserRepository,) : LoginSideEffectMap {
 
     override val backClicked = navigateToEvent(NavigationEvent.PopBack)
     override val loginClicked = performLogin(userRepository)

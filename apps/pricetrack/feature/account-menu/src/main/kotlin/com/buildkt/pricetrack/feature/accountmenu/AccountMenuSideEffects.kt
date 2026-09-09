@@ -8,7 +8,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.map
 
 @MviSideEffects(uiState = AccountMenuUiState::class)
-class AccountMenuSideEffects @Inject constructor(private val authRepository: AuthRepository) : AccountMenuSideEffectMap() {
+class AccountMenuSideEffects @Inject constructor(private val authRepository: AuthRepository) :
+    AccountMenuSideEffectMap() {
 
     override val loadBiometricSettings get() = observeBiometricSettings(authRepository)
 
@@ -19,9 +20,10 @@ class AccountMenuSideEffects @Inject constructor(private val authRepository: Aut
     override val setBiometricEnabled get() = setBiometricEnabled(authRepository)
 }
 
-private fun observeBiometricSettings(repository: AuthRepository) = observableSideEffect<AccountMenuUiState, AccountMenuIntent> {
-    repository.isBiometricEnabled.map { AccountMenuIntent.BiometricEnabledChanged(enabled = it) }
-}
+private fun observeBiometricSettings(repository: AuthRepository) =
+    observableSideEffect<AccountMenuUiState, AccountMenuIntent> {
+        repository.isBiometricEnabled.map { AccountMenuIntent.BiometricEnabledChanged(enabled = it) }
+    }
 
 private fun observeSession(repository: AuthRepository) = observableSideEffect<AccountMenuUiState, AccountMenuIntent> {
     repository.session.map { AccountMenuIntent.SessionChanged(it) }
@@ -34,7 +36,10 @@ private fun logout(repository: AuthRepository) = sideEffect<AccountMenuUiState, 
     null
 }
 
-private fun setBiometricEnabled(repository: AuthRepository) = sideEffect<AccountMenuUiState, AccountMenuIntent> { _, intent ->
+private fun setBiometricEnabled(repository: AuthRepository) = sideEffect<AccountMenuUiState, AccountMenuIntent> {
+        _,
+        intent
+    ->
     if (intent is AccountMenuIntent.SetBiometricEnabled) {
         repository.setBiometricEnabled(intent.enabled)
     }

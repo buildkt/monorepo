@@ -25,7 +25,6 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -40,7 +39,7 @@ class ProductRepositoryImpl @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ProductRepository {
 
-    private val _deletedProductCache = mutableMapOf<String, Product>()
+    private val deletedProductCache = mutableMapOf<String, Product>()
 
     @OptIn(ExperimentalPagingApi::class)
     override fun getPagedAll(query: String?, brand: String?): Flow<PagingData<Product>> = Pager(
@@ -56,7 +55,10 @@ class ProductRepositoryImpl @Inject constructor(
         ),
         pagingSourceFactory = {
             when {
-                !query.isNullOrBlank() && !brand.isNullOrBlank() -> productDao.searchPagedAllWithMinPriceAndBrand(query = "*$query*", brand)
+                !query.isNullOrBlank() && !brand.isNullOrBlank() -> productDao.searchPagedAllWithMinPriceAndBrand(
+                    query = "*$query*",
+                    brand
+                )
                 !query.isNullOrBlank() -> productDao.searchPagedAllWithMinPrice(query = "*$query*")
                 !brand.isNullOrBlank() -> productDao.getPagedAllWithMinPriceAndBrand(brand)
                 else -> productDao.getPagedAllWithMinPrice()
@@ -191,20 +193,20 @@ class ProductRepositoryImpl @Inject constructor(
 
             remoteDataSource.deleteProduct(id)
             productDao.deleteById(id)
-            _deletedProductCache[id] = product
+            deletedProductCache[id] = product
         }
     }
 
     override suspend fun restore(productId: String): Product? = withContext(ioDispatcher) {
         runDataCatching {
-            val product = _deletedProductCache[productId]
+            val product = deletedProductCache[productId]
 
             when (product != null) {
                 true -> {
                     productDao.insert(product = product.toEntity())
                     try {
                         remoteDataSource.createProduct(product.id, product.name, product.helperText, product.imagePath)
-                        _deletedProductCache.remove(key = productId)
+                        deletedProductCache.remove(key = productId)
                         product
                     } catch (e: Exception) {
                         throw e

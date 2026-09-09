@@ -49,7 +49,13 @@ fun SupermarketListPane(
 
     ScreenScaffold(
         modifier = modifier,
-        title = if (state.isSelectionMode) stringResource(id = R.string.pricetrack_supermarket_list_selection_title) else stringResource(id = R.string.pricetrack_supermarket_list_screen_title),
+        title = if (state.isSelectionMode) {
+            stringResource(
+                id = R.string.pricetrack_supermarket_list_selection_title
+            )
+        } else {
+            stringResource(id = R.string.pricetrack_supermarket_list_screen_title)
+        },
         isLoading = state.isLoading,
         onBackClicked = { onIntent(SupermarketListIntent.NavigateBack) },
         floatingActionButton = {
@@ -88,7 +94,9 @@ fun SupermarketListPane(
                     ) {
                         items(state.supermarkets, key = { it.id }) { supermarket ->
                             ListItem(
-                                onClick = { onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id)) },
+                                onClick = {
+                                    onIntent(SupermarketListIntent.SupermarketClicked(supermarketId = supermarket.id))
+                                },
                                 leadingContent = {
                                     if (supermarket.logoUri.isNotBlank()) {
                                         AsyncImage(
@@ -102,7 +110,13 @@ fun SupermarketListPane(
                                     }
                                 },
                                 firstLine = supermarket.name,
-                                secondLine = if (supermarket.isCustom) stringResource(id = R.string.pricetrack_supermarket_list_custom_label) else null,
+                                secondLine = if (supermarket.isCustom) {
+                                    stringResource(
+                                        id = R.string.pricetrack_supermarket_list_custom_label
+                                    )
+                                } else {
+                                    null
+                                },
                             )
                         }
                     }
@@ -116,23 +130,21 @@ fun SupermarketListPane(
  * Resolves [AppError] into a user-friendly string for the Supermarket List screen.
  */
 @Composable
-private fun AppError.asString(): String {
-    return when (this) {
-        is AppError.Data.Network -> when (type) {
-            AppError.Data.NetworkType.NO_INTERNET -> stringResource(
-                R.string.pricetrack_supermarket_list_error_no_internet
-            )
-            AppError.Data.NetworkType.SERVER_ERROR,
-            AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
-                R.string.pricetrack_supermarket_list_error_server
-            )
-            else -> message ?: stringResource(R.string.pricetrack_supermarket_list_error_unknown)
-        }
-        is AppError.Data.Local -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
-        is AppError.Auth -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
-        is AppError.Unknown -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
-        is AppError.ValidationError -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
+private fun AppError.asString(): String = when (this) {
+    is AppError.Data.Network -> when (type) {
+        AppError.Data.NetworkType.NO_INTERNET -> stringResource(
+            R.string.pricetrack_supermarket_list_error_no_internet
+        )
+        AppError.Data.NetworkType.SERVER_ERROR,
+        AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
+            R.string.pricetrack_supermarket_list_error_server
+        )
+        else -> message ?: stringResource(R.string.pricetrack_supermarket_list_error_unknown)
     }
+    is AppError.Data.Local -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
+    is AppError.Auth -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
+    is AppError.Unknown -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
+    is AppError.ValidationError -> stringResource(R.string.pricetrack_supermarket_list_error_unknown)
 }
 
 @OptIn(ExperimentalCoilApi::class)

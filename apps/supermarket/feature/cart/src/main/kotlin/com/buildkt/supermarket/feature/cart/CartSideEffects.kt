@@ -8,9 +8,7 @@ import com.buildkt.supermarket.domain.repository.CartRepository
 import javax.inject.Inject
 
 @MviSideEffects(uiState = CartUiState::class)
-class CartSideEffects @Inject constructor(
-    private val cartRepository: CartRepository,
-) : CartSideEffectMap {
+class CartSideEffects @Inject constructor(private val cartRepository: CartRepository,) : CartSideEffectMap {
 
     override val paneLaunched = observeCart(cartRepository)
     override val backClicked = navigateToEvent(NavigationEvent.PopBack)

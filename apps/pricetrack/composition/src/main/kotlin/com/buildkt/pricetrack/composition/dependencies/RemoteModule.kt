@@ -32,11 +32,11 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
+import javax.inject.Qualifier
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import javax.inject.Qualifier
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -144,7 +144,9 @@ internal object RemoteModule {
 
     @Provides
     @Singleton
-    fun provideOpenFoodFactsRemoteDataSource(@OpenFoodFactsHttpClient httpClient: HttpClient): OpenFoodFactsRemoteDataSource =
+    fun provideOpenFoodFactsRemoteDataSource(
+        @OpenFoodFactsHttpClient httpClient: HttpClient
+    ): OpenFoodFactsRemoteDataSource =
         KtorOpenFoodFactsRemoteDataSource(httpClient = httpClient)
 
     @Provides

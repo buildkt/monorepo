@@ -6,9 +6,7 @@ import com.buildkt.supermarket.domain.repository.UserRepository
 import javax.inject.Inject
 
 @MviSideEffects(uiState = ProfileUiState::class)
-class ProfileSideEffects @Inject constructor(
-    private val userRepository: UserRepository,
-) : ProfileSideEffectMap {
+class ProfileSideEffects @Inject constructor(private val userRepository: UserRepository,) : ProfileSideEffectMap {
 
     override val paneLaunched = loadUserProfile(userRepository)
     override val loginClicked = navigateToRoute { _, _ -> "supermarket/login" }

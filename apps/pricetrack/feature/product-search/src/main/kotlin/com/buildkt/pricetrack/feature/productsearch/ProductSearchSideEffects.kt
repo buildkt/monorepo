@@ -9,15 +9,17 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = ProductSearchUiState::class)
-class ProductSearchSideEffectsImpl @Inject constructor(
-    private val productRepository: ProductRepository,
-) : ProductSearchSideEffectMap() {
+class ProductSearchSideEffectsImpl @Inject constructor(private val productRepository: ProductRepository,) :
+    ProductSearchSideEffectMap() {
 
     override val triggerSearch = triggerSearch(productRepository)
     override val loadBrands = loadBrands(productRepository)
 }
 
-internal fun triggerSearch(repository: ProductRepository) = sideEffect<ProductSearchUiState, ProductSearchIntent> { state, intent ->
+internal fun triggerSearch(repository: ProductRepository) = sideEffect<ProductSearchUiState, ProductSearchIntent> {
+        state,
+        intent
+    ->
     if (intent !is ProductSearchIntent.TriggerSearch) {
         error("triggerSearch only handles ProductSearchIntent.TriggerSearch. Current intent is $intent")
     }
@@ -33,7 +35,10 @@ internal fun triggerSearch(repository: ProductRepository) = sideEffect<ProductSe
     }
 }
 
-internal fun loadBrands(repository: ProductRepository) = sideEffect<ProductSearchUiState, ProductSearchIntent> { _, intent ->
+internal fun loadBrands(repository: ProductRepository) = sideEffect<ProductSearchUiState, ProductSearchIntent> {
+        _,
+        intent
+    ->
     if (intent !is ProductSearchIntent.LoadBrands) {
         error("loadBrands only handles ProductSearchIntent.LoadBrands. Current intent is $intent")
     }

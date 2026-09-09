@@ -20,7 +20,6 @@ android {
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
-
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -34,9 +33,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.svg)
-
     debugImplementation(libs.androidx.ui.tooling)
-
     testImplementation(libs.bundles.test.unit)
     testImplementation(libs.androidx.ui.test.junit4)
     testImplementation(libs.junit)

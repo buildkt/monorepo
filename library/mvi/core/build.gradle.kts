@@ -18,7 +18,6 @@ android {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
-
     testImplementation(libs.bundles.test.unit)
 }
 
@@ -29,7 +28,7 @@ mavenPublishing {
     coordinates(
         group.toString(),
         artifactId,
-        version.toString(),
+        version.toString()
     )
 
     pom {

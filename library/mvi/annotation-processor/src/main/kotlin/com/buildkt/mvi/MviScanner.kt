@@ -7,7 +7,6 @@ import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.Modifier as KspModifier
 import com.squareup.kotlinpoet.LambdaTypeName
-import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.UNIT
 import com.squareup.kotlinpoet.ksp.toClassName
 import com.squareup.kotlinpoet.ksp.toTypeName
@@ -138,14 +137,17 @@ internal class MviScanner(private val logger: KSPLogger) {
             .find { classDecl ->
                 classDecl.annotations.any { annotation ->
                     val annotationName = annotation.annotationType.resolve().declaration.qualifiedName?.asString()
-                    val isMviSideEffects = annotationName == "com.buildkt.mvi.MviSideEffects" || annotationName == MviSideEffects::class.qualifiedName
+                    val isMviSideEffects =
+                        annotationName == "com.buildkt.mvi.MviSideEffects" ||
+                            annotationName == MviSideEffects::class.qualifiedName
 
                     if (!isMviSideEffects) return@any false
 
                     val uiStateArg = annotation.arguments.find { it.name?.asString() == "uiState" }
                         ?: annotation.arguments.firstOrNull()
 
-                    (uiStateArg?.value as? KSType)?.declaration?.qualifiedName?.asString() == uiStateDeclaration.qualifiedName?.asString()
+                    (uiStateArg?.value as? KSType)?.declaration?.qualifiedName?.asString() ==
+                        uiStateDeclaration.qualifiedName?.asString()
                 }
             }
     }

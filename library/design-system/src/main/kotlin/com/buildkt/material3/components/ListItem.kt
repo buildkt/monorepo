@@ -139,7 +139,6 @@ private fun ListItemPreview() = ExtendedMaterialTheme {
                     style = TextStyle.Body,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-
             },
             supportingContent = {
                 Text(

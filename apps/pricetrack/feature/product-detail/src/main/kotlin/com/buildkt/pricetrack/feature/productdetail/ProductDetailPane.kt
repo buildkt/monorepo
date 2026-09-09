@@ -161,7 +161,10 @@ fun ProductDetailPane(
                                 modifier = modifier.fillMaxWidth(),
                                 firstLine = uiState.supermarketName,
                                 secondLine = uiState.priceAmountCents,
-                                thirdLine = stringResource(R.string.pricetrack_product_detail_recorded_label, uiState.recordedLabel),
+                                thirdLine = stringResource(
+                                    R.string.pricetrack_product_detail_recorded_label,
+                                    uiState.recordedLabel
+                                ),
                                 onClick = { onIntent(ProductDetailIntent.EditPrice(priceId = uiState.priceId)) },
                                 leadingContent = {
                                     if (uiState.supermarketLogoUri.isNotBlank()) {
@@ -188,19 +191,21 @@ fun ProductDetailPane(
  * Resolves [AppError] into a user-friendly string for the Product Detail screen.
  */
 @Composable
-private fun AppError.asString(): String {
-    return when (this) {
-        is AppError.Data.Network -> when (type) {
-            AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.pricetrack_product_detail_error_no_internet)
-            AppError.Data.NetworkType.SERVER_ERROR,
-            AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.pricetrack_product_detail_error_server)
-            else -> message ?: stringResource(R.string.pricetrack_product_detail_error_unknown)
-        }
-        is AppError.Data.Local -> stringResource(R.string.pricetrack_product_detail_error_unknown)
-        is AppError.Auth -> stringResource(R.string.pricetrack_product_detail_error_unknown)
-        is AppError.Unknown -> stringResource(R.string.pricetrack_product_detail_error_unknown)
-        is AppError.ValidationError -> stringResource(R.string.pricetrack_product_detail_error_unknown)
+private fun AppError.asString(): String = when (this) {
+    is AppError.Data.Network -> when (type) {
+        AppError.Data.NetworkType.NO_INTERNET -> stringResource(
+            R.string.pricetrack_product_detail_error_no_internet
+        )
+        AppError.Data.NetworkType.SERVER_ERROR,
+        AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
+            R.string.pricetrack_product_detail_error_server
+        )
+        else -> message ?: stringResource(R.string.pricetrack_product_detail_error_unknown)
     }
+    is AppError.Data.Local -> stringResource(R.string.pricetrack_product_detail_error_unknown)
+    is AppError.Auth -> stringResource(R.string.pricetrack_product_detail_error_unknown)
+    is AppError.Unknown -> stringResource(R.string.pricetrack_product_detail_error_unknown)
+    is AppError.ValidationError -> stringResource(R.string.pricetrack_product_detail_error_unknown)
 }
 
 @PreviewLightDark

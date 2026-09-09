@@ -7,9 +7,7 @@ import com.buildkt.supermarket.domain.repository.OrderRepository
 import javax.inject.Inject
 
 @MviSideEffects(uiState = OrdersUiState::class)
-class OrdersSideEffects @Inject constructor(
-    private val orderRepository: OrderRepository,
-) : OrdersSideEffectMap {
+class OrdersSideEffects @Inject constructor(private val orderRepository: OrderRepository,) : OrdersSideEffectMap {
 
     override val paneLaunched = loadOrders(orderRepository)
     override val refresh = loadOrders(orderRepository)

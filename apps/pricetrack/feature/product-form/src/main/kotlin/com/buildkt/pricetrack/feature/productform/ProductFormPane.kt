@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,9 +22,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -113,7 +112,11 @@ fun ProductFormPane(
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-        onResult = { isGranted -> if (isGranted) { onIntent(ProductFormIntent.ScanBarcodeClicked) } }
+        onResult = { isGranted ->
+            if (isGranted) {
+                onIntent(ProductFormIntent.ScanBarcodeClicked)
+            }
+        }
     )
 
     if (showImageSourcePicker) {
@@ -214,12 +217,16 @@ fun ProductFormPane(
                     value = state.barcode.orEmpty(),
                     onValueChange = { onIntent(ProductFormIntent.BarcodeChanged(value = it)) },
                     label = stringResource(id = R.string.pricetrack_product_form_barcode_field_label),
-                    supportingText = stringResource(id = R.string.pricetrack_product_form_barcode_field_supporting_text),
+                    supportingText = stringResource(
+                        id = R.string.pricetrack_product_form_barcode_field_supporting_text
+                    ),
                     trailingIcon = {
                         IconButton(
                             onClick = {
                                 val permission = android.Manifest.permission.CAMERA
-                                if (ContextCompat.checkSelfPermission(context, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                if (ContextCompat.checkSelfPermission(context, permission) ==
+                                    android.content.pm.PackageManager.PERMISSION_GRANTED
+                                ) {
                                     onIntent(ProductFormIntent.ScanBarcodeClicked)
                                 } else {
                                     permissionLauncher.launch(permission)
@@ -228,7 +235,9 @@ fun ProductFormPane(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.QrCodeScanner,
-                                contentDescription = stringResource(id = R.string.pricetrack_product_form_scan_barcode_label)
+                                contentDescription = stringResource(
+                                    id = R.string.pricetrack_product_form_scan_barcode_label
+                                )
                             )
                         }
                     }
@@ -315,21 +324,21 @@ fun ProductFormPane(
  * Resolves [AppError] into a user-friendly string for the Product Form screen.
  */
 @Composable
-private fun AppError.asString(): String {
-    return when (this) {
-        is AppError.Data.Network -> when (type) {
-            AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.pricetrack_product_form_error_no_internet)
-            AppError.Data.NetworkType.FORBIDDEN -> stringResource(R.string.pricetrack_product_form_error_forbidden)
-            AppError.Data.NetworkType.BAD_REQUEST -> stringResource(R.string.pricetrack_product_form_error_bad_request)
-            AppError.Data.NetworkType.SERVER_ERROR,
-            AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.pricetrack_product_form_error_server)
-            else -> stringResource(R.string.pricetrack_product_form_error_unknown)
-        }
-        is AppError.Data.Local -> stringResource(R.string.pricetrack_product_form_error_unknown)
-        is AppError.Auth -> stringResource(R.string.pricetrack_product_form_error_unknown)
-        is AppError.Unknown -> stringResource(R.string.pricetrack_product_form_error_unknown)
-        is AppError.ValidationError -> stringResource(R.string.pricetrack_product_form_error_unknown)
+private fun AppError.asString(): String = when (this) {
+    is AppError.Data.Network -> when (type) {
+        AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.pricetrack_product_form_error_no_internet)
+        AppError.Data.NetworkType.FORBIDDEN -> stringResource(R.string.pricetrack_product_form_error_forbidden)
+        AppError.Data.NetworkType.BAD_REQUEST -> stringResource(R.string.pricetrack_product_form_error_bad_request)
+        AppError.Data.NetworkType.SERVER_ERROR,
+        AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
+            R.string.pricetrack_product_form_error_server
+        )
+        else -> stringResource(R.string.pricetrack_product_form_error_unknown)
     }
+    is AppError.Data.Local -> stringResource(R.string.pricetrack_product_form_error_unknown)
+    is AppError.Auth -> stringResource(R.string.pricetrack_product_form_error_unknown)
+    is AppError.Unknown -> stringResource(R.string.pricetrack_product_form_error_unknown)
+    is AppError.ValidationError -> stringResource(R.string.pricetrack_product_form_error_unknown)
 }
 
 @PreviewLightDark

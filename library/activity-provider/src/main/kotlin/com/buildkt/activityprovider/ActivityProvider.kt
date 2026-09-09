@@ -8,9 +8,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ActivityProvider @Inject constructor(
-    application: Application
-) {
+class ActivityProvider @Inject constructor(application: Application) {
     private var currentActivityReference = WeakReference<Activity>(null)
 
     val currentActivity: Activity?
