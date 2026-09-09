@@ -28,6 +28,10 @@ app:playground:
   - changed-files:
       - any-glob-to-any-file: apps/playground/**
 
+app:pricetrack:
+  - changed-files:
+      - any-glob-to-any-file: apps/pricetrack/**
+
 # Samples
 sample:account:
   - changed-files:
@@ -64,10 +68,6 @@ sample:user-info:
 sample:railguide:
   - changed-files:
       - any-glob-to-any-file: samples/railguide/**
-
-sample:pricetrack:
-  - changed-files:
-      - any-glob-to-any-file: samples/pricetrack/**
 
 sample:electronics:
   - changed-files:

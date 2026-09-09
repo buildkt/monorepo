@@ -40,7 +40,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
     }
 
     companion object {
-        const val SDK_COMPILE = 36
+        const val SDK_COMPILE = 37
         const val SDK_MIN = 26
         const val JDK_VERSION = 17
     }

@@ -18,6 +18,7 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 monorepo/
 ├── apps/                    # Android applications
 │   ├── app-{compositionName}/       # Launcher of a specific composition
+│   ├── pricetrack/          # Grocery price tracker (Full app)
 │   └── playground/         # Experimentation
 ├── library/                 # Shared libraries
 │   ├── coroutines/         # Standard dispatchers and scopes
@@ -180,7 +181,6 @@ The MVI library is configured for Maven Central publishing:
 The `samples/` directory contains standalone feature implementations and reference apps:
 
 - **railguide** - Article help system with cache-first data loading and mock API
-- **pricetrack** - Grocery price tracker (offline-first with Room; use `:samples:pricetrack:app` as a template for new apps)
 - **electronics** - E-commerce app with product listing, detail, and checkout
 - **habit** - Canonical multi-module offline-first habit tracker
 - **supermarket** - Grocery shopping app with cart and orders

@@ -204,7 +204,7 @@ Or use bullet format:
 | `{FeatureName}` | `@samples/{sampleName}` or `@apps/{appName}/feature/{featureName}` |
 
 **Examples:**
-- App structure & Navigation: `@samples/pricetrack:app`
+- App structure & Navigation: `@apps/pricetrack:app`
 - Checkout flow: `@samples/checkout`
 - Settings screen: `@apps/habit/feature/settings`
 - Product listing: `@samples/product`
