@@ -61,22 +61,6 @@ include(":apps:pricetrack:feature:supermarket-detail")
 /* endregion: apps */
 
 /* region: samples */
-include(":samples:address")
-include(":samples:checkout")
-include(":samples:credit-card")
-include(":samples:product")
-include(":samples:review")
-include(":samples:user-info")
-include(":samples:restaurants")
-
-/* region: railguide sample */
-include(":samples:railguide:app")
-include(":samples:railguide:data")
-include(":samples:railguide:domain")
-include(":samples:railguide:feature:article-list")
-include(":samples:railguide:feature:article-detail")
-/* endregion: railguide sample */
-
 /* region: electronics sample */
 include(":samples:electronics:app")
 include(":samples:electronics:data")

@@ -18,8 +18,7 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 monorepo/
 ├── apps/                    # Android applications
 │   ├── app-{compositionName}/       # Launcher of a specific composition
-│   ├── pricetrack/          # Grocery price tracker (Full app)
-│   └── playground/         # Experimentation
+│   └── pricetrack/          # Grocery price tracker (Full app)
 ├── library/                 # Shared libraries
 │   ├── coroutines/         # Standard dispatchers and scopes
 │   │   ├── core/          # Qualifiers and annotations
@@ -31,7 +30,7 @@ monorepo/
 │   │   └── annotation-processor/
 │   ├── design-system/      # Material 3 components
 │   └── design-system-bootstrap/
-├── samples/                 # Standalone feature samples (8 modules)
+├── samples/                 # Standalone feature samples (2 modules)
 ├── template/                # Templates for new apps
 ├── build-logic/             # Gradle convention plugins
 └── gradle/                  # Version catalog
@@ -116,13 +115,12 @@ Example:
 ```kotlin
 @Composable
 @MviScreen(
-    uiState = HabitListUiState::class,
-    intent = HabitListIntent::class,
+    uiState = ProductListUiState::class,
+    intent = ProductListIntent::class,
 )
-fun HabitListPane(
-    state: HabitListUiState,
-    onIntent: (HabitListIntent) -> Unit,
-    uiEvents: Flow<UiEvent>,
+fun ProductListPane(
+    state: ProductListUiState,
+    onIntent: (ProductListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // UI implementation
@@ -180,19 +178,8 @@ The MVI library is configured for Maven Central publishing:
 
 The `samples/` directory contains standalone feature implementations and reference apps:
 
-- **railguide** - Article help system with cache-first data loading and mock API
 - **electronics** - E-commerce app with product listing, detail, and checkout
-- **habit** - Canonical multi-module offline-first habit tracker
 - **supermarket** - Grocery shopping app with cart and orders
-- **restaurants** - Restaurant discovery app with Paging and MVI
-- **account** - User profile management
-- **address** - Address CRUD operations
-- **auth** - Authentication/signup flow
-- **checkout** - Checkout process
-- **credit-card** - Credit card form wizard
-- **product** - Product display
-- **review** - Multi-step review flow
-- **user-info** - User information form
 
 These serve as reference implementations for common UI patterns and can be composed into larger applications.
 

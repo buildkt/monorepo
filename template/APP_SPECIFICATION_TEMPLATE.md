@@ -205,10 +205,8 @@ Or use bullet format:
 
 **Examples:**
 - App structure & Navigation: `@apps/pricetrack:app`
-- Checkout flow: `@samples/checkout`
-- Settings screen: `@apps/habit/feature/settings`
-- Product listing: `@samples/product`
-- Cache + Mock API: `@samples/railguide`
+- E-commerce patterns: `@samples/electronics`
+- Grocery patterns: `@samples/supermarket`
 
 ---
 

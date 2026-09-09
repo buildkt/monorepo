@@ -47,7 +47,7 @@ Types:
 
 Examples:
 ```
-feat(habit): add streak calculation to habit list
+feat(pricetrack): add streak calculation to product list
 fix(cart): correct total calculation with promotions
 refactor(mvi): extract parallel side effect logic
 docs: update architecture diagram in README
@@ -132,7 +132,7 @@ com.buildkt.{appname}.feature.{name} # Feature modules
 ./gradlew test
 
 # Run specific module tests
-./gradlew :apps:habit:feature:habit-list:test
+./gradlew :apps:pricetrack:feature:product-list:test
 
 # Record screenshot baselines
 ./gradlew :library:design-system:recordRoborazziDebug

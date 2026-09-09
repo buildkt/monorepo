@@ -87,7 +87,7 @@ plugins {
 
 Use the **version catalog** (`gradle/libs.versions.toml`) for plugins and dependencies (`libs.plugins.*`, `libs.*`). Do not hardcode dependency versions in module scripts.
 
-### Standalone application (`apps/showcase-app`, `apps/playground`)
+### Standalone application (`apps/pricetrack/app`)
 
 Ships as an APK. Use `convention.android.application`, then declare anything the convention does not apply for you (Compose, Hilt, KSP, etc.):
 
@@ -122,13 +122,13 @@ android {
 }
 ```
 
-### Composable app graph (`apps/*/app/` — habit, electronics, supermarket, railguide)
+### Composable app graph (`apps/*/app/` — pricetrack, electronics, supermarket)
 
-These modules are **Android libraries** wired into showcase/playground, not standalone applications. They correctly use `convention.android.library` (not `convention.android.application`).
+These modules are **Android libraries** wired into a launcher app, not standalone applications. They correctly use `convention.android.library` (not `convention.android.application`).
 
 Add a **`consumer-rules.pro`** in the same directory as `build.gradle.kts`. `convention.android.library` already registers `consumerProguardFiles("consumer-rules.pro")`; the file must exist so R8 picks up rules when a minified app depends on the module. Use the same keep rules you would put in an app `proguard-rules.pro` (Room, Hilt, MVI, etc.).
 
-### Feature module (`apps/*/feature/*`, `apps/restaurants`, `template/feature/*`)
+### Feature module (`apps/*/feature/*`, `template/feature/*`)
 
 Presentation / Compose / MVI screens:
 

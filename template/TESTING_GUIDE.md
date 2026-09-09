@@ -62,7 +62,7 @@ class MyFeatureReducerTest {
 }
 ```
 
-Prefer `kotlin.test` assertions (`assertEquals`, `assertTrue`, `assertNull`, …) and `kotlin.test.Test`, matching modules such as `apps/habit/feature/habit-list` and the template `feature-a` reducer tests. Android library modules should depend on `libs.kotlin.test.junit5` and enable JUnit Platform for unit tests (`testOptions { unitTests.all { it.useJUnitPlatform() } }`).
+Prefer `kotlin.test` assertions (`assertEquals`, `assertTrue`, `assertNull`, …) and `kotlin.test.Test`, matching modules such as `apps/pricetrack/feature/product-list` and the template `feature-a` reducer tests. Android library modules should depend on `libs.kotlin.test.junit5` and enable JUnit Platform for unit tests (`testOptions { unitTests.all { it.useJUnitPlatform() } }`).
 
 #### What to test
 
@@ -83,9 +83,9 @@ Use backtick test names that describe behavior, for example:
 
 ```bash
 # Single module (replace with your Gradle path)
-./gradlew :apps:habit:feature:habit-list:test
+./gradlew :apps:pricetrack:feature:product-list:test
 ./gradlew :apps:electronics:feature:auth:test
-./gradlew :samples:address:test
+./gradlew :apps:supermarket:feature:auth:test
 
 # All unit tests in the project
 ./gradlew test
@@ -298,7 +298,7 @@ android {
 ./gradlew test
 
 # Specific module
-./gradlew :apps:habit:feature:habit-list:test
+./gradlew :apps:pricetrack:feature:product-list:test
 
 # With coverage report
 ./gradlew testDebugUnitTestCoverage
