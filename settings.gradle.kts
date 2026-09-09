@@ -39,6 +39,31 @@ include(":library:mvi:core")
 /* endregion: library */
 
 /* region: apps */
+/* region: electronics sample */
+include(":apps:electronics:app")
+include(":apps:electronics:data")
+include(":apps:electronics:domain")
+include(":apps:electronics:feature:auth")
+include(":apps:electronics:feature:checkout")
+include(":apps:electronics:feature:create-publication")
+include(":apps:electronics:feature:detail")
+include(":apps:electronics:feature:listing")
+include(":apps:electronics:feature:profile")
+/* endregion: electronics sample */
+
+/* region: supermarket sample */
+include(":apps:supermarket:app")
+include(":apps:supermarket:data")
+include(":apps:supermarket:domain")
+include(":apps:supermarket:feature:auth")
+include(":apps:supermarket:feature:cart")
+include(":apps:supermarket:feature:checkout")
+include(":apps:supermarket:feature:home")
+include(":apps:supermarket:feature:orders")
+include(":apps:supermarket:feature:products")
+include(":apps:supermarket:feature:profile")
+/* endregion: supermarket sample */
+
 /* region: pricetrack app */
 include(":apps:pricetrack:app")
 include(":apps:pricetrack:composition")
@@ -57,40 +82,4 @@ include(":apps:pricetrack:feature:supermarket-form")
 include(":apps:pricetrack:feature:supermarket-list")
 include(":apps:pricetrack:feature:supermarket-detail")
 /* endregion: pricetrack app */
-
 /* endregion: apps */
-
-/* region: samples */
-/* region: electronics sample */
-include(":samples:electronics:app")
-include(":samples:electronics:data")
-include(":samples:electronics:domain")
-include(":samples:electronics:feature:auth")
-include(":samples:electronics:feature:checkout")
-include(":samples:electronics:feature:create-publication")
-include(":samples:electronics:feature:detail")
-include(":samples:electronics:feature:listing")
-include(":samples:electronics:feature:profile")
-/* endregion: electronics sample */
-
-/* region: supermarket sample */
-include(":samples:supermarket:app")
-include(":samples:supermarket:data")
-include(":samples:supermarket:domain")
-include(":samples:supermarket:feature:auth")
-include(":samples:supermarket:feature:cart")
-include(":samples:supermarket:feature:checkout")
-include(":samples:supermarket:feature:home")
-include(":samples:supermarket:feature:orders")
-include(":samples:supermarket:feature:products")
-include(":samples:supermarket:feature:profile")
-/* endregion: supermarket sample */
-
-/* endregion: samples */
-
-/* region: template */
-include(":template:app")
-include(":template:data")
-include(":template:domain")
-include(":template:feature:feature-a")
-/* endregion: template */

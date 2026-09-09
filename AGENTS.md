@@ -6,16 +6,14 @@ This file is the **primary map** for coding agents and humans using AI in this r
 
 | Area | Role |
 |------|------|
-| `apps/` | Full Android apps (multi-module: `app`, `domain`, `data`, `feature/*`) |
+| `apps/` | Full Android apps and reference implementations (multi-module: `app`, `domain`, `data`, `feature/*`) |
 | `library/coroutines/` | Standard dispatchers and scopes (`core`, `di`) |
 | `library/mvi/` | Custom MVI framework (reducers, side effects, `@MviScreen`, KSP) |
 | `library/design-system/` | Compose Material 3 Expressive components and tokens |
-| `template/` | Blueprints and **feature generation** docs for new work |
-| `samples/` | Small standalone feature modules and multi-module reference apps (create new samples here) |
-| `build-logic/` | Gradle convention plugins |
+| `docs/guides/` | Blueprints and **feature generation** docs for new work |
 | `docs/specs/` | **Drop-in place** for use-case write-ups, acceptance criteria, and UI screenshots |
 
-Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree and point back here.
+Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subtree and point back here.
 
 ## Implementing a new feature from a use case or screenshots
 
@@ -25,17 +23,16 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
    - Add screenshots under `docs/specs/<short-name>/images/` (PNG or JPEG). Name files by screen or step (`01-list.png`, `checkout-shipping.png`). Agents can read these files when they are in the workspace.
 
 2. **Point the agent at the spec** in your prompt, for example:
-   - `Implement the feature described in @docs/specs/my-feature/README.md using patterns from @template/FEATURE_GENERATION.md`
+   - `Implement the feature described in @docs/specs/my-feature/README.md using patterns from @docs/guides/feature-generation.md`
    - Attach extra images in chat if they are not committed yet.
 
 3. **Choose a reference app**:
    - Full-stack offline-first pattern: `apps/pricetrack`.
-   - Richer UI/E-commerce examples: `samples/electronics` or `samples/supermarket`.
-   - Narrow UI/MVI only: a matching module under `samples/`.
+   - Richer UI/E-commerce examples: `apps/electronics` or `apps/supermarket`.
 
-4. **Implementation checklist** (must align with `template/FEATURE_GENERATION.md`):
+4. **Implementation checklist** (must align with `docs/guides/feature-generation.md`):
    - Domain: pure Kotlin, repository interfaces only.
-   - Data: Room + mappers in `data/local/` unless remote is explicitly required. If remote is required, implement a cache-first strategy (see `samples/railguide` for in-memory and Room-based examples) and provide a mock data source for simulation.
+   - Data: Room + mappers in `data/local/` unless remote is explicitly required. If remote is required, implement a cache-first strategy (see `apps/pricetrack` for Room-based examples) and provide a mock data source for simulation.
    - Each screen: `*Pane`, `*UiState`, `*Intent`, `*Reducer`, `*SideEffects` in `feature/<screen>/`.
    - Business logic in reducers/side effects / domain — **not** in `Pane` composables.
    - Wire navigation and Hilt in the app module; register new Gradle modules in `settings.gradle.kts`.
@@ -46,8 +43,8 @@ Nested `AGENTS.md` files under `apps/`, `template/`, etc. summarize that subtree
 
 ## Essential reading order for new UI features
 
-1. `template/FEATURE_GENERATION.md` — structure, templates, validation checklist.
-2. `template/APP_SPECIFICATION_TEMPLATE.md` — if the work is app-sized (tabs, many screens).
+1. `docs/guides/feature-generation.md` — structure, templates, validation checklist.
+2. `docs/guides/app-specification-template.md` — if the work is app-sized (tabs, many screens).
 3. Area `AGENTS.md` for the layer you touch (`apps/`, `library/mvi/`, etc.).
 
 ## Conventions

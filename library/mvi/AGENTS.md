@@ -22,7 +22,7 @@ If you are modifying the library itself:
 
 ## Where to learn more
 
-- **Patterns:** `template/FEATURE_GENERATION.md` for feature-level MVI usage.
+- **Patterns:** `docs/guides/feature-generation.md` for feature-level MVI usage.
 - **Testing:** Reference `library/mvi/core/src/test/` for testing the MVI loop and results.
 
 After changing annotations or KSP processors, a clean rebuild of affected modules is required:

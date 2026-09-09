@@ -104,8 +104,8 @@ com.buildkt.{appname}.feature.{name} # Feature modules
 
 ### Adding a New Feature
 
-1. **Define the specification** using `template/APP_SPECIFICATION_TEMPLATE.md`
-2. **Follow the patterns** in `template/FEATURE_GENERATION.md`
+1. **Define the specification** using `docs/guides/app-specification-template.md`
+2. **Follow the patterns** in `docs/guides/feature-generation.md`
 3. **Create the module structure**:
    ```
    feature/{feature-name}/

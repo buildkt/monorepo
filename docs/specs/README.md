@@ -21,7 +21,7 @@ You may use a single file `docs/specs/<feature-slug>.md` instead of a folder if 
 
 1. Copy `_TEMPLATE_FEATURE_SPEC.md` to your feature path and replace placeholders.
 2. Export screenshots from Figma, the emulator, or the web app into `images/`. Use descriptive file names.
-3. In chat, ask the agent to implement using `@docs/specs/<feature-slug>/README.md` and `@template/FEATURE_GENERATION.md` (and optionally `@AGENTS.md`).
+3. In chat, ask the agent to implement using `@docs/specs/<feature-slug>/README.md` and `@docs/guides/feature-generation.md` (and optionally `@AGENTS.md`).
 4. When screens are done, you can add Roborazzi or manual QA notes in the same spec file for traceability.
 
 ## Images

@@ -32,79 +32,17 @@ app:pricetrack:
   - changed-files:
       - any-glob-to-any-file: apps/pricetrack/**
 
-# Samples
-sample:account:
+app:electronics:
   - changed-files:
-      - any-glob-to-any-file: samples/account/**
+      - any-glob-to-any-file: apps/electronics/**
 
-sample:address:
+app:supermarket:
   - changed-files:
-      - any-glob-to-any-file: samples/address/**
+      - any-glob-to-any-file: apps/supermarket/**
 
-sample:auth:
+app:fieldservice:
   - changed-files:
-      - any-glob-to-any-file: samples/auth/**
-
-sample:checkout:
-  - changed-files:
-      - any-glob-to-any-file: samples/checkout/**
-
-sample:credit-card:
-  - changed-files:
-      - any-glob-to-any-file: samples/credit-card/**
-
-sample:product:
-  - changed-files:
-      - any-glob-to-any-file: samples/product/**
-
-sample:review:
-  - changed-files:
-      - any-glob-to-any-file: samples/review/**
-
-sample:user-info:
-  - changed-files:
-      - any-glob-to-any-file: samples/user-info/**
-
-sample:railguide:
-  - changed-files:
-      - any-glob-to-any-file: samples/railguide/**
-
-sample:electronics:
-  - changed-files:
-      - any-glob-to-any-file: samples/electronics/**
-
-sample:habit:
-  - changed-files:
-      - any-glob-to-any-file: samples/habit/**
-
-sample:supermarket:
-  - changed-files:
-      - any-glob-to-any-file: samples/supermarket/**
-
-sample:restaurants:
-  - changed-files:
-      - any-glob-to-any-file: samples/restaurants/**
-
-# Template
-template:
-  - changed-files:
-      - any-glob-to-any-file: template/**
-
-# Build and CI
-build-logic:
-  - changed-files:
-      - any-glob-to-any-file: build-logic/**
-
-ci:
-  - changed-files:
-      - any-glob-to-any-file: .github/**
-
-gradle:
-  - changed-files:
-      - any-glob-to-any-file:
-          - gradle/**
-          - "*.gradle.kts"
-          - gradle.properties
+      - any-glob-to-any-file: apps/fieldservice/**
 
 documentation:
   - changed-files:

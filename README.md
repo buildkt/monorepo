@@ -16,22 +16,30 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 
 ```
 monorepo/
-├── apps/                    # Android applications
-│   ├── app-{compositionName}/       # Launcher of a specific composition
-│   └── pricetrack/          # Grocery price tracker (Full app)
+├── apps/                    # Android applications and reference apps
+│   ├── pricetrack/          # Grocery price tracker (Golden Example)
+│   │   ├── app/             # Launcher module
+│   │   ├── composition/     # Composition root (DI, Navigation)
+│   │   ├── domain/          # Business logic & Repository interfaces
+│   │   ├── data/            # Repository implementations & Data sources
+│   │   └── feature/         # UI features (MVI screens)
+│   ├── electronics/         # E-commerce reference app
+│   └── supermarket/         # Grocery shopping reference app
 ├── library/                 # Shared libraries
 │   ├── coroutines/         # Standard dispatchers and scopes
 │   │   ├── core/          # Qualifiers and annotations
-│   │   └── di/            # Hilt module (auto-applied to apps)
+│   │   └── di/            # Hilt module
 │   ├── mvi/                # MVI framework (publishable)
 │   │   ├── core/          # Platform-agnostic core
 │   │   ├── android/       # Android extensions
 │   │   ├── annotation/    # KSP annotations
 │   │   └── annotation-processor/
-│   ├── design-system/      # Material 3 components
-│   └── design-system-bootstrap/
-├── samples/                 # Standalone feature samples (2 modules)
-├── template/                # Templates for new apps
+│   ├── design-system/      # Material 3 Expressive components
+│   ├── activity-provider/  # Activity context provider for DI
+│   └── barcode-scanner/    # ML Kit based barcode scanning
+├── docs/                    # Documentation and guides
+│   ├── guides/              # Architecture and feature generation guides
+│   └── specs/               # Product and feature specifications
 ├── build-logic/             # Gradle convention plugins
 └── gradle/                  # Version catalog
 ```
@@ -67,7 +75,7 @@ Each app follows Clean Architecture with MVI pattern:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    app (Composition Root)                       │
+│                app / composition (Composition Root)             │
 │  - Hilt DI module: provides Database, DAOs, Repositories       │
 │  - Navigation graph: wires screens with reducers/side effects  │
 └─────────────────────────────────────────────────────────────────┘
@@ -129,14 +137,14 @@ fun ProductListPane(
 
 ## Creating New Features
 
-Use the templates in `/template` directory:
+Use the guides in `docs/guides/` directory:
 
 1. Optional: write a short spec (and add UI screenshots) under [`docs/specs/`](docs/specs/README.md) so agents can `@`-reference one folder
-2. Copy `APP_SPECIFICATION_TEMPLATE.md` for a full app, or a feature spec template from `docs/specs/`, and fill it out
-3. Follow `FEATURE_GENERATION.md` for implementation patterns
+2. Copy `app-specification-template.md` for a full app, or a feature spec template from `docs/specs/`, and fill it out
+3. Follow `feature-generation.md` for implementation patterns
 4. Point AI tools at [`AGENTS.md`](AGENTS.md) plus your spec paths for consistent results
 
-See [FEATURE_GENERATION.md](template/FEATURE_GENERATION.md) for detailed instructions.
+See [feature-generation.md](docs/guides/feature-generation.md) for detailed instructions.
 
 ## Convention Plugins
 
@@ -174,12 +182,13 @@ The MVI library is configured for Maven Central publishing:
 ./gradlew :library:mvi:core:publish
 ```
 
-## Samples
+## Reference Apps
 
-The `samples/` directory contains standalone feature implementations and reference apps:
+The `apps/` directory contains standalone feature implementations and reference apps:
 
 - **electronics** - E-commerce app with product listing, detail, and checkout
 - **supermarket** - Grocery shopping app with cart and orders
+- **pricetrack** - Full-stack grocery price tracker with multi-feature navigation
 
 These serve as reference implementations for common UI patterns and can be composed into larger applications.
 

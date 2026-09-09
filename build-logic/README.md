@@ -128,7 +128,7 @@ These modules are **Android libraries** wired into a launcher app, not standalon
 
 Add a **`consumer-rules.pro`** in the same directory as `build.gradle.kts`. `convention.android.library` already registers `consumerProguardFiles("consumer-rules.pro")`; the file must exist so R8 picks up rules when a minified app depends on the module. Use the same keep rules you would put in an app `proguard-rules.pro` (Room, Hilt, MVI, etc.).
 
-### Feature module (`apps/*/feature/*`, `template/feature/*`)
+### Feature module (`apps/*/feature/*`)
 
 Presentation / Compose / MVI screens:
 
@@ -142,7 +142,7 @@ plugins {
 
 Do **not** re-declare `implementation(projects.library.mvi.android)`, `implementation(projects.library.designSystem)`, or `ksp(projects.library.mvi.annotationProcessor)`; the feature convention adds them. Keep extra deps (e.g. `design-system-bootstrap`, Room, Coil) as needed.
 
-### Domain module (`apps/*/domain`, `template/domain`)
+### Domain module (`apps/*/domain`)
 
 Pure Kotlin only — **no** Android plugin or `android { }` block:
 
@@ -159,7 +159,7 @@ dependencies {
 
 Domain keep rules for R8, if needed, should live in a **dependent Android module’s** `consumer-rules.pro` (e.g. `:template:data` carries rules for `com.buildkt.feature.domain.**`).
 
-### Data module (`apps/*/data`, `template/data`)
+### Data module (`apps/*/data`)
 
 ```kotlin
 plugins {
@@ -169,7 +169,7 @@ plugins {
 }
 ```
 
-### Samples (`samples/*`)
+### Apps and Reference Implementations (`apps/*`)
 
 Typically `convention.android.library` + Compose + KSP + ktlint + Roborazzi (see existing modules). They are not feature-convention modules unless you intentionally add `convention.android.feature`.
 
