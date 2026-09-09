@@ -12,6 +12,8 @@ dependencies {
 
     implementation(libs.ksp.poet)
     implementation(libs.ksp.symbol.processing.api)
+
+    testImplementation(libs.bundles.test.unit)
 }
 
 mavenPublishing {

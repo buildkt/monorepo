@@ -19,4 +19,5 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.tooling)
 
+    testImplementation(libs.bundles.test.unit)
 }

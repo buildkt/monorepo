@@ -29,4 +29,6 @@ dependencies {
     implementation(libs.mlkit.barcode.scanning)
 
     implementation(projects.library.designSystem)
+
+    testImplementation(libs.bundles.test.unit)
 }

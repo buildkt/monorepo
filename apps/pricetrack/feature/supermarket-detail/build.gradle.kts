@@ -14,5 +14,5 @@ dependencies {
 
     ksp(libs.hilt.android.compiler)
 
-    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.bundles.test.unit)
 }

@@ -26,5 +26,5 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
 
 
-    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.bundles.test.unit)
 }

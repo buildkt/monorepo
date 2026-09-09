@@ -29,8 +29,7 @@ dependencies {
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.navigation.runtime.android)
 
-    testImplementation(libs.kotlin.test.junit5)
-    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.bundles.test.unit)
     testImplementation(libs.robolectric)
 }
 

@@ -62,7 +62,7 @@ class MyFeatureReducerTest {
 }
 ```
 
-Prefer `kotlin.test` assertions (`assertEquals`, `assertTrue`, `assertNull`, …) and `kotlin.test.Test`, matching modules such as `apps/pricetrack/feature/product-list`. Android library modules should depend on `libs.kotlin.test.junit5` and enable JUnit Platform for unit tests (`testOptions { unitTests.all { it.useJUnitPlatform() } }`).
+Prefer `kotlin.test` assertions (`assertEquals`, `assertTrue`, `assertNull`, …) and `kotlin.test.Test`, matching modules such as `apps/pricetrack/feature/product-list`. All modules should depend on `libs.bundles.test.unit` and enable JUnit Platform for unit tests (`testOptions { unitTests.all { it.useJUnitPlatform() } }`).
 
 #### What to test
 
@@ -259,8 +259,7 @@ Add to your module's `build.gradle.kts`:
 ```kotlin
 dependencies {
     // Unit testing
-    testImplementation(libs.kotlin.test.junit5)
-    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.bundles.test.unit)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
 

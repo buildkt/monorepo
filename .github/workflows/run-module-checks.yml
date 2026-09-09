@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           # We need the full history to compare the PR head against its base.
           fetch-depth: 0
@@ -51,14 +51,93 @@ jobs:
             // =================================================================
             // MANUAL MODULE CONFIGURATION - The Single Source of Truth
             // =================================================================
-            const modulesWithUnitTests = [ "library/mvi/core", "library/mvi/android" ];
-            const modulesWithStaticChecks = [
-              "library/mvi/core",
-              "library/mvi/android",
+            const modulesWithUnitTests = [
+              "library/activity-provider",
+              "library/barcode-scanner",
+              "library/coroutines/core",
+              "library/coroutines/di",
               "library/design-system",
-              "apps/electronics",
-              "apps/supermarket",
-              "apps/pricetrack"
+              "library/mvi/android",
+              "library/mvi/annotation",
+              "library/mvi/core",
+              "apps/electronics/data",
+              "apps/electronics/domain",
+              "apps/electronics/feature/auth",
+              "apps/electronics/feature/checkout",
+              "apps/electronics/feature/create-publication",
+              "apps/electronics/feature/detail",
+              "apps/electronics/feature/listing",
+              "apps/electronics/feature/profile",
+              "apps/supermarket/data",
+              "apps/supermarket/domain",
+              "apps/supermarket/feature/auth",
+              "apps/supermarket/feature/cart",
+              "apps/supermarket/feature/checkout",
+              "apps/supermarket/feature/home",
+              "apps/supermarket/feature/orders",
+              "apps/supermarket/feature/products",
+              "apps/supermarket/feature/profile",
+              "apps/pricetrack/composition",
+              "apps/pricetrack/data",
+              "apps/pricetrack/domain",
+              "apps/pricetrack/feature/account-detail",
+              "apps/pricetrack/feature/account-menu",
+              "apps/pricetrack/feature/authentication-create",
+              "apps/pricetrack/feature/authentication-login",
+              "apps/pricetrack/feature/price-form",
+              "apps/pricetrack/feature/product-detail",
+              "apps/pricetrack/feature/product-form",
+              "apps/pricetrack/feature/product-list",
+              "apps/pricetrack/feature/product-search",
+              "apps/pricetrack/feature/supermarket-form",
+              "apps/pricetrack/feature/supermarket-list",
+              "apps/pricetrack/feature/supermarket-detail"
+            ];
+            const modulesWithStaticChecks = [
+              "library/activity-provider",
+              "library/barcode-scanner",
+              "library/coroutines/core",
+              "library/coroutines/di",
+              "library/design-system",
+              "library/mvi/android",
+              "library/mvi/annotation",
+              "library/mvi/annotation-processor",
+              "library/mvi/core",
+              "apps/electronics/app",
+              "apps/electronics/data",
+              "apps/electronics/domain",
+              "apps/electronics/feature/auth",
+              "apps/electronics/feature/checkout",
+              "apps/electronics/feature/create-publication",
+              "apps/electronics/feature/detail",
+              "apps/electronics/feature/listing",
+              "apps/electronics/feature/profile",
+              "apps/supermarket/app",
+              "apps/supermarket/data",
+              "apps/supermarket/domain",
+              "apps/supermarket/feature/auth",
+              "apps/supermarket/feature/cart",
+              "apps/supermarket/feature/checkout",
+              "apps/supermarket/feature/home",
+              "apps/supermarket/feature/orders",
+              "apps/supermarket/feature/products",
+              "apps/supermarket/feature/profile",
+              "apps/pricetrack/app",
+              "apps/pricetrack/composition",
+              "apps/pricetrack/data",
+              "apps/pricetrack/domain",
+              "apps/pricetrack/feature/account-detail",
+              "apps/pricetrack/feature/account-menu",
+              "apps/pricetrack/feature/authentication-create",
+              "apps/pricetrack/feature/authentication-login",
+              "apps/pricetrack/feature/price-form",
+              "apps/pricetrack/feature/product-detail",
+              "apps/pricetrack/feature/product-form",
+              "apps/pricetrack/feature/product-list",
+              "apps/pricetrack/feature/product-search",
+              "apps/pricetrack/feature/supermarket-form",
+              "apps/pricetrack/feature/supermarket-list",
+              "apps/pricetrack/feature/supermarket-detail"
             ];
             const modulesWithScreenshots = [ "library/design-system" ];
             // =================================================================

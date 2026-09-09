@@ -8,4 +8,6 @@ android {
 
 dependencies {
     implementation(libs.javax.inject)
+
+    testImplementation(libs.bundles.test.unit)
 }

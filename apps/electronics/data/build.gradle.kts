@@ -16,4 +16,6 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.androidx.datastore.preferences)
     ksp(libs.room.compiler)
+
+    testImplementation(libs.bundles.test.unit)
 }

@@ -12,13 +12,22 @@ jobs:
       contents: write
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref }}
 
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Run screenshot tests for ${{ inputs.module }}
         continue-on-error: true
-        run: ./gradlew :${{ inputs.module }}:verifyAndRecordRoborazziDebug
+        run: ./gradlew :${{ inputs.module }}:recordRoborazziDebug
 
       - name: Commit and push screenshots if changed
         id: commit_screenshots

@@ -15,4 +15,6 @@ dependencies {
     implementation(projects.apps.pricetrack.domain)
 
     ksp(libs.room.compiler)
+
+    testImplementation(libs.bundles.test.unit)
 }

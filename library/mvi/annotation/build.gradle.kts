@@ -47,3 +47,7 @@ mavenPublishing {
         }
     }
 }
+
+dependencies {
+    testImplementation(libs.bundles.test.unit)
+}
