@@ -24,6 +24,7 @@ dependencyResolutionManagement {
 }
 
 /* region: library */
+include(":library:activity-provider")
 include(":library:barcode-scanner")
 
 include(":library:coroutines:core")

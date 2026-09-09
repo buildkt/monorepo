@@ -4,9 +4,23 @@ import com.buildkt.mvi.Reducer
 
 val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent ->
     when (intent) {
+        is LoginIntent.BiometricAvailabilityUpdate -> state.copy(
+            isBiometricAvailable = intent.isAvailable,
+        )
+
+        is LoginIntent.BiometricLogin -> state.copy(
+            isLoading = true,
+            error = null
+        )
+
+        is LoginIntent.CheckBiometricAvailability -> state.copy(
+            isLoading = true,
+        )
+
         is LoginIntent.EmailChanged -> state.copy(
             email = intent.email,
             emailError = null,
+            error = null,
         )
 
         is LoginIntent.EmailValidationError -> state.copy(
@@ -30,6 +44,7 @@ val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent -
         is LoginIntent.PasswordChanged -> state.copy(
             password = intent.password,
             passwordError = null,
+            error = null,
         )
 
         is LoginIntent.PasswordValidationError -> state.copy(

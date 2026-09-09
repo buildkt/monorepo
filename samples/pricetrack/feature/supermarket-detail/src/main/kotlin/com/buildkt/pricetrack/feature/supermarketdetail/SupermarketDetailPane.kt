@@ -155,6 +155,7 @@ private fun AppError.asString(): String {
             else -> message ?: stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
         }
         is AppError.Data.Local -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
+        is AppError.Auth -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
         is AppError.Unknown -> {
             if (throwable.message == "Supermarket not found.") {
                 stringResource(R.string.pricetrack_supermarket_detail_error_not_found)

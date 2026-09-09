@@ -14,7 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -86,7 +89,9 @@ fun CreateAccountPane(
                         )
                         null -> null
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentType = ContentType.EmailAddress },
                 )
 
                 TextField(
@@ -103,7 +108,9 @@ fun CreateAccountPane(
                         )
                         null -> null
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentType = ContentType.Password },
                     visualTransformation = state.passwordVisualTransformation,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
@@ -186,6 +193,7 @@ private fun AppError.asString(): String {
             else -> message ?: stringResource(R.string.authentication_create_error_unknown)
         }
         is AppError.Data.Local -> stringResource(R.string.authentication_create_error_unknown)
+        is AppError.Auth -> stringResource(R.string.authentication_create_error_unknown)
         is AppError.Unknown -> stringResource(R.string.authentication_create_error_unknown)
         is AppError.ValidationError -> stringResource(R.string.authentication_create_error_unknown)
     }

@@ -9,6 +9,7 @@ android {
 dependencies {
     implementation(libs.bundles.android.composition)
 
+    implementation(projects.library.activityProvider)
     implementation(projects.samples.pricetrack.data)
     implementation(projects.samples.pricetrack.domain)
     implementation(projects.samples.pricetrack.feature.authenticationCreate)
