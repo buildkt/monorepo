@@ -13,8 +13,25 @@ data class ProductDetailUiState(
     val productHelperText: String? = null,
     val imageUrl: String? = null,
     val prices: List<PriceWithSupermarketUiState> = emptyList(),
+    val allRecordings: List<PriceWithSupermarketUiState> = emptyList(),
+    val selectedSupermarketName: String? = null,
+    val supermarketLogoUrl: String? = null,
+    val chartSeries: List<ChartSeriesUiState> = emptyList(),
+    val chartMinTimestamp: Long = 0L,
     val isLoading: Boolean = false,
     val error: AppError? = null,
+)
+
+data class ChartSeriesUiState(
+    val supermarketId: String,
+    val supermarketName: String,
+    val points: List<ChartPricePointUiState>,
+)
+
+data class ChartPricePointUiState(
+    val recordedAtMillis: Long,
+    val x: Float,
+    val price: Float,
 )
 
 data class PriceWithSupermarketUiState(

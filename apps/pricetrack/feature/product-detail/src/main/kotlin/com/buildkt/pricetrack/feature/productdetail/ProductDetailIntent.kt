@@ -15,6 +15,8 @@ sealed interface ProductDetailIntent {
         data class Failure(val error: AppError) : DeleteProductResult
     }
 
+    data object DismissSupermarketSheet : ProductDetailIntent
+
     data class EditPrice(val priceId: String) : ProductDetailIntent
 
     data object EditProduct : ProductDetailIntent
@@ -27,4 +29,6 @@ sealed interface ProductDetailIntent {
     }
 
     data object NavigateBack : ProductDetailIntent
+
+    data class SelectSupermarket(val supermarketName: String, val supermarketLogoUri: String?) : ProductDetailIntent
 }

@@ -1,10 +1,10 @@
 package com.buildkt.pricetrack.feature.productdetail
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,11 +14,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -33,6 +35,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.Card
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ErrorState
 import com.buildkt.material3.components.FloatingActionButton
@@ -40,6 +43,7 @@ import com.buildkt.material3.components.Icon
 import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.LoadingIndicator
+import com.buildkt.material3.components.ModalBottomSheet
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
@@ -47,11 +51,25 @@ import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
 import com.buildkt.pricetrack.domain.AppError
+import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
+import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
+import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
+import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
+import com.patrykandpatrick.vico.compose.common.Fill
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @MviScreen(
     uiState = ProductDetailUiState::class,
     intent = ProductDetailIntent::class,
 )
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailPane(
     state: ProductDetailUiState,
@@ -67,6 +85,7 @@ fun ProductDetailPane(
         isLoading = state.isLoading,
         onBackClicked = { onIntent(ProductDetailIntent.NavigateBack) },
         snackbarHostState = snackbarHostState,
+        title = state.productName,
         actions = {
             IconButton(onClick = { onIntent(ProductDetailIntent.DeleteProduct) }) {
                 Icon(
@@ -108,51 +127,75 @@ fun ProductDetailPane(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
-                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
                 ) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
-                            if (state.imageUrl != null) {
-                                AsyncImage(
-                                    model = state.imageUrl,
-                                    contentDescription = null,
+
+                    if (state.imageUrl != null) {
+                        item {
+                            AsyncImage(
+                                model = state.imageUrl,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = MaterialTheme.spacers.medium)
+                                    .size(size = 240.dp)
+                                    .clip(shape = MaterialTheme.shapes.large),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                    }
+
+                    state.productHelperText?.let {
+                        item {
+                            Text(
+                                text = it,
+                                style = TextStyle.Body,
+                                modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium),
+                            )
+                        }
+                    }
+
+                    if (state.chartSeries.isNotEmpty()) {
+                        item {
+                            Spacer(modifier.size(MaterialTheme.spacers.small))
+
+                            Text(
+                                text = stringResource(id = R.string.pricetrack_product_detail_price_history_label),
+                                style = TextStyle.Title,
+                                modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium),
+                            )
+                        }
+
+                        item {
+                            Card(
+                                modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium),
+                            ) {
+                                PriceHistoryChart(
+                                    chartMinTimestamp = state.chartMinTimestamp,
+                                    chartSeries = state.chartSeries,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .size(size = 240.dp)
-                                        .clip(shape = MaterialTheme.shapes.large),
-                                    contentScale = ContentScale.Crop
-                                )
-                            }
-                            Text(
-                                text = state.productName,
-                                style = TextStyle.Headline,
-                            )
-                            state.productHelperText?.let {
-                                Text(
-                                    text = it,
-                                    style = TextStyle.BodySubtle
+                                        .height(240.dp)
+                                        .padding(all = MaterialTheme.spacers.medium),
                                 )
                             }
                         }
                     }
 
                     item {
+                        Spacer(modifier.size(MaterialTheme.spacers.small))
+
                         Text(
                             text = stringResource(id = R.string.pricetrack_product_detail_prices_by_supermarket_label),
                             style = TextStyle.Title,
-                            modifier = Modifier.padding(bottom = MaterialTheme.spacers.small),
+                            modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium),
                         )
                     }
                     if (state.prices.isEmpty()) {
                         item {
                             EmptyState(
-                                title = stringResource(
-                                    id = R.string.pricetrack_product_detail_empty_state_no_prices_title
-                                ),
-                                description = stringResource(
-                                    id = R.string.pricetrack_product_detail_empty_state_no_prices_description
-                                )
+                                title = stringResource(id = R.string.pricetrack_product_detail_empty_state_no_prices_title),
+                                description = stringResource(id = R.string.pricetrack_product_detail_empty_state_no_prices_description)
                             )
                         }
                     } else {
@@ -160,12 +203,11 @@ fun ProductDetailPane(
                             ListItem(
                                 modifier = modifier.fillMaxWidth(),
                                 firstLine = uiState.supermarketName,
-                                secondLine = uiState.priceAmountCents,
-                                thirdLine = stringResource(
+                                secondLine = stringResource(
                                     R.string.pricetrack_product_detail_recorded_label,
                                     uiState.recordedLabel
                                 ),
-                                onClick = { onIntent(ProductDetailIntent.EditPrice(priceId = uiState.priceId)) },
+                                onClick = { onIntent(ProductDetailIntent.SelectSupermarket(uiState.supermarketName, uiState.supermarketLogoUri)) },
                                 leadingContent = {
                                     if (uiState.supermarketLogoUri.isNotBlank()) {
                                         AsyncImage(
@@ -178,12 +220,144 @@ fun ProductDetailPane(
                                         )
                                     }
                                 },
+                                trailingContent = {
+                                    Text(
+                                        text = uiState.priceAmountCents,
+                                        style = TextStyle.Title
+                                    )
+                                }
                             )
                         }
                     }
                 }
             }
-        },
+        }
+    )
+
+    if (state.selectedSupermarketName != null) {
+        val supermarketRecordings = remember(state.selectedSupermarketName, state.allRecordings) {
+            state.allRecordings.filter { it.supermarketName == state.selectedSupermarketName }
+        }
+
+        ModalBottomSheet(
+            onDismissRequest = { onIntent(ProductDetailIntent.DismissSupermarketSheet) }
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = MaterialTheme.spacers.large)
+            ) {
+                item {
+                    ListItem(
+                        modifier = Modifier.fillMaxWidth(),
+                        headlineContent = {
+                            Text(
+                                text = state.selectedSupermarketName,
+                                style = TextStyle.Title,
+                            )
+                        },
+                        leadingContent = {
+                            if (!state.supermarketLogoUrl.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = state.supermarketLogoUrl,
+                                    contentDescription = state.supermarketLogoUrl,
+                                    modifier = Modifier
+                                        .size(size = MaterialTheme.spacers.extraLarge)
+                                        .clip(shape = MaterialTheme.shapes.small),
+                                    contentScale = ContentScale.Fit,
+                                )
+                            }
+                        },
+                    )
+                }
+                items(supermarketRecordings, key = { it.priceId }) { recording ->
+                    ListItem(
+                        modifier = Modifier.fillMaxWidth(),
+                        firstLine = recording.recordedLabel,
+                        trailingContent = {
+                            Text(
+                                text = recording.priceAmountCents,
+                                style = TextStyle.Title
+                            )
+                        },
+                        onClick = {
+                            onIntent(ProductDetailIntent.DismissSupermarketSheet)
+                            onIntent(ProductDetailIntent.EditPrice(priceId = recording.priceId))
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PriceHistoryChart(
+    chartMinTimestamp: Long,
+    chartSeries: List<ChartSeriesUiState>,
+    modifier: Modifier = Modifier,
+) {
+    val modelProducer = remember { CartesianChartModelProducer() }
+
+    LaunchedEffect(chartSeries) {
+        modelProducer.runTransaction {
+            lineModel {
+                chartSeries.forEach { series ->
+                    series(
+                        x = series.points.map { it.x },
+                        y = series.points.map { it.price },
+                    )
+                }
+            }
+        }
+    }
+    val dateFormat = remember {
+        SimpleDateFormat("dd MMM", Locale.getDefault())
+    }
+
+    val lineColors = listOf(
+        MaterialTheme.colorScheme.primary,
+        MaterialTheme.colorScheme.secondary,
+        MaterialTheme.colorScheme.tertiary,
+        MaterialTheme.colorScheme.error,
+    )
+
+    val thickness = MaterialTheme.spacers.extraSmall
+
+    val lineProvider = remember(lineColors) {
+        LineCartesianLayer.LineProvider.series(
+            lineColors.map { color ->
+                LineCartesianLayer.Line(
+                    fill = LineCartesianLayer.LineFill.single(Fill(color)),
+                    stroke = LineCartesianLayer.LineStroke.Continuous(thickness = thickness),
+                )
+            },
+        )
+    }
+
+    CartesianChartHost(
+        chart = rememberCartesianChart(
+            rememberLineCartesianLayer(lineProvider = lineProvider),
+
+            startAxis = VerticalAxis.rememberStart(
+                valueFormatter = CartesianValueFormatter { _, value, _ ->
+                    "€%.2f".format(value)
+                },
+            ),
+
+            bottomAxis = HorizontalAxis.rememberBottom(
+                valueFormatter = CartesianValueFormatter { _, value, _ ->
+                    val timestamp =
+                        chartMinTimestamp +
+                            (value * MILLIS_PER_DAY).toLong()
+
+                    dateFormat.format(Date(timestamp))
+                },
+            ),
+        ),
+
+        modelProducer = modelProducer,
+        modifier = modifier,
     )
 }
 
@@ -196,12 +370,15 @@ private fun AppError.asString(): String = when (this) {
         AppError.Data.NetworkType.NO_INTERNET -> stringResource(
             R.string.pricetrack_product_detail_error_no_internet
         )
+
         AppError.Data.NetworkType.SERVER_ERROR,
         AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
             R.string.pricetrack_product_detail_error_server
         )
+
         else -> message ?: stringResource(R.string.pricetrack_product_detail_error_unknown)
     }
+
     is AppError.Data.Local -> stringResource(R.string.pricetrack_product_detail_error_unknown)
     is AppError.Auth -> stringResource(R.string.pricetrack_product_detail_error_unknown)
     is AppError.Unknown -> stringResource(R.string.pricetrack_product_detail_error_unknown)
@@ -257,6 +434,33 @@ private fun ProductDetailPanePreview_Success() {
                             recordedLabel = "Aug 14, 2026",
                         ),
                     ),
+                    allRecordings = listOf(
+                        PriceWithSupermarketUiState(
+                            priceAmountCents = "€3.00",
+                            priceId = "p1",
+                            supermarketLogoUri = "",
+                            supermarketName = "Albert Heijn",
+                            recordedLabel = "Aug 14, 2026",
+                        ),
+                        PriceWithSupermarketUiState(
+                            priceAmountCents = "€2.80",
+                            priceId = "p2",
+                            supermarketLogoUri = "",
+                            supermarketName = "Albert Heijn",
+                            recordedLabel = "Aug 12, 2026",
+                        ),
+                    ),
+                    chartMinTimestamp = 1723420800000L, // Aug 12, 2026
+                    chartSeries = listOf(
+                        ChartSeriesUiState(
+                            supermarketId = "s1",
+                            supermarketName = "Albert Heijn",
+                            points = listOf(
+                                ChartPricePointUiState(recordedAtMillis = 1723420800000L, x = 0f, price = 2.8f),
+                                ChartPricePointUiState(recordedAtMillis = 1723593600000L, x = 2f, price = 3f)
+                            ),
+                        )
+                    )
                 ),
                 onIntent = {},
                 productId = "1",
