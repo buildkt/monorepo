@@ -1,10 +1,10 @@
 package com.buildkt.mvi
 
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
 
 class SideEffectResultTest {
 

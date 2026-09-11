@@ -8,10 +8,7 @@ sealed interface AppError {
     /**
      * Errors related to authentication and credential management.
      */
-    data class Auth(
-        val type: AuthType,
-        val message: String? = null
-    ) : AppError
+    data class Auth(val type: AuthType, val message: String? = null) : AppError
 
     enum class AuthType {
         NO_CREDENTIALS,
@@ -24,34 +21,27 @@ sealed interface AppError {
         /**
          * Errors related to network operations (API calls).
          */
-        data class Network(
-            val type: NetworkType,
-            val code: Int? = null,
-            val message: String? = null
-        ) : Data
+        data class Network(val type: NetworkType, val code: Int? = null, val message: String? = null) : Data
 
         enum class NetworkType {
             SERVICE_UNAVAILABLE, // 503
-            CLIENT_ERROR,        // 4xx
-            SERVER_ERROR,        // 5xx
-            BAD_REQUEST,         // 400
-            UNAUTHORIZED,        // 401
-            FORBIDDEN,           // 403
-            NOT_FOUND,           // 404
-            CONFLICT,            // 409
-            REQUEST_TIMEOUT,     // 408
-            NO_INTERNET,         // Connectivity issues
-            SERIALIZATION,       // Parsing errors
+            CLIENT_ERROR, // 4xx
+            SERVER_ERROR, // 5xx
+            BAD_REQUEST, // 400
+            UNAUTHORIZED, // 401
+            FORBIDDEN, // 403
+            NOT_FOUND, // 404
+            CONFLICT, // 409
+            REQUEST_TIMEOUT, // 408
+            NO_INTERNET, // Connectivity issues
+            SERIALIZATION, // Parsing errors
             UNKNOWN
         }
 
         /**
          * Errors related to local data operations (Room, DataStore).
          */
-        data class Local(
-            val type: LocalType,
-            val message: String? = null
-        ) : Data
+        data class Local(val type: LocalType, val message: String? = null) : Data
 
         enum class LocalType {
             DISK_FULL,

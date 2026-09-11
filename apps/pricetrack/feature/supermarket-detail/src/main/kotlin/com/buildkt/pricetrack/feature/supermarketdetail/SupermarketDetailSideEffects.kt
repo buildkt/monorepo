@@ -25,49 +25,51 @@ class SupermarketDetailSideEffects @Inject constructor(
     override val openMap get() = openMap(context)
 }
 
-private fun loadSupermarket(repository: SupermarketRepository) = sideEffect<SupermarketDetailUiState, SupermarketDetailIntent> {
-        _,
-        intent
-    ->
-    if (intent !is SupermarketDetailIntent.LoadSupermarket) {
-        error("Expected SupermarketDetailIntent.LoadSupermarket intent but was $intent")
-    }
-
-    try {
-        val supermarket = repository.getById(intent.supermarketId)
-        if (supermarket != null) {
-            SupermarketDetailIntent.LoadSupermarketResult.Success(supermarket)
-        } else {
-            SupermarketDetailIntent.LoadSupermarketResult.Failure(
-                AppError.Unknown(IllegalStateException("Supermarket not found."))
-            )
+private fun loadSupermarket(repository: SupermarketRepository) =
+    sideEffect<SupermarketDetailUiState, SupermarketDetailIntent> {
+            _,
+            intent
+        ->
+        if (intent !is SupermarketDetailIntent.LoadSupermarket) {
+            error("Expected SupermarketDetailIntent.LoadSupermarket intent but was $intent")
         }
-    } catch (e: AppErrorException) {
-        SupermarketDetailIntent.LoadSupermarketResult.Failure(e.error)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        SupermarketDetailIntent.LoadSupermarketResult.Failure(AppError.Unknown(e))
-    }
-}
 
-private fun deleteSupermarket(repository: SupermarketRepository) = sideEffect<SupermarketDetailUiState, SupermarketDetailIntent> {
-        state,
-        intent
-    ->
-    if (intent !is SupermarketDetailIntent.DeleteSupermarket) {
-        error("Expected SupermarketDetailIntent.DeleteSupermarket intent but was $intent")
+        try {
+            val supermarket = repository.getById(intent.supermarketId)
+            if (supermarket != null) {
+                SupermarketDetailIntent.LoadSupermarketResult.Success(supermarket)
+            } else {
+                SupermarketDetailIntent.LoadSupermarketResult.Failure(
+                    AppError.Unknown(IllegalStateException("Supermarket not found."))
+                )
+            }
+        } catch (e: AppErrorException) {
+            SupermarketDetailIntent.LoadSupermarketResult.Failure(e.error)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            SupermarketDetailIntent.LoadSupermarketResult.Failure(AppError.Unknown(e))
+        }
     }
 
-    try {
-        repository.delete(state.supermarketId)
-        SupermarketDetailIntent.DeleteSupermarketResult.Success(state.supermarketId)
-    } catch (e: AppErrorException) {
-        SupermarketDetailIntent.DeleteSupermarketResult.Failure(e.error)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        SupermarketDetailIntent.DeleteSupermarketResult.Failure(AppError.Unknown(e))
+private fun deleteSupermarket(repository: SupermarketRepository) =
+    sideEffect<SupermarketDetailUiState, SupermarketDetailIntent> {
+            state,
+            intent
+        ->
+        if (intent !is SupermarketDetailIntent.DeleteSupermarket) {
+            error("Expected SupermarketDetailIntent.DeleteSupermarket intent but was $intent")
+        }
+
+        try {
+            repository.delete(state.supermarketId)
+            SupermarketDetailIntent.DeleteSupermarketResult.Success(state.supermarketId)
+        } catch (e: AppErrorException) {
+            SupermarketDetailIntent.DeleteSupermarketResult.Failure(e.error)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            SupermarketDetailIntent.DeleteSupermarketResult.Failure(AppError.Unknown(e))
+        }
     }
-}
 
 private fun openMap(context: Context) = sideEffect<SupermarketDetailUiState, SupermarketDetailIntent> {
         state,

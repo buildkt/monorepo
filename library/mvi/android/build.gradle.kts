@@ -20,7 +20,6 @@ android {
 dependencies {
     api(projects.library.mvi.annotation)
     api(projects.library.mvi.core)
-
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.material3)
@@ -28,9 +27,7 @@ dependencies {
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.navigation.runtime.android)
-
-    testImplementation(libs.kotlin.test.junit5)
-    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.bundles.test.unit)
     testImplementation(libs.robolectric)
 }
 

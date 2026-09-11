@@ -16,12 +16,13 @@ mavenPublishing {
     coordinates(
         group.toString(),
         artifactId,
-        version.toString(),
+        version.toString()
     )
 
     pom {
         name = "MVI Annotation Library"
-        description = "Provides the KSP annotations (@MviScreen, @NavArgument) for the buildkt MVI framework's code generation engine."
+        description =
+            "Provides the KSP annotations (@MviScreen, @NavArgument) for the buildkt MVI framework's code generation engine."
         inceptionYear = "2025"
         url = "https://github.com/buildkt/mvi/"
         licenses {
@@ -46,4 +47,8 @@ mavenPublishing {
             developerConnection = "scm:git:ssh://git@github.com/buildkt/mvi.git"
         }
     }
+}
+
+dependencies {
+    testImplementation(libs.bundles.test.unit)
 }

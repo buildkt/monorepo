@@ -26,6 +26,4 @@ data class OpenFoodFactsErrors(
 )
 
 @Serializable
-data class OpenFoodFactsError(
-    @SerialName("id") val id: String? = null,
-)
+data class OpenFoodFactsError(@SerialName("id") val id: String? = null,)

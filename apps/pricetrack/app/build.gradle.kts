@@ -20,7 +20,8 @@ extensions.configure<ApplicationExtension> {
             isShrinkResources = false
 
             proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
             )
         }
     }
@@ -29,9 +30,7 @@ extensions.configure<ApplicationExtension> {
 dependencies {
     implementation(libs.bundles.android.app)
     implementation(projects.apps.pricetrack.composition)
-
     debugImplementation(libs.androidx.ui.tooling)
-
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
 }

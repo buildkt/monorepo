@@ -41,7 +41,6 @@ import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
-import kotlinx.coroutines.flow.Flow
 
 @Composable
 @MviScreen(

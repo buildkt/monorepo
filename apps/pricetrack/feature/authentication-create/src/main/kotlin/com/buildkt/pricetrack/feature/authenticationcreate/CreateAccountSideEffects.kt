@@ -44,7 +44,9 @@ private val ValidateEmail = sideEffect<CreateAccountUiState, CreateAccountIntent
 
     when {
         intent.email.isBlank() -> CreateAccountIntent.EmailValidationError(error = EmailValidationErrorType.REQUIRED)
-        !emailPattern.matcher(intent.email).matches() -> CreateAccountIntent.EmailValidationError(error = EmailValidationErrorType.INVALID_FORMAT)
+        !emailPattern.matcher(
+            intent.email
+        ).matches() -> CreateAccountIntent.EmailValidationError(error = EmailValidationErrorType.INVALID_FORMAT)
         else -> null
     }
 }
@@ -53,8 +55,12 @@ private val ValidatePassword = sideEffect<CreateAccountUiState, CreateAccountInt
     if (intent !is CreateAccountIntent.PasswordChanged) return@sideEffect null
 
     when {
-        intent.password.isBlank() -> CreateAccountIntent.PasswordValidationError(error = PasswordValidationErrorType.REQUIRED)
-        intent.password.length < 8 -> CreateAccountIntent.PasswordValidationError(error = PasswordValidationErrorType.AT_LEAST_8_CHARS)
+        intent.password.isBlank() -> CreateAccountIntent.PasswordValidationError(
+            error = PasswordValidationErrorType.REQUIRED
+        )
+        intent.password.length < 8 -> CreateAccountIntent.PasswordValidationError(
+            error = PasswordValidationErrorType.AT_LEAST_8_CHARS
+        )
         else -> null
     }
 }

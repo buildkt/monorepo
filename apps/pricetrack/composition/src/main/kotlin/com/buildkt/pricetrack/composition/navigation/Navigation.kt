@@ -113,9 +113,13 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         reducer = ProductSearchReducer
 
         sideEffects {
-            productSelected = navigateToRoute<ProductSearchUiState, ProductSearchIntent, ProductSearchIntent.ProductSelected> { _, intent ->
-                PriceTrackRoute.ProductDetail(productId = intent.productId)
-            }
+            productSelected =
+                navigateToRoute<ProductSearchUiState, ProductSearchIntent, ProductSearchIntent.ProductSelected> {
+                        _,
+                        intent
+                    ->
+                    PriceTrackRoute.ProductDetail(productId = intent.productId)
+                }
 
             navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
         }
@@ -182,22 +186,30 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
             addSupermarketClicked = navigateToRoute { _, _ -> PriceTrackRoute.AddSupermarket.route }
 
-            supermarketClicked = navigateToEvent<SupermarketListUiState, SupermarketListIntent, SupermarketListIntent.SupermarketClicked> { state, intent ->
-                val supermarketId = intent.supermarketId
+            supermarketClicked =
+                navigateToEvent<
+                    SupermarketListUiState,
+                    SupermarketListIntent,
+                    SupermarketListIntent.SupermarketClicked
+                    > {
+                        state,
+                        intent
+                    ->
+                    val supermarketId = intent.supermarketId
 
-                if (state.isSelectionMode) {
-                    val supermarketName = state.supermarkets.find { it.id == supermarketId }?.name.orEmpty()
-                    NavigationEvent.PopBackWithResult(
-                        key = PriceFormSavedState::class.qualifiedName!!,
-                        result = PriceFormSavedState.SupermarketSelected(
-                            supermarketId = supermarketId,
-                            supermarketName = supermarketName
+                    if (state.isSelectionMode) {
+                        val supermarketName = state.supermarkets.find { it.id == supermarketId }?.name.orEmpty()
+                        NavigationEvent.PopBackWithResult(
+                            key = PriceFormSavedState::class.qualifiedName!!,
+                            result = PriceFormSavedState.SupermarketSelected(
+                                supermarketId = supermarketId,
+                                supermarketName = supermarketName
+                            )
                         )
-                    )
-                } else {
-                    NavigationEvent.To(route = PriceTrackRoute.SupermarketDetail(supermarketId = supermarketId))
+                    } else {
+                        NavigationEvent.To(route = PriceTrackRoute.SupermarketDetail(supermarketId = supermarketId))
+                    }
                 }
-            }
         }
     }
 

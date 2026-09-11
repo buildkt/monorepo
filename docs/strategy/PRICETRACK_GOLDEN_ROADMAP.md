@@ -20,6 +20,3 @@ To sell the monorepo, PriceTrack must look and feel like a top-tier production a
 ## 4. Testing Excellence
 - [ ] **100% Logic Coverage:** All Reducers and SideEffects must have unit tests.
 - [ ] **Screenshot Testing:** Implement Paparazzi or Roborazzi tests for the Design System components.
-
-## 5. "AI Documentation"
-- [ ] **Step-by-Step AI Build:** Create a video or doc showing how an AI Agent built the "Supermarket Form" from a single Markdown spec using this repo. This is your primary marketing asset.

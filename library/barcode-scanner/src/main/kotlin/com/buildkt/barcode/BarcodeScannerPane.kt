@@ -20,8 +20,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.Icon
+import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.tokens.spacers
 
 @Composable

@@ -21,11 +21,7 @@ sealed interface NavigationEvent {
      * @param popUpToRoute Optional route to pop up to before navigating.
      * @param inclusive Whether the `popUpToRoute` itself should be popped.
      */
-    data class To(
-        val route: String,
-        val popUpToRoute: String? = null,
-        val inclusive: Boolean = false
-    ) : NavigationEvent
+    data class To(val route: String, val popUpToRoute: String? = null, val inclusive: Boolean = false) : NavigationEvent
 
     /** Pops the current screen from the back stack. */
     data object PopBack : NavigationEvent

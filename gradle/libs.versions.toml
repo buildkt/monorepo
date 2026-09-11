@@ -230,3 +230,8 @@ android-feature = [
     # Other dependencies
     "androidx-lifecycle-runtime-ktx",
 ]
+
+test-unit = [
+    "kotlin-test-junit5",
+    "kotlinx-coroutines-test",
+]

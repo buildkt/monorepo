@@ -4,11 +4,11 @@ import androidx.compose.runtime.Immutable
 import androidx.paging.PagingData
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Product
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Immutable
 data class ProductSearchUiState(

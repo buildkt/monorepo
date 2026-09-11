@@ -40,6 +40,14 @@ class AndroidApplicationPlugin : Plugin<Project> {
                     excludes += "/META-INF/{AL2.0,LGPL2.1}"
                 }
             }
+
+            testOptions {
+
+                unitTests {
+                    isIncludeAndroidResources = true
+                    all { it.useJUnitPlatform() }
+                }
+            }
         }
 
         project.extensions.configure<KotlinAndroidProjectExtension> {

@@ -9,25 +9,25 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 
 @MviSideEffects(uiState = SupermarketListUiState::class)
-class SupermarketListSideEffects @Inject constructor(
-    private val supermarketRepository: SupermarketRepository
-) : SupermarketListSideEffectMap() {
+class SupermarketListSideEffects @Inject constructor(private val supermarketRepository: SupermarketRepository) :
+    SupermarketListSideEffectMap() {
 
     override val loadSupermarketList get() = loadSupermarkets(supermarketRepository)
 }
 
-private fun loadSupermarkets(repository: SupermarketRepository) = sideEffect<SupermarketListUiState, SupermarketListIntent> {
-        _,
-        _
-    ->
-    try {
-        val supermarkets = repository.getAll()
+private fun loadSupermarkets(repository: SupermarketRepository) =
+    sideEffect<SupermarketListUiState, SupermarketListIntent> {
+            _,
+            _
+        ->
+        try {
+            val supermarkets = repository.getAll()
 
-        SupermarketListIntent.LoadSupermarketsResult.Success(supermarkets = supermarkets)
-    } catch (e: AppErrorException) {
-        SupermarketListIntent.LoadSupermarketsResult.Failure(e.error)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        SupermarketListIntent.LoadSupermarketsResult.Failure(AppError.Unknown(e))
+            SupermarketListIntent.LoadSupermarketsResult.Success(supermarkets = supermarkets)
+        } catch (e: AppErrorException) {
+            SupermarketListIntent.LoadSupermarketsResult.Failure(e.error)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            SupermarketListIntent.LoadSupermarketsResult.Failure(AppError.Unknown(e))
+        }
     }
-}

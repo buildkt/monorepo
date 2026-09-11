@@ -13,7 +13,6 @@ android {
 
 dependencies {
     implementation(projects.apps.electronics.domain)
-
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)
@@ -22,9 +21,6 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.coil.compose)
-
     debugImplementation(libs.androidx.ui.tooling)
-
-
-    testImplementation(libs.kotlin.test.junit5)
+    testImplementation(libs.bundles.test.unit)
 }

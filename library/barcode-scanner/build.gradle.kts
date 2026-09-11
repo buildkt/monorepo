@@ -13,20 +13,17 @@ android {
 
 dependencies {
     debugImplementation(libs.androidx.ui.tooling)
-
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons.core)
     implementation(libs.androidx.ui.tooling.preview)
-
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.camerax.core)
     implementation(libs.camerax.compose)
-
     implementation(libs.mlkit.barcode.scanning)
-
     implementation(projects.library.designSystem)
+    testImplementation(libs.bundles.test.unit)
 }

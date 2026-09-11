@@ -20,7 +20,8 @@ class PaymentSideEffectsImpl @Inject constructor(
     override val paymentMethodSelected = null
 
     override val continueClicked = navigateToRoute { state, _ ->
-        checkoutSession.selectedPaymentMethod = state.savedPaymentMethods.find { it.id == state.selectedPaymentMethodId }?.paymentMethod
+        checkoutSession.selectedPaymentMethod =
+            state.savedPaymentMethods.find { it.id == state.selectedPaymentMethodId }?.paymentMethod
         "supermarket/checkout/summary"
     }
 

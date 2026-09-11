@@ -9,14 +9,11 @@ interface OpenFoodFactsRemoteDataSource {
     suspend fun getProductInfo(barcode: String): OpenFoodFactsProduct?
 }
 
-class KtorOpenFoodFactsRemoteDataSource @Inject constructor(
-    private val httpClient: HttpClient,
-) : OpenFoodFactsRemoteDataSource {
+class KtorOpenFoodFactsRemoteDataSource @Inject constructor(private val httpClient: HttpClient,) :
+    OpenFoodFactsRemoteDataSource {
 
-    override suspend fun getProductInfo(barcode: String): OpenFoodFactsProduct? {
-        return httpClient
-            .get("https://world.openfoodfacts.org/api/v2/product/$barcode")
-            .body<OpenFoodFactsResponse>()
-            .product
-    }
+    override suspend fun getProductInfo(barcode: String): OpenFoodFactsProduct? = httpClient
+        .get("https://world.openfoodfacts.org/api/v2/product/$barcode")
+        .body<OpenFoodFactsResponse>()
+        .product
 }

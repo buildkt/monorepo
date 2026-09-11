@@ -15,7 +15,7 @@ dependencies {
     implementation(libs.javax.inject)
     implementation(libs.kotlinx.coroutines.core)
     implementation(projects.library.coroutines.core)
-
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
+    testImplementation(libs.bundles.test.unit)
 }

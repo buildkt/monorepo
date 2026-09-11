@@ -3,15 +3,16 @@ plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.maven.publish)
 }
+
 val artifactId = "annotation-processor"
 group = "com.buildkt.mvi"
 version = "0.5.0"
 
 dependencies {
     implementation(projects.library.mvi.annotation)
-
     implementation(libs.ksp.poet)
     implementation(libs.ksp.symbol.processing.api)
+    testImplementation(libs.bundles.test.unit)
 }
 
 mavenPublishing {

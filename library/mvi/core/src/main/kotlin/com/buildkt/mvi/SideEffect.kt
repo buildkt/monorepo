@@ -87,11 +87,22 @@ sealed class SideEffectResult<out I> {
             else -> null
         }
 
-        val mergedIntents = if (intents1 == emptyFlow<Any>()) intents2 else if (intents2 == emptyFlow<Any>()) intents1 else merge(intents1, intents2)
+        val mergedIntents = if (intents1 ==
+            emptyFlow<Any>()
+        ) {
+            intents2
+        } else if (intents2 == emptyFlow<Any>()) {
+            intents1
+        } else {
+            merge(intents1, intents2)
+        }
         val mergedNav = nav2 ?: nav1
 
         return when {
-            mergedIntents != emptyFlow<Any>() && mergedNav != null -> Combined(mergedIntents, mergedNav) as SideEffectResult<I>
+            mergedIntents != emptyFlow<Any>() && mergedNav != null -> Combined(
+                mergedIntents,
+                mergedNav
+            ) as SideEffectResult<I>
             mergedIntents != emptyFlow<Any>() -> NewIntents(mergedIntents) as SideEffectResult<I>
             mergedNav != null -> Navigation(mergedNav) as SideEffectResult<I>
             else -> NoOp
@@ -118,10 +129,7 @@ sealed class SideEffectResult<out I> {
      * A combination of multiple intent streams and/or a navigation event.
      * Usually created via the `plus` operator on other [SideEffectResult]s.
      */
-    data class Combined<I>(
-        val intents: Flow<I>? = null,
-        val navigation: Any? = null
-    ) : SideEffectResult<I>()
+    data class Combined<I>(val intents: Flow<I>? = null, val navigation: Any? = null) : SideEffectResult<I>()
 }
 
 /**

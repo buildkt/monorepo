@@ -60,12 +60,8 @@ sealed interface ProductFormIntent {
 
     sealed interface BarcodeLookupResult : ProductFormIntent {
 
-        data class Success(
-            val barcode: String,
-            val name: String?,
-            val brand: String?,
-            val imageUrl: String?
-        ) : BarcodeLookupResult
+        data class Success(val barcode: String, val name: String?, val brand: String?, val imageUrl: String?) :
+            BarcodeLookupResult
 
         data object Failure : BarcodeLookupResult
     }

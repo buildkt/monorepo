@@ -10,13 +10,11 @@ android {
 dependencies {
     implementation(projects.apps.supermarket.domain)
     implementation(projects.library.designSystem)
-
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.ui.tooling.preview)
-
     debugImplementation(libs.androidx.ui.tooling)
-
+    testImplementation(libs.bundles.test.unit)
 }

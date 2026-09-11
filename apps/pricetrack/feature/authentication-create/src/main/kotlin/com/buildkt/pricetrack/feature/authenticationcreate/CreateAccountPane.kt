@@ -182,21 +182,19 @@ fun CreateAccountPane(
  * Resolves [AppError] into a user-friendly string for the Create Account screen.
  */
 @Composable
-private fun AppError.asString(): String {
-    return when (this) {
-        is AppError.Data.Network -> when (type) {
-            AppError.Data.NetworkType.UNAUTHORIZED -> stringResource(R.string.authentication_create_error_unauthorized)
-            AppError.Data.NetworkType.CONFLICT -> stringResource(R.string.authentication_create_error_conflict)
-            AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.authentication_create_error_no_internet)
-            AppError.Data.NetworkType.SERVER_ERROR,
-            AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.authentication_create_error_server)
-            else -> message ?: stringResource(R.string.authentication_create_error_unknown)
-        }
-        is AppError.Data.Local -> stringResource(R.string.authentication_create_error_unknown)
-        is AppError.Auth -> stringResource(R.string.authentication_create_error_unknown)
-        is AppError.Unknown -> stringResource(R.string.authentication_create_error_unknown)
-        is AppError.ValidationError -> stringResource(R.string.authentication_create_error_unknown)
+private fun AppError.asString(): String = when (this) {
+    is AppError.Data.Network -> when (type) {
+        AppError.Data.NetworkType.UNAUTHORIZED -> stringResource(R.string.authentication_create_error_unauthorized)
+        AppError.Data.NetworkType.CONFLICT -> stringResource(R.string.authentication_create_error_conflict)
+        AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.authentication_create_error_no_internet)
+        AppError.Data.NetworkType.SERVER_ERROR,
+        AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.authentication_create_error_server)
+        else -> message ?: stringResource(R.string.authentication_create_error_unknown)
     }
+    is AppError.Data.Local -> stringResource(R.string.authentication_create_error_unknown)
+    is AppError.Auth -> stringResource(R.string.authentication_create_error_unknown)
+    is AppError.Unknown -> stringResource(R.string.authentication_create_error_unknown)
+    is AppError.ValidationError -> stringResource(R.string.authentication_create_error_unknown)
 }
 
 @PreviewLightDark

@@ -20,6 +20,4 @@ import kotlin.reflect.KClass
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.SOURCE)
-annotation class MviSideEffects(
-    val uiState: KClass<*>
-)
+annotation class MviSideEffects(val uiState: KClass<*>)

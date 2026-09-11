@@ -21,7 +21,6 @@ import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
-import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.UNIT
@@ -31,10 +30,7 @@ import com.squareup.kotlinpoet.ksp.toTypeName
 import com.squareup.kotlinpoet.ksp.writeTo
 import java.util.Locale
 
-internal class MviGenerator(
-    private val codeGenerator: CodeGenerator,
-    private val logger: KSPLogger
-) {
+internal class MviGenerator(private val codeGenerator: CodeGenerator, private val logger: KSPLogger) {
 
     fun generateSideEffectMapInterface(
         requiresInitialState: Boolean,
