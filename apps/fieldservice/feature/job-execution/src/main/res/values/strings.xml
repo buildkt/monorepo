@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fieldservice_job_execution_screen_title">Execute Job</string>
+    <string name="fieldservice_job_execution_checklist_header">Checklist</string>
+    <string name="fieldservice_job_execution_notes_label">Notes</string>
+    <string name="fieldservice_job_execution_photos_header">Photos</string>
+    <string name="fieldservice_job_execution_save_draft_action">Save Draft</string>
+    <string name="fieldservice_job_execution_complete_action">Complete Job</string>
+    <string name="fieldservice_job_execution_mandatory_warning">Please complete all checklist items.</string>
+
+    <string name="fieldservice_job_execution_error_not_found">Job not found</string>
+    <string name="fieldservice_job_execution_error_unknown">An error occurred while saving.</string>
+</resources>
