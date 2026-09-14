@@ -89,20 +89,22 @@ fun ListItem(
             )
         },
         supportingContent = {
-            if (secondLine != null) {
-                Text(
-                    text = secondLine,
-                    style = TextStyle.BodySubtle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Column {
+                if (secondLine != null) {
+                    Text(
+                        text = secondLine,
+                        style = TextStyle.BodySubtle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
-            if (thirdLine != null) {
-                Text(
-                    text = thirdLine,
-                    style = TextStyle.BodySubtle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (thirdLine != null) {
+                    Text(
+                        text = thirdLine,
+                        style = TextStyle.BodySubtle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
     )
