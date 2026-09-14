@@ -2,20 +2,16 @@ package com.buildkt.pricetrack.feature.accountdetail
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.components.HorizontalDivider
+import com.buildkt.material3.components.ErrorState
 import com.buildkt.material3.components.ListItem
+import com.buildkt.material3.components.LoadingIndicator
 import com.buildkt.material3.components.ScreenScaffold
-import com.buildkt.material3.components.Text
-import com.buildkt.material3.components.TextStyle
-import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.pricetrack.domain.AppError
 
@@ -39,17 +35,15 @@ fun AccountDetailPane(
         isLoading = state.isLoading,
         modifier = modifier
     ) {
-        if (state.loadError != null) {
-            Text(
-                text = state.loadError.asString(),
-                style = TextStyle.Body,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(MaterialTheme.spacers.medium)
+        when {
+            state.loadError != null -> ErrorState(
+                title = stringResource(id = R.string.pricetrack_account_detail_error_state_title),
+                description = state.loadError.asString(),
+                onRetryClick = { onIntent(AccountDetailIntent.LoadAccountDetail) }
             )
-        } else if (!state.isLoading && state.userId.isNotEmpty()) {
-            AccountDetailContent(
-                state = state,
-                modifier = Modifier.padding(MaterialTheme.spacers.medium)
+
+            !state.isLoading && state.userId.isNotEmpty() -> AccountDetailContent(
+                state = state
             )
         }
     }
@@ -90,8 +84,6 @@ private fun AccountDetailContent(
             modifier = modifier,
         )
         state.email?.let { email ->
-            HorizontalDivider()
-
             ListItem(
                 firstLine = stringResource(id = R.string.pricetrack_account_detail_email_label),
                 secondLine = email,

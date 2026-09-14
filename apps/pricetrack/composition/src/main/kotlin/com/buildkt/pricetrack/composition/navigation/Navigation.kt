@@ -57,7 +57,6 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         reducer = AccountMenuReducer
 
         sideEffects {
-            loginClicked = navigateToRoute { _, _ -> PriceTrackRoute.Login.route }
             viewProfileClicked = navigateToRoute { _, _ -> PriceTrackRoute.AccountDetail.route }
         }
     }

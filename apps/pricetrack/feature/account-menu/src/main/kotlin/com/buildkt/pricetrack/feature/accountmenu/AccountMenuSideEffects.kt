@@ -13,8 +13,6 @@ class AccountMenuSideEffects @Inject constructor(private val authRepository: Aut
 
     override val loadBiometricSettings get() = observeBiometricSettings(authRepository)
 
-    override val loadAccountInfo = observeSession(authRepository)
-
     override val logoutClicked = logout(authRepository)
 
     override val setBiometricEnabled get() = setBiometricEnabled(authRepository)
@@ -24,10 +22,6 @@ private fun observeBiometricSettings(repository: AuthRepository) =
     observableSideEffect<AccountMenuUiState, AccountMenuIntent> {
         repository.isBiometricEnabled.map { AccountMenuIntent.BiometricEnabledChanged(enabled = it) }
     }
-
-private fun observeSession(repository: AuthRepository) = observableSideEffect<AccountMenuUiState, AccountMenuIntent> {
-    repository.session.map { AccountMenuIntent.SessionChanged(it) }
-}
 
 private fun logout(repository: AuthRepository) = sideEffect<AccountMenuUiState, AccountMenuIntent> { _, _ ->
     repository.logout()
