@@ -20,7 +20,7 @@ mlkit-barcode-scanning = "17.3.0"
 paging = "3.3.6"
 pagingCompose = "3.4.0-alpha04"
 
-roborazzi="1.73.0"
+roborazzi="1.74.0"
 room="2.8.4"
 
 [libraries]
