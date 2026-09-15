@@ -111,16 +111,25 @@ ScreenScaffold(
 ```
 
 #### `ListItem`
-A customizable list item component with support for leading/trailing content.
+A customizable list item component with support for leading/trailing content. For a modern, expressive UI, group related list items into sections using the `Card` component. When doing so, ensure the list items themselves have a transparent background to respect the card's styling.
 
 **Usage:**
 ```kotlin
-ListItem(
-    onClick = { /* handle click */ },
-    leadingContent = { Icon(...) },
-    trailingContent = { Icon(...) },
-) {
-    Text(text = "Item title")
+Card(modifier = Modifier.fillMaxWidth()) {
+    ListItem(
+        onClick = { /* ... */ },
+        leadingContent = { IconBox(icon = icon) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+    ) {
+        Text(text = "Grouped Item 1")
+    }
+    ListItem(
+        onClick = { /* ... */ },
+        leadingContent = { IconBox(icon = icon) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+    ) {
+        Text(text = "Grouped Item 2")
+    }
 }
 ```
 

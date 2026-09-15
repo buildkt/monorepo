@@ -250,7 +250,7 @@ fun ProductDetailPane(
                 item {
                     ListItem(
                         modifier = Modifier.fillMaxWidth(),
-                        headlineContent = {
+                        content = {
                             Text(
                                 text = state.selectedSupermarketName,
                                 style = TextStyle.Title,

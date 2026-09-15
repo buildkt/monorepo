@@ -98,6 +98,7 @@ Building UI in BuildKT is about assembly, not just coding. We follow the **Mater
     - **Typography**: Use `TextStyle.Display` for prominent headers.
     - **Shapes**: Components like `Button` and `TextField` use larger corner radii (20dp).
     - **Fields**: Use the design system `TextField` for the expressive underlined style.
+    - **Grouping**: Use the `Card` component to group related `ListItem` elements into sections. When nesting `ListItem` inside a `Card`, set the `ListItem`'s `containerColor` to `Color.Transparent` via `ListItemDefaults.colors(containerColor = Color.Transparent)`. This ensures visual consistency with the design system's expressive layout.
 - **Loading States**:
     - **Lists/Details**: Use `ScreenScaffold(isLoading = state.isLoading)` to show a full-screen loading indicator while initial data is fetched.
     - **Root Navigation/Auth**: When determining the `startDestination` (e.g., Login vs. Home), use a nullable `Boolean?` for the authentication state in `MainUiState`. Show `ScreenScaffold(isLoading = true)` while the state is `null` to avoid UI flashes during app startup.
