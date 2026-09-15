@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.valentinilk.shimmer.shimmer
@@ -41,7 +41,7 @@ fun ListItemPlaceholder(modifier: Modifier = Modifier) {
                     .placeholder(shape = MaterialTheme.shapes.extraLarge),
             )
         },
-        headlineContent = {
+        content = {
             // Placeholder for the main text line
             Box(
                 modifier = Modifier
@@ -69,7 +69,7 @@ fun Modifier.placeholder(
     shape: Shape = MaterialTheme.shapes.small,
 ): Modifier = if (enabled) this.shimmer().background(color = color, shape = shape) else this
 
-@Preview(showBackground = true)
+@PreviewLightDark
 @Composable
 private fun ListItemPlaceholderPreview() =
     ExtendedMaterialTheme {

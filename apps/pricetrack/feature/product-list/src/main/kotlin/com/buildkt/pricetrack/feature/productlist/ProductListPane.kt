@@ -1,5 +1,7 @@
 package com.buildkt.pricetrack.feature.productlist
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.RemoveShoppingCart
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Store
@@ -139,10 +142,24 @@ fun ProductListPane(
                             firstLine = product.name,
                             secondLine = product.helperText,
                             onClick = { onIntent(ProductListIntent.ProductSelected(productId = product.id)) },
-                            leadingContent = product.imageUrl?.let {
-                                {
+                            leadingContent = {
+                                if (product.imageUrl == null) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(size = 64.dp)
+                                            .clip(MaterialTheme.shapes.medium)
+                                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.PhotoCamera,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(MaterialTheme.spacers.extraLarge),
+                                        )
+                                    }
+                                } else {
                                     AsyncImage(
-                                        model = it,
+                                        model = product.imageUrl,
                                         contentDescription = null,
                                         modifier = Modifier
                                             .size(size = 64.dp)

@@ -2,16 +2,20 @@ package com.buildkt.pricetrack.feature.accountdetail
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.components.Card
 import com.buildkt.material3.components.ErrorState
 import com.buildkt.material3.components.ListItem
-import com.buildkt.material3.components.LoadingIndicator
 import com.buildkt.material3.components.ScreenScaffold
+import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.pricetrack.domain.AppError
 
@@ -76,19 +80,21 @@ private fun AccountDetailContent(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = MaterialTheme.spacers.medium)
     ) {
-        ListItem(
-            firstLine = stringResource(id = R.string.pricetrack_account_detail_user_id_label),
-            secondLine = state.userId,
-            modifier = modifier,
-        )
-        state.email?.let { email ->
+        Card(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                firstLine = stringResource(id = R.string.pricetrack_account_detail_email_label),
-                secondLine = email,
-                modifier = modifier
+                firstLine = stringResource(id = R.string.pricetrack_account_detail_user_id_label),
+                secondLine = state.userId,
             )
+            state.email?.let { email ->
+                ListItem(
+                    firstLine = stringResource(id = R.string.pricetrack_account_detail_email_label),
+                    secondLine = email,
+                )
+            }
         }
     }
 }
