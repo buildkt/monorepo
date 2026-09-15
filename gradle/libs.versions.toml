@@ -5,7 +5,7 @@ camerax = "1.6.1"
 
 foundationLayout = "1.10.2"
 
-hilt = "2.57.2"
+hilt = "2.60.1"
 
 javaxInject = "1"
 
