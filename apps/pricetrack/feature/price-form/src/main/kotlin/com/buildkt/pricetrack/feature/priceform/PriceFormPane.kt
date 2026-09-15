@@ -1,7 +1,6 @@
 package com.buildkt.pricetrack.feature.priceform
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,12 +9,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Euro
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -75,6 +77,7 @@ fun PriceFormPane(
                 IconButton(onClick = { onIntent(PriceFormIntent.DeletePrice) }) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
+                        tint = MaterialTheme.colorScheme.error,
                         contentDescription = stringResource(
                             id = R.string.pricetrack_price_form_delete_action_content_description
                         )
@@ -93,7 +96,7 @@ fun PriceFormPane(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(MaterialTheme.spacers.medium),
+                    .padding(horizontal = MaterialTheme.spacers.medium),
             )
         },
         content = {
@@ -101,16 +104,14 @@ fun PriceFormPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
             ) {
                 state.recordedAtLabel?.let { label ->
                     Text(
                         text = stringResource(id = R.string.pricetrack_price_form_originally_recorded_label, label),
                         style = TextStyle.BodySubtle,
-                    )
-                    Text(
-                        text = stringResource(id = R.string.pricetrack_price_form_update_warning_label),
-                        style = TextStyle.Label,
+                        modifier = Modifier
+                            .padding(horizontal = MaterialTheme.spacers.medium)
+                            .padding(bottom = MaterialTheme.spacers.medium)
                     )
                 }
 
@@ -122,6 +123,12 @@ fun PriceFormPane(
                         value = selectedName,
                         onValueChange = { /* supermarket chosen from list screen */ },
                         label = stringResource(id = R.string.pricetrack_price_form_supermarket_field_label),
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.ShoppingCart,
+                                contentDescription = null
+                            )
+                        },
                         readOnly = true,
                         trailingIcon = {
                             Icon(
@@ -133,6 +140,7 @@ fun PriceFormPane(
                     Box(
                         modifier = Modifier
                             .matchParentSize()
+                            .clip(shape = MaterialTheme.shapes.large)
                             .clickable { onIntent(PriceFormIntent.SelectSupermarket) }
                     )
                 }
@@ -141,15 +149,18 @@ fun PriceFormPane(
                     modifier = Modifier.fillMaxWidth(),
                     value = state.amountInput,
                     onValueChange = { onIntent(PriceFormIntent.AmountChanged(it)) },
+                    errorText = state.amountError,
                     label = stringResource(id = R.string.pricetrack_price_form_price_field_label),
+                    leadingIcon = {
+                       Icon(
+                           imageVector = Icons.Default.Euro,
+                           contentDescription = null
+                       )
+                    },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                     ),
-                    errorText = state.amountError,
                 )
-                state.amountError?.let {
-                    Text(text = it, color = MaterialTheme.colorScheme.error)
-                }
 
                 state.error?.let {
                     Text(text = it.asString(), color = MaterialTheme.colorScheme.error)
@@ -182,8 +193,10 @@ private fun PriceFormPanePreview() {
     ExtendedMaterialTheme {
         PriceFormPane(
             state = PriceFormUiState(
+                isEditMode = true,
                 supermarkets = listOf(SupermarketOption("1", "Albert Heijn")),
                 selectedSupermarketId = "1",
+                recordedAtLabel = "2023-01-01",
                 amountInput = "3.00",
             ),
             onIntent = {},

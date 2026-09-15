@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
@@ -24,11 +25,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.ColorImage
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImage
@@ -54,13 +57,19 @@ import com.buildkt.pricetrack.domain.AppError
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
+import com.patrykandpatrick.vico.compose.cartesian.axis.rememberAxisLabelComponent
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
 import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer.LineFill
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer.LineStroke
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer.Point
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer.PointProvider
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.compose.common.Fill
+import com.patrykandpatrick.vico.compose.common.component.ShapeComponent
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -322,14 +331,23 @@ private fun PriceHistoryChart(
         MaterialTheme.colorScheme.error,
     )
 
-    val thickness = MaterialTheme.spacers.extraSmall
-
     val lineProvider = remember(lineColors) {
         LineCartesianLayer.LineProvider.series(
             lineColors.map { color ->
                 LineCartesianLayer.Line(
-                    fill = LineCartesianLayer.LineFill.single(Fill(color)),
-                    stroke = LineCartesianLayer.LineStroke.Continuous(thickness = thickness),
+                    fill = LineFill.single(Fill(color)),
+                    stroke = LineStroke.Continuous(
+                        thickness = 2.dp,
+                    ),
+                    pointProvider = PointProvider.single(
+                        point = Point(
+                            size = 8.dp,
+                            component = ShapeComponent(
+                                fill = Fill(color),
+                                shape = CircleShape
+                            )
+                        ),
+                    ),
                 )
             },
         )
@@ -343,16 +361,26 @@ private fun PriceHistoryChart(
                 valueFormatter = CartesianValueFormatter { _, value, _ ->
                     "€%.2f".format(value)
                 },
+                label = rememberAxisLabelComponent(
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                ),
+                guideline = null,
             ),
 
             bottomAxis = HorizontalAxis.rememberBottom(
                 valueFormatter = CartesianValueFormatter { _, value, _ ->
-                    val timestamp =
-                        chartMinTimestamp +
-                            (value * MILLIS_PER_DAY).toLong()
+                    val timestamp = chartMinTimestamp + (value * MILLIS_PER_DAY).toLong()
 
                     dateFormat.format(Date(timestamp))
                 },
+                label = rememberAxisLabelComponent(
+                    style = androidx.compose.ui.text.TextStyle(
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                ),
+                guideline = null,
             ),
         ),
 

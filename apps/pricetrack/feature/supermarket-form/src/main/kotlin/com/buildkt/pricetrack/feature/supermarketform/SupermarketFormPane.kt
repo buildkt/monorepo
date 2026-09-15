@@ -6,6 +6,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Factory
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Web
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.Icon
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
@@ -57,7 +65,7 @@ fun SupermarketFormPane(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(MaterialTheme.spacers.medium),
+                    .padding(horizontal = MaterialTheme.spacers.medium),
             )
         },
         content = {
@@ -65,13 +73,18 @@ fun SupermarketFormPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium),
             ) {
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
                     value = state.name,
                     onValueChange = { onIntent(SupermarketFormIntent.NameChanged(it)) },
                     label = stringResource(id = R.string.pricetrack_supermarket_form_name_field_label),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.ShoppingCart,
+                            contentDescription = null
+                        )
+                    },
                     errorText = state.nameError,
                 )
 
@@ -80,6 +93,12 @@ fun SupermarketFormPane(
                     value = state.mapsLink,
                     onValueChange = { onIntent(SupermarketFormIntent.MapsLinkChanged(it)) },
                     label = stringResource(id = R.string.pricetrack_supermarket_form_maps_link_field_label),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Map,
+                            contentDescription = null
+                        )
+                    },
                     errorText = state.mapsLinkError,
                 )
 
@@ -88,6 +107,12 @@ fun SupermarketFormPane(
                     value = state.logoUri,
                     onValueChange = { onIntent(SupermarketFormIntent.LogoUriChanged(it)) },
                     label = stringResource(id = R.string.pricetrack_supermarket_form_logo_url_field_label),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Image,
+                            contentDescription = null
+                        )
+                    },
                     supportingText = stringResource(
                         id = R.string.pricetrack_supermarket_form_logo_url_field_supporting_text
                     ),

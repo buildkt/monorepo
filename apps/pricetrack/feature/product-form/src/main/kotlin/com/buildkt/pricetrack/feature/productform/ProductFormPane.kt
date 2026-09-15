@@ -1,9 +1,10 @@
 package com.buildkt.pricetrack.feature.productform
 
+import android.Manifest.permission.CAMERA
+import android.content.pm.PackageManager.PERMISSION_GRANTED
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,8 +13,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Factory
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -194,7 +197,7 @@ fun ProductFormPane(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(all = MaterialTheme.spacers.medium),
+                    .padding(horizontal = MaterialTheme.spacers.medium),
             )
         },
         content = {
@@ -202,7 +205,6 @@ fun ProductFormPane(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(state = rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
             ) {
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
@@ -211,6 +213,12 @@ fun ProductFormPane(
                     label = stringResource(id = R.string.pricetrack_product_form_name_field_label),
                     supportingText = stringResource(id = R.string.pricetrack_product_form_name_field_supporting_text),
                     errorText = state.nameError,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.ShoppingCart,
+                            contentDescription = null
+                        )
+                    },
                 )
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
@@ -223,13 +231,10 @@ fun ProductFormPane(
                     trailingIcon = {
                         IconButton(
                             onClick = {
-                                val permission = android.Manifest.permission.CAMERA
-                                if (ContextCompat.checkSelfPermission(context, permission) ==
-                                    android.content.pm.PackageManager.PERMISSION_GRANTED
-                                ) {
+                                if (ContextCompat.checkSelfPermission(context, CAMERA) == PERMISSION_GRANTED) {
                                     onIntent(ProductFormIntent.ScanBarcodeClicked)
                                 } else {
-                                    permissionLauncher.launch(permission)
+                                    permissionLauncher.launch(CAMERA)
                                 }
                             }
                         ) {
@@ -240,13 +245,19 @@ fun ProductFormPane(
                                 )
                             )
                         }
-                    }
+                    },
                 )
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
                     value = state.brand,
                     onValueChange = { onIntent(ProductFormIntent.BrandChanged(value = it)) },
                     label = stringResource(id = R.string.pricetrack_product_form_brand_field_label),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Factory,
+                            contentDescription = null
+                        )
+                    },
                 )
                 TextField(
                     modifier = Modifier.fillMaxWidth(),

@@ -6,9 +6,8 @@
     <string name="pricetrack_price_form_save_button_label">Save price</string>
     <string name="pricetrack_price_form_update_button_label">Update price</string>
     <string name="pricetrack_price_form_originally_recorded_label">Originally recorded: %1$s</string>
-    <string name="pricetrack_price_form_update_warning_label">Saving will update the price and set a new recorded time.</string>
     <string name="pricetrack_price_form_supermarket_field_label">Supermarket</string>
-    <string name="pricetrack_price_form_price_field_label">Price (€)</string>
+    <string name="pricetrack_price_form_price_field_label">Price</string>
 
     <string name="pricetrack_price_form_error_no_internet">No internet connection</string>
     <string name="pricetrack_price_form_error_server">Server error. Please try again later.</string>

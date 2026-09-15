@@ -37,6 +37,7 @@ val ProductDetailReducer: Reducer<ProductDetailUiState, ProductDetailIntent> = R
                 chartMinTimestamp = minTimestamp,
                 chartSeries = sortedPrices
                     .groupBy { it.supermarket.id }
+                    .filter { (_, priceRecords) -> priceRecords.size > 1 }
                     .map { (supermarketId, records) ->
                         val supermarket = records.first().supermarket
 
