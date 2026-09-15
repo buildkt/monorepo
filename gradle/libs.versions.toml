@@ -97,7 +97,7 @@ ksp-symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processin
 
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkit-barcode-scanning" }
 
-preview-scanner-compose = { module = "io.github.sergio-sastre.ComposablePreviewScanner:android", version = "0.8.0" }
+preview-scanner-compose = { module = "io.github.sergio-sastre.ComposablePreviewScanner:android", version = "0.9.3" }
 preview-scanner-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
 
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.3.1" }
