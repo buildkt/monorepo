@@ -12,18 +12,22 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
 
@@ -61,6 +65,7 @@ sealed interface ButtonStyle {
  *                be clickable. This is overridden by `isLoading`.
  * @param content The composable content to be displayed inside the button when not loading.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun Button(
     onClick: () -> Unit,
@@ -85,10 +90,9 @@ fun Button(
                     // Use default button text style to measure and match the height.
                     modifier = Modifier.size(ButtonDefaults.MinHeight),
                 ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.5.dp,
-                        strokeCap = StrokeCap.Round,
+                    LoadingIndicator(
+                        modifier = Modifier.size(size = MaterialTheme.spacers.large),
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             } else {
@@ -187,6 +191,93 @@ fun Button(
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PrimaryButtonPreview() {
+    ExtendedMaterialTheme {
+        Surface {
+            Button(
+                onClick = {},
+                text = "Primary Button",
+                style = ButtonStyle.Primary
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun OutlinedButtonPreview() {
+    ExtendedMaterialTheme {
+        Surface {
+            Button(
+                onClick = {},
+                text = "Outlined Button",
+                style = ButtonStyle.Outlined
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun TextButtonPreview() {
+    ExtendedMaterialTheme {
+        Surface {
+            Button(
+                onClick = {},
+                text = "Text Button",
+                style = ButtonStyle.Text
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ButtonWithIconPreview() {
+    ExtendedMaterialTheme {
+        Surface {
+            Button(
+                onClick = {},
+                text = "Edit Content",
+                style = ButtonStyle.Primary,
+                leadingIcon = Icons.Default.Edit
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ButtonLoadingPreview() {
+    ExtendedMaterialTheme {
+        Surface {
+            Button(
+                onClick = {},
+                text = "Loading Button",
+                style = ButtonStyle.Primary,
+                isLoading = true
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ButtonDisabledPreview() {
+    ExtendedMaterialTheme {
+        Surface {
+            Button(
+                onClick = {},
+                text = "Disabled Button",
+                style = ButtonStyle.Primary,
+                enabled = false
             )
         }
     }

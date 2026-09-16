@@ -6,31 +6,29 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
 
 /**
- * A themed, opinionated wrapper for Material 3's `CircularProgressIndicator`,
+ * A themed, opinionated wrapper for Material 3 Expressive's `LoadingIndicator`,
  * designed for displaying a prominent loading state.
  *
- * This component renders a progress indicator and optional supporting text within a
- * semi-transparent, rounded surface (HUD-style). It's ideal for overlaying on top of
+ * This component renders an expressive fluid-polygon progress indicator and optional supporting text
+ * within a semi-transparent, rounded surface (HUD-style). It's ideal for overlaying on top of
  * content when a blocking operation is in progress.
  *
  * @param modifier The [Modifier] to be applied to the container Box.
  * @param supportingText Optional text to display below the progress indicator.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LoadingIndicator(
     modifier: Modifier = Modifier,
@@ -42,9 +40,9 @@ fun LoadingIndicator(
     ) {
         // Use a Surface to create a modern HUD (Heads-Up Display) effect.
         Surface(
-            shape = RoundedCornerShape(size = MaterialTheme.spacers.medium),
-            tonalElevation = MaterialTheme.spacers.extraSmall,
-            shadowElevation = MaterialTheme.spacers.small,
+            shape = MaterialTheme.shapes.medium,
+            tonalElevation = 4.dp,
+            shadowElevation = 8.dp,
         ) {
             Column(
                 modifier =
@@ -55,17 +53,15 @@ fun LoadingIndicator(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(size = 48.dp),
+                androidx.compose.material3.LoadingIndicator(
+                    modifier = Modifier.size(size = MaterialTheme.spacers.extraLarge),
                     color = MaterialTheme.colorScheme.primary,
-                    strokeWidth = MaterialTheme.spacers.extraSmall,
-                    strokeCap = StrokeCap.Round,
                 )
+
                 if (supportingText != null) {
                     Text(
                         text = supportingText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = TextStyle.BodySubtle,
                     )
                 }
             }
