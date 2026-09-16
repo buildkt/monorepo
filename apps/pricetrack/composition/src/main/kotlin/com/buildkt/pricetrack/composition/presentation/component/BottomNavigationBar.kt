@@ -14,27 +14,24 @@ import com.buildkt.pricetrack.composition.presentation.content.MainTab
 fun BottomNavigationBar(
     selectedTab: MainTab,
     tabSelected: (MainTab) -> Unit,
-    isUserAuthenticated: Boolean,
 ) {
-    if (isUserAuthenticated) {
-        BottomNavigationBar(
-            navigationBarItem1 = {
-                NavigationBarItem(
-                    onClick = { tabSelected(MainTab.Products) },
-                    label = stringResource(id = R.string.pricetrack_app_navigation_tab_products_label),
-                    icon = Icons.Outlined.Home,
-                    selected = selectedTab == MainTab.Products
-                )
-            },
-            navigationBarItem2 = {
-                NavigationBarItem(
-                    onClick = { tabSelected(MainTab.Account) },
-                    label = stringResource(id = R.string.pricetrack_app_navigation_tab_account_label),
-                    icon = Icons.Outlined.Person,
-                    selected = selectedTab == MainTab.Account
-                )
-            },
-            navigationBarItem3 = {}
-        )
-    }
+    BottomNavigationBar(
+        navigationBarItem1 = {
+            NavigationBarItem(
+                onClick = { tabSelected(MainTab.Products) },
+                label = stringResource(id = R.string.pricetrack_app_navigation_tab_products_label),
+                icon = Icons.Outlined.Home,
+                selected = selectedTab == MainTab.Products
+            )
+        },
+        navigationBarItem2 = {
+            NavigationBarItem(
+                onClick = { tabSelected(MainTab.Account) },
+                label = stringResource(id = R.string.pricetrack_app_navigation_tab_account_label),
+                icon = Icons.Outlined.Person,
+                selected = selectedTab == MainTab.Account
+            )
+        },
+        navigationBarItem3 = {}
+    )
 }

@@ -44,7 +44,6 @@ fun MainPane(
                     BottomNavigationBar(
                         selectedTab = state.selectedTab,
                         tabSelected = { tab -> onIntent(MainIntent.TabSelected(tab)) },
-                        isUserAuthenticated = state.isAuthenticated ?: false,
                     )
                 }
             },
