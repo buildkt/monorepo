@@ -7,5 +7,8 @@ import kotlinx.parcelize.Parcelize
 sealed interface PriceFormSavedState : Parcelable {
 
     @Parcelize
-    data class SupermarketSelected(val supermarketId: String, val supermarketName: String) : PriceFormSavedState
+    data class SupermarketSelected(
+        val supermarketId: String,
+        val supermarketName: String,
+        val supermarketLogoUri: String?) : PriceFormSavedState
 }

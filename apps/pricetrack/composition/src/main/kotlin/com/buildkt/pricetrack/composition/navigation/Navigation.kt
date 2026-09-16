@@ -202,12 +202,13 @@ internal fun NavGraphBuilder.priceTrackNavigation(
                     val supermarketId = intent.supermarketId
 
                     if (state.isSelectionMode) {
-                        val supermarketName = state.supermarkets.find { it.id == supermarketId }?.name.orEmpty()
+                        val supermarket = state.supermarkets.find { it.id == supermarketId }
                         NavigationEvent.PopBackWithResult(
                             key = PriceFormSavedState::class.qualifiedName!!,
                             result = PriceFormSavedState.SupermarketSelected(
                                 supermarketId = supermarketId,
-                                supermarketName = supermarketName
+                                supermarketName = supermarket?.name.orEmpty(),
+                                supermarketLogoUri = supermarket?.logoUri
                             )
                         )
                     } else {

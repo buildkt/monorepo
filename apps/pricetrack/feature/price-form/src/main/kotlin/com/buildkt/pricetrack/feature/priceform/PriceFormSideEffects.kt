@@ -22,19 +22,9 @@ class PriceFormSideEffectsImpl @Inject constructor(
 
     override val amountChanged = validatePriceAmount
 
-    override val selectSupermarket = sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> null }
-
-    override val handleSavedState = sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> null }
-
     override val saveChanges = savePrice(priceRepository)
 
     override val deletePrice = deletePrice(priceRepository)
-
-    override val saveChangesResultSuccess =
-        sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> PriceFormIntent.NavigateBack }
-
-    override val deletePriceResultSuccess =
-        sideEffect<PriceFormUiState, PriceFormIntent> { _, _ -> PriceFormIntent.NavigateBack }
 }
 
 fun parseEurosToCents(input: String): Long? {
@@ -57,7 +47,7 @@ val validatePriceAmount =
 fun loadPriceForm(
     supermarketRepository: SupermarketRepository,
     priceRepository: PriceRepository,
-) = sideEffect<PriceFormUiState, PriceFormIntent> { _, intent ->
+) = sideEffect<PriceFormUiState, PriceFormIntent> { state, intent ->
     intent as PriceFormIntent.LoadPriceForm
     try {
         val supermarkets = supermarketRepository.getAll()
@@ -67,24 +57,21 @@ fun loadPriceForm(
             )
         }
         val options = supermarkets.map { it.toOption() }
-        val priceId = intent.priceId
-        if (priceId == null) {
-            return@sideEffect PriceFormIntent.LoadPriceFormResult.Success(
-                supermarkets = options,
-                selectedSupermarketId = options.firstOrNull()?.id,
-                amountInput = "",
-                recordedAtLabel = null,
-                isEditMode = false,
-            )
-        }
-        val price = priceRepository.getById(priceId)
-            ?: return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(
-                error = AppError.Unknown(Exception("Price not found."))
-            )
+        val priceId = intent.priceId ?: return@sideEffect PriceFormIntent.LoadPriceFormResult.Success(
+            supermarkets = options,
+            selectedSupermarket = state.selectedSupermarket ?: options.first(),
+            amountInput = "",
+            recordedAtLabel = null,
+            isEditMode = false,
+        )
+        val price = priceRepository.getById(priceId) ?: return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(
+            error = AppError.Unknown(Exception("Price not found."))
+        )
         val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+
         PriceFormIntent.LoadPriceFormResult.Success(
             supermarkets = options,
-            selectedSupermarketId = price.supermarketId,
+            selectedSupermarket = options.first { it.id == price.supermarketId },
             amountInput = formatEuros(price.amountCents).removePrefix("€"),
             recordedAtLabel = dateFormat.format(Date(price.recordedAtMillis)),
             isEditMode = true,
@@ -106,7 +93,7 @@ fun savePrice(priceRepository: PriceRepository) =
             ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
                 error = AppError.Unknown(Exception("Invalid price amount."))
             )
-        val supermarketId = state.selectedSupermarketId
+        val supermarketId = state.selectedSupermarket?.id
             ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
                 error = AppError.Unknown(Exception("Select a supermarket."))
             )

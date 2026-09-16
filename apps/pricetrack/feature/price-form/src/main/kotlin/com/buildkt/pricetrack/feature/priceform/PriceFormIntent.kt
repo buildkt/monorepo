@@ -8,7 +8,7 @@ sealed interface PriceFormIntent {
     data class HandleSavedState(val savedState: PriceFormSavedState) : PriceFormIntent
     data object NavigateBack : PriceFormIntent
     data object SelectSupermarket : PriceFormIntent
-    data class SupermarketSelected(val supermarketId: String) : PriceFormIntent
+
     data class AmountChanged(val value: String) : PriceFormIntent
 
     data class AmountValidationError(val error: String?) : PriceFormIntent
@@ -20,7 +20,7 @@ sealed interface PriceFormIntent {
     sealed interface LoadPriceFormResult : PriceFormIntent {
         data class Success(
             val supermarkets: List<SupermarketOption>,
-            val selectedSupermarketId: String?,
+            val selectedSupermarket: SupermarketOption,
             val amountInput: String,
             val recordedAtLabel: String?,
             val isEditMode: Boolean,

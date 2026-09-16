@@ -16,7 +16,11 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
         is PriceFormIntent.LoadPriceFormResult.Success -> state.copy(
             isLoading = false,
             supermarkets = intent.supermarkets,
-            selectedSupermarketId = state.selectedSupermarketId ?: intent.selectedSupermarketId,
+            selectedSupermarket = SupermarketOption(
+                id = intent.selectedSupermarket.id,
+                name = intent.selectedSupermarket.name,
+                logoUri = intent.selectedSupermarket.logoUri
+            ),
             amountInput = state.amountInput.ifBlank { intent.amountInput },
             recordedAtLabel = intent.recordedAtLabel,
             isEditMode = intent.isEditMode,
@@ -40,17 +44,18 @@ val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { sta
                     )
                 }
                 state.copy(
-                    selectedSupermarketId = savedState.supermarketId,
+                    selectedSupermarket = SupermarketOption(
+                        id = savedState.supermarketId,
+                        name = savedState.supermarketName,
+                        logoUri = savedState.supermarketLogoUri
+                    ),
                     supermarkets = updatedSupermarkets,
                 )
             }
         }
 
-        is PriceFormIntent.SupermarketSelected -> state.copy(
-            selectedSupermarketId = intent.supermarketId,
-        )
-
         is PriceFormIntent.AmountChanged -> state.copy(amountInput = intent.value, amountError = null)
+
         is PriceFormIntent.AmountValidationError -> state.copy(amountError = intent.error)
 
         is PriceFormIntent.SaveChanges -> state.copy(

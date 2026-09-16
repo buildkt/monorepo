@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -18,10 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
+import coil3.compose.AsyncImage
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
 import com.buildkt.material3.components.Icon
@@ -50,17 +54,12 @@ fun PriceFormPane(
     @NavArgument productId: String = "",
     @NavArgument priceId: String? = null,
 ) {
-    val selectedName = state.supermarkets
-        .find { it.id == state.selectedSupermarketId }
-        ?.name
-        .orEmpty()
+    CollectSavedStateResults<PriceFormSavedState>(savedStateHandle) { result ->
+        onIntent(PriceFormIntent.HandleSavedState(result))
+    }
 
     LaunchedEffect(productId, priceId) {
         onIntent(PriceFormIntent.LoadPriceForm(productId = productId, priceId = priceId))
-    }
-
-    CollectSavedStateResults<PriceFormSavedState>(savedStateHandle) { result ->
-        onIntent(PriceFormIntent.HandleSavedState(result))
     }
 
     ScreenScaffold(
@@ -120,14 +119,22 @@ fun PriceFormPane(
                 ) {
                     TextField(
                         modifier = Modifier.fillMaxWidth(),
-                        value = selectedName,
+                        value = state.selectedSupermarket?.name.orEmpty(),
                         onValueChange = { /* supermarket chosen from list screen */ },
                         label = stringResource(id = R.string.pricetrack_price_form_supermarket_field_label),
                         leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Default.ShoppingCart,
-                                contentDescription = null
-                            )
+                            when (state.selectedSupermarket?.logoUri) {
+                                null -> Icon(
+                                    imageVector = Icons.Default.ShoppingCart,
+                                    contentDescription = null
+                                )
+                                else -> AsyncImage(
+                                    model = state.selectedSupermarket.logoUri,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(size = 24.dp),
+                                    contentScale = ContentScale.Fit,
+                                )
+                            }
                         },
                         readOnly = true,
                         trailingIcon = {
@@ -195,7 +202,7 @@ private fun PriceFormPanePreview() {
             state = PriceFormUiState(
                 isEditMode = true,
                 supermarkets = listOf(SupermarketOption("1", "Albert Heijn")),
-                selectedSupermarketId = "1",
+                selectedSupermarket = null,
                 recordedAtLabel = "2023-01-01",
                 amountInput = "3.00",
             ),
