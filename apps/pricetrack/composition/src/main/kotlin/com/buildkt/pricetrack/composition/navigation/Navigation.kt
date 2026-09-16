@@ -6,6 +6,7 @@ import androidx.navigation.navigation
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
+import com.buildkt.pricetrack.composition.presentation.content.MainTab
 import com.buildkt.pricetrack.feature.accountdetail.AccountDetailReducer
 import com.buildkt.pricetrack.feature.accountdetail.accountDetailPane
 import com.buildkt.pricetrack.feature.accountmenu.AccountMenuReducer
@@ -45,11 +46,15 @@ import com.buildkt.pricetrack.feature.supermarketlist.supermarketListPane
 internal fun NavGraphBuilder.priceTrackNavigation(
     navController: NavController,
     isUserAuthenticated: Boolean,
-    route: String = PriceTrackRoute.navGraphRoute,
+    selectedTab: MainTab,
+    route: String = PriceTrackRoute.navGraphRoute
 ) = navigation(
     route = route,
     startDestination = when (isUserAuthenticated) {
-        true -> PriceTrackRoute.ProductList.route
+        true -> when (selectedTab) {
+            MainTab.Products -> PriceTrackRoute.ProductList.route
+            MainTab.Account -> PriceTrackRoute.AccountMenu.route
+        }
         false -> PriceTrackRoute.Login.route
     },
 ) {

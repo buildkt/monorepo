@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.composition.presentation.content
 
 import com.buildkt.mvi.Reducer
+import com.buildkt.pricetrack.composition.navigation.PriceTrackRoute
 
 val MainReducer = Reducer<MainUiState, MainIntent> { state, intent ->
     when (intent) {
@@ -13,6 +14,8 @@ val MainReducer = Reducer<MainUiState, MainIntent> { state, intent ->
 
         is MainIntent.SessionUpdate -> state.copy(isAuthenticated = intent.session != null)
 
-        is MainIntent.RouteChanged -> state.copy(currentRoute = intent.route)
+        is MainIntent.RouteChanged -> state.copy(
+            showBottomBar = intent.route in setOf(PriceTrackRoute.ProductList.route, PriceTrackRoute.AccountMenu.route)
+        )
     }
 }

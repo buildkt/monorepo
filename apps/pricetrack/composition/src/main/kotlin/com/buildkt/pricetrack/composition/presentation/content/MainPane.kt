@@ -55,6 +55,7 @@ fun MainPane(
                         builder = {
                             priceTrackNavigation(
                                 isUserAuthenticated = state.isAuthenticated,
+                                selectedTab = state.selectedTab,
                                 navController = navController
                             )
                         }

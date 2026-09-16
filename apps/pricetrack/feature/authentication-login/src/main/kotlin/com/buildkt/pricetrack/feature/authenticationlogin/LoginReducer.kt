@@ -4,13 +4,15 @@ import com.buildkt.mvi.Reducer
 
 val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent ->
     when (intent) {
-        is LoginIntent.BiometricAvailabilityUpdate -> state.copy(
-            isBiometricAvailable = intent.isAvailable,
-        )
-
         is LoginIntent.BiometricLogin -> state.copy(
             isLoading = true,
-            error = null
+            error = null,
+            isBiometricAvailable = true,
+        )
+
+        is LoginIntent.BiometricLoginNoAvailable -> state.copy(
+            isLoading = false,
+            isBiometricAvailable = false,
         )
 
         is LoginIntent.CheckBiometricAvailability -> state.copy(

@@ -17,8 +17,8 @@ import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.repository.AuthRepository
-import com.buildkt.pricetrack.feature.authenticationlogin.LoginIntent.BiometricAvailabilityUpdate
 import com.buildkt.pricetrack.feature.authenticationlogin.LoginIntent.BiometricLogin
+import com.buildkt.pricetrack.feature.authenticationlogin.LoginIntent.BiometricLoginNoAvailable
 import java.util.regex.Pattern
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -33,8 +33,6 @@ class LoginSideEffects @Inject constructor(
 ) : LoginSideEffectMap() {
 
     override val checkBiometricAvailability get() = checkBiometricAvailability(biometricManager, authRepository)
-
-    override val biometricAvailabilityUpdate get() = launchAutoBiometricLoginBasedOnBiometricsAvailability()
 
     override val biometricLogin get() = biometricLogin(credentialManager, authRepository, activityProvider)
 
@@ -120,17 +118,9 @@ private fun checkBiometricAvailability(
             canAuthenticate == BiometricManager.BIOMETRIC_STATUS_UNKNOWN
     val isEnabled = repository.isBiometricEnabled.first()
 
-    BiometricAvailabilityUpdate(isAvailable = isHardwareAvailable && isEnabled)
-}
-
-private fun launchAutoBiometricLoginBasedOnBiometricsAvailability() = sideEffect<LoginUiState, LoginIntent> {
-        _,
-        intent
-    ->
     when {
-        intent !is BiometricAvailabilityUpdate -> null
-        !intent.isAvailable -> null
-        else -> BiometricLogin
+        isHardwareAvailable && isEnabled -> BiometricLogin
+        else -> BiometricLoginNoAvailable
     }
 }
 
