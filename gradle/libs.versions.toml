@@ -64,9 +64,9 @@ camerax-view = { group = "androidx.camera", name = "camera-view", version.ref = 
 camerax-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
 camerax-compose = { group = "androidx.camera", name = "camera-compose", version.ref = "camerax" }
 
-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version = "3.6.2" }
-coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version = "3.6.2" }
-coil-svg = { module = "io.coil-kt.coil3:coil-svg", version = "3.6.2" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version = "3.6.3" }
+coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version = "3.6.3" }
+coil-svg = { module = "io.coil-kt.coil3:coil-svg", version = "3.6.3" }
 
 compose-shimmer = { module = "com.valentinilk.shimmer:compose-shimmer", version = "1.5.0" }
 
