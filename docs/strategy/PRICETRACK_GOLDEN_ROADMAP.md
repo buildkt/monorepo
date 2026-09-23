@@ -19,4 +19,4 @@ To sell the monorepo, PriceTrack must look and feel like a top-tier production a
 
 ## 4. Testing Excellence
 - [x] **100% Logic Coverage:** All Reducers and SideEffects must have unit tests.
-- [ ] **Screenshot Testing:** Implement Paparazzi or Roborazzi tests for the price track features.
+- [x] **Screenshot Testing:** Implement Paparazzi or Roborazzi tests for the price track features.

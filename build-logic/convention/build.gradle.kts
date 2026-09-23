@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(libs.android.tools.build.gradle)
     implementation(libs.android.kotlin.gradle.plugin)
+    implementation(libs.roborazzi.plugin.lib)
 }
 
 gradlePlugin {

@@ -99,6 +99,7 @@ mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version
 
 preview-scanner-compose = { module = "io.github.sergio-sastre.ComposablePreviewScanner:android", version = "0.9.3" }
 preview-scanner-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
+roborazzi-plugin-lib = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
 
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.3.1" }
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.3.1" }
@@ -235,7 +236,15 @@ android-feature = [
     "androidx-lifecycle-runtime-ktx",
 ]
 
+test-screenshot = [
+    "androidx-ui-test-junit4",
+    "preview-scanner-compose",
+    "preview-scanner-roborazzi",
+]
+
 test-unit = [
+    "junit",
     "kotlin-test-junit5",
     "kotlinx-coroutines-test",
+    "robolectric",
 ]

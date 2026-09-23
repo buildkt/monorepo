@@ -14,5 +14,6 @@ dependencies {
     implementation(libs.vico.core)
     implementation(projects.apps.pricetrack.domain)
     ksp(libs.hilt.android.compiler)
+    testImplementation(libs.bundles.test.screenshot)
     testImplementation(libs.bundles.test.unit)
 }

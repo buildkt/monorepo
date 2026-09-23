@@ -1,6 +1,8 @@
 package com.buildkt.conventions
 
 import com.android.build.api.dsl.LibraryExtension
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import io.github.takahirom.roborazzi.RoborazziExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -20,6 +22,7 @@ class AndroidFeaturePlugin : Plugin<Project> {
         project.plugins.apply("com.google.devtools.ksp")
         project.plugins.apply("com.google.dagger.hilt.android")
         project.plugins.apply("org.jlleitschuh.gradle.ktlint")
+        project.plugins.apply("io.github.takahirom.roborazzi")
 
         project.extensions.configure<LibraryExtension> {
             compileSdk = AndroidLibraryPlugin.SDK_COMPILE
@@ -45,7 +48,10 @@ class AndroidFeaturePlugin : Plugin<Project> {
                 unitTests {
                     isIncludeAndroidResources = true
 
-                    all { it.useJUnitPlatform() }
+                    all {
+                        it.useJUnitPlatform()
+                        it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
+                    }
                 }
             }
         }
@@ -64,6 +70,24 @@ class AndroidFeaturePlugin : Plugin<Project> {
             add("implementation", libs.findLibrary("hilt.android").get())
             add("ksp", libs.findLibrary("hilt.android.compiler").get())
             add("implementation", libs.findLibrary("hilt.navigation.compose").get())
+        }
+
+        project.afterEvaluate {
+            val androidExtension = extensions.findByType(LibraryExtension::class.java)
+            val moduleNamespace = androidExtension?.namespace
+
+            extensions.configure<RoborazziExtension> {
+                @OptIn(ExperimentalRoborazziApi::class)
+                generateComposePreviewRobolectricTests {
+                    enable.set(true)
+                    includePrivatePreviews.set(true)
+
+                    if (!moduleNamespace.isNullOrBlank()) {
+                        packages.set(listOf(moduleNamespace))
+                    }
+                }
+                outputDir.set(file("snapshots"))
+            }
         }
     }
 }

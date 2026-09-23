@@ -1,21 +1,28 @@
 package com.buildkt.conventions
 
 import com.android.build.api.dsl.LibraryExtension
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import io.github.takahirom.roborazzi.RoborazziExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 class AndroidCompositionPlugin : Plugin<Project> {
 
     override fun apply(project: Project) {
+        val libs = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
+
         project.plugins.apply("com.android.library")
         project.plugins.apply("org.jetbrains.kotlin.android")
         project.plugins.apply("org.jetbrains.kotlin.plugin.compose")
         project.plugins.apply("com.google.devtools.ksp")
         project.plugins.apply("com.google.dagger.hilt.android")
         project.plugins.apply("org.jlleitschuh.gradle.ktlint")
+        project.plugins.apply("io.github.takahirom.roborazzi")
 
         project.extensions.configure<LibraryExtension> {
             compileSdk = AndroidLibraryPlugin.SDK_COMPILE
@@ -41,7 +48,10 @@ class AndroidCompositionPlugin : Plugin<Project> {
                 unitTests {
                     isIncludeAndroidResources = true
 
-                    all { it.useJUnitPlatform() }
+                    all {
+                        it.useJUnit()
+                        it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
+                    }
                 }
             }
         }
@@ -57,6 +67,22 @@ class AndroidCompositionPlugin : Plugin<Project> {
             add("implementation", project.project(":library:mvi:android"))
             // Annotation processors
             add("ksp", project.project(":library:mvi:annotation-processor"))
+        }
+
+        project.afterEvaluate {
+            val androidExtension = extensions.findByType(LibraryExtension::class.java)
+            val moduleNamespace = androidExtension?.namespace
+            extensions.configure<RoborazziExtension> {
+                @OptIn(ExperimentalRoborazziApi::class)
+                generateComposePreviewRobolectricTests {
+                    enable.set(true)
+                    includePrivatePreviews.set(true)
+                    if (!moduleNamespace.isNullOrBlank()) {
+                        packages.set(listOf(moduleNamespace))
+                    }
+                }
+                outputDir.set(file("snapshots"))
+            }
         }
     }
 }

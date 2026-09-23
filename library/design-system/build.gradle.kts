@@ -38,11 +38,7 @@ dependencies {
     implementation(libs.coil.svg)
     debugImplementation(libs.androidx.ui.tooling)
     testImplementation(libs.bundles.test.unit)
-    testImplementation(libs.androidx.ui.test.junit4)
-    testImplementation(libs.junit)
-    testImplementation(libs.preview.scanner.compose)
-    testImplementation(libs.preview.scanner.roborazzi)
-    testImplementation(libs.robolectric)
+    testImplementation(libs.bundles.test.screenshot)
 }
 
 roborazzi {
@@ -52,5 +48,5 @@ roborazzi {
         includePrivatePreviews = true
         packages = listOf("com.buildkt.material3.components")
     }
-    outputDir.set(file("src/test/snapshots"))
+    outputDir.set(file("snapshots"))
 }
