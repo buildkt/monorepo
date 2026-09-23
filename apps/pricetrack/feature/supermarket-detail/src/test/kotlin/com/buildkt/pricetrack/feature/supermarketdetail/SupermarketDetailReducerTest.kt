@@ -4,6 +4,7 @@ import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Supermarket
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -29,7 +30,7 @@ class SupermarketDetailReducerTest {
 
         val newState = SupermarketDetailReducer.reduce(initialState, intent)
 
-        assertTrue(!newState.isLoading)
+        assertFalse(newState.isLoading)
         assertEquals(supermarket, newState.supermarket)
     }
 
@@ -41,7 +42,7 @@ class SupermarketDetailReducerTest {
 
         val newState = SupermarketDetailReducer.reduce(initialState, intent)
 
-        assertTrue(!newState.isLoading)
+        assertFalse(newState.isLoading)
         assertEquals(error, newState.loadError)
     }
 
@@ -54,5 +55,15 @@ class SupermarketDetailReducerTest {
         val newState = SupermarketDetailReducer.reduce(initialState, intent)
 
         assertEquals(error, newState.loadError)
+    }
+
+    @Test
+    fun `Other intents keep state unchanged`() {
+        val initialState = SupermarketDetailUiState()
+        assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.NavigateBack))
+        assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.EditSupermarket))
+        assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.DeleteSupermarket))
+        assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.OpenMap))
+        assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.DeleteSupermarketResult.Success("123")))
     }
 }

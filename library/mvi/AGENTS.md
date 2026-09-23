@@ -8,6 +8,7 @@ Custom MVI stack for Compose: **reducers**, **side effects**, **`@MviScreen`** (
 - **Side effects:** Async work, repositories, and navigation. Use the `plus` operator to combine intents and navigation (e.g., `SideEffectResult.Navigation(Dest) + SideEffectResult.NewIntent(Refresh)`).
 - **Pane:** Rendering and forwarding intents only. Business logic belongs in Reducers/SideEffects.
 - **Time-Travel:** Enabled via the `timeTravel` DSL in the generated navigation function.
+- **Testing:** Both Reducers (pure state transitions) and SideEffects (async operations, validation, repository interactions) must have unit tests (e.g. `*ReducerTest.kt`, `*SideEffectsTest.kt`). See `docs/guides/testing.md`.
 
 ## Library Architecture (Internal)
 

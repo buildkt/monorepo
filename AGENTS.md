@@ -39,7 +39,7 @@ Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subt
 
 5. **Validate**:
    - `./gradlew :path:to:module:ktlintCheck` and relevant `test` tasks.
-   - Add or extend reducer tests where patterns exist (e.g. `*ReducerTest.kt`).
+   - Add or extend unit tests for Reducers and SideEffects where patterns exist (e.g. `*ReducerTest.kt`, `*SideEffectsTest.kt`).
 
 ## Essential reading order for new UI features
 

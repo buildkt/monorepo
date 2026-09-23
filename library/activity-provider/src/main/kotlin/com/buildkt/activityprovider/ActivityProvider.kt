@@ -8,14 +8,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ActivityProvider @Inject constructor(application: Application) {
+open class ActivityProvider @Inject constructor(application: Application?) {
     private var currentActivityReference = WeakReference<Activity>(null)
 
-    val currentActivity: Activity?
+    open val currentActivity: Activity?
         get() = currentActivityReference.get()
 
     init {
-        application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+        application?.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 currentActivityReference = WeakReference(activity)
             }
@@ -41,6 +41,8 @@ class ActivityProvider @Inject constructor(application: Application) {
             }
         })
     }
+
+    constructor() : this(null)
 }
 
 fun ActivityProvider.requireCurrentActivity() = currentActivity ?: error("No active activity found")

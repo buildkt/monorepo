@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.map
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session_prefs")
 
 @Singleton
-class SessionManager @Inject constructor(@ApplicationContext private val context: Context) {
+open class SessionManager @Inject constructor(@ApplicationContext private val context: Context) {
     private val accessTokenKey = stringPreferencesKey("access_token")
 
     private val expiresAtKey = longPreferencesKey("expires_at")
@@ -33,25 +33,27 @@ class SessionManager @Inject constructor(@ApplicationContext private val context
 
     private val isBiometricEnabledKey = booleanPreferencesKey("is_biometric_enabled")
 
-    val isBiometricEnabled: Flow<Boolean> = context
-        .sessionDataStore
-        .data
-        .map { prefs -> prefs[isBiometricEnabledKey] ?: false }
-        .distinctUntilChanged()
+    open val isBiometricEnabled: Flow<Boolean>
+        get() = context
+            .sessionDataStore
+            .data
+            .map { prefs -> prefs[isBiometricEnabledKey] ?: false }
+            .distinctUntilChanged()
 
-    val session: Flow<Session?> = context.sessionDataStore.data.map { prefs ->
-        val accessToken = prefs[accessTokenKey]
-        val refreshToken = prefs[refreshTokenKey]
-        val userId = prefs[userIdKey]
-        val expiresAt = prefs[expiresAtKey]
-        val userEmail = prefs[userEmailKey]
+    open val session: Flow<Session?>
+        get() = context.sessionDataStore.data.map { prefs ->
+            val accessToken = prefs[accessTokenKey]
+            val refreshToken = prefs[refreshTokenKey]
+            val userId = prefs[userIdKey]
+            val expiresAt = prefs[expiresAtKey]
+            val userEmail = prefs[userEmailKey]
 
-        if (accessToken != null && refreshToken != null && userId != null) {
-            Session(accessToken, refreshToken, userId, userEmail, expiresAt)
-        } else {
-            null
+            if (accessToken != null && refreshToken != null && userId != null) {
+                Session(accessToken, refreshToken, userId, userEmail, expiresAt)
+            } else {
+                null
+            }
         }
-    }
 
     suspend fun saveSession(session: Session) {
         context.sessionDataStore.edit { prefs ->
