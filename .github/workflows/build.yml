@@ -30,32 +30,32 @@ jobs:
       - name: Run ktlint
         run: ./gradlew ktlintCheck --continue
 
-#  unit-tests:
-#    name: Unit Tests
-#    runs-on: ubuntu-latest
-#    steps:
-#      - name: Checkout
-#        uses: actions/checkout@v4
-#
-#      - name: Set up JDK
-#        uses: actions/setup-java@v4
-#        with:
-#          distribution: 'zulu'
-#          java-version: '17'
-#
-#      - name: Setup Gradle
-#        uses: gradle/actions/setup-gradle@v4
-#
-#      - name: Run unit tests
-#        run: ./gradlew test --continue
-#
-#      - name: Upload test results
-#        uses: actions/upload-artifact@v4
-#        if: always()
-#        with:
-#          name: test-results
-#          path: '**/build/reports/tests/'
-#          retention-days: 7
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew test --continue
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: '**/build/reports/tests/'
+          retention-days: 7
 
   build:
     name: Build
@@ -75,7 +75,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build all modules
-        run: ./gradlew assemble --no-daemon
+        run: ./gradlew assemble
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -83,30 +83,3 @@ jobs:
           name: apks
           path: '**/build/outputs/apk/**/*.apk'
           retention-days: 7
-
-#  screenshot-tests:
-#    name: Screenshot Tests
-#    runs-on: ubuntu-latest
-#    steps:
-#      - name: Checkout
-#        uses: actions/checkout@v4
-#
-#      - name: Set up JDK
-#        uses: actions/setup-java@v4
-#        with:
-#          distribution: 'zulu'
-#          java-version: '17'
-#
-#      - name: Setup Gradle
-#        uses: gradle/actions/setup-gradle@v4
-#
-#      - name: Run Roborazzi verification
-#        run: ./gradlew :library:design-system:verifyRoborazziDebug --continue
-#
-#      - name: Upload screenshot diff
-#        uses: actions/upload-artifact@v4
-#        if: failure()
-#        with:
-#          name: screenshot-diff
-#          path: '**/build/outputs/roborazzi/'
-#          retention-days: 7

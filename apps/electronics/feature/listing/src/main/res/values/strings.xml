@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="listing_title">Electronics</string>
-    <string name="listing_search_hint">Search electronics...</string>
-    <string name="listing_category_all">All</string>
-    <string name="listing_nav_browse">Browse</string>
-    <string name="listing_nav_sell">Sell</string>
-    <string name="listing_nav_profile">Profile</string>
-</resources>

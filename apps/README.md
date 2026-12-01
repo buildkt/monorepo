@@ -13,8 +13,6 @@ These apps serve as:
 
 | App | Description | Screens | Data Layer |
 |-----|-------------|---------|------------|
-| electronics | E-commerce reference app | 6 | Remote |
-| supermarket | Grocery shopping app | 7 | Room DB |
 | pricetrack | Grocery price tracker (Full app) | 12+ | Room DB + Remote |
 
 ## Structure

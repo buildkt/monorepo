@@ -39,31 +39,6 @@ include(":library:mvi:core")
 /* endregion: library */
 
 /* region: apps */
-/* region: electronics sample */
-include(":apps:electronics:app")
-include(":apps:electronics:data")
-include(":apps:electronics:domain")
-include(":apps:electronics:feature:auth")
-include(":apps:electronics:feature:checkout")
-include(":apps:electronics:feature:create-publication")
-include(":apps:electronics:feature:detail")
-include(":apps:electronics:feature:listing")
-include(":apps:electronics:feature:profile")
-/* endregion: electronics sample */
-
-/* region: supermarket sample */
-include(":apps:supermarket:app")
-include(":apps:supermarket:data")
-include(":apps:supermarket:domain")
-include(":apps:supermarket:feature:auth")
-include(":apps:supermarket:feature:cart")
-include(":apps:supermarket:feature:checkout")
-include(":apps:supermarket:feature:home")
-include(":apps:supermarket:feature:orders")
-include(":apps:supermarket:feature:products")
-include(":apps:supermarket:feature:profile")
-/* endregion: supermarket sample */
-
 /* region: pricetrack app */
 include(":apps:pricetrack:app")
 include(":apps:pricetrack:composition")

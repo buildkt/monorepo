@@ -24,26 +24,11 @@ design-system-bootstrap:
       - any-glob-to-any-file: library/design-system-bootstrap/**
 
 # Apps
-app:playground:
-  - changed-files:
-      - any-glob-to-any-file: apps/playground/**
-
 app:pricetrack:
   - changed-files:
       - any-glob-to-any-file: apps/pricetrack/**
 
-app:electronics:
-  - changed-files:
-      - any-glob-to-any-file: apps/electronics/**
-
-app:supermarket:
-  - changed-files:
-      - any-glob-to-any-file: apps/supermarket/**
-
-app:fieldservice:
-  - changed-files:
-      - any-glob-to-any-file: apps/fieldservice/**
-
+# Docs
 documentation:
   - changed-files:
       - any-glob-to-any-file:

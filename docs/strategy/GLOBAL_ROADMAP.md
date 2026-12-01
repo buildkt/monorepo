@@ -21,7 +21,6 @@
      - [ ] Write document in medium
 - [ ] **Landing Page:** Build a high-conversion website (Next.js/Tailwind) showcasing the "AX" speed.
 - [ ] **Technical Content:** Publish 3-5 blog posts (Medium/Dev.to) on "Architecting Android Apps for AI Agents."
-- [ ] **Community:** Open a Discord/Slack for early adopters.
 
 ## Phase 3: Productization & The "Boilerplate" (Months 7-9)
 - [ ] **Paid Template:** Bundle the monorepo, Auth, and Design System into a downloadable product.
