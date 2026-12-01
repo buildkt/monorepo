@@ -13,16 +13,19 @@ class AndroidApplicationPlugin : Plugin<Project> {
         project.plugins.apply("com.android.application")
         project.plugins.apply("com.google.devtools.ksp")
         project.plugins.apply("com.google.dagger.hilt.android")
-        project.plugins.apply("org.jetbrains.kotlin.android")
         project.plugins.apply("org.jetbrains.kotlin.plugin.compose")
         project.plugins.apply("org.jlleitschuh.gradle.ktlint")
 
         project.extensions.configure<ApplicationExtension> {
-            compileSdk = AndroidLibraryPlugin.SDK_COMPILE
+            compileSdk {
+                version = release(AndroidConfiguration.sdkCompile) {
+                    minorApiLevel = AndroidConfiguration.sdkCompileMinor
+                }
+            }
 
             defaultConfig {
-                minSdk = AndroidLibraryPlugin.SDK_MIN
-                targetSdk = AndroidLibraryPlugin.SDK_COMPILE
+                minSdk = AndroidConfiguration.sdkMin
+                targetSdk = AndroidConfiguration.sdkCompile
 
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -51,7 +54,7 @@ class AndroidApplicationPlugin : Plugin<Project> {
         }
 
         project.extensions.configure<KotlinAndroidProjectExtension> {
-            jvmToolchain(jdkVersion = AndroidLibraryPlugin.JDK_VERSION)
+            jvmToolchain(jdkVersion = AndroidConfiguration.jdkVersion)
         }
 
         project.dependencies {

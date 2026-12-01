@@ -17,7 +17,6 @@ class AndroidCompositionPlugin : Plugin<Project> {
         val libs = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
 
         project.plugins.apply("com.android.library")
-        project.plugins.apply("org.jetbrains.kotlin.android")
         project.plugins.apply("org.jetbrains.kotlin.plugin.compose")
         project.plugins.apply("com.google.devtools.ksp")
         project.plugins.apply("com.google.dagger.hilt.android")
@@ -25,10 +24,14 @@ class AndroidCompositionPlugin : Plugin<Project> {
         project.plugins.apply("io.github.takahirom.roborazzi")
 
         project.extensions.configure<LibraryExtension> {
-            compileSdk = AndroidLibraryPlugin.SDK_COMPILE
+            compileSdk {
+                version = release(AndroidConfiguration.sdkCompile) {
+                    minorApiLevel = AndroidConfiguration.sdkCompileMinor
+                }
+            }
 
             defaultConfig {
-                minSdk = AndroidLibraryPlugin.SDK_MIN
+                minSdk = AndroidConfiguration.sdkMin
 
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 consumerProguardFiles("consumer-rules.pro")
@@ -57,7 +60,7 @@ class AndroidCompositionPlugin : Plugin<Project> {
         }
 
         project.extensions.configure<KotlinAndroidProjectExtension> {
-            jvmToolchain(jdkVersion = AndroidLibraryPlugin.JDK_VERSION)
+            jvmToolchain(jdkVersion = AndroidConfiguration.jdkVersion)
         }
 
         project.dependencies {

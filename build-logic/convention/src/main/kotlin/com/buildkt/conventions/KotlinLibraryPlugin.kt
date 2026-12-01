@@ -12,7 +12,7 @@ class KotlinLibraryPlugin : Plugin<Project> {
         project.plugins.apply("org.jlleitschuh.gradle.ktlint")
 
         project.extensions.configure<KotlinProjectExtension> {
-            jvmToolchain(jdkVersion = AndroidLibraryPlugin.JDK_VERSION)
+            jvmToolchain(jdkVersion = AndroidConfiguration.jdkVersion)
         }
     }
 }

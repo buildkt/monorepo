@@ -6,7 +6,6 @@ plugins {
     alias(libs.plugins.convention.android.library) apply false
     alias(libs.plugins.dokka) apply false
     alias(libs.plugins.hilt) apply false
-    alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.parcelize) apply false

@@ -17,14 +17,12 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 ```
 monorepo/
 ├── apps/                    # Android applications and reference apps
-│   ├── pricetrack/          # Grocery price tracker (Golden Example)
-│   │   ├── app/             # Launcher module
-│   │   ├── composition/     # Composition root (DI, Navigation)
-│   │   ├── domain/          # Business logic & Repository interfaces
-│   │   ├── data/            # Repository implementations & Data sources
-│   │   └── feature/         # UI features (MVI screens)
-│   ├── electronics/         # E-commerce reference app
-│   └── supermarket/         # Grocery shopping reference app
+│   └── pricetrack/          # Grocery price tracker (Golden Example)
+│       ├── app/             # Launcher module
+│       ├── composition/     # Composition root (DI, Navigation)
+│       ├── domain/          # Business logic & Repository interfaces
+│       ├── data/            # Repository implementations & Data sources
+│       └── feature/         # UI features (MVI screens)
 ├── library/                 # Shared libraries
 │   ├── coroutines/         # Standard dispatchers and scopes
 │   │   ├── core/          # Qualifiers and annotations
