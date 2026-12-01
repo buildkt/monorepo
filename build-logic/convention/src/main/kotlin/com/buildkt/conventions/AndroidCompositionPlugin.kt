@@ -49,7 +49,7 @@ class AndroidCompositionPlugin : Plugin<Project> {
                     isIncludeAndroidResources = true
 
                     all {
-                        it.useJUnit()
+                        it.useJUnitPlatform()
                         it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
                     }
                 }

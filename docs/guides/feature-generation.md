@@ -47,13 +47,29 @@ interface ProductRepository {
 }
 ```
 
-### Step 2: Implement the Data Layer (Offline-First)
-BuildKT mandates an **offline-first** strategy. The local database (Room) is your single source of truth.
-1. **Entity & DAO**: Map domain models to database tables.
-2. **Repository Implementation**:
-   - Return data from the DAO via `Flow`.
-   - Trigger network sync in a `refresh()` method that updates the DAO.
-   - **Error Handling**: Wrap all repository operations with `runDataCatching` (from the `data` layer's `ErrorMapper.kt`) and inject a `@IoDispatcher CoroutineDispatcher` for execution. This ensures all platform/library exceptions (Ktor, Room, Credential Manager) are mapped to a domain-level `AppError` and consistently propagated.
+### Step 2: Implement the Data Layer (Offline-First & Conflict Resolution)
+BuildKT mandates a **production-ready, local-first offline** strategy. The local database (Room) is your single source of truth.
+
+1. **Entity Schema & Sync Tracking**:
+   - Every Room `@Entity` must include sync metadata columns: `updatedAtMillis: Long`, `pendingSyncState: PendingSyncState` (`SYNCED`, `PENDING_CREATE`, `PENDING_UPDATE`, `PENDING_DELETE`), and `isDeleted: Boolean`.
+   - Filter out `isDeleted = 1` from all active UI queries in DAOs (`getPagedAll`, `getById`, search).
+
+2. **Local-First Repository Mutations**:
+   - All repository mutations (`create`, `update`, `delete`) write immediately to Room DB first with the appropriate `pendingSyncState` and `updatedAtMillis`. Soft deletes set `isDeleted = true` and `PENDING_DELETE`.
+   - Operations return immediately to the UI without blocking on network response or failing on network disconnection.
+   - After writing to Room, call `syncManager.requestSync()` to trigger background synchronization.
+
+3. **Conflict Resolution (Last-Write-Wins - LWW)**:
+   - Implement `ConflictResolver` to compare local `updatedAtMillis` vs remote `updatedAtMillis`.
+   - If local pending edits exist (`pendingSyncState != SYNCED`) and local timestamp > remote timestamp: local state wins and is pushed to remote.
+   - If remote timestamp >= local timestamp: remote state wins and overwrites local Room DB.
+
+4. **Background Sync Engine (`SyncManager` + `SyncWorker`)**:
+   - Implement a Hilt-injectable WorkManager `SyncWorker` configured with `NetworkType.CONNECTED` constraint.
+   - `SyncManager` drains pending local queues (creates, updates, soft deletes), calls remote API endpoints, pulls remote updates, applies `ConflictResolver` LWW logic, and updates Room DB.
+
+5. **Error Handling**:
+   - Wrap all repository operations with `runDataCatching` (from the `data` layer's `ErrorMapper.kt`) and inject a `@IoDispatcher CoroutineDispatcher` for execution. This ensures all platform/library exceptions are mapped to a domain-level `AppError` and consistently propagated.
 
 ### Step 3: Scaffold the MVI Screen
 Use the `@MviScreen` annotation on your `Pane`. This triggers KSP to generate the boilerplate needed for Hilt and Navigation.
@@ -133,7 +149,7 @@ BuildKT is optimized for AI assistance. When asking an agent to build a feature:
 
 ## 📜 Checklist for Production-Ready Features
 - [ ] **Domain**: Pure Kotlin, no Android imports.
-- [ ] **Data**: Repository implements an offline-first strategy and uses `runDataCatching` for error mapping.
+- [ ] **Data**: Repository implements a local-first offline strategy with `PendingSyncState`, `updatedAtMillis`, `ConflictResolver` (LWW), WorkManager `SyncWorker`, and uses `runDataCatching` for error mapping.
 - [ ] **MVI**: Reducer is a PascalCase `val`, SideEffects are pure and testable.
 - [ ] **UI**: Uses `ScreenScaffold` and handles loading/error states correctly (individual component loading for forms, full-screen for lists).
 - [ ] **DI**: Hilt modules provided for Database and Repositories.

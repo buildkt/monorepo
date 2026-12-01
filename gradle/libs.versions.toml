@@ -52,6 +52,9 @@ androidx-paging-common = { module = "androidx.paging:paging-common", version.ref
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "pagingCompose" }
 androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "paging" }
 
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version = "2.12.0" }
+hilt-work = { module = "androidx.hilt:hilt-work", version = "1.4.0" }
+
 androidx-ui = { module = "androidx.compose.ui:ui" }
 androidx-ui-graphics = { module = "androidx.compose.ui:ui-graphics" }
 androidx-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
@@ -155,6 +158,9 @@ android-app = [
     "coil-svg",
     # Hilt dependencies
     "hilt-android",
+    # Work manager
+    "androidx-work-runtime-ktx",
+    "hilt-work",
     # Other dependencies
     "androidx-appcompat",
     "androidx-core-ktx",
@@ -181,6 +187,9 @@ android-composition = [
     "ktor-client-content-negotiation",
     "ktor-serialization-kotlinx-json",
     "kotlinx-serialization-json",
+    # Work manager
+    "androidx-work-runtime-ktx",
+    "hilt-work",
     # Other dependencies
     "androidx-appcompat",
 ]
@@ -210,6 +219,9 @@ android-data = [
     # Paginig dependencies
     "androidx-paging-common",
     "androidx-paging-runtime",
+    # Work manager
+    "androidx-work-runtime-ktx",
+    "hilt-work",
 ]
 
 android-feature = [

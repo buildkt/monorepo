@@ -1,18 +1,23 @@
 package com.buildkt.pricetrack.data
 
 import com.buildkt.coroutines.IoDispatcher
+import com.buildkt.pricetrack.data.local.PendingSyncState
 import com.buildkt.pricetrack.data.local.SupermarketDao
+import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.sync.SyncManager
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-class SupermarketRepositoryImpl(
+class SupermarketRepositoryImpl @Inject constructor(
     private val supermarketDao: SupermarketDao,
     private val supermarketRemoteDataSource: SupermarketRemoteDataSource,
+    private val syncManager: SyncManager,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : SupermarketRepository {
 
@@ -22,17 +27,10 @@ class SupermarketRepositoryImpl(
                 val remoteSupermarkets = supermarketRemoteDataSource.getSupermarkets()
                 supermarketDao.insertAll(remoteSupermarkets.map { it.toEntity() })
             } catch (_: Exception) {
-                // Ignore remote errors if we have local data
+                // Ignore remote errors if offline
             }
 
-            val local = supermarketDao.getAll().map { it.toDomain() }
-            local.ifEmpty {
-                // If local is also empty, we might want to know why the remote failed
-                // Re-triggering the remote call to let runDataCatching handle it
-                supermarketRemoteDataSource.getSupermarkets().map { it.toEntity() }.also {
-                    supermarketDao.insertAll(it)
-                }.map { it.toDomain() }
-            }
+            supermarketDao.getAll().map { it.toDomain() }
         }
     }
 
@@ -44,35 +42,40 @@ class SupermarketRepositoryImpl(
 
     override suspend fun create(supermarket: Supermarket): Supermarket = withContext(ioDispatcher) {
         runDataCatching {
-            val withId = supermarket.copy(id = UUID.randomUUID().toString())
+            val id = if (supermarket.id.isBlank()) UUID.randomUUID().toString() else supermarket.id
+            val withId = supermarket.copy(id = id)
 
-            val remote = supermarketRemoteDataSource.createSupermarket(
-                id = withId.id,
-                name = withId.name,
-                logoUri = withId.logoUri,
-                mapsLink = withId.mapsLink
+            val entity = withId.toEntity(
+                updatedAtMillis = System.currentTimeMillis(),
+                pendingSyncState = PendingSyncState.PENDING_CREATE,
+                isDeleted = false,
             )
-            supermarketDao.insert(remote.toEntity())
-            remote.toEntity().toDomain()
+            supermarketDao.insert(entity)
+
+            syncManager.requestSync()
+
+            entity.toDomain()
         }
     }
 
     override suspend fun update(supermarket: Supermarket): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            val remote = supermarketRemoteDataSource.updateSupermarket(
-                id = supermarket.id,
-                name = supermarket.name,
-                logoUri = supermarket.logoUri,
-                mapsLink = supermarket.mapsLink
+            val entity = supermarket.toEntity(
+                updatedAtMillis = System.currentTimeMillis(),
+                pendingSyncState = PendingSyncState.PENDING_UPDATE,
+                isDeleted = false,
             )
-            supermarketDao.insert(remote.toEntity())
+            supermarketDao.insert(entity)
+
+            syncManager.requestSync()
         }
     }
 
     override suspend fun delete(id: String): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            supermarketRemoteDataSource.deleteSupermarket(id)
-            supermarketDao.deleteById(id)
+            supermarketDao.markDeleted(id, updatedAtMillis = System.currentTimeMillis())
+
+            syncManager.requestSync()
         }
     }
 }

@@ -60,6 +60,10 @@ Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subt
 - **Integration**: The `:library:coroutines:di` module is automatically included in all apps via the `AndroidApplicationPlugin`.
 
 ### Data layer
+- **Local-First & Offline Support**: Room is the single source of truth. All reads occur reactively from Room DB (`Flow` or `PagingSource`).
+- **Local-First Mutations**: Repositories write creates, updates, and deletes immediately to Room DB with a timestamp (`updatedAtMillis`) and sync tracking (`pendingSyncState = SYNCED, PENDING_CREATE, PENDING_UPDATE, PENDING_DELETE`). Soft deletes (`isDeleted = true`) allow offline deletions to be queued. Mutations return immediately to the UI without blocking on network calls or failing offline.
+- **Conflict Resolution**: Implement Last-Write-Wins (LWW) conflict resolution using `ConflictResolver` comparing local `updatedAtMillis` vs remote `updatedAtMillis`.
+- **Background Sync Engine**: Use `SyncManager` and AndroidX WorkManager `SyncWorker` (with `NetworkType.CONNECTED` constraint) to drain pending local operation queues, pull remote updates, and execute conflict resolution in the background. See `apps/pricetrack/data` for the reference implementation.
 - **Configuration**: Use `RemoteModule` in `composition` to configure `HttpClient`. Centralize the `apikey` and use an `AuthInterceptor` to inject the `Authorization: Bearer <token>` header automatically.
 - **Session Management**: Use `SessionManager` (via `DataStore`) in the `data` layer to persist `accessToken`, `refreshToken`, and `userId`.
 

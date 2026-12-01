@@ -24,6 +24,7 @@ dependencies {
     implementation(projects.apps.pricetrack.feature.supermarketForm)
     implementation(projects.apps.pricetrack.feature.supermarketList)
     ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler)
     testImplementation(libs.bundles.test.unit)
     testImplementation(libs.bundles.test.screenshot)
 }

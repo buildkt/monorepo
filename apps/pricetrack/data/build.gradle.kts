@@ -14,5 +14,6 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(projects.apps.pricetrack.domain)
     ksp(libs.room.compiler)
+    ksp(libs.hilt.compiler)
     testImplementation(libs.bundles.test.unit)
 }

@@ -11,7 +11,7 @@
      - [x] Remove UI Events class
      - [x] Remove ParallelSideEffect class
 - [x] **Documentation:** Rewrite `FEATURE_GENERATION.md` to be a "Product Guide."
-- [ ] **Golden Sample:** Finalize PriceTrack as the flagship reference app.
+- [x] **Golden Sample:** Finalize PriceTrack as the flagship reference app.
 
 ## Phase 2: Open Source Launch & Presence (Months 4-6)
 - [ ] **Publish MVI:** Release `com.buildkt.mvi` to MavenCentral.

@@ -15,7 +15,7 @@ To sell the monorepo, PriceTrack must look and feel like a top-tier production a
 - [x] **Credential Manager:** Store the login credentials into https://developer.android.com/identity/credential-manager
 
 ## 3. Real Sync Strategy
-- [ ] **Conflict Resolution:** Implement a simple "Last write wins" or manual resolution flow for offline edits.
+- [x] **Conflict Resolution:** Implement a simple "Last write wins" or manual resolution flow for offline edits.
 
 ## 4. Testing Excellence
 - [x] **100% Logic Coverage:** All Reducers and SideEffects must have unit tests.

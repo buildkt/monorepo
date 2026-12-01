@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.data.remote
 
+import com.buildkt.pricetrack.data.local.PendingSyncState
 import com.buildkt.pricetrack.data.local.PriceEntity
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -12,12 +13,14 @@ data class PriceDto(
     @SerialName("amount_cents") val amountCents: Long,
     @SerialName("recorded_at_millis") val recordedAtMillis: Long,
     @SerialName("user_id") val userId: String? = null,
+    @SerialName("updated_at_millis") val updatedAtMillis: Long? = null,
 )
 
 @Serializable
 data class PriceUpdateDto(
     @SerialName("amount_cents") val amountCents: Long,
     @SerialName("recorded_at_millis") val recordedAtMillis: Long,
+    @SerialName("updated_at_millis") val updatedAtMillis: Long? = null,
 )
 
 fun PriceDto.toEntity(): PriceEntity = PriceEntity(
@@ -26,4 +29,7 @@ fun PriceDto.toEntity(): PriceEntity = PriceEntity(
     supermarketId = supermarketId,
     amountCents = amountCents,
     recordedAtMillis = recordedAtMillis,
+    updatedAtMillis = updatedAtMillis ?: System.currentTimeMillis(),
+    pendingSyncState = PendingSyncState.SYNCED,
+    isDeleted = false,
 )

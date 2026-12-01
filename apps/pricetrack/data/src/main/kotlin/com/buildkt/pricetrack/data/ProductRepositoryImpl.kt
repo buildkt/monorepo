@@ -6,6 +6,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
 import com.buildkt.coroutines.IoDispatcher
+import com.buildkt.pricetrack.data.local.PendingSyncState
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductDao
@@ -16,6 +17,7 @@ import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteMediator
 import com.buildkt.pricetrack.data.remote.toEntity
+import com.buildkt.pricetrack.data.sync.SyncManager
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.ProductInfo
 import com.buildkt.pricetrack.domain.repository.ProductRepository
@@ -36,6 +38,7 @@ class ProductRepositoryImpl @Inject constructor(
     private val priceDao: PriceDao,
     private val remoteDataSource: ProductRemoteDataSource,
     private val openFoodFactsRemoteDataSource: OpenFoodFactsRemoteDataSource,
+    private val syncManager: SyncManager,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ProductRepository {
 
@@ -76,8 +79,8 @@ class ProductRepositoryImpl @Inject constructor(
                 remoteDataSource.getProduct(id)?.let {
                     productDao.insert(it.toEntity())
                 }
-            } catch (e: Exception) {
-                // Handle error, but try to return from local DB
+            } catch (_: Exception) {
+                // Return from local DB when offline
             }
 
             coroutineScope {
@@ -124,38 +127,32 @@ class ProductRepositoryImpl @Inject constructor(
 
             var imagePath: String? = null
             if (imageBytes != null) {
-                val path = "products/$id.jpg"
-                val ktContentType = contentType?.let { ContentType.parse(it) } ?: ContentType.Image.JPEG
-                imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
+                try {
+                    val path = "products/$id.jpg"
+                    val ktContentType = contentType?.let { ContentType.parse(it) } ?: ContentType.Image.JPEG
+                    imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
+                } catch (_: Exception) {
+                    // Offline upload fallback
+                }
             }
 
-            // Insert locally first (optimistic)
-            productDao.insert(
-                product = ProductEntity(
-                    id = id,
-                    name = name,
-                    helperText = helperText,
-                    barcode = barcode,
-                    brand = brand,
-                    imagePath = imagePath,
-                )
+            val now = System.currentTimeMillis()
+            val entity = ProductEntity(
+                id = id,
+                name = name,
+                helperText = helperText,
+                barcode = barcode,
+                brand = brand,
+                imagePath = imagePath,
+                updatedAtMillis = now,
+                pendingSyncState = PendingSyncState.PENDING_CREATE,
+                isDeleted = false,
             )
+            productDao.insert(entity)
 
-            try {
-                val remoteDto = remoteDataSource.createProduct(
-                    id = id,
-                    name = name,
-                    helperText = helperText,
-                    barcode = barcode,
-                    brand = brand,
-                    imagePath = imagePath
-                )
-                productDao.insert(remoteDto.toEntity())
-            } catch (e: Exception) {
-                throw e
-            }
+            syncManager.requestSync()
 
-            getProductById(id)!!
+            entity.toDomain(imageUrl = buildImageUrl(imagePath))
         }
     }
 
@@ -167,54 +164,54 @@ class ProductRepositoryImpl @Inject constructor(
         runDataCatching {
             var updatedProduct = product
             if (imageBytes != null) {
-                val path = "products/${product.id}.jpg"
-                val ktContentType = contentType?.let { ContentType.parse(it) } ?: ContentType.Image.JPEG
-                val imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
-                updatedProduct = product.copy(imagePath = imagePath)
+                try {
+                    val path = "products/${product.id}.jpg"
+                    val ktContentType = contentType?.let { ContentType.parse(it) } ?: ContentType.Image.JPEG
+                    val imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
+                    updatedProduct = product.copy(imagePath = imagePath)
+                } catch (_: Exception) {
+                    // Offline upload fallback
+                }
             }
 
-            // Optimistic local update
-            productDao.insert(updatedProduct.toEntity())
-
-            remoteDataSource.updateProduct(
-                id = updatedProduct.id,
-                name = updatedProduct.name,
-                helperText = updatedProduct.helperText,
-                barcode = updatedProduct.barcode,
-                brand = updatedProduct.brand,
-                imagePath = updatedProduct.imagePath
+            val entity = updatedProduct.toEntity(
+                updatedAtMillis = System.currentTimeMillis(),
+                pendingSyncState = PendingSyncState.PENDING_UPDATE,
+                isDeleted = false,
             )
+            productDao.insert(entity)
+
+            syncManager.requestSync()
         }
     }
 
     override suspend fun delete(id: String): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            val product = getProductById(id) ?: return@runDataCatching
+            val product = getProductById(id)
+            if (product != null) {
+                deletedProductCache[id] = product
+            }
+            productDao.markDeleted(id, updatedAtMillis = System.currentTimeMillis())
 
-            remoteDataSource.deleteProduct(id)
-            productDao.deleteById(id)
-            deletedProductCache[id] = product
+            syncManager.requestSync()
         }
     }
 
     override suspend fun restore(productId: String): Product? = withContext(ioDispatcher) {
         runDataCatching {
             val product = deletedProductCache[productId]
+            if (product != null) {
+                val entity = product.toEntity(
+                    updatedAtMillis = System.currentTimeMillis(),
+                    pendingSyncState = PendingSyncState.PENDING_CREATE,
+                    isDeleted = false,
+                )
+                productDao.insert(entity)
+                deletedProductCache.remove(productId)
 
-            when (product != null) {
-                true -> {
-                    productDao.insert(product = product.toEntity())
-                    try {
-                        remoteDataSource.createProduct(product.id, product.name, product.helperText, product.imagePath)
-                        deletedProductCache.remove(key = productId)
-                        product
-                    } catch (e: Exception) {
-                        throw e
-                    }
-                }
-
-                else -> null
-            }
+                syncManager.requestSync()
+                entity.toDomain(imageUrl = buildImageUrl(entity.imagePath))
+            } else null
         }
     }
 

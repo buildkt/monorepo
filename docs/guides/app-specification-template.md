@@ -212,25 +212,13 @@ Or use bullet format:
 
 ## Data Strategy
 
-> Define how data is fetched and cached
+> Define how data is fetched, cached, and synchronized offline
 
-**Data Source:**
-- [ ] Local only (Room DB)
-- [ ] Remote only (API)
-- [ ] Cache-first (try cache, fallback to remote, show stale data on error)
-- [ ] Remote-first (try remote, fallback to cache)
-
-**Caching:**
-- [ ] No caching needed
-- [ ] In-memory cache (session-based)
-- [ ] Persistent cache (Room DB)
-- [ ] Background refresh (WorkManager)
-
-**Mock API for Development:**
-- [ ] Not needed (using real backend)
-- [ ] Mock data source with sample data
-- [ ] Simulated network delays
-- [ ] Configurable error probability
+**Offline & Sync Strategy:**
+- [x] Local-first (Room DB is single source of truth; reads and writes execute locally first)
+- [x] Conflict Resolution (Last-Write-Wins based on `updatedAtMillis` timestamp vectors)
+- [x] Background Sync (AndroidX WorkManager `SyncWorker` drains pending local queue when connected)
+- [x] Soft Deletion (Tombstone `isDeleted = true` for offline deletions)
 
 ---
 
@@ -240,10 +228,14 @@ Or use bullet format:
 
 ```
 apps/{appname}/
-├── app/                          # Composition root
+├── app/                          # Launcher & Hilt Application
 │   └── src/main/kotlin/com/buildkt/{appname}/app/
-│       ├── {AppName}Navigation.kt
-│       └── di/DataModule.kt
+│       └── MainActivity.kt
+├── composition/                  # Navigation & DI Composition Root
+│   └── src/main/kotlin/com/buildkt/{appname}/composition/
+│       ├── Application.kt
+│       ├── navigation/
+│       └── dependencies/
 ├── domain/                       # Domain models & repository interfaces
 │   └── src/main/kotlin/com/buildkt/{appname}/domain/
 │       ├── {Model1}.kt
@@ -251,13 +243,21 @@ apps/{appname}/
 │       └── repository/
 │           ├── {Model1}Repository.kt
 │           └── {Model2}Repository.kt
-├── data/                         # Repository implementations
+├── data/                         # Repository implementations & Sync
 │   └── src/main/kotlin/com/buildkt/{appname}/data/
 │       ├── {Model1}RepositoryImpl.kt
-│       └── local/
-│           ├── {AppName}Database.kt
-│           ├── {Model1}Dao.kt
-│           └── {Model1}Entity.kt
+│       ├── local/
+│       │   ├── {AppName}Database.kt
+│       │   ├── {Model1}Dao.kt
+│       │   ├── {Model1}Entity.kt
+│       │   └── PendingSyncState.kt
+│       ├── sync/
+│       │   ├── ConflictResolver.kt
+│       │   ├── SyncManager.kt
+│       │   └── SyncWorker.kt
+│       └── remote/
+│           ├── {Model1}Dto.kt
+│           └── {Model1}RemoteDataSource.kt
 └── feature/
     ├── {screen1-name}/           # Each screen as a feature module
     │   └── src/main/kotlin/com/buildkt/{appname}/feature/{screen1name}/

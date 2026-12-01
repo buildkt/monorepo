@@ -1,23 +1,27 @@
 package com.buildkt.pricetrack.data
 
 import com.buildkt.coroutines.IoDispatcher
+import com.buildkt.pricetrack.data.local.PendingSyncState
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.SupermarketDao
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.remote.PriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.toEntity
+import com.buildkt.pricetrack.data.sync.SyncManager
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.ProductPrice
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-class PriceRepositoryImpl(
+class PriceRepositoryImpl @Inject constructor(
     private val priceDao: PriceDao,
     private val supermarketDao: SupermarketDao,
     private val remoteDataSource: PriceRemoteDataSource,
+    private val syncManager: SyncManager,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : PriceRepository {
 
@@ -58,45 +62,40 @@ class PriceRepositoryImpl(
 
     override suspend fun create(price: ProductPrice): ProductPrice = withContext(ioDispatcher) {
         runDataCatching {
-            val id = UUID.randomUUID().toString()
+            val id = if (price.id.isBlank()) UUID.randomUUID().toString() else price.id
             val withId = price.copy(id = id)
 
-            // Optimistic local insert
-            priceDao.insert(withId.toEntity())
+            val entity = withId.toEntity(
+                updatedAtMillis = System.currentTimeMillis(),
+                pendingSyncState = PendingSyncState.PENDING_CREATE,
+                isDeleted = false,
+            )
+            priceDao.insert(entity)
 
-            try {
-                val remoteDto = remoteDataSource.createPrice(
-                    id = id,
-                    productId = price.productId,
-                    supermarketId = price.supermarketId,
-                    amountCents = price.amountCents,
-                    recordedAtMillis = price.recordedAtMillis,
-                )
-                priceDao.insert(remoteDto.toEntity())
-                remoteDto.toEntity().toDomain()
-            } catch (e: Exception) {
-                throw e
-            }
+            syncManager.requestSync()
+
+            entity.toDomain()
         }
     }
 
     override suspend fun update(price: ProductPrice): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            // Optimistic local update
-            priceDao.insert(price.toEntity())
-
-            remoteDataSource.updatePrice(
-                id = price.id,
-                amountCents = price.amountCents,
-                recordedAtMillis = price.recordedAtMillis,
+            val entity = price.toEntity(
+                updatedAtMillis = System.currentTimeMillis(),
+                pendingSyncState = PendingSyncState.PENDING_UPDATE,
+                isDeleted = false,
             )
+            priceDao.insert(entity)
+
+            syncManager.requestSync()
         }
     }
 
     override suspend fun delete(id: String): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            remoteDataSource.deletePrice(id)
-            priceDao.deleteById(id)
+            priceDao.markDeleted(id, updatedAtMillis = System.currentTimeMillis())
+
+            syncManager.requestSync()
         }
     }
 }

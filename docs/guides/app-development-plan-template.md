@@ -19,12 +19,17 @@ This document outlines the milestones and tasks for building `{APP_NAME}` using 
 - [ ] Define repository interfaces in `domain/src/main/kotlin/.../repository/`.
 - [ ] Define `AppError` and custom business errors.
 
-## 💾 Milestone 3: Data Layer Implementation (Offline-First)
+## 💾 Milestone 3: Data Layer Implementation (Offline-First & Conflict Resolution)
 - [ ] Set up Room Database, Entities, and DAOs in `data/src/main/kotlin/.../local/`.
+  - [ ] Add `updatedAtMillis`, `pendingSyncState`, and `isDeleted` columns to Room Entities.
+  - [ ] Filter out `isDeleted = 1` in DAOs and add pending sync queue queries.
 - [ ] Implement `ErrorMapper.kt` and `runDataCatching` utility.
-- [ ] Implement Repository implementations in `data/src/main/kotlin/.../`.
-- [ ] Provide Hilt modules for Database and Repositories in `data/src/main/kotlin/.../di/`.
-- [ ] (Optional) Implement API service and Remote Data Source for sync.
+- [ ] Implement `ConflictResolver` (Last-Write-Wins based on timestamps).
+- [ ] Implement `SyncManager` and WorkManager `SyncWorker` for background sync.
+- [ ] Implement local-first Repositories in `data/src/main/kotlin/.../`.
+  - [ ] Writes execute locally immediately with `pendingSyncState` and trigger `syncManager.requestSync()`.
+- [ ] Provide Hilt modules for Database, WorkManager, and Repositories in `data/src/main/kotlin/.../di/`.
+- [ ] Implement API service and Remote Data Source for sync.
 
 ## 📱 Milestone 4: Feature Development (Screen by Screen)
 For each feature module `feature/{feature-name}`:

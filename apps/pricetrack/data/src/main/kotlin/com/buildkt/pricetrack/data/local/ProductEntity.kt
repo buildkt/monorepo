@@ -13,6 +13,9 @@ data class ProductEntity(
     val barcode: String? = null,
     val brand: String? = null,
     val imagePath: String? = null,
+    val updatedAtMillis: Long = System.currentTimeMillis(),
+    val pendingSyncState: PendingSyncState = PendingSyncState.SYNCED,
+    val isDeleted: Boolean = false,
 ) {
     fun toDomain(sincePrice: BigDecimal? = null, imageUrl: String? = null): Product = Product(
         id = id,
@@ -26,11 +29,20 @@ data class ProductEntity(
     )
 }
 
-fun Product.toEntity(): ProductEntity = ProductEntity(
+fun Product.toEntity(
+    updatedAtMillis: Long = System.currentTimeMillis(),
+    pendingSyncState: PendingSyncState = PendingSyncState.SYNCED,
+    isDeleted: Boolean = false,
+): ProductEntity = ProductEntity(
     id = id,
     name = name,
     helperText = helperText,
+    barcode = barcode,
+    brand = brand,
     imagePath = imagePath,
+    updatedAtMillis = updatedAtMillis,
+    pendingSyncState = pendingSyncState,
+    isDeleted = isDeleted,
 )
 
 data class ProductWithMinPrice(
