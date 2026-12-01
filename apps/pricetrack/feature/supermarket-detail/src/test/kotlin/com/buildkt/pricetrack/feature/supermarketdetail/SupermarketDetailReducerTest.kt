@@ -61,9 +61,21 @@ class SupermarketDetailReducerTest {
     fun `Other intents keep state unchanged`() {
         val initialState = SupermarketDetailUiState()
         assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.NavigateBack))
-        assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.EditSupermarket))
-        assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.DeleteSupermarket))
+        assertEquals(
+            initialState,
+            SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.EditSupermarket)
+        )
+        assertEquals(
+            initialState,
+            SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.DeleteSupermarket)
+        )
         assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.OpenMap))
-        assertEquals(initialState, SupermarketDetailReducer.reduce(initialState, SupermarketDetailIntent.DeleteSupermarketResult.Success("123")))
+        assertEquals(
+            initialState,
+            SupermarketDetailReducer.reduce(
+                initialState,
+                SupermarketDetailIntent.DeleteSupermarketResult.Success("123")
+            )
+        )
     }
 }

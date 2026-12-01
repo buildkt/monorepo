@@ -90,10 +90,12 @@ class SupermarketFormReducerTest {
     @Test
     fun `Validation error intents set field errors`() {
         val initialState = SupermarketFormUiState()
-        val newState1 = SupermarketFormReducer.reduce(initialState, SupermarketFormIntent.NameValidationError("Name error"))
+        val newState1 =
+            SupermarketFormReducer.reduce(initialState, SupermarketFormIntent.NameValidationError("Name error"))
         assertEquals("Name error", newState1.nameError)
 
-        val newState2 = SupermarketFormReducer.reduce(newState1, SupermarketFormIntent.MapsLinkValidationError("Maps error"))
+        val newState2 =
+            SupermarketFormReducer.reduce(newState1, SupermarketFormIntent.MapsLinkValidationError("Maps error"))
         assertEquals("Maps error", newState2.mapsLinkError)
     }
 

@@ -26,7 +26,9 @@ interface PriceDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(prices: List<PriceEntity>)
 
-    @Query("UPDATE product_prices SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = :updatedAtMillis WHERE id = :id")
+    @Query(
+        "UPDATE product_prices SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = :updatedAtMillis WHERE id = :id"
+    )
     suspend fun markDeleted(id: String, updatedAtMillis: Long = System.currentTimeMillis())
 
     @Query("DELETE FROM product_prices WHERE id = :id")

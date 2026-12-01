@@ -28,11 +28,7 @@ data class ChartSeriesUiState(
     val points: List<ChartPricePointUiState>,
 )
 
-data class ChartPricePointUiState(
-    val recordedAtMillis: Long,
-    val x: Float,
-    val price: Float,
-)
+data class ChartPricePointUiState(val recordedAtMillis: Long, val x: Float, val price: Float)
 
 data class PriceWithSupermarketUiState(
     val priceAmountCents: String,

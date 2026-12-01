@@ -128,6 +128,7 @@ fun PriceFormPane(
                                     imageVector = Icons.Default.ShoppingCart,
                                     contentDescription = null
                                 )
+
                                 else -> AsyncImage(
                                     model = state.selectedSupermarket.logoUri,
                                     contentDescription = null,
@@ -159,10 +160,10 @@ fun PriceFormPane(
                     errorText = state.amountError,
                     label = stringResource(id = R.string.pricetrack_price_form_price_field_label),
                     leadingIcon = {
-                       Icon(
-                           imageVector = Icons.Default.Euro,
-                           contentDescription = null
-                       )
+                        Icon(
+                            imageVector = Icons.Default.Euro,
+                            contentDescription = null
+                        )
                     },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
@@ -186,8 +187,10 @@ private fun AppError.asString(): String = when (this) {
         AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.pricetrack_price_form_error_no_internet)
         AppError.Data.NetworkType.SERVER_ERROR,
         AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.pricetrack_price_form_error_server)
+
         else -> message ?: stringResource(R.string.pricetrack_price_form_error_unknown)
     }
+
     is AppError.Data.Local -> stringResource(R.string.pricetrack_price_form_error_unknown)
     is AppError.Auth -> stringResource(R.string.pricetrack_price_form_error_unknown)
     is AppError.Unknown -> stringResource(R.string.pricetrack_price_form_error_unknown)

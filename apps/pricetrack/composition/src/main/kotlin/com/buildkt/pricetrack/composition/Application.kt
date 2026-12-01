@@ -11,7 +11,10 @@ import com.buildkt.material3.components.CoilImageLoader
 import com.buildkt.pricetrack.data.sync.SyncManager
 import javax.inject.Inject
 
-open class Application : Application(), SingletonImageLoader.Factory, Configuration.Provider {
+open class Application :
+    Application(),
+    SingletonImageLoader.Factory,
+    Configuration.Provider {
 
     @Inject
     lateinit var activityProvider: ActivityProvider

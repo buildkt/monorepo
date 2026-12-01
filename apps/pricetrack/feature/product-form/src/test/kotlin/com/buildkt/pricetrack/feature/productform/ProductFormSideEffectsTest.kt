@@ -5,13 +5,13 @@ import com.buildkt.mvi.SideEffectResult
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.ProductInfo
 import com.buildkt.pricetrack.domain.repository.ProductRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 
 class ProductFormSideEffectsTest {
 

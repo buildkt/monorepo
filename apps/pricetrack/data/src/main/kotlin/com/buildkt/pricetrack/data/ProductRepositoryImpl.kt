@@ -211,7 +211,9 @@ class ProductRepositoryImpl @Inject constructor(
 
                 syncManager.requestSync()
                 entity.toDomain(imageUrl = buildImageUrl(entity.imagePath))
-            } else null
+            } else {
+                null
+            }
         }
     }
 

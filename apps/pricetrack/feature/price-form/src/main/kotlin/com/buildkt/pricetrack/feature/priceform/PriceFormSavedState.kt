@@ -10,5 +10,6 @@ sealed interface PriceFormSavedState : Parcelable {
     data class SupermarketSelected(
         val supermarketId: String,
         val supermarketName: String,
-        val supermarketLogoUri: String?) : PriceFormSavedState
+        val supermarketLogoUri: String?
+    ) : PriceFormSavedState
 }

@@ -25,13 +25,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.ColorImage
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImage
@@ -138,7 +136,6 @@ fun ProductDetailPane(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small),
                 ) {
-
                     if (state.imageUrl != null) {
                         item {
                             AsyncImage(
@@ -203,8 +200,12 @@ fun ProductDetailPane(
                     if (state.prices.isEmpty()) {
                         item {
                             EmptyState(
-                                title = stringResource(id = R.string.pricetrack_product_detail_empty_state_no_prices_title),
-                                description = stringResource(id = R.string.pricetrack_product_detail_empty_state_no_prices_description)
+                                title = stringResource(
+                                    id = R.string.pricetrack_product_detail_empty_state_no_prices_title
+                                ),
+                                description = stringResource(
+                                    id = R.string.pricetrack_product_detail_empty_state_no_prices_description
+                                )
                             )
                         }
                     } else {
@@ -216,7 +217,14 @@ fun ProductDetailPane(
                                     R.string.pricetrack_product_detail_recorded_label,
                                     uiState.recordedLabel
                                 ),
-                                onClick = { onIntent(ProductDetailIntent.SelectSupermarket(uiState.supermarketName, uiState.supermarketLogoUri)) },
+                                onClick = {
+                                    onIntent(
+                                        ProductDetailIntent.SelectSupermarket(
+                                            uiState.supermarketName,
+                                            uiState.supermarketLogoUri
+                                        )
+                                    )
+                                },
                                 leadingContent = {
                                     if (uiState.supermarketLogoUri.isNotBlank()) {
                                         AsyncImage(

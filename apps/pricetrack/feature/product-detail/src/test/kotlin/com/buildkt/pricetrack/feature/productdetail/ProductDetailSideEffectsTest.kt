@@ -10,12 +10,12 @@ import com.buildkt.pricetrack.domain.ProductPrice
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.ProductRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 
 class ProductDetailSideEffectsTest {
 
@@ -89,9 +89,7 @@ class ProductDetailSideEffectsTest {
     }
 }
 
-private class FakeProductRepository(
-    private val productMap: Map<String, Product> = emptyMap(),
-) : ProductRepository {
+private class FakeProductRepository(private val productMap: Map<String, Product> = emptyMap()) : ProductRepository {
     var deletedId: String? = null
 
     override fun getPagedAll(query: String?, brand: String?): Flow<PagingData<Product>> = flowOf(PagingData.empty())
@@ -109,13 +107,15 @@ private class FakeProductRepository(
     ): Product = Product("id", name, helperText)
 
     override suspend fun update(product: Product, imageBytes: ByteArray?, contentType: String?) {}
-    override suspend fun delete(id: String) { deletedId = id }
+    override suspend fun delete(id: String) {
+        deletedId = id
+    }
+
     override suspend fun restore(productId: String): Product? = null
 }
 
-private class FakePriceRepository(
-    private val priceMap: Map<String, List<PriceWithSupermarket>> = emptyMap(),
-) : PriceRepository {
+private class FakePriceRepository(private val priceMap: Map<String, List<PriceWithSupermarket>> = emptyMap()) :
+    PriceRepository {
     override suspend fun getPricesForProduct(productId: String): List<PriceWithSupermarket> =
         priceMap[productId].orEmpty()
 

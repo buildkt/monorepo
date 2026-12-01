@@ -62,7 +62,9 @@ interface ProductDao {
     )
     fun getPagedAllWithMinPriceAndBrand(brand: String): PagingSource<Int, ProductWithMinPrice>
 
-    @Query("SELECT DISTINCT brand FROM products WHERE brand IS NOT NULL AND brand != '' AND isDeleted = 0 ORDER BY brand ASC")
+    @Query(
+        "SELECT DISTINCT brand FROM products WHERE brand IS NOT NULL AND brand != '' AND isDeleted = 0 ORDER BY brand ASC"
+    )
     suspend fun getBrands(): List<String>
 
     @Query("SELECT * FROM products WHERE id = :id AND isDeleted = 0 LIMIT 1")
@@ -80,7 +82,9 @@ interface ProductDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(products: List<ProductEntity>)
 
-    @Query("UPDATE products SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = :updatedAtMillis WHERE id = :id")
+    @Query(
+        "UPDATE products SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = :updatedAtMillis WHERE id = :id"
+    )
     suspend fun markDeleted(id: String, updatedAtMillis: Long = System.currentTimeMillis())
 
     @Query("DELETE FROM products WHERE id = :id")

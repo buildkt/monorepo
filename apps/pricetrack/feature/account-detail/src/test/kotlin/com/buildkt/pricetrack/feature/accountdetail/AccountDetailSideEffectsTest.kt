@@ -5,19 +5,20 @@ import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.domain.repository.AuthRepository
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class AccountDetailSideEffectsTest {
 
     @Test
     fun `loadAccountDetail returns Success when session exists`() = runTest {
-        val fakeSession = Session(accessToken = "token", refreshToken = "refresh", userId = "user1", email = "test@example.com")
+        val fakeSession =
+            Session(accessToken = "token", refreshToken = "refresh", userId = "user1", email = "test@example.com")
         val fakeRepo = FakeAuthRepository(session = flowOf(fakeSession))
         val sideEffects = AccountDetailSideEffects(fakeRepo)
 
@@ -67,9 +68,7 @@ class AccountDetailSideEffectsTest {
     }
 }
 
-private class FakeAuthRepository(
-    override val session: Flow<Session?> = flowOf(null),
-) : AuthRepository {
+private class FakeAuthRepository(override val session: Flow<Session?> = flowOf(null)) : AuthRepository {
     override val isBiometricEnabled: Flow<Boolean> = flowOf(false)
     override suspend fun login(email: String, password: String): Session = error("Not implemented")
     override suspend fun logout() {}

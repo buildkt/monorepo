@@ -7,10 +7,10 @@ import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class SupermarketDetailSideEffectsTest {
 

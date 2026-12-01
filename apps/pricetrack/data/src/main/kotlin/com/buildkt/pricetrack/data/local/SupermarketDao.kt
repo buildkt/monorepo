@@ -26,7 +26,9 @@ interface SupermarketDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(supermarkets: List<SupermarketEntity>)
 
-    @Query("UPDATE supermarkets SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = :updatedAtMillis WHERE id = :id")
+    @Query(
+        "UPDATE supermarkets SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = :updatedAtMillis WHERE id = :id"
+    )
     suspend fun markDeleted(id: String, updatedAtMillis: Long = System.currentTimeMillis())
 
     @Query("DELETE FROM supermarkets WHERE id = :id")

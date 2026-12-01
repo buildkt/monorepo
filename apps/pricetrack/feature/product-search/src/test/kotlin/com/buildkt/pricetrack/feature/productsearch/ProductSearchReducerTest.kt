@@ -3,13 +3,13 @@ package com.buildkt.pricetrack.feature.productsearch
 import androidx.paging.PagingData
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Product
-import kotlinx.coroutines.flow.flowOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.flowOf
 
 class ProductSearchReducerTest {
 

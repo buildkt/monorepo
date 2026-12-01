@@ -5,12 +5,12 @@ import com.buildkt.mvi.SideEffectResult
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.ProductInfo
 import com.buildkt.pricetrack.domain.repository.ProductRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 
 class ProductListSideEffectsTest {
 
@@ -78,9 +78,7 @@ class ProductListSideEffectsTest {
     }
 }
 
-private class FakeProductRepository(
-    private val restoredProduct: Product? = null,
-) : ProductRepository {
+private class FakeProductRepository(private val restoredProduct: Product? = null) : ProductRepository {
     override fun getPagedAll(query: String?, brand: String?): Flow<PagingData<Product>> =
         flowOf(PagingData.empty())
 

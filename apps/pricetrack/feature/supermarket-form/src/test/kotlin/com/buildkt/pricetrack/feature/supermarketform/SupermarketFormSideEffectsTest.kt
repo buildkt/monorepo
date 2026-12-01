@@ -3,11 +3,11 @@ package com.buildkt.pricetrack.feature.supermarketform
 import com.buildkt.mvi.SideEffectResult
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class SupermarketFormSideEffectsTest {
 

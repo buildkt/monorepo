@@ -14,13 +14,13 @@ import com.buildkt.pricetrack.data.local.ProductRemoteKeysDao
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SupermarketDao
 import com.buildkt.pricetrack.domain.Session
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class MainSideEffectsTest {
 
@@ -116,10 +116,10 @@ private fun <T> allocateInstance(clazz: Class<T>): T {
     return allocateMethod.invoke(unsafe, clazz) as T
 }
 
-private fun createFakeSessionManager(sessionFlow: Flow<Session?>): SessionManager {
-    return object : SessionManager(allocateInstance(ContextWrapper::class.java)) {
-        override val session: Flow<Session?> = sessionFlow
-    }
+private fun createFakeSessionManager(sessionFlow: Flow<Session?>): SessionManager = object : SessionManager(
+    allocateInstance(ContextWrapper::class.java)
+) {
+    override val session: Flow<Session?> = sessionFlow
 }
 
 private class FakePriceTrackDatabase : PriceTrackDatabase() {

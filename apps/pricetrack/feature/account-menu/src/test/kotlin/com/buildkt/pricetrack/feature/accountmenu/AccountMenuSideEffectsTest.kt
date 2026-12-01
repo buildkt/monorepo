@@ -3,13 +3,13 @@ package com.buildkt.pricetrack.feature.accountmenu
 import com.buildkt.mvi.SideEffectResult
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.domain.repository.AuthRepository
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class AccountMenuSideEffectsTest {
 
@@ -66,8 +66,13 @@ private class FakeAuthRepository(
     var lastBiometricEnabledSet: Boolean? = null
 
     override suspend fun login(email: String, password: String): Session = error("Not implemented")
-    override suspend fun logout() { logoutCalled = true }
+    override suspend fun logout() {
+        logoutCalled = true
+    }
+
     override suspend fun refreshSession() {}
     override suspend fun signUp(email: String, password: String): Session = error("Not implemented")
-    override suspend fun setBiometricEnabled(enabled: Boolean) { lastBiometricEnabledSet = enabled }
+    override suspend fun setBiometricEnabled(enabled: Boolean) {
+        lastBiometricEnabledSet = enabled
+    }
 }

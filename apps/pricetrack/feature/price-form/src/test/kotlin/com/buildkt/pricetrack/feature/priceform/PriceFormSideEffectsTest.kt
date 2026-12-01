@@ -7,11 +7,11 @@ import com.buildkt.pricetrack.domain.ProductPrice
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class PriceFormSideEffectsTest {
 
@@ -146,9 +146,8 @@ class PriceFormSideEffectsTest {
     }
 }
 
-private class FakeSupermarketRepository(
-    private val supermarkets: List<Supermarket> = emptyList(),
-) : SupermarketRepository {
+private class FakeSupermarketRepository(private val supermarkets: List<Supermarket> = emptyList()) :
+    SupermarketRepository {
     override suspend fun getAll(): List<Supermarket> = supermarkets
     override suspend fun getById(id: String): Supermarket? = null
     override suspend fun create(supermarket: Supermarket): Supermarket = supermarket
@@ -169,5 +168,7 @@ private class FakePriceRepository : PriceRepository {
     }
 
     override suspend fun update(price: ProductPrice) {}
-    override suspend fun delete(id: String) { deletedId = id }
+    override suspend fun delete(id: String) {
+        deletedId = id
+    }
 }

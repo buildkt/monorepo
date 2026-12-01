@@ -1,7 +1,5 @@
 package com.buildkt.pricetrack.feature.accountmenu
 
-import com.buildkt.pricetrack.domain.Session
-
 sealed interface AccountMenuIntent {
     data object LogoutClicked : AccountMenuIntent
     data object ViewProfileClicked : AccountMenuIntent

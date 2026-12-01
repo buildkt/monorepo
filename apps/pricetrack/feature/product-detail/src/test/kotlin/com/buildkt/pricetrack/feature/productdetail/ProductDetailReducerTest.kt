@@ -39,15 +39,33 @@ class ProductDetailReducerTest {
         val supermarket2 = Supermarket(id = "s2", name = "Market B", logoUri = "", mapsLink = "")
 
         val price1 = PriceWithSupermarket(
-            price = ProductPrice(id = "pr1", productId = "p1", supermarketId = "s1", amountCents = 150, recordedAtMillis = 1000L),
+            price = ProductPrice(
+                id = "pr1",
+                productId = "p1",
+                supermarketId = "s1",
+                amountCents = 150,
+                recordedAtMillis = 1000L
+            ),
             supermarket = supermarket1
         )
         val price2 = PriceWithSupermarket(
-            price = ProductPrice(id = "pr2", productId = "p1", supermarketId = "s1", amountCents = 180, recordedAtMillis = 2000L),
+            price = ProductPrice(
+                id = "pr2",
+                productId = "p1",
+                supermarketId = "s1",
+                amountCents = 180,
+                recordedAtMillis = 2000L
+            ),
             supermarket = supermarket1
         )
         val price3 = PriceWithSupermarket(
-            price = ProductPrice(id = "pr3", productId = "p1", supermarketId = "s2", amountCents = 200, recordedAtMillis = 1500L),
+            price = ProductPrice(
+                id = "pr3",
+                productId = "p1",
+                supermarketId = "s2",
+                amountCents = 200,
+                recordedAtMillis = 1500L
+            ),
             supermarket = supermarket2
         )
 

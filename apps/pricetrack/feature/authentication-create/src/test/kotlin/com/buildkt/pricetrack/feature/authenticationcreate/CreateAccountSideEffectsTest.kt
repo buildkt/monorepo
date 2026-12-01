@@ -5,12 +5,12 @@ import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.domain.repository.AuthRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 
 class CreateAccountSideEffectsTest {
 
@@ -122,9 +122,7 @@ class CreateAccountSideEffectsTest {
     }
 }
 
-private class FakeAuthRepository(
-    private val signUpError: Exception? = null,
-) : AuthRepository {
+private class FakeAuthRepository(private val signUpError: Exception? = null) : AuthRepository {
     override val session: Flow<Session?> = flowOf(null)
     override val isBiometricEnabled: Flow<Boolean> = flowOf(false)
 
