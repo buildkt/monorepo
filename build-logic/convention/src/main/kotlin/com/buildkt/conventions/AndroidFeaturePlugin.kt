@@ -1,6 +1,8 @@
 package com.buildkt.conventions
 
 import com.android.build.api.dsl.LibraryExtension
+import com.buildkt.conventions.internal.AndroidConfiguration
+import com.buildkt.conventions.internal.configureDiscoveredTests
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import io.github.takahirom.roborazzi.RoborazziExtension
 import org.gradle.api.Plugin
@@ -25,13 +27,13 @@ class AndroidFeaturePlugin : Plugin<Project> {
 
         project.extensions.configure<LibraryExtension> {
             compileSdk {
-                version = release(AndroidConfiguration.sdkCompile) {
-                    minorApiLevel = AndroidConfiguration.sdkCompileMinor
+                version = release(AndroidConfiguration.SDK_COMPILE_VERSION) {
+                    minorApiLevel = AndroidConfiguration.SDK_COMPILE_MINOR_VERSION
                 }
             }
 
             defaultConfig {
-                minSdk = AndroidConfiguration.sdkMin
+                minSdk = AndroidConfiguration.SDK_MIN_VERSION
 
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 consumerProguardFiles("consumer-rules.pro")
@@ -52,7 +54,7 @@ class AndroidFeaturePlugin : Plugin<Project> {
                     isIncludeAndroidResources = true
 
                     all {
-                        it.useJUnitPlatform()
+                        it.configureDiscoveredTests(project)
                         it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
                     }
                 }
@@ -60,7 +62,7 @@ class AndroidFeaturePlugin : Plugin<Project> {
         }
 
         project.extensions.configure<KotlinAndroidProjectExtension> {
-            jvmToolchain(jdkVersion = AndroidConfiguration.jdkVersion)
+            jvmToolchain(jdkVersion = AndroidConfiguration.JDK_VERSION)
         }
 
         project.dependencies {

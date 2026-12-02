@@ -1,6 +1,8 @@
 package com.buildkt.conventions
 
 import com.android.build.api.dsl.LibraryExtension
+import com.buildkt.conventions.internal.AndroidConfiguration
+import com.buildkt.conventions.internal.configureDiscoveredTests
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -16,15 +18,15 @@ class AndroidLibraryPlugin : Plugin<Project> {
 
         project.extensions.configure<LibraryExtension> {
             compileSdk {
-                version = release(AndroidConfiguration.sdkCompile) {
-                    minorApiLevel = AndroidConfiguration.sdkCompileMinor
+                version = release(AndroidConfiguration.SDK_COMPILE_VERSION) {
+                    minorApiLevel = AndroidConfiguration.SDK_COMPILE_MINOR_VERSION
                 }
             }
 
             buildTypes { release { isMinifyEnabled = false } }
 
             defaultConfig {
-                minSdk = AndroidConfiguration.sdkMin
+                minSdk = AndroidConfiguration.SDK_MIN_VERSION
 
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 consumerProguardFiles("consumer-rules.pro")
@@ -34,12 +36,12 @@ class AndroidLibraryPlugin : Plugin<Project> {
                 unitTests {
                     isIncludeAndroidResources = true
 
-                    all { it.useJUnitPlatform() }
+                    all { it.configureDiscoveredTests(project) }
                 }
             }
 
             project.extensions.configure<KotlinAndroidProjectExtension> {
-                jvmToolchain(jdkVersion = AndroidConfiguration.jdkVersion)
+                jvmToolchain(jdkVersion = AndroidConfiguration.JDK_VERSION)
             }
         }
     }

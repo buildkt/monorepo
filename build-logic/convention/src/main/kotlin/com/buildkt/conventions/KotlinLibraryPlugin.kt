@@ -1,5 +1,6 @@
 package com.buildkt.conventions
 
+import com.buildkt.conventions.internal.AndroidConfiguration
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -12,7 +13,7 @@ class KotlinLibraryPlugin : Plugin<Project> {
         project.plugins.apply("org.jlleitschuh.gradle.ktlint")
 
         project.extensions.configure<KotlinProjectExtension> {
-            jvmToolchain(jdkVersion = AndroidConfiguration.jdkVersion)
+            jvmToolchain(jdkVersion = AndroidConfiguration.JDK_VERSION)
         }
     }
 }
