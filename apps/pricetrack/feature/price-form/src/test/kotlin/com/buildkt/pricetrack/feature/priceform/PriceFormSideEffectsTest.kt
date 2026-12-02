@@ -66,7 +66,7 @@ class PriceFormSideEffectsTest {
         assertTrue(result is SideEffectResult.NewIntent)
         val intent = result.intent
         assertTrue(intent is PriceFormIntent.LoadPriceFormResult.Failure)
-        assertTrue(intent.error is AppError.Unknown)
+        assertTrue(intent.error is AppError.Data)
     }
 
     @Test

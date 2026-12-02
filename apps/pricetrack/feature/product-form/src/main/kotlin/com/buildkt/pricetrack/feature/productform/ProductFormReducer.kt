@@ -17,6 +17,8 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
             isImageLoading = false,
         )
 
+        is ProductFormIntent.ImageUriPicked -> state
+
         is ProductFormIntent.ImageProcessingStarted -> state.copy(
             isImageLoading = true,
         )

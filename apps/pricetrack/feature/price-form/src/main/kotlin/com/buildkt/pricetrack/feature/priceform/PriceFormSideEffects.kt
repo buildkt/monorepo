@@ -53,7 +53,7 @@ fun loadPriceForm(
         val supermarkets = supermarketRepository.getAll()
         if (supermarkets.isEmpty()) {
             return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(
-                error = AppError.Unknown(Exception("Add a supermarket first before recording prices.")),
+                error = AppError.Data.Local(AppError.Data.LocalType.UNKNOWN),
             )
         }
         val options = supermarkets.map { it.toOption() }
@@ -65,7 +65,7 @@ fun loadPriceForm(
             isEditMode = false,
         )
         val price = priceRepository.getById(priceId) ?: return@sideEffect PriceFormIntent.LoadPriceFormResult.Failure(
-            error = AppError.Unknown(Exception("Price not found."))
+            error = AppError.Data.Local(AppError.Data.LocalType.UNKNOWN)
         )
         val dateFormat = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
 
@@ -91,16 +91,16 @@ fun savePrice(priceRepository: PriceRepository) =
         }
         val cents = parseEurosToCents(state.amountInput)
             ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
-                error = AppError.Unknown(Exception("Invalid price amount."))
+                error = AppError.Data.Local(AppError.Data.LocalType.UNKNOWN)
             )
         val supermarketId = state.selectedSupermarket?.id
             ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
-                error = AppError.Unknown(Exception("Select a supermarket."))
+                error = AppError.Data.Local(AppError.Data.LocalType.UNKNOWN)
             )
         val productId = state.productId
         if (productId.isBlank()) {
             return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
-                error = AppError.Unknown(Exception("Missing product."))
+                error = AppError.Data.Local(AppError.Data.LocalType.UNKNOWN)
             )
         }
         val priceId = state.editingPriceId
@@ -118,7 +118,7 @@ fun savePrice(priceRepository: PriceRepository) =
             } else {
                 val existing = priceRepository.getById(priceId)
                     ?: return@sideEffect PriceFormIntent.SaveChangesResult.Failure(
-                        error = AppError.Unknown(Exception("Price not found."))
+                        error = AppError.Data.Local(AppError.Data.LocalType.UNKNOWN)
                     )
                 priceRepository.update(
                     existing.copy(
@@ -141,7 +141,7 @@ fun deletePrice(priceRepository: PriceRepository) =
     sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
         val priceId = state.editingPriceId
             ?: return@sideEffect PriceFormIntent.DeletePriceResult.Failure(
-                error = AppError.Unknown(Exception("Missing price to delete."))
+                error = AppError.Data.Local(AppError.Data.LocalType.UNKNOWN)
             )
         try {
             priceRepository.delete(priceId)

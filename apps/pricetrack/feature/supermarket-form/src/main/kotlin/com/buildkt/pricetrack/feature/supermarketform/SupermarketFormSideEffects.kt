@@ -39,7 +39,7 @@ fun loadSupermarket(repository: SupermarketRepository) =
         try {
             val supermarket = repository.getById(id)
                 ?: return@sideEffect SupermarketFormIntent.LoadSupermarketResult.Failure(
-                    AppError.Unknown(Exception("Supermarket not found."))
+                    AppError.Data.Local(AppError.Data.LocalType.UNKNOWN)
                 )
             SupermarketFormIntent.LoadSupermarketResult.Success(
                 name = supermarket.name,

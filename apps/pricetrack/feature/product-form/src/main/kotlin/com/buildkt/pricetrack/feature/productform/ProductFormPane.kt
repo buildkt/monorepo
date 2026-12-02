@@ -25,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -56,9 +55,6 @@ import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.NavArgument
 import com.buildkt.pricetrack.domain.AppError
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @MviScreen(
@@ -73,7 +69,6 @@ fun ProductFormPane(
     @NavArgument productId: String? = null,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     LaunchedEffect(key1 = productId) { onIntent(ProductFormIntent.LoadProduct(productId = productId)) }
 
     var capturedImageUri by rememberSaveable { mutableStateOf<android.net.Uri?>(null) }
@@ -82,15 +77,7 @@ fun ProductFormPane(
     val handleImageSelection: (android.net.Uri) -> Unit = { uri ->
         onIntent(ProductFormIntent.ImageChanged(value = uri.toString()))
         onIntent(ProductFormIntent.ImageProcessingStarted)
-        scope.launch {
-            val bytes = withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            }
-            val contentType = context.contentResolver.getType(uri) ?: "image/jpeg"
-            if (bytes != null) {
-                onIntent(ProductFormIntent.ImageSelected(bytes = bytes, contentType = contentType))
-            }
-        }
+        onIntent(ProductFormIntent.ImageUriPicked(uriString = uri.toString()))
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(

@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.composition.presentation.content
 
+import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.SideEffect
 import com.buildkt.mvi.SideEffectResult
@@ -9,7 +10,7 @@ import com.buildkt.pricetrack.composition.navigation.PriceTrackRoute
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -17,13 +18,14 @@ import kotlinx.coroutines.withContext
 class MainSideEffects @Inject constructor(
     private val sessionManager: SessionManager,
     private val database: PriceTrackDatabase,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : MainSideEffectMap() {
 
     override val listenSessionUpdates: SideEffect<MainUiState, MainIntent> = listenSessionUpdates(sessionManager)
 
     override val sessionUpdate: SideEffect<MainUiState, MainIntent> = SideEffect { _, intent ->
         if (intent is MainIntent.SessionUpdate && intent.session == null) {
-            withContext(Dispatchers.IO) {
+            withContext(ioDispatcher) {
                 database.clearAllTables()
             }
             SideEffectResult.Navigation(

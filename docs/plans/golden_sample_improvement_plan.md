@@ -63,6 +63,7 @@ flowchart TD
   3. **Extract Hardcoded Strings to `strings.xml`:**
      - Replace hardcoded string literals in `PriceFormSideEffects.kt` and `ProductFormSideEffects.kt` with string resources or typed `AppError` fields mapped in UI.
 
+// TODO execute Phase 3 and below
 ### Phase 3: Comprehensive Test Coverage (Data, Domain, and KSP Processor)
 - **Goal:** Elevate test coverage so all core logic, sync behavior, repositories, and annotation processors have automated unit tests.
 - **Tasks:**

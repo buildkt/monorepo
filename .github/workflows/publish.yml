@@ -3,6 +3,7 @@ name: Publish Libraries
 on:
   release:
     types: [published]
+
   workflow_dispatch:
     inputs:
       publish_target:

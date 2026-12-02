@@ -67,8 +67,9 @@ class AndroidFeaturePlugin : Plugin<Project> {
 
         project.dependencies {
             add("implementation", project.project(":library:activity-provider"))
-            add("implementation", project.project(":library:mvi:android"))
+            add("implementation", project.project(":library:coroutines:core"))
             add("implementation", project.project(":library:design-system"))
+            add("implementation", project.project(":library:mvi:android"))
             add("ksp", project.project(":library:mvi:annotation-processor"))
 
             // Hilt dependencies for VM injection

@@ -10,6 +10,8 @@ sealed interface ProductFormIntent {
 
     data class ImageChanged(val value: String?) : ProductFormIntent
 
+    data class ImageUriPicked(val uriString: String) : ProductFormIntent
+
     data object ImageProcessingStarted : ProductFormIntent
 
     data class ImageSelected(val bytes: ByteArray, val contentType: String) : ProductFormIntent

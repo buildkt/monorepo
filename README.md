@@ -44,12 +44,6 @@ monorepo/
 
 ## Getting Started
 
-### Prerequisites
-
-- Android Studio Ladybug (2024.2.1) or newer
-- JDK 17
-- Android SDK 36
-
 ### Setup
 
 ```bash

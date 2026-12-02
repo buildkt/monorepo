@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.feature.productform
 
+import android.content.ContextWrapper
 import androidx.paging.PagingData
 import com.buildkt.mvi.SideEffectResult
 import com.buildkt.pricetrack.domain.Product
@@ -9,14 +10,25 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 
 class ProductFormSideEffectsTest {
 
     private val fakeRepo = FakeProductRepository()
-    private val sideEffects = ProductFormSideEffectsImpl(fakeRepo)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private val fakeContext = allocateInstance(ContextWrapper::class.java)
+
+    private val sideEffects = ProductFormSideEffectsImpl(
+        productRepository = fakeRepo,
+        context = fakeContext,
+        ioDispatcher = testDispatcher,
+    )
 
     @Test
     fun `validateProductNames returns error when both helperText and name are blank`() = runTest {
@@ -118,6 +130,16 @@ class ProductFormSideEffectsTest {
         assertEquals("p123", fakeRepo.updatedProduct?.id)
         assertEquals("Updated Product", fakeRepo.updatedProduct?.name)
     }
+}
+
+private fun <T> allocateInstance(clazz: Class<T>): T {
+    val unsafeClass = Class.forName("sun.misc.Unsafe")
+    val field = unsafeClass.getDeclaredField("theUnsafe")
+    field.isAccessible = true
+    val unsafe = field.get(null)
+    val allocateMethod = unsafeClass.getMethod("allocateInstance", Class::class.java)
+    @Suppress("UNCHECKED_CAST")
+    return allocateMethod.invoke(unsafe, clazz) as T
 }
 
 private class FakeProductRepository : ProductRepository {

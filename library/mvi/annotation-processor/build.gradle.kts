@@ -4,6 +4,10 @@ plugins {
     alias(libs.plugins.maven.publish)
 }
 
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+}
+
 val artifactId = "annotation-processor"
 group = "com.buildkt.mvi"
 version = "0.5.0"

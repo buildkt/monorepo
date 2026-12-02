@@ -1,17 +1,26 @@
 package com.buildkt.pricetrack.feature.productform
 
+import android.content.Context
+import android.net.Uri
+import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.repository.ProductRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
 @MviSideEffects(uiState = ProductFormUiState::class)
-class ProductFormSideEffectsImpl @Inject constructor(private val productRepository: ProductRepository,) :
-    ProductFormSideEffectMap() {
+class ProductFormSideEffectsImpl @Inject constructor(
+    private val productRepository: ProductRepository,
+    @ApplicationContext private val context: Context,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) : ProductFormSideEffectMap() {
 
     override val helperTextChanged = validateProductNames
 
@@ -22,6 +31,30 @@ class ProductFormSideEffectsImpl @Inject constructor(private val productReposito
     override val nameChanged = validateProductNames
 
     override val saveChanges = saveProduct(productRepository)
+
+    override val imageUriPicked = processImageUri(context, ioDispatcher)
+}
+
+private fun processImageUri(
+    context: Context,
+    ioDispatcher: CoroutineDispatcher,
+) = sideEffect<ProductFormUiState, ProductFormIntent> { _, intent ->
+    if (intent !is ProductFormIntent.ImageUriPicked) return@sideEffect null
+    try {
+        val uri = Uri.parse(intent.uriString)
+        val bytes = withContext(ioDispatcher) {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        }
+        val contentType = context.contentResolver.getType(uri) ?: "image/jpeg"
+        if (bytes != null) {
+            ProductFormIntent.ImageSelected(bytes = bytes, contentType = contentType)
+        } else {
+            null
+        }
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        null
+    }
 }
 
 private fun loadProduct(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> {
