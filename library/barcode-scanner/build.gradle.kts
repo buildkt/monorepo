@@ -24,6 +24,6 @@ dependencies {
     implementation(libs.camerax.core)
     implementation(libs.camerax.compose)
     implementation(libs.mlkit.barcode.scanning)
-    implementation(projects.library.designSystem)
+    implementation(projects.library.designSystem.compose)
     testImplementation(libs.bundles.test.unit)
 }

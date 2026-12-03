@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common Showcase Strings -->
+    <string name="design_system_showcase_home_screen_subtitle">View isolated examples and interactive states</string>
+
+    <!-- Button Showcase -->
+    <string name="design_system_showcase_button_primary_button_headline">Primary button</string>
+    <string name="design_system_showcase_button_outlined_button_headline">Outlined button</string>
+    <string name="design_system_showcase_button_with_icon_headline">Button with icon</string>
+    <string name="design_system_showcase_button_disabled_and_loading_state_headline">Disabled and loading states</string>
+    <string name="design_system_showcase_button_primary_button_label">Primary</string>
+    <string name="design_system_showcase_button_outlined_button_label">Outlined</string>
+    <string name="design_system_showcase_button_with_icon_button_label">Add item</string>
+    <string name="design_system_showcase_button_disabled_button_label">Disabled</string>
+    <string name="design_system_showcase_button_loading_button_label">Loading</string>
+
+    <!-- Card Showcase -->
+    <string name="design_system_showcase_card_clickeable_card_headline">Clickable card</string>
+    <string name="design_system_showcase_card_interactive_title">Interactive Card Title</string>
+    <string name="design_system_showcase_card_interactive_subtitle">Uses 20dp Expressive shapes corner radii</string>
+    <string name="design_system_showcase_card_info_headline">Information Card</string>
+    <string name="design_system_showcase_card_static_title">Static Information Card</string>
+    <string name="design_system_showcase_card_static_subtitle">Ideal for details and summaries</string>
+
+    <!-- Text Fields Showcase -->
+    <string name="design_system_showcase_textfield_standard_headline">Standard Text Field</string>
+    <string name="design_system_showcase_textfield_standard_label">Email Address</string>
+    <string name="design_system_showcase_textfield_standard_supporting">Enter your primary email address</string>
+    <string name="design_system_showcase_textfield_error_headline">Text Field with Validation Error</string>
+    <string name="design_system_showcase_textfield_error_label">Email</string>
+    <string name="design_system_showcase_textfield_error_message">Invalid email format</string>
+
+    <!-- List Items Showcase -->
+    <string name="design_system_showcase_listitem_standard_headline">Standard List Item</string>
+    <string name="design_system_showcase_listitem_first_line">John Doe</string>
+    <string name="design_system_showcase_listitem_second_line">Software Engineer - Mobile</string>
+    <string name="design_system_showcase_listitem_skeleton_headline">Skeleton Loader / Placeholder</string>
+
+    <!-- Feedback States Showcase -->
+    <string name="design_system_showcase_feedback_loading_headline">Loading Indicator</string>
+    <string name="design_system_showcase_feedback_loading_label">Loading data…</string>
+    <string name="design_system_showcase_feedback_empty_headline">Empty State</string>
+    <string name="design_system_showcase_feedback_empty_title">No Products Found</string>
+    <string name="design_system_showcase_feedback_empty_description">Try searching for a different item or add a new product.</string>
+    <string name="design_system_showcase_feedback_error_headline">Error State with Retry Action</string>
+    <string name="design_system_showcase_feedback_error_title">Connection Failed</string>
+    <string name="design_system_showcase_feedback_error_description">Please check your network connection and try again.</string>
+
+    <!-- Screen Scaffold Showcase -->
+    <string name="design_system_showcase_scaffold_headline">Screen Scaffold Container</string>
+    <string name="design_system_showcase_scaffold_description">Handles TopAppBar, Surface background, back navigation, and full-screen loading transitions out of the box.</string>
+
+    <!-- Typography Showcase -->
+    <string name="design_system_showcase_typography_display">Display Style</string>
+    <string name="design_system_showcase_typography_headline">Headline Style</string>
+    <string name="design_system_showcase_typography_title">Title Style</string>
+    <string name="design_system_showcase_typography_body">Body Style - Standard paragraph body text</string>
+    <string name="design_system_showcase_typography_body_subtle">Body Subtle Style - De-emphasized secondary text</string>
+    <string name="design_system_showcase_typography_label">Label Style</string>
+</resources>

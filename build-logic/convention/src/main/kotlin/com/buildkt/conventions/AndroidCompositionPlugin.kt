@@ -68,7 +68,7 @@ class AndroidCompositionPlugin : Plugin<Project> {
         project.dependencies {
             // Common modules
             add("implementation", project.project(":library:coroutines:core"))
-            add("implementation", project.project(":library:design-system"))
+            add("implementation", project.project(":library:design-system:compose"))
             add("implementation", project.project(":library:mvi:android"))
             // Annotation processors
             add("ksp", project.project(":library:mvi:annotation-processor"))
