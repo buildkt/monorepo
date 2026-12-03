@@ -59,6 +59,15 @@ Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subt
 - **Application Scope**: Use `@ApplicationScope` to inject a `CoroutineScope` that is tied to the application's lifecycle.
 - **Integration**: The `:library:coroutines:di` module is automatically included in all apps via the `AndroidApplicationPlugin`.
 
+### Machine-Verifiable Architecture Rules
+- All agent code is verified automatically by the `:library:architecture-rules` unit test suite during `./gradlew test`.
+- Rules enforced:
+  - Injected Coroutine Dispatchers (`@IoDispatcher`, `@MainDispatcher`).
+  - Pane Purity (no inline I/O, `openInputStream`, or `withContext` inside `@Composable *Pane` files).
+  - Pure Domain layer (no Android SDK or `data` imports).
+  - Feature module layer boundary (no direct imports of `data` classes).
+  - Resource strings for user-facing errors (`strings.xml`).
+
 ### Data layer
 - **Local-First & Offline Support**: Room is the single source of truth. All reads occur reactively from Room DB (`Flow` or `PagingSource`).
 - **Local-First Mutations**: Repositories write creates, updates, and deletes immediately to Room DB with a timestamp (`updatedAtMillis`) and sync tracking (`pendingSyncState = SYNCED, PENDING_CREATE, PENDING_UPDATE, PENDING_DELETE`). Soft deletes (`isDeleted = true`) allow offline deletions to be queued. Mutations return immediately to the UI without blocking on network calls or failing offline.
