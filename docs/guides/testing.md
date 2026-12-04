@@ -83,9 +83,9 @@ Use backtick test names that describe behavior, for example:
 
 ```bash
 # Single module (replace with your Gradle path)
-./gradlew :apps:pricetrack:feature:product-list:test
-./gradlew :apps:electronics:feature:auth:test
-./gradlew :apps:supermarket:feature:auth:test
+./gradlew :samples:pricetrack:feature:product-list:test
+./gradlew :samples:electronics:feature:auth:test
+./gradlew :samples:supermarket:feature:auth:test
 
 # All unit tests in the project
 ./gradlew test

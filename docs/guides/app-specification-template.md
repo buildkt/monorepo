@@ -201,12 +201,12 @@ Or use bullet format:
 
 | Feature | Reference |
 |---------|-----------|
-| `{FeatureName}` | `@apps/{appName}/feature/{featureName}` |
+| `{FeatureName}` | `@samples/{appName}/feature/{featureName}` |
 
 **Examples:**
-- App structure & Navigation: `@apps/pricetrack:app`
-- E-commerce patterns: `@apps/electronics`
-- Grocery patterns: `@apps/supermarket`
+- App structure & Navigation: `@samples/pricetrack:app`
+- E-commerce patterns: `@samples/electronics`
+- Grocery patterns: `@samples/supermarket`
 
 ---
 
@@ -227,7 +227,7 @@ Or use bullet format:
 > Expected output structure (auto-generated based on screens)
 
 ```
-apps/{appname}/
+samples/{appname}/
 ├── app/                          # Launcher & Hilt Application
 │   └── src/main/kotlin/com/buildkt/{appname}/app/
 │       └── MainActivity.kt

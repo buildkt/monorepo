@@ -16,7 +16,7 @@ A modern Android monorepo demonstrating Clean Architecture, MVI pattern, and AI-
 
 ```
 monorepo/
-├── apps/                    # Android applications and reference apps
+├── samples/                 # Android applications and reference samples
 │   └── pricetrack/          # Grocery price tracker (Golden Example)
 │       ├── app/             # Launcher module
 │       ├── composition/     # Composition root (DI, Navigation)
@@ -174,9 +174,9 @@ The MVI library is configured for Maven Central publishing:
 ./gradlew :library:mvi:core:publish
 ```
 
-## Reference Apps
+## Reference Samples
 
-The `apps/` directory contains standalone feature implementations and reference apps:
+The `samples/` directory contains standalone feature implementations and reference apps:
 
 - **electronics** - E-commerce app with product listing, detail, and checkout
 - **supermarket** - Grocery shopping app with cart and orders

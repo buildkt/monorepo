@@ -1,7 +1,7 @@
 # Product Specification: {App or Feature Name}
 
 **Status:** Draft | Ready for Design | Ready for Implementation | Done
-**Target:** {e.g., `apps/new-app` or `apps/pricetrack:feature:new-feature`}
+**Target:** {e.g., `samples/new-app` or `samples/pricetrack:feature:new-feature`}
 **Author / Date:** {Name}, {YYYY-MM-DD}
 
 ---

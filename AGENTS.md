@@ -6,14 +6,14 @@ This file is the **primary map** for coding agents and humans using AI in this r
 
 | Area | Role |
 |------|------|
-| `apps/` | Full Android apps and reference implementations (multi-module: `app`, `domain`, `data`, `feature/*`) |
+| `samples/` | Full Android apps and reference implementations (multi-module: `app`, `domain`, `data`, `feature/*`) |
 | `library/coroutines/` | Standard dispatchers and scopes (`core`, `di`) |
 | `library/mvi/` | Custom MVI framework (reducers, side effects, `@MviScreen`, KSP) |
 | `library/design-system/` | Compose Material 3 Expressive components and tokens |
 | `docs/guides/` | Blueprints and **feature generation** docs for new work |
 | `docs/specs/` | **Drop-in place** for use-case write-ups, acceptance criteria, and UI screenshots |
 
-Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subtree and point back here.
+Nested `AGENTS.md` files under `samples/`, `docs/guides/`, etc. summarize that subtree and point back here.
 
 ## Implementing a new feature from a use case or screenshots
 
@@ -27,12 +27,12 @@ Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subt
    - Attach extra images in chat if they are not committed yet.
 
 3. **Choose a reference app**:
-   - Full-stack offline-first pattern: `apps/pricetrack`.
-   - Richer UI/E-commerce examples: `apps/electronics` or `apps/supermarket`.
+   - Full-stack offline-first pattern: `samples/pricetrack`.
+   - Richer UI/E-commerce examples: `samples/electronics` or `samples/supermarket`.
 
 4. **Implementation checklist** (must align with `docs/guides/feature-generation.md`):
    - Domain: pure Kotlin, repository interfaces only.
-   - Data: Room + mappers in `data/local/` unless remote is explicitly required. If remote is required, implement a cache-first strategy (see `apps/pricetrack` for Room-based examples) and provide a mock data source for simulation.
+   - Data: Room + mappers in `data/local/` unless remote is explicitly required. If remote is required, implement a cache-first strategy (see `samples/pricetrack` for Room-based examples) and provide a mock data source for simulation.
    - Each screen: `*Pane`, `*UiState`, `*Intent`, `*Reducer`, `*SideEffects` in `feature/<screen>/`.
    - Business logic in reducers/side effects / domain — **not** in `Pane` composables.
    - Wire navigation and Hilt in the app module; register new Gradle modules in `settings.gradle.kts`.
@@ -45,7 +45,7 @@ Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subt
 
 1. `docs/guides/feature-generation.md` — structure, templates, validation checklist.
 2. `docs/guides/app-specification-template.md` — if the work is app-sized (tabs, many screens).
-3. Area `AGENTS.md` for the layer you touch (`apps/`, `library/mvi/`, etc.).
+3. Area `AGENTS.md` for the layer you touch (`samples/`, `library/mvi/`, etc.).
 
 ## Conventions
 
@@ -57,7 +57,7 @@ Nested `AGENTS.md` files under `apps/`, `docs/guides/`, etc. summarize that subt
 ### Coroutines
 - **Dispatchers**: Do not use `Dispatchers.IO` or `Dispatchers.Main` directly. Inject them using `@IoDispatcher`, `@MainDispatcher`, or `@DefaultDispatcher` qualifiers from `:library:coroutines:core`. This ensures consistency and enables testing.
 - **Application Scope**: Use `@ApplicationScope` to inject a `CoroutineScope` that is tied to the application's lifecycle.
-- **Integration**: The `:library:coroutines:di` module is automatically included in all apps via the `AndroidApplicationPlugin`.
+- **Integration**: The `:library:coroutines:di` module is automatically included in all sample apps via the `AndroidApplicationPlugin`.
 
 ### Machine-Verifiable Architecture Rules
 - All agent code is verified automatically by the `:library:architecture-rules` unit test suite during `./gradlew test`.

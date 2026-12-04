@@ -40,23 +40,23 @@ include(":library:mvi:annotation-processor")
 include(":library:mvi:core")
 /* endregion: library */
 
-/* region: apps */
-/* region: pricetrack app */
-include(":apps:pricetrack:app")
-include(":apps:pricetrack:composition")
-include(":apps:pricetrack:data")
-include(":apps:pricetrack:domain")
-include(":apps:pricetrack:feature:account-detail")
-include(":apps:pricetrack:feature:account-menu")
-include(":apps:pricetrack:feature:authentication-create")
-include(":apps:pricetrack:feature:authentication-login")
-include(":apps:pricetrack:feature:price-form")
-include(":apps:pricetrack:feature:product-detail")
-include(":apps:pricetrack:feature:product-form")
-include(":apps:pricetrack:feature:product-list")
-include(":apps:pricetrack:feature:product-search")
-include(":apps:pricetrack:feature:supermarket-form")
-include(":apps:pricetrack:feature:supermarket-list")
-include(":apps:pricetrack:feature:supermarket-detail")
-/* endregion: pricetrack app */
-/* endregion: apps */
+/* region: samples */
+/* region: pricetrack sample */
+include(":samples:pricetrack:app")
+include(":samples:pricetrack:composition")
+include(":samples:pricetrack:data")
+include(":samples:pricetrack:domain")
+include(":samples:pricetrack:feature:account-detail")
+include(":samples:pricetrack:feature:account-menu")
+include(":samples:pricetrack:feature:authentication-create")
+include(":samples:pricetrack:feature:authentication-login")
+include(":samples:pricetrack:feature:price-form")
+include(":samples:pricetrack:feature:product-detail")
+include(":samples:pricetrack:feature:product-form")
+include(":samples:pricetrack:feature:product-list")
+include(":samples:pricetrack:feature:product-search")
+include(":samples:pricetrack:feature:supermarket-form")
+include(":samples:pricetrack:feature:supermarket-list")
+include(":samples:pricetrack:feature:supermarket-detail")
+/* endregion: pricetrack sample */
+/* endregion: samples */

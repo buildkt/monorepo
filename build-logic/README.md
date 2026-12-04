@@ -169,7 +169,7 @@ plugins {
 }
 ```
 
-### Apps and Reference Implementations (`apps/*`)
+### Apps and Reference Implementations (`samples/*`)
 
 Typically `convention.android.library` + Compose + KSP + ktlint + Roborazzi (see existing modules). They are not feature-convention modules unless you intentionally add `convention.android.feature`.
 

@@ -132,7 +132,7 @@ com.buildkt.{appname}.feature.{name} # Feature modules
 ./gradlew test
 
 # Run specific module tests
-./gradlew :apps:pricetrack:feature:product-list:test
+./gradlew :samples:pricetrack:feature:product-list:test
 
 # Record screenshot baselines
 ./gradlew :library:design-system:recordRoborazziDebug

@@ -3,7 +3,7 @@
 This document outlines the milestones and tasks for building `{APP_NAME}` using the BuildKT architecture. Each milestone represents a logical unit of work that can be implemented, tested, and committed.
 
 ## 🏁 Milestone 1: Project Initialization & Infrastructure
-- [ ] Create directory structure under `apps/{app-slug}/`.
+- [ ] Create directory structure under `samples/{app-slug}/`.
 - [ ] Add `settings.gradle.kts` inclusion for new modules.
 - [ ] Create module `build.gradle.kts` files using convention plugins:
     - `app` (Android Application)

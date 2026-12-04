@@ -19,7 +19,7 @@ class ArchitectureRulesTest {
         val violations = mutableListOf<String>()
 
         val searchDirs = listOf(
-            File(projectRootDir, "apps"),
+            File(projectRootDir, "samples"),
             File(projectRootDir, "library")
         )
 
@@ -58,7 +58,7 @@ class ArchitectureRulesTest {
     @Test
     fun `feature Pane composables must remain pure UI without inline IO or withContext`() {
         val violations = mutableListOf<String>()
-        val appsDir = File(projectRootDir, "apps")
+        val appsDir = File(projectRootDir, "samples")
 
         appsDir.walkTopDown().filter { it.isFile && it.name.endsWith("Pane.kt") }.forEach { file ->
             val relativePath = file.relativeTo(projectRootDir).path.replace('\\', '/')
@@ -129,7 +129,7 @@ class ArchitectureRulesTest {
     @Test
     fun `feature modules must not import data layer directly`() {
         val violations = mutableListOf<String>()
-        val appsDir = File(projectRootDir, "apps")
+        val appsDir = File(projectRootDir, "samples")
 
         appsDir.walkTopDown()
             .filter { it.isDirectory && it.path.replace('\\', '/').contains("/feature/") && it.name == "kotlin" }
@@ -159,7 +159,7 @@ class ArchitectureRulesTest {
     @Test
     fun `side effects must not instantiate AppError with hardcoded user strings`() {
         val violations = mutableListOf<String>()
-        val appsDir = File(projectRootDir, "apps")
+        val appsDir = File(projectRootDir, "samples")
 
         appsDir.walkTopDown().filter { it.isFile && it.name.endsWith("SideEffects.kt") }.forEach { file ->
             val relativePath = file.relativeTo(projectRootDir).path.replace('\\', '/')

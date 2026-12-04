@@ -159,6 +159,6 @@ BuildKT is optimized for AI assistance. When asking an agent to build a feature:
 ---
 
 ## 📚 Reference Implementations
-- **`apps/pricetrack`**: Comprehensive example of multi-feature navigation, Room, and the canonical `app` module structure.
-- **`apps/electronics`**: E-commerce app with complex navigation and multiple features.
-- **`apps/supermarket`**: Grocery shopping app with cart and orders.
+- **`samples/pricetrack`**: Comprehensive example of multi-feature navigation, Room, and the canonical `app` module structure.
+- **`samples/electronics`**: E-commerce app with complex navigation and multiple features.
+- **`samples/supermarket`**: Grocery shopping app with cart and orders.

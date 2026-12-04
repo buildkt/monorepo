@@ -23,10 +23,10 @@ design-system-bootstrap:
   - changed-files:
       - any-glob-to-any-file: library/design-system-bootstrap/**
 
-# Apps
+# Samples
 app:pricetrack:
   - changed-files:
-      - any-glob-to-any-file: apps/pricetrack/**
+      - any-glob-to-any-file: samples/pricetrack/**
 
 # Docs
 documentation:
