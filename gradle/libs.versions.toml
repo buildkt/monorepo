@@ -18,7 +18,7 @@ mlkit-barcode-scanning = "17.3.0"
 paging = "3.5.1"
 pagingCompose = "3.5.1"
 
-roborazzi="1.80.0"
+roborazzi="1.81.0"
 room="2.8.5"
 
 [libraries]
@@ -101,8 +101,8 @@ preview-scanner-compose = { module = "io.github.sergio-sastre.ComposablePreviewS
 preview-scanner-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
 roborazzi-plugin-lib = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
 
-vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.3.1" }
-vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.3.1" }
+vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.4.0" }
+vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.4.0" }
 vico-core = { group = "com.patrykandpatrick.vico", name = "core", version = "2.5.2" }
 
 robolectric = { module = "org.robolectric:robolectric", version = "4.16.1" }
