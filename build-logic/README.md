@@ -1,237 +1,175 @@
 # Build Logic
 
-This module contains Gradle convention plugins that provide consistent build configuration across all modules in the monorepo. Convention plugins reduce duplication and ensure all modules follow the same standards.
+Gradle convention plugins that give every module in the monorepo the same build configuration.
+Each layer of a sample app has its own plugin, so a module's `plugins { }` block states what the module *is*.
 
-## Available Plugins
+Plugin sources live in `convention/src/main/kotlin/com/buildkt/conventions/`; IDs are registered in
+`convention/build.gradle.kts` and exposed through the version catalog (`libs.plugins.convention.*`).
 
-### `convention.android.application`
+## Shared configuration
 
-Configures Android application modules with production-ready defaults.
-
-**Applies:**
-- `com.android.application`
-- `org.jetbrains.kotlin.android`
-
-**Configures:**
-- `compileSdk`: 36
-- `minSdk`: 26
-- `targetSdk`: 36
-- JDK toolchain: 17
-- Vector drawable support library
-- R8 minification and resource shrinking for release builds
-- ProGuard optimization rules
-- META-INF resource exclusions for packaging
-
-**Usage:**
-```kotlin
-plugins {
-    alias(libs.plugins.convention.android.application)
-}
-```
-
-### `convention.android.library`
-
-Configures standard Android library modules.
-
-**Applies:**
-- `com.android.library`
-- `org.jetbrains.kotlin.android`
-- `org.jetbrains.dokka` (documentation generation)
-
-**Configures:**
-- `compileSdk`: 36
-- `minSdk`: 26
-- JDK toolchain: 17
-- Consumer ProGuard rules
-- Standard test instrumentation runner
-
-**Usage:**
-```kotlin
-plugins {
-    alias(libs.plugins.convention.android.library)
-}
-```
-
-### `convention.android.feature`
-
-Configures feature modules with MVI architecture support. This is the recommended plugin for presentation-layer modules.
-
-**Applies:**
-- `com.android.library`
-- `org.jetbrains.kotlin.android`
-- `org.jetbrains.kotlin.plugin.compose`
-- `com.google.devtools.ksp`
-
-**Configures:**
-- `compileSdk`: 36
-- `minSdk`: 26
-- JDK toolchain: 17
-- Jetpack Compose enabled
-- Android resources for unit tests
-
-**Auto-added Dependencies:**
-- `implementation(projects.library.mvi.android)` - MVI framework
-- `implementation(projects.library.designSystem)` - Design system components
-- `ksp(projects.library.mvi.annotationProcessor)` - MVI code generation
-
-**Usage:**
-```kotlin
-plugins {
-    alias(libs.plugins.convention.android.feature)
-}
-
-// No need to manually add MVI or design system dependencies!
-```
-
-## Module configuration guide
-
-Use the **version catalog** (`gradle/libs.versions.toml`) for plugins and dependencies (`libs.plugins.*`, `libs.*`). Do not hardcode dependency versions in module scripts.
-
-### Standalone application (`apps/pricetrack/app`)
-
-Ships as an APK. Use `convention.android.application`, then declare anything the convention does not apply for you (Compose, Hilt, KSP, etc.):
-
-```kotlin
-plugins {
-    alias(libs.plugins.convention.android.application)
-    alias(libs.plugins.hilt)          // if needed
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.ktlint)
-}
-
-android {
-    namespace = "com.example.app"
-    defaultConfig {
-        applicationId = "com.example.app"
-        versionCode = 1
-        versionName = "1.0"
-    }
-    buildTypes {
-        release {
-            // Convention enables minify + shrink for release; turn off here if this APK is a dev aggregator.
-            isMinifyEnabled = false
-            isShrinkResources = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
-        }
-    }
-    buildFeatures { compose = true }
-}
-```
-
-### Composable app graph (`apps/*/app/` — pricetrack, electronics, supermarket)
-
-These modules are **Android libraries** wired into a launcher app, not standalone applications. They correctly use `convention.android.library` (not `convention.android.application`).
-
-Add a **`consumer-rules.pro`** in the same directory as `build.gradle.kts`. `convention.android.library` already registers `consumerProguardFiles("consumer-rules.pro")`; the file must exist so R8 picks up rules when a minified app depends on the module. Use the same keep rules you would put in an app `proguard-rules.pro` (Room, Hilt, MVI, etc.).
-
-### Feature module (`apps/*/feature/*`)
-
-Presentation / Compose / MVI screens:
-
-```kotlin
-plugins {
-    alias(libs.plugins.convention.android.feature)
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.roborazzi)   // optional, for preview snapshot tests
-}
-```
-
-Do **not** re-declare `implementation(projects.library.mvi.android)`, `implementation(projects.library.designSystem)`, or `ksp(projects.library.mvi.annotationProcessor)`; the feature convention adds them. Keep extra deps (e.g. `design-system-bootstrap`, Room, Coil) as needed.
-
-### Domain module (`apps/*/domain`)
-
-Pure Kotlin only — **no** Android plugin or `android { }` block:
-
-```kotlin
-plugins {
-    alias(libs.plugins.kotlin.jvm)
-    alias(libs.plugins.ktlint)
-}
-
-dependencies {
-    implementation(libs.kotlinx.coroutines.core) // example
-}
-```
-
-Domain keep rules for R8, if needed, should live in a **dependent Android module’s** `consumer-rules.pro` (e.g. `:template:data` carries rules for `com.buildkt.feature.domain.**`).
-
-### Data module (`apps/*/data`)
-
-```kotlin
-plugins {
-    alias(libs.plugins.convention.android.library)
-    alias(libs.plugins.ksp)   // Room, etc.
-    alias(libs.plugins.ktlint)
-}
-```
-
-### Apps and Reference Implementations (`samples/*`)
-
-Typically `convention.android.library` + Compose + KSP + ktlint + Roborazzi (see existing modules). They are not feature-convention modules unless you intentionally add `convention.android.feature`.
-
-### Roborazzi
-
-- Set **`packages`** to the package(s) that contain `@Preview` composables you want generated tests for.
-- Set **`outputDir`** to `file("src/test/snapshots")` so outputs stay under `src/test/` (ignored or committed per team policy).
-
-### Test dependencies
-
-Prefer catalog coordinates, for example:
-
-- `testImplementation(libs.junit)`
-- `testImplementation(libs.kotlin.test.junit5)` with `testOptions { unitTests.all { it.useJUnitPlatform() } }` for reducer-style tests
-- `testImplementation(libs.kotlinx.coroutines.test)` when testing coroutines
-- `testImplementation(libs.mockk)` when mocking
-
-## SDK Versions
-
-All plugins use consistent SDK versions defined in `AndroidLibraryPlugin`:
+Every Android plugin sets the values in `internal/AndroidConfiguration.kt`:
 
 | Setting | Value |
 |---------|-------|
-| `compileSdk` | 36 |
+| `compileSdk` | 37 (minor API level 2) |
 | `minSdk` | 26 |
-| `targetSdk` | 36 |
-| JDK Version | 17 |
+| `targetSdk` (applications) | 37 |
+| JDK toolchain | 17 |
 
-## Module Structure
+Unit tests run on the JUnit Platform with Android resources available. Modules with no handwritten tests
+don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).
 
-```
-build-logic/
-├── convention/
-│   ├── build.gradle.kts
-│   └── src/main/kotlin/com/buildkt/conventions/
-│       ├── AndroidApplicationPlugin.kt
-│       ├── AndroidLibraryPlugin.kt
-│       └── AndroidFeaturePlugin.kt
-├── settings.gradle.kts
-└── gradle.properties
-```
+## Plugins
 
-## Creating New Convention Plugins
+| Plugin ID | Use for | Applies | Adds dependencies |
+|-----------|---------|---------|-------------------|
+| `convention.android.application` | `samples/*/app` launcher, showcase apps | Android application, Compose, Hilt, KSP, ktlint | `activity-provider`, `coroutines:di`, `design-system:compose`, `mvi:android` |
+| `convention.android.composition` | `samples/*/composition` (DI modules, nav graph) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | `coroutines:core`, `design-system:compose`, `mvi:android`; `ksp(mvi:annotation-processor)` |
+| `convention.android.feature` | `samples/*/feature/*` (MVI screens) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, Hilt + Hilt Navigation Compose; `ksp(mvi:annotation-processor)`, `ksp(hilt-android-compiler)` |
+| `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | `coroutines:core` |
+| `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
+| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `architecture-rules`) | Kotlin JVM, Dokka, ktlint | — |
 
-1. Create a new plugin class in `convention/src/main/kotlin/com/buildkt/conventions/`
-2. Implement the `Plugin<Project>` interface
-3. Register the plugin in `convention/build.gradle.kts`:
+The composition and feature plugins also generate Roborazzi screenshot tests from every `@Preview` in the
+module's namespace package (including private previews) and write them to the module's `snapshots/` folder.
+
+## Module recipes
+
+Copy the pattern of a sibling module in `samples/pricetrack`. Use the version catalog for every plugin and
+dependency; don't hardcode versions.
+
+### Feature module (`samples/<app>/feature/<screen>`)
 
 ```kotlin
-gradlePlugin {
-    plugins {
-        register("androidMyPlugin") {
-            id = "convention.android.myplugin"
-            implementationClass = "com.buildkt.conventions.AndroidMyPlugin"
-        }
-    }
+plugins {
+    alias(libs.plugins.convention.android.feature)
+    alias(libs.plugins.kotlin.parcelize) // if the screen has saved-state results
+}
+
+android {
+    namespace = "com.buildkt.<app>.feature.<screen>"
+}
+
+dependencies {
+    implementation(libs.bundles.android.feature)
+    implementation(projects.samples.<app>.domain)
+    debugImplementation(libs.androidx.ui.tooling)
+    testImplementation(libs.bundles.test.unit)
 }
 ```
 
-4. Add to version catalog in `gradle/libs.versions.toml`:
+Don't re-declare MVI, design system, coroutines or Hilt dependencies: the plugin adds them.
+A feature module depends on `domain` only, never on `data` or another feature.
 
-```toml
-[plugins]
-convention-android-myplugin = { id = "convention.android.myplugin" }
+### Domain module (`samples/<app>/domain`)
+
+Pure Kotlin, no `android { }` block:
+
+```kotlin
+plugins {
+    alias(libs.plugins.convention.kotlin.library)
+}
+
+dependencies {
+    implementation(libs.kotlinx.coroutines.core)
+    testImplementation(libs.bundles.test.unit)
+}
 ```
+
+### Data module (`samples/<app>/data`)
+
+```kotlin
+plugins {
+    alias(libs.plugins.convention.android.data)
+}
+
+android {
+    namespace = "com.buildkt.<app>.data"
+}
+
+dependencies {
+    implementation(libs.bundles.android.data)
+    implementation(libs.hilt.android)
+    implementation(projects.samples.<app>.domain)
+    ksp(libs.room.compiler)
+    ksp(libs.hilt.compiler)
+    testImplementation(libs.bundles.test.unit)
+}
+```
+
+### Composition module (`samples/<app>/composition`)
+
+Owns the Hilt modules and the navigation graph, and is the only module that sees `data` and every feature:
+
+```kotlin
+plugins {
+    alias(libs.plugins.convention.android.composition)
+}
+
+android {
+    namespace = "com.buildkt.<app>.composition"
+}
+
+dependencies {
+    implementation(libs.bundles.android.composition)
+    implementation(projects.samples.<app>.data)
+    implementation(projects.samples.<app>.domain)
+    implementation(projects.samples.<app>.feature.<screen>)
+    ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler)
+}
+```
+
+### App module (`samples/<app>/app`)
+
+A thin launcher that depends on `composition`:
+
+```kotlin
+plugins {
+    alias(libs.plugins.convention.android.application)
+}
+
+android {
+    namespace = "com.buildkt.<app>"
+    defaultConfig {
+        applicationId = "com.buildkt.<app>"
+        versionCode = 1
+        versionName = "1.0"
+    }
+}
+
+dependencies {
+    implementation(libs.bundles.android.app)
+    implementation(projects.samples.<app>.composition)
+    ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler) // androidx.hilt, needed for @HiltWorker (WorkManager sync)
+}
+```
+
+Register every new module in `settings.gradle.kts`.
+
+## Creating a new convention plugin
+
+1. Add a `Plugin<Project>` class in `convention/src/main/kotlin/com/buildkt/conventions/`.
+2. Register it in `convention/build.gradle.kts`:
+
+   ```kotlin
+   gradlePlugin {
+       plugins {
+           register("androidMyPlugin") {
+               id = libs.plugins.convention.android.myplugin.get().pluginId
+               implementationClass = "com.buildkt.conventions.AndroidMyPlugin"
+           }
+       }
+   }
+   ```
+
+3. Add it to `gradle/libs.versions.toml`:
+
+   ```toml
+   [plugins]
+   convention-android-myplugin = { id = "convention.android.myplugin" }
+   ```
+
+4. Run `./gradlew help` (or assemble one module that uses it) to check it loads.

@@ -62,7 +62,7 @@ class MyFeatureReducerTest {
 }
 ```
 
-Prefer `kotlin.test` assertions (`assertEquals`, `assertTrue`, `assertNull`, …) and `kotlin.test.Test`, matching modules such as `apps/pricetrack/feature/product-list`. All modules should depend on `libs.bundles.test.unit` and enable JUnit Platform for unit tests (`testOptions { unitTests.all { it.useJUnitPlatform() } }`).
+Prefer `kotlin.test` assertions (`assertEquals`, `assertTrue`, `assertNull`, …) and `kotlin.test.Test`, matching modules such as `samples/pricetrack/feature/product-list`. All modules should depend on `libs.bundles.test.unit`. The convention plugins in `build-logic/` already enable JUnit Platform for unit tests, so modules don't configure it themselves.
 
 #### What to test
 
@@ -84,8 +84,6 @@ Use backtick test names that describe behavior, for example:
 ```bash
 # Single module (replace with your Gradle path)
 ./gradlew :samples:pricetrack:feature:product-list:test
-./gradlew :samples:electronics:feature:auth:test
-./gradlew :samples:supermarket:feature:auth:test
 
 # All unit tests in the project
 ./gradlew test
@@ -221,13 +219,13 @@ The design system uses Roborazzi for screenshot testing.
 ### Recording Baselines
 
 ```bash
-./gradlew :library:design-system:recordRoborazziDebug
+./gradlew :library:design-system:compose:recordRoborazziDebug
 ```
 
 ### Verifying Screenshots
 
 ```bash
-./gradlew :library:design-system:verifyRoborazziDebug
+./gradlew :library:design-system:compose:verifyRoborazziDebug
 ```
 
 ### Adding New Screenshot Tests
@@ -303,5 +301,5 @@ android {
 ./gradlew testDebugUnitTestCoverage
 
 # Screenshot tests
-./gradlew :library:design-system:verifyRoborazziDebug
+./gradlew :library:design-system:compose:verifyRoborazziDebug
 ```
