@@ -68,6 +68,9 @@ inconsistencies and shortcuts are the main risk, not missing features.
    `VERSION_NAME` rather than reuse 0.5.0.
 7. Root `build.gradle.kts` `subprojects { force(kotlinMetadataJvm) }` — cross-project configuration that hurts
    isolated projects; move into the convention plugins or a version-catalog constraint.
+   **Done (Phase 1)**: `alignKotlinMetadataJvm()` in `internal/ProjectDependencies.kt`, applied by every Android
+   convention plugin. The pin only matters on KSP/Hilt processor classpaths (Dagger's compiler brings 2.3.x);
+   all 27 projects resolve the same dependencies as before.
 8. `android.uniquePackageNames=false` and `r8.strictFullModeForKeepRules=false` deserve a comment or removal.
 
 ### 2. MVI library (`library/mvi`)
@@ -186,7 +189,7 @@ Ordered for value / risk. Each phase is independently mergeable.
 - [x] Replace `afterEvaluate` with `androidComponents.finalizeDsl` (used a lazy provider; see finding 1.2).
 - [x] Fold per-module boilerplate into `convention.android.feature/data/application`; target: feature build file ≤ 10 lines.
 - [x] Add `convention.publishing`; version in `gradle.properties`; make `mvi:core` a pure Kotlin module.
-- [ ] Drop root `subprojects {}` block.
+- [x] Drop root `subprojects {}` block.
 
 ### Phase 2 — Enforce the architecture for real (1 day)
 - [ ] Add module-graph assertions (feature ↛ feature, feature ↛ data, domain is a leaf) and a generated graph in README.

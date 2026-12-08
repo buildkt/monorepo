@@ -1,6 +1,7 @@
 package com.buildkt.conventions
 
 import com.android.build.api.dsl.LibraryExtension
+import com.buildkt.conventions.internal.alignKotlinMetadataJvm
 import com.buildkt.conventions.internal.bundle
 import com.buildkt.conventions.internal.configureAndroidLibrary
 import com.buildkt.conventions.internal.configureCompose
@@ -26,6 +27,8 @@ class AndroidFeaturePlugin : Plugin<Project> {
         pluginManager.apply("com.google.devtools.ksp")
         pluginManager.apply("com.google.dagger.hilt.android")
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
+
+        alignKotlinMetadataJvm()
 
         extensions.configure<LibraryExtension> {
             configureAndroidLibrary(android = this)
