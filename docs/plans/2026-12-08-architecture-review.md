@@ -1,0 +1,187 @@
+# Architecture Review & Improvement Plan (2026-12-08)
+
+Scope: the whole monorepo, evaluated as a **showcase of multi-module Android architecture**.
+The bar for a showcase is higher than for a product: every pattern in it gets copied, so
+inconsistencies and shortcuts are the main risk, not missing features.
+
+## Summary
+
+| Area | Grade | One-liner |
+|---|---|---|
+| Module topology (app / composition / domain / data / feature) | A- | Clear, well-chosen layering; composition root is a good idea. |
+| Build logic (convention plugins) | C+ | Works, but heavy duplication, `afterEvaluate`, and boilerplate that leaks into every module. |
+| MVI library | B- | Nice API and docs; concurrency, error and event-delivery semantics need hardening. |
+| Golden sample (pricetrack) | B | Rich and realistic; a few patterns contradict the repo's own rules. |
+| Architecture enforcement | C | Text-grep rules, not wired as task inputs, partly redundant with Gradle. |
+| CI / release | C | Overlapping workflows, hard-coded module lists, double-publish risk, screenshots never verified. |
+| Docs / agent guides | B- | Great intent; several stale paths and references. |
+
+## What is good (keep it)
+
+- **Layering**: `domain` is a pure Kotlin JVM module; features depend only on `domain`; `composition`
+  owns Hilt modules and the nav graph; `app` is a thin launcher. This is exactly the shape a showcase should teach.
+- **Convention plugins per layer** (`convention.android.feature`, `.data`, `.composition`) express intent.
+- **Version catalog + typesafe project accessors**, configuration cache, build cache enabled.
+- **Reducer / SideEffect separation** is consistent; reducers are pure and tested per feature (pricetrack has a
+  `*ReducerTest` and `*SideEffectsTest` for all 12 features).
+- **Preview-generated Roborazzi screenshot tests** wired via convention plugin: low-cost visual coverage.
+- **Offline-first data layer** in pricetrack (Room SSOT, pending-sync state, LWW `ConflictResolver`, WorkManager).
+- **Agent-oriented docs** (`AGENTS.md`, specs template, feature-generation guide) are a real differentiator.
+
+## Findings
+
+### 1. Build logic
+
+1. **Duplication across plugins.** `compileSdk`, `minSdk`, test runner, `consumerProguardFiles`, JUnit platform,
+   toolchain are copy-pasted in 5 plugins. Extract `configureAndroidCommon()` / `configureKotlin()` / `configureCompose()`
+   helpers in `internal/` (the "Now in Android" approach).
+2. **`afterEvaluate` for Roborazzi** in `AndroidFeaturePlugin` / `AndroidCompositionPlugin`. Use
+   `androidComponents.finalizeDsl { }` to read the namespace instead.
+3. **Boilerplate leaks into every feature module.** All 12 feature `build.gradle.kts` files repeat
+   `kotlin.parcelize`, `libs.bundles.android.feature`, `debugImplementation(ui.tooling)`, `ksp(hilt.android.compiler)`,
+   `testImplementation(bundles.test.unit)`. The feature plugin already adds Hilt; move the rest in, so a feature
+   module is just `plugins { convention.android.feature }` + `namespace` + `implementation(domain)`.
+   Same for `app` (duplicate `ksp(hilt.compiler)` + `ksp(hilt.android.compiler)`) and `data`.
+4. **Plugins apply things that don't belong**: `dokka` on sample `data` modules; `ksp` on every Android library;
+   `activity-provider` forced on every feature; unused `libs` val in `AndroidCompositionPlugin`;
+   `AndroidLibraryPlugin` configures Kotlin *inside* the `LibraryExtension` block.
+5. **Library modules bypass conventions**: `design-system:compose` and `mvi:*` re-apply `ktlint`, override test
+   options (`useJUnit()` vs JUnit Platform), and copy a ~40-line POM block four times with a hard-coded version.
+   Add a `convention.publishing` plugin that reads `group`/`version` from `gradle.properties`.
+6. **`mvi:core` is an Android library** although documented as platform-agnostic. Make it a
+   `convention.kotlin.library` (or KMP) module; it only needs coroutines.
+7. Root `build.gradle.kts` `subprojects { force(kotlinMetadataJvm) }` — cross-project configuration that hurts
+   isolated projects; move into the convention plugins or a version-catalog constraint.
+8. `android.uniquePackageNames=false` and `r8.strictFullModeForKeepRules=false` deserve a comment or removal.
+
+### 2. MVI library (`library/mvi`)
+
+1. **Non-atomic state updates / no ordering.** `DefaultStateHolder.onIntent` launches a coroutine per intent and does
+   read-reduce-write on `_uiState.value`. Correct only because `viewModelScope` is single-threaded
+   `Main.immediate`; the "platform-agnostic" core gives no guarantee. Use `_uiState.update { reducer.reduce(it, intent) }`
+   and process intents through a `Channel` to guarantee ordering.
+2. **Side effects get the *pre-reduction* state** (`stateAtTimeOfReduction`). Surprising, undocumented in KDoc of
+   `SideEffect`; decide and document (most MVI libs pass the post-reduction state).
+3. **No cancellation / concurrency policy.** Search-as-you-type or repeated "load" intents run concurrently and can
+   resolve out of order. Add per-side-effect strategies (`latest`, `drop`, `queue`) keyed by intent type.
+4. **Unhandled exceptions crash the app.** A throwing side effect propagates into `viewModelScope`. Every pricetrack
+   side effect repeats the same `try/catch AppErrorException / Exception / rethrow CancellationException` block.
+   Provide an `onError` hook (or a `CoroutineExceptionHandler` + middleware) and a `runCatchingCancellable` helper.
+5. **Navigation events can be lost.** `MutableSharedFlow(replay=0, DROP_OLDEST)` drops events emitted while the UI is
+   not collecting (config change, backgrounded). Use `Channel(BUFFERED).receiveAsFlow()`.
+6. **Type safety holes**: `SideEffectResult.Navigation(event: Any)` + silent `as? NavEvent ?: return`; generated
+   `SideEffectMap` entries are typed to the base intent, so implementations do runtime `if (intent !is X) error(...)`.
+   The KSP processor knows the subtype — generate `SideEffect<S, X>` per entry.
+7. `SideEffectResult.plus` compares flows with `== emptyFlow()` (identity of a singleton) — fragile; model "no intents"
+   with `null`.
+8. `ViewModel.persistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)` is never cancelled and violates the
+   repo's own dispatcher rule (whitelisted). Inject a scope/dispatcher.
+9. Test coverage: `annotation-processor` has one scanner test, no generator tests — add `kotlin-compile-testing`
+   snapshot tests of generated code; `mvi:android` has one test.
+
+### 3. Golden sample (pricetrack)
+
+1. **Hard-coded user strings in reducers** (`"Product deleted"`, `"Undo"`, `"Error restoring the product"` in
+   `ProductListReducer`) — contradicts the strings.xml rule; the arch rule doesn't catch it. Model UI text as
+   `@StringRes`/sealed message types in state.
+2. **`Flow<PagingData>` inside `Intent` and `UiState`.** Makes state non-comparable/non-restorable and re-maps the
+   flow on every reduction. Expose paging via a dedicated stream (e.g. `cachedIn(viewModelScope)` held outside the
+   reduced state) and document the pattern — this is a common question the showcase should answer well.
+3. **String routes** (`PriceTrackRoute.X.route`). Navigation Compose 2.8+ type-safe `@Serializable` routes
+   (or Navigation 3) are the current recommendation; the codegen should emit them.
+4. **Feature behaviour split across modules**: reducers are assigned in `composition/Navigation.kt`
+   (`reducer = ProductListReducer`). The feature owns its reducer; composition should only wire navigation.
+   Make reducer a default in generated code.
+5. **`RemoteModule`**: `runBlocking` inside a Ktor pipeline interceptor (already a suspend context) and in the
+   response validator; `LogLevel.ALL` logs bearer tokens in release builds; API key literal in source
+   (publishable, but should come from `local.properties`/`BuildConfig` to teach the right habit).
+6. `loadProducts` wraps a non-throwing `getPagedAll()` in try/catch — dead error path that teaches the wrong thing.
+7. No instrumented/E2E tests and no DAO/migration tests (Room `MigrationTestHelper`), no Room schema export check.
+
+### 4. Architecture enforcement (`library/architecture-rules`)
+
+1. **Rules are invisible to Gradle's up-to-date checks / build cache.** The test reads source files through
+   `user.dir`, but those files are not declared task inputs, so `:library:architecture-rules:test` is reported
+   UP-TO-DATE / FROM-CACHE after a violating change. Declare `inputs.files(...)` or switch tools.
+   **Fixed in Phase 0**: `samples/**/*.kt` and `library/**/*.kt` are now declared inputs.
+2. **Line-grep is brittle** (misses wildcard imports, aliases, multi-line calls; false positives in comments).
+   Replace with **Konsist** (Kotlin-aware architecture tests) for code rules.
+3. **Two rules are redundant with the module graph**: domain is a JVM module (can't import Android) and features don't
+   depend on `data` (can't import it). Enforce the *dependency graph* instead with a module-graph assertion
+   (e.g. `com.jraska.module.graph.assertion`: `feature -/-> feature`, `feature -/-> data`, `domain -> nothing`).
+   This is the rule that actually matters in a multi-module showcase and is currently unenforced
+   (nothing prevents feature→feature dependencies).
+
+### 5. CI / release
+
+1. ~~`build.yml` and `run-module-checks.yml` both run on every PR — duplicate minutes; pick one.~~
+   **Done (Phase 0)**: kept `build.yml`; removed `run-module-checks.yml` and its unused reusable workflows
+   (`static-check.yml`, `unit-test.yml`, `screenshot-test.yml`).
+2. ~~`run-module-checks.yml` hard-codes `modulesWithUnitTests`; `architecture-rules` is missing.~~
+   **Done (Phase 0)**: `build.yml` runs every module (no list to maintain) and has a dedicated
+   "Check architecture rules" step. If CI time grows, add affected-module detection derived from the Gradle
+   project graph (e.g. `dropbox/affectedmoduledetector`), never a hand-written list.
+3. **Screenshots are not verified in CI.** The removed workflow only *recorded* and auto-committed
+   (`continue-on-error: true`), so visual regressions were never caught; `build.yml` currently doesn't verify
+   either. Add `verifyRoborazziDebug` on PRs; record only on an explicit label/comment (Phase 5).
+4. **Two publish workflows both trigger on `release`** (`publish.yml`, `publish-to-maven-central.yml`) → double
+   publish attempt; JDK 17 vs 21 and action versions v4 vs v6/v7 are inconsistent.
+5. README says the design system is "ready for Maven Central"; it has no publishing config.
+6. No `assembleRelease` / R8 job, no Android Lint (`lint` with baseline), no dependency-analysis, no Detekt.
+
+### 6. Docs
+
+- Stale references: `apps/pricetrack` (AGENTS.md ×5, `feature-generation.md`, `testing.md`),
+  `samples/electronics` / `samples/supermarket` (don't exist), `FEATURE_GENERATION.md` (renamed).
+- Missing: a single **ADR folder** explaining the key decisions (why composition module, why custom MVI vs. a
+  library, why string vs typed routes, why Room SSOT). For a showcase, the *why* is the product.
+- No generated **module dependency graph** image in README.
+
+## Improvement plan
+
+Ordered for value / risk. Each phase is independently mergeable.
+
+### Phase 0 — Hygiene (½ day)
+- [ ] Fix stale doc paths (`apps/` → `samples/`, remove electronics/supermarket, `FEATURE_GENERATION.md`).
+- [ ] Remove the duplicate publish workflow; unify JDK + action versions.
+- [x] Decide `build.yml` vs `run-module-checks.yml`; add architecture-rules to the module list.
+  Kept `build.yml` (all modules, PR + main, read-only token, timeouts, main runs not cancelled, explicit
+  architecture-rules step); deleted the affected-modules workflow and its reusable callers; declared the scanned
+  sources as inputs of `:library:architecture-rules:test`.
+- [ ] Move hard-coded reducer/pane strings to resources in pricetrack.
+
+### Phase 1 — Build logic that teaches (1–2 days)
+- [ ] Extract shared Android/Kotlin/Compose config helpers; remove duplication.
+- [ ] Replace `afterEvaluate` with `androidComponents.finalizeDsl`.
+- [ ] Fold per-module boilerplate into `convention.android.feature/data/application`; target: feature build file ≤ 10 lines.
+- [ ] Add `convention.publishing`; version in `gradle.properties`; make `mvi:core` a pure Kotlin module.
+- [ ] Drop root `subprojects {}` block.
+
+### Phase 2 — Enforce the architecture for real (1 day)
+- [ ] Add module-graph assertions (feature ↛ feature, feature ↛ data, domain is a leaf) and a generated graph in README.
+- [ ] Migrate grep rules to Konsist; add a "no hard-coded strings in Reducer/Pane" rule.
+- [ ] If the custom test stays, declare source dirs as task inputs.
+
+### Phase 3 — Harden the MVI library (2–3 days, bump to 0.6.0)
+- [ ] Ordered intent processing + atomic `update {}`.
+- [ ] Navigation via buffered `Channel`; typed navigation result (no `Any`).
+- [ ] Per-intent typed side effects generated by KSP (remove runtime `is` checks).
+- [ ] Side-effect concurrency strategies (`latest` / `drop` / `queue`) and a central error hook.
+- [ ] Inject the persistence scope; remove `Dispatchers.IO`.
+- [ ] Processor snapshot tests with kotlin-compile-testing; document state-passed-to-side-effect semantics.
+
+### Phase 4 — Golden sample polish (2 days)
+- [ ] Type-safe navigation routes (generated by `@MviScreen`).
+- [ ] Reducer owned by feature (default in generated DSL); composition only wires navigation.
+- [ ] Paging pattern out of `UiState`/`Intent`; document it in `feature-generation.md`.
+- [ ] `RemoteModule`: remove `runBlocking`, debug-only logging, key from `local.properties` → `BuildConfig`.
+- [ ] Room schema export + migration tests; one Compose UI/E2E smoke test per app.
+
+### Phase 5 — CI quality gates (1 day)
+- [ ] Affected-module detection from the Gradle graph.
+- [ ] `verifyRoborazzi` on PRs; record on demand.
+- [ ] Android Lint with baseline, `assembleRelease` with R8, dependency-analysis plugin.
+
+### Phase 6 — Explain the why (ongoing)
+- [ ] `docs/adr/` with 5–6 ADRs for the core decisions.
+- [ ] README: module graph, "how to read this repo in 15 minutes" path.
