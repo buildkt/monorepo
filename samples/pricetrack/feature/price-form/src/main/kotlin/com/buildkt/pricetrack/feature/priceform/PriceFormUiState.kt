@@ -15,7 +15,7 @@ data class PriceFormUiState(
     val productId: String = "",
     val editingPriceId: String? = null,
     val recordedAtLabel: String? = null,
-    val amountError: String? = null,
+    val amountError: AmountValidationErrorType? = null,
     val isLoading: Boolean = false,
     val isEditMode: Boolean = false,
     val isPriceSaved: Boolean? = null,
@@ -26,3 +26,8 @@ data class PriceFormUiState(
 }
 
 fun Supermarket.toOption(): SupermarketOption = SupermarketOption(id = id, name = name, logoUri = logoUri)
+
+enum class AmountValidationErrorType {
+    REQUIRED,
+    INVALID_FORMAT,
+}

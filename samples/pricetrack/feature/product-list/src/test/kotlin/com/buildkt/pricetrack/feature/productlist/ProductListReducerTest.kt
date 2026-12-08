@@ -13,6 +13,16 @@ import kotlinx.coroutines.flow.flowOf
 
 class ProductListReducerTest {
 
+    private val deletedSnackbar = SnackbarUiState(
+        messageRes = R.string.pricetrack_product_list_product_deleted_snackbar_message,
+        actionLabelRes = R.string.pricetrack_product_list_product_deleted_snackbar_undo_action,
+    )
+
+    private val restoreErrorSnackbar = SnackbarUiState(
+        messageRes = R.string.pricetrack_product_list_restore_product_error_snackbar_message,
+        actionLabelRes = R.string.pricetrack_product_list_restore_product_error_snackbar_retry_action,
+    )
+
     @Test
     fun `LoadProductList sets loading state and clears error`() {
         val initialState = ProductListUiState(error = AppError.Unknown(Exception()))
@@ -67,15 +77,14 @@ class ProductListReducerTest {
         val snackbar = newState.deletedProductSnackbar
         assertNotNull(snackbar)
         assertEquals("p123", snackbar.productId)
-        assertEquals("Product deleted", snackbar.snackbarUiState?.message)
-        assertEquals("Undo", snackbar.snackbarUiState?.actionLabel)
+        assertEquals(deletedSnackbar, snackbar.snackbarUiState)
     }
 
     @Test
     fun `RestoreDeletedProductAccepted clears snackbarUiState`() {
         val initialState = ProductListUiState(
-            deletedProductSnackbar = ProductSnackbarUiState("p123", SnackbarUiState("Product deleted", "Undo")),
-            errorOnRestoringDeletedProductSnackbar = ProductSnackbarUiState("p123", SnackbarUiState("Error", "Retry"))
+            deletedProductSnackbar = ProductSnackbarUiState("p123", deletedSnackbar),
+            errorOnRestoringDeletedProductSnackbar = ProductSnackbarUiState("p123", restoreErrorSnackbar)
         )
         val newState = ProductListReducer.reduce(
             initialState,
@@ -89,8 +98,8 @@ class ProductListReducerTest {
     @Test
     fun `RestoreDeletedProductRejected clears snackbars`() {
         val initialState = ProductListUiState(
-            deletedProductSnackbar = ProductSnackbarUiState("p123", SnackbarUiState("Product deleted", "Undo")),
-            errorOnRestoringDeletedProductSnackbar = ProductSnackbarUiState("p123", SnackbarUiState("Error", "Retry"))
+            deletedProductSnackbar = ProductSnackbarUiState("p123", deletedSnackbar),
+            errorOnRestoringDeletedProductSnackbar = ProductSnackbarUiState("p123", restoreErrorSnackbar)
         )
         val newState = ProductListReducer.reduce(
             initialState,
@@ -104,7 +113,7 @@ class ProductListReducerTest {
     @Test
     fun `RestoreDeletedProductResult Success clears deletedProductSnackbar`() {
         val initialState = ProductListUiState(
-            deletedProductSnackbar = ProductSnackbarUiState("p123", SnackbarUiState("Product deleted", "Undo"))
+            deletedProductSnackbar = ProductSnackbarUiState("p123", deletedSnackbar)
         )
         val product = Product("p123", "Restored", null)
         val newState = ProductListReducer.reduce(
@@ -118,7 +127,7 @@ class ProductListReducerTest {
     @Test
     fun `RestoreDeletedProductResult Failure sets errorOnRestoringDeletedProductSnackbar`() {
         val initialState = ProductListUiState(
-            deletedProductSnackbar = ProductSnackbarUiState("p123", SnackbarUiState("Product deleted", "Undo"))
+            deletedProductSnackbar = ProductSnackbarUiState("p123", deletedSnackbar)
         )
         val error = AppError.Unknown(Exception())
         val newState = ProductListReducer.reduce(
@@ -130,8 +139,7 @@ class ProductListReducerTest {
         val errSnackbar = newState.errorOnRestoringDeletedProductSnackbar
         assertNotNull(errSnackbar)
         assertEquals("p123", errSnackbar.productId)
-        assertEquals("Error restoring the product", errSnackbar.snackbarUiState?.message)
-        assertEquals("Retry", errSnackbar.snackbarUiState?.actionLabel)
+        assertEquals(restoreErrorSnackbar, errSnackbar.snackbarUiState)
     }
 
     @Test

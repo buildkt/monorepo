@@ -199,7 +199,7 @@ fun ProductFormPane(
                     onValueChange = { onIntent(ProductFormIntent.NameChanged(value = it)) },
                     label = stringResource(id = R.string.pricetrack_product_form_name_field_label),
                     supportingText = stringResource(id = R.string.pricetrack_product_form_name_field_supporting_text),
-                    errorText = state.nameError,
+                    errorText = state.nameError?.asString(),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.ShoppingCart,
@@ -254,7 +254,7 @@ fun ProductFormPane(
                     supportingText = stringResource(
                         id = R.string.pricetrack_product_form_helper_text_field_supporting_text
                     ),
-                    errorText = state.nameError,
+                    errorText = state.nameError?.asString(),
                 )
 
                 Text(
@@ -284,7 +284,7 @@ fun ProductFormPane(
 
                 state.nameError?.let { error ->
                     Text(
-                        text = error,
+                        text = error.asString(),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -339,6 +339,16 @@ private fun AppError.asString(): String = when (this) {
     is AppError.ValidationError -> stringResource(R.string.pricetrack_product_form_error_unknown)
 }
 
+/**
+ * Resolves a [NameValidationErrorType] into the message shown under the name fields.
+ */
+@Composable
+private fun NameValidationErrorType.asString(): String = when (this) {
+    NameValidationErrorType.NAME_OR_HELPER_TEXT_REQUIRED -> stringResource(
+        R.string.pricetrack_product_form_name_or_helper_text_required_error
+    )
+}
+
 @PreviewLightDark
 @Composable
 private fun ProductFormPanePreview(
@@ -360,7 +370,7 @@ private class ProductFormUiStateProvider : PreviewParameterProvider<ProductFormU
         ProductFormUiState(
             name = "Appel",
             helperText = "Apple",
-            nameError = "This product already exists",
+            nameError = NameValidationErrorType.NAME_OR_HELPER_TEXT_REQUIRED,
             isEditMode = false,
         ),
         ProductFormUiState(

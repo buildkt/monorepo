@@ -13,9 +13,9 @@ sealed interface SupermarketFormIntent {
 
     data class MapsLinkChanged(val value: String) : SupermarketFormIntent
 
-    data class NameValidationError(val error: String?) : SupermarketFormIntent
+    data class NameValidationError(val error: NameValidationErrorType?) : SupermarketFormIntent
 
-    data class MapsLinkValidationError(val error: String?) : SupermarketFormIntent
+    data class MapsLinkValidationError(val error: MapsLinkValidationErrorType?) : SupermarketFormIntent
 
     data object SaveChanges : SupermarketFormIntent
 

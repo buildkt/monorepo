@@ -37,8 +37,8 @@ fun parseEurosToCents(input: String): Long? {
 val validatePriceAmount =
     sideEffect<PriceFormUiState, PriceFormIntent> { state, _ ->
         val error = when {
-            state.amountInput.isBlank() -> "Enter a price."
-            parseEurosToCents(state.amountInput) == null -> "Enter a valid amount (e.g. 3 or 3.50)."
+            state.amountInput.isBlank() -> AmountValidationErrorType.REQUIRED
+            parseEurosToCents(state.amountInput) == null -> AmountValidationErrorType.INVALID_FORMAT
             else -> null
         }
         PriceFormIntent.AmountValidationError(error)

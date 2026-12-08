@@ -147,7 +147,9 @@ fun ProductSearchPane(
                                         {
                                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                 Text(
-                                                    text = "Since",
+                                                    text = stringResource(
+                                                        id = R.string.pricetrack_product_search_price_since_label
+                                                    ),
                                                     style = TextStyle.Label
                                                 )
                                                 Text(

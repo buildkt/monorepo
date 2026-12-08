@@ -35,7 +35,7 @@ sealed interface ProductFormIntent {
 
     data class NameChanged(val value: String) : ProductFormIntent
 
-    data class NameChangeValidationError(val error: String?) : ProductFormIntent
+    data class NameChangeValidationError(val error: NameValidationErrorType?) : ProductFormIntent
 
     data object NavigateBack : ProductFormIntent
 

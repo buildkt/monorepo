@@ -4,4 +4,5 @@
     <string name="pricetrack_product_search_hint">Search by name or brand</string>
     <string name="pricetrack_product_search_empty_state_title">No results found</string>
     <string name="pricetrack_product_search_empty_state_description">Try a different search term.</string>
+    <string name="pricetrack_product_search_price_since_label">Since</string>
 </resources>

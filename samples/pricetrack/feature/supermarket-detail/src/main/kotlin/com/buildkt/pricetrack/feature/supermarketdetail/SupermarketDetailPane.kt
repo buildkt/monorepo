@@ -155,15 +155,12 @@ private fun AppError.asString(): String = when (this) {
         )
         else -> message ?: stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
     }
-    is AppError.Data.Local -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
-    is AppError.Auth -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
-    is AppError.Unknown -> {
-        if (throwable.message == "Supermarket not found.") {
-            stringResource(R.string.pricetrack_supermarket_detail_error_not_found)
-        } else {
-            stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
-        }
+    is AppError.Data.Local -> when (type) {
+        AppError.Data.LocalType.NOT_FOUND -> stringResource(R.string.pricetrack_supermarket_detail_error_not_found)
+        else -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
     }
+    is AppError.Auth -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
+    is AppError.Unknown -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
     is AppError.ValidationError -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
 }
 

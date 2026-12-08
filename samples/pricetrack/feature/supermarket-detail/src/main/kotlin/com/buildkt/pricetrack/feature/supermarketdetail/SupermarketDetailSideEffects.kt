@@ -40,7 +40,7 @@ private fun loadSupermarket(repository: SupermarketRepository) =
                 SupermarketDetailIntent.LoadSupermarketResult.Success(supermarket)
             } else {
                 SupermarketDetailIntent.LoadSupermarketResult.Failure(
-                    AppError.Unknown(IllegalStateException("Supermarket not found."))
+                    AppError.Data.Local(type = AppError.Data.LocalType.NOT_FOUND)
                 )
             }
         } catch (e: AppErrorException) {

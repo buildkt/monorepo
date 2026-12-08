@@ -71,8 +71,8 @@ class SupermarketFormReducerTest {
     @Test
     fun `Field change intents update values and clear field errors`() {
         val initialState = SupermarketFormUiState(
-            nameError = "Error",
-            mapsLinkError = "Error",
+            nameError = NameValidationErrorType.REQUIRED,
+            mapsLinkError = MapsLinkValidationErrorType.REQUIRED,
         )
 
         val newState1 = SupermarketFormReducer.reduce(initialState, SupermarketFormIntent.NameChanged("Super 1"))
@@ -91,12 +91,18 @@ class SupermarketFormReducerTest {
     fun `Validation error intents set field errors`() {
         val initialState = SupermarketFormUiState()
         val newState1 =
-            SupermarketFormReducer.reduce(initialState, SupermarketFormIntent.NameValidationError("Name error"))
-        assertEquals("Name error", newState1.nameError)
+            SupermarketFormReducer.reduce(
+                initialState,
+                SupermarketFormIntent.NameValidationError(NameValidationErrorType.REQUIRED)
+            )
+        assertEquals(NameValidationErrorType.REQUIRED, newState1.nameError)
 
         val newState2 =
-            SupermarketFormReducer.reduce(newState1, SupermarketFormIntent.MapsLinkValidationError("Maps error"))
-        assertEquals("Maps error", newState2.mapsLinkError)
+            SupermarketFormReducer.reduce(
+                newState1,
+                SupermarketFormIntent.MapsLinkValidationError(MapsLinkValidationErrorType.REQUIRED)
+            )
+        assertEquals(MapsLinkValidationErrorType.REQUIRED, newState2.mapsLinkError)
     }
 
     @Test

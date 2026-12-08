@@ -8,7 +8,7 @@ data class ProductFormUiState(
     val helperText: String = "",
 
     val name: String = "",
-    val nameError: String? = null,
+    val nameError: NameValidationErrorType? = null,
 
     val brand: String = "",
     val barcode: String? = null,
@@ -85,4 +85,9 @@ data class ProductFormUiState(
         result = 31 * result + (scannedBarcode?.hashCode() ?: 0)
         return result
     }
+}
+
+enum class NameValidationErrorType {
+    /** Neither the name nor the helper text was filled in. */
+    NAME_OR_HELPER_TEXT_REQUIRED,
 }

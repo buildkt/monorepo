@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.feature.productlist
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.paging.PagingData
 import com.buildkt.pricetrack.domain.AppError
@@ -47,4 +48,4 @@ data class ProductUiState(
 data class ProductSnackbarUiState(val productId: String, val snackbarUiState: SnackbarUiState?,)
 
 @Immutable
-data class SnackbarUiState(val message: String, val actionLabel: String? = null,)
+data class SnackbarUiState(@StringRes val messageRes: Int, @StringRes val actionLabelRes: Int? = null,)
