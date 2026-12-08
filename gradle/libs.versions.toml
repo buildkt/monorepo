@@ -19,6 +19,7 @@ paging = "3.5.1"
 pagingCompose = "3.5.1"
 
 roborazzi="1.80.0"
+mavenPublish = "0.35.0"
 room="2.8.5"
 
 [libraries]
@@ -100,6 +101,7 @@ mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version
 preview-scanner-compose = { module = "io.github.sergio-sastre.ComposablePreviewScanner:android", version = "0.9.3" }
 preview-scanner-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
 roborazzi-plugin-lib = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
+maven-publish-plugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "mavenPublish" }
 
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.3.1" }
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.3.1" }
@@ -122,6 +124,7 @@ convention-android-data = { id = "convention.android.data" }
 convention-android-feature = { id = "convention.android.feature" }
 convention-android-library = { id = "convention.android.library" }
 convention-kotlin-library = { id = "convention.kotlin.library" }
+convention-publishing = { id = "convention.publishing" }
 
 dokka = { id = "org.jetbrains.dokka", version = "2.2.0" }
 
@@ -134,7 +137,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version = "14.2.0" }
 
-maven-publish = { id = "com.vanniktech.maven.publish", version = "0.35.0" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "mavenPublish" }
 
 roborazzi = {id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 
