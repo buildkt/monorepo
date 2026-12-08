@@ -35,8 +35,14 @@ inconsistencies and shortcuts are the main risk, not missing features.
 1. **Duplication across plugins.** `compileSdk`, `minSdk`, test runner, `consumerProguardFiles`, JUnit platform,
    toolchain are copy-pasted in 5 plugins. Extract `configureAndroidCommon()` / `configureKotlin()` / `configureCompose()`
    helpers in `internal/` (the "Now in Android" approach).
+   **Done (Phase 1)**: `internal/AndroidConventions.kt` holds `configureAndroidCommon`, `configureAndroidLibrary`,
+   `configureCompose` and `configurePreviewScreenshotTests`; each plugin is now just its plugin IDs and dependencies.
 2. **`afterEvaluate` for Roborazzi** in `AndroidFeaturePlugin` / `AndroidCompositionPlugin`. Use
    `androidComponents.finalizeDsl { }` to read the namespace instead.
+   **Done (Phase 1)**, with a lazy provider instead of `finalizeDsl`. The old `afterEvaluate` ran after Roborazzi had
+   read its settings, so preview tests were never generated for any pricetrack module. They are generated now, but
+   still don't run: they are JUnit 4 tests and the modules use the JUnit Platform without the Vintage engine
+   (fix belongs with Phase 5 screenshot verification).
 3. **Boilerplate leaks into every feature module.** All 12 feature `build.gradle.kts` files repeat
    `kotlin.parcelize`, `libs.bundles.android.feature`, `debugImplementation(ui.tooling)`, `ksp(hilt.android.compiler)`,
    `testImplementation(bundles.test.unit)`. The feature plugin already adds Hilt; move the rest in, so a feature
@@ -166,8 +172,8 @@ Ordered for value / risk. Each phase is independently mergeable.
   matching an exception message.
 
 ### Phase 1 — Build logic that teaches (1–2 days)
-- [ ] Extract shared Android/Kotlin/Compose config helpers; remove duplication.
-- [ ] Replace `afterEvaluate` with `androidComponents.finalizeDsl`.
+- [x] Extract shared Android/Kotlin/Compose config helpers; remove duplication.
+- [x] Replace `afterEvaluate` with `androidComponents.finalizeDsl` (used a lazy provider; see finding 1.2).
 - [ ] Fold per-module boilerplate into `convention.android.feature/data/application`; target: feature build file ≤ 10 lines.
 - [ ] Add `convention.publishing`; version in `gradle.properties`; make `mvi:core` a pure Kotlin module.
 - [ ] Drop root `subprojects {}` block.
