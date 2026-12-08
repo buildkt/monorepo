@@ -1,30 +1,75 @@
 name: Publish to mavenCentral
 
+# The only publishing workflow. Publishes every module that applies the
+# com.vanniktech.maven.publish plugin (today: the library/mvi/* modules).
+#
+# - GitHub release (normal or pre-release): uploads signed artifacts to the
+#   Maven Central Portal. The deployment is then released from the Portal UI.
+# - Manual run: "mavenLocal" is a dry run that builds, signs (with a throwaway
+#   key) and installs the artifacts on the runner, uploading nothing;
+#   "mavenCentral" behaves like a release.
+
 on:
   release:
+    # Exactly one of these fires per release; "published" would fire as well
+    # and run the job twice.
     types: [released, prereleased]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Where to publish'
+        required: true
+        default: 'mavenLocal'
+        type: choice
+        options:
+          - mavenLocal
+          - mavenCentral
+
+permissions:
+  contents: read
+
+concurrency:
+  # Never run two publishes at once, and never cancel one halfway through.
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
-  publish-to-maven-central:
-    name: Release build and publish
+  publish:
+    name: Publish libraries
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out code
         uses: actions/checkout@v7
 
-      - name: Set up JDK 21
+      - name: Set up JDK
         uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
-          java-version: 21
+          java-version: '17'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # Publishing must never reuse or seed outputs from the shared cache.
+          cache-read-only: true
 
-      - name: Assemble
-        run: ./gradlew assemble
+      # Signing is mandatory for these publications, so the dry run signs with a
+      # throwaway key generated on the runner: signing is exercised end to end
+      # without exposing the real key.
+      - name: Dry run to Maven Local
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'mavenLocal'
+        run: |
+          export GNUPGHOME="$(mktemp -d)"
+          gpg --batch --pinentry-mode loopback --passphrase '' \
+            --quick-gen-key 'Dry Run <dry-run@example.invalid>' rsa3072 sign never
+          export ORG_GRADLE_PROJECT_signingInMemoryKey="$(gpg --batch --pinentry-mode loopback --passphrase '' --armor --export-secret-keys)"
+          export ORG_GRADLE_PROJECT_signingInMemoryKeyPassword=''
+          ./gradlew publishToMavenLocal --no-configuration-cache
+          find ~/.m2/repository/com/buildkt -type f | sort
 
-      - name: Publish to MavenCentral
+      - name: Publish to Maven Central
+        if: github.event_name == 'release' || inputs.target == 'mavenCentral'
         run: ./gradlew publishToMavenCentral --no-configuration-cache
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
