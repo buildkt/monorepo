@@ -118,7 +118,7 @@ Building UI in BuildKT is about assembly, not just coding. We follow the **Mater
 - **Loading States**:
     - **Lists/Details**: Use `ScreenScaffold(isLoading = state.isLoading)` to show a full-screen loading indicator while initial data is fetched.
     - **Root Navigation/Auth**: When determining the `startDestination` (e.g., Login vs. Home), use a nullable `Boolean?` for the authentication state in `MainUiState`. Show `ScreenScaffold(isLoading = true)` while the state is `null` to avoid UI flashes during app startup.
-    - **Forms**: Do **NOT** use `ScreenScaffold(isLoading = ...)`. Instead, pass the loading state to individual components (e.g., `Button(isLoading = state.isLoading)` and `TextField(enabled = !state.isLoading)`). This allows the user to see the form content while an action (like "Saving") is in progress. Refer to `LoginPane.kt` in `apps/pricetrack` for an example.
+    - **Forms**: Do **NOT** use `ScreenScaffold(isLoading = ...)`. Instead, pass the loading state to individual components (e.g., `Button(isLoading = state.isLoading)` and `TextField(enabled = !state.isLoading)`). This allows the user to see the form content while an action (like "Saving") is in progress. Refer to `LoginPane.kt` in `samples/pricetrack/feature/authentication-login` for an example.
 - **Previews**: Every `Pane` must have a `@PreviewLightDark` at the bottom of the file covering Loading, Success, and Error states.
 - **Error Resolution**: Use `@Composable` extension functions on `AppError` within your `Pane` file to resolve errors into localized strings (e.g., `AppError.asString()`).
 
@@ -143,7 +143,7 @@ Authentication features must provide a simplified, production-ready experience:
 BuildKT is optimized for AI assistance. When asking an agent to build a feature:
 1. **Reference `AGENTS.md`**: It provides the project map.
 2. **Use the Spec**: Copy `docs/specs/_TEMPLATE_FEATURE_SPEC.md` and fill it out.
-3. **Prompt Example**: *"Implement the feature in @docs/specs/my-feature.md following the patterns in @docs/guides/feature-generation.md and using @apps/pricetrack as a reference."*
+3. **Prompt Example**: *"Implement the feature in @docs/specs/my-feature.md following the patterns in @docs/guides/feature-generation.md and using @samples/pricetrack as a reference."*
 
 ---
 
@@ -160,5 +160,3 @@ BuildKT is optimized for AI assistance. When asking an agent to build a feature:
 
 ## 📚 Reference Implementations
 - **`samples/pricetrack`**: Comprehensive example of multi-feature navigation, Room, and the canonical `app` module structure.
-- **`samples/electronics`**: E-commerce app with complex navigation and multiple features.
-- **`samples/supermarket`**: Grocery shopping app with cart and orders.

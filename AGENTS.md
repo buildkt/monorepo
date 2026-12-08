@@ -26,9 +26,7 @@ Nested `AGENTS.md` files under `samples/`, `docs/guides/`, etc. summarize that s
    - `Implement the feature described in @docs/specs/my-feature/README.md using patterns from @docs/guides/feature-generation.md`
    - Attach extra images in chat if they are not committed yet.
 
-3. **Choose a reference app**:
-   - Full-stack offline-first pattern: `samples/pricetrack`.
-   - Richer UI/E-commerce examples: `samples/electronics` or `samples/supermarket`.
+3. **Use the reference app**: `samples/pricetrack` (full-stack, offline-first: Room, remote sync, auth, 12 feature modules).
 
 4. **Implementation checklist** (must align with `docs/guides/feature-generation.md`):
    - Domain: pure Kotlin, repository interfaces only.
@@ -50,7 +48,7 @@ Nested `AGENTS.md` files under `samples/`, `docs/guides/`, etc. summarize that s
 ## Conventions
 
 - **Packages**: `com.buildkt.<appOrFeature>.…` as in existing modules.
-- **Feature modules**: kebab-case directory names; screen package segment is one lowercase word (see `FEATURE_GENERATION.md`).
+- **Feature modules**: kebab-case directory names; screen package segment is one lowercase word (see `docs/guides/feature-generation.md`).
 - **Gradle**: prefer existing convention plugins from `build-logic/` rather than ad-hoc config.
 - **Resources**: extract all hardcoded strings to `strings.xml`. Use the naming convention: `<module_name>_<descriptive_text>_<purpose>`. Examples: `authentication_create_password_label`, `authentication_login_error_message`.
 
@@ -72,7 +70,7 @@ Nested `AGENTS.md` files under `samples/`, `docs/guides/`, etc. summarize that s
 - **Local-First & Offline Support**: Room is the single source of truth. All reads occur reactively from Room DB (`Flow` or `PagingSource`).
 - **Local-First Mutations**: Repositories write creates, updates, and deletes immediately to Room DB with a timestamp (`updatedAtMillis`) and sync tracking (`pendingSyncState = SYNCED, PENDING_CREATE, PENDING_UPDATE, PENDING_DELETE`). Soft deletes (`isDeleted = true`) allow offline deletions to be queued. Mutations return immediately to the UI without blocking on network calls or failing offline.
 - **Conflict Resolution**: Implement Last-Write-Wins (LWW) conflict resolution using `ConflictResolver` comparing local `updatedAtMillis` vs remote `updatedAtMillis`.
-- **Background Sync Engine**: Use `SyncManager` and AndroidX WorkManager `SyncWorker` (with `NetworkType.CONNECTED` constraint) to drain pending local operation queues, pull remote updates, and execute conflict resolution in the background. See `apps/pricetrack/data` for the reference implementation.
+- **Background Sync Engine**: Use `SyncManager` and AndroidX WorkManager `SyncWorker` (with `NetworkType.CONNECTED` constraint) to drain pending local operation queues, pull remote updates, and execute conflict resolution in the background. See `samples/pricetrack/data` for the reference implementation.
 - **Configuration**: Use `RemoteModule` in `composition` to configure `HttpClient`. Centralize the `apikey` and use an `AuthInterceptor` to inject the `Authorization: Bearer <token>` header automatically.
 - **Session Management**: Use `SessionManager` (via `DataStore`) in the `data` layer to persist `accessToken`, `refreshToken`, and `userId`.
 
@@ -90,7 +88,7 @@ Nested `AGENTS.md` files under `samples/`, `docs/guides/`, etc. summarize that s
         - Use `TextField` with `errorText` and `supportingText` for validation feedback.
         - Use `passwordVisualTransformation` from `UiState` for visibility toggling.
         - **Auth Flashes**: Use a nullable `Boolean?` for authentication state in the root `UiState`. Show a loading indicator while `null` to avoid navigation flashes on app start.
-        - **Loading in Forms**: Do NOT use `ScreenScaffold(isLoading = true)` for forms as it masks the entire screen. Instead, apply `isLoading` or `enabled` states to individual components (e.g., `Button(isLoading = state.isLoading)`, `TextField(enabled = !state.isLoading)`). See `apps/pricetrack/feature/authentication-login/` for the reference implementation.
+        - **Loading in Forms**: Do NOT use `ScreenScaffold(isLoading = true)` for forms as it masks the entire screen. Instead, apply `isLoading` or `enabled` states to individual components (e.g., `Button(isLoading = state.isLoading)`, `TextField(enabled = !state.isLoading)`). See `samples/pricetrack/feature/authentication-login/` for the reference implementation.
         - **Biometrics & Credential Manager**:
             - **Out of the Box**: Authentication flows must support biometrics and Passkeys by default.
             - **Activity Context**: `CredentialManager` requires an `Activity` context to show the selector UI. Use the `ActivityProvider` from `:library:activity-provider` (included in `convention.android.feature`) in your `SideEffects` to obtain the current activity.
@@ -100,13 +98,13 @@ Nested `AGENTS.md` files under `samples/`, `docs/guides/`, etc. summarize that s
             - **Autofill**: Use `semantics { contentType = ... }` on text fields to enable system-level autocomplete suggestions.
 
 ### Error handling
-- **Domain**: Define a sealed interface `AppError` to represent business and technical errors. This ensures the domain layer is platform-agnostic (see `apps/pricetrack/domain/src/main/kotlin/com/buildkt/pricetrack/domain/AppError.kt`).
+- **Domain**: Define a sealed interface `AppError` to represent business and technical errors. This ensures the domain layer is platform-agnostic (see `samples/pricetrack/domain/src/main/kotlin/com/buildkt/pricetrack/domain/AppError.kt`).
 - **Data**: Implement an `ErrorMapper.kt` in the data layer to map platform/library exceptions to `AppError`:
     - **Network**: Map Ktor's `ResponseException` to `AppError.Data.Network`.
     - **Local**: Map Room's `SQLiteException` to `AppError.Data.Local`.
     - **Auth**: Map Credential Manager's `NoCredentialException` or `GetCredentialCancellationException` to `AppError.Auth`.
-    - Use a `runDataCatching` utility to wrap repository calls and consistently propagate these errors (see `apps/pricetrack/data/src/main/kotlin/com/buildkt/pricetrack/data/mapper/ErrorMapper.kt`).
-- **Presentation**: Resolve `AppError` into user-friendly localized strings in the UI layer. Use `@Composable` extension functions to map errors to `stringResource` calls, ensuring consistent error messaging across the app (see `apps/pricetrack/feature/authentication-create/src/main/kotlin/com/buildkt/pricetrack/feature/authenticationcreate/CreateAccountPane.kt`).
+    - Use a `runDataCatching` utility to wrap repository calls and consistently propagate these errors (see `samples/pricetrack/data/src/main/kotlin/com/buildkt/pricetrack/data/mapper/ErrorMapper.kt`).
+- **Presentation**: Resolve `AppError` into user-friendly localized strings in the UI layer. Use `@Composable` extension functions to map errors to `stringResource` calls, ensuring consistent error messaging across the app (see `samples/pricetrack/feature/authentication-create/src/main/kotlin/com/buildkt/pricetrack/feature/authenticationcreate/CreateAccountPane.kt`).
 
 ## What not to do
 
