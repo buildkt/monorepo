@@ -13,13 +13,7 @@ android {
 }
 
 dependencies {
-    implementation(projects.library.designSystem.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.material3)
-    implementation(libs.hilt.android)
-
-    ksp(libs.hilt.android.compiler)
-
-    debugImplementation(libs.androidx.ui.tooling)
 }

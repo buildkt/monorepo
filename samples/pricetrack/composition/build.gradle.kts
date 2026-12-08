@@ -7,10 +7,6 @@ android {
 }
 
 dependencies {
-    implementation(libs.bundles.android.composition)
-    implementation(projects.library.activityProvider)
-    implementation(projects.samples.pricetrack.data)
-    implementation(projects.samples.pricetrack.domain)
     implementation(projects.samples.pricetrack.feature.authenticationCreate)
     implementation(projects.samples.pricetrack.feature.authenticationLogin)
     implementation(projects.samples.pricetrack.feature.accountMenu)
@@ -23,8 +19,4 @@ dependencies {
     implementation(projects.samples.pricetrack.feature.supermarketDetail)
     implementation(projects.samples.pricetrack.feature.supermarketForm)
     implementation(projects.samples.pricetrack.feature.supermarketList)
-    ksp(libs.hilt.android.compiler)
-    ksp(libs.hilt.compiler)
-    testImplementation(libs.bundles.test.unit)
-    testImplementation(libs.bundles.test.screenshot)
 }

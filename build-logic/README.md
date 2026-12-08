@@ -24,10 +24,10 @@ don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).
 
 | Plugin ID | Use for | Applies | Adds dependencies |
 |-----------|---------|---------|-------------------|
-| `convention.android.application` | `samples/*/app` launcher, showcase apps | Android application, Compose, Hilt, KSP, ktlint | `activity-provider`, `coroutines:di`, `design-system:compose`, `mvi:android` |
-| `convention.android.composition` | `samples/*/composition` (DI modules, nav graph) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | `coroutines:core`, `design-system:compose`, `mvi:android`; `ksp(mvi:annotation-processor)` |
-| `convention.android.feature` | `samples/*/feature/*` (MVI screens) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, Hilt + Hilt Navigation Compose; `ksp(mvi:annotation-processor)`, `ksp(hilt-android-compiler)` |
-| `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | `coroutines:core` |
+| `convention.android.application` | `samples/*/app` launcher, showcase apps | Android application, Compose, Hilt, KSP, ktlint | the app's `composition`; `activity-provider`, `coroutines:di`, `design-system:compose`, `mvi:android`, Hilt; `debugImplementation(ui-tooling)` |
+| `convention.android.composition` | `samples/*/composition` (DI modules, nav graph) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | the app's `domain` and `data`; `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, `bundles.android.composition`; Hilt + androidx.hilt compilers; unit and screenshot test bundles |
+| `convention.android.feature` | `samples/*/feature/*` (MVI screens) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | the app's `domain`; `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose; `debugImplementation(ui-tooling)`; unit and screenshot test bundles |
+| `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `architecture-rules`) | Kotlin JVM, Dokka, ktlint | — |
 
@@ -41,27 +41,33 @@ classpath; until then they compile but are not executed.
 Copy the pattern of a sibling module in `samples/pricetrack`. Use the version catalog for every plugin and
 dependency; don't hardcode versions.
 
+The layer plugins wire a sample app's own modules by convention, walking up from the module to the app folder
+(`samples/<app>`):
+
+| Module | Gets automatically |
+|--------|--------------------|
+| `feature/<screen>` | `domain` |
+| `data` | `domain` |
+| `composition` | `domain`, `data` |
+| `app` | `composition` |
+
+So a module's build file only states what is specific to it. Don't re-declare anything from the plugin table
+above.
+
 ### Feature module (`samples/<app>/feature/<screen>`)
 
 ```kotlin
 plugins {
     alias(libs.plugins.convention.android.feature)
-    alias(libs.plugins.kotlin.parcelize) // if the screen has saved-state results
+    alias(libs.plugins.kotlin.parcelize) // only if the screen has saved-state results
 }
 
 android {
     namespace = "com.buildkt.<app>.feature.<screen>"
 }
-
-dependencies {
-    implementation(libs.bundles.android.feature)
-    implementation(projects.samples.<app>.domain)
-    debugImplementation(libs.androidx.ui.tooling)
-    testImplementation(libs.bundles.test.unit)
-}
 ```
 
-Don't re-declare MVI, design system, coroutines or Hilt dependencies: the plugin adds them.
+Add a `dependencies { }` block only for libraries this one screen needs (for example a chart library).
 A feature module depends on `domain` only, never on `data` or another feature.
 
 ### Domain module (`samples/<app>/domain`)
@@ -89,20 +95,12 @@ plugins {
 android {
     namespace = "com.buildkt.<app>.data"
 }
-
-dependencies {
-    implementation(libs.bundles.android.data)
-    implementation(libs.hilt.android)
-    implementation(projects.samples.<app>.domain)
-    ksp(libs.room.compiler)
-    ksp(libs.hilt.compiler)
-    testImplementation(libs.bundles.test.unit)
-}
 ```
 
 ### Composition module (`samples/<app>/composition`)
 
-Owns the Hilt modules and the navigation graph, and is the only module that sees `data` and every feature:
+Owns the Hilt modules and the navigation graph, and is the only module that sees `data` and every feature.
+Features are listed explicitly, so this file reads as the list of screens the app is made of:
 
 ```kotlin
 plugins {
@@ -114,18 +112,13 @@ android {
 }
 
 dependencies {
-    implementation(libs.bundles.android.composition)
-    implementation(projects.samples.<app>.data)
-    implementation(projects.samples.<app>.domain)
     implementation(projects.samples.<app>.feature.<screen>)
-    ksp(libs.hilt.android.compiler)
-    ksp(libs.hilt.compiler)
 }
 ```
 
 ### App module (`samples/<app>/app`)
 
-A thin launcher that depends on `composition`:
+A thin launcher; the plugin adds `composition`, Hilt and the release build type defaults:
 
 ```kotlin
 plugins {
@@ -143,9 +136,7 @@ android {
 
 dependencies {
     implementation(libs.bundles.android.app)
-    implementation(projects.samples.<app>.composition)
-    ksp(libs.hilt.android.compiler)
-    ksp(libs.hilt.compiler) // androidx.hilt, needed for @HiltWorker (WorkManager sync)
+    ksp(libs.hilt.compiler) // androidx.hilt, needed for HiltWorkerFactory (WorkManager sync)
 }
 ```
 
