@@ -124,6 +124,7 @@ convention-android-data = { id = "convention.android.data" }
 convention-android-feature = { id = "convention.android.feature" }
 convention-android-library = { id = "convention.android.library" }
 convention-kotlin-library = { id = "convention.kotlin.library" }
+convention-module-graph = { id = "convention.module.graph" }
 convention-publishing = { id = "convention.publishing" }
 
 dokka = { id = "org.jetbrains.dokka", version = "2.2.0" }

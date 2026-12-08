@@ -8,6 +8,13 @@ dependencies {
     implementation(libs.android.kotlin.gradle.plugin)
     implementation(libs.maven.publish.plugin)
     implementation(libs.roborazzi.plugin.lib)
+
+    testImplementation(libs.kotlin.test.junit5)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 gradlePlugin {
@@ -35,6 +42,10 @@ gradlePlugin {
         register("kotlinLibrary") {
             id = "convention.kotlin.library"
             implementationClass = "com.buildkt.conventions.KotlinLibraryPlugin"
+        }
+        register("moduleGraph") {
+            id = libs.plugins.convention.module.graph.get().pluginId
+            implementationClass = "com.buildkt.conventions.ModuleGraphPlugin"
         }
         register("publishing") {
             id = libs.plugins.convention.publishing.get().pluginId

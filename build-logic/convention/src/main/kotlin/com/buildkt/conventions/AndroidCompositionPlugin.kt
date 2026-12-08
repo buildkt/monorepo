@@ -5,9 +5,10 @@ import com.buildkt.conventions.internal.alignKotlinMetadataJvm
 import com.buildkt.conventions.internal.bundle
 import com.buildkt.conventions.internal.configureAndroidLibrary
 import com.buildkt.conventions.internal.configureCompose
+import com.buildkt.conventions.internal.configureModuleGraph
 import com.buildkt.conventions.internal.configurePreviewScreenshotTests
-import com.buildkt.conventions.internal.libs
 import com.buildkt.conventions.internal.library
+import com.buildkt.conventions.internal.libs
 import com.buildkt.conventions.internal.sampleLayerPath
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -29,6 +30,7 @@ class AndroidCompositionPlugin : Plugin<Project> {
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
 
         alignKotlinMetadataJvm()
+        configureModuleGraph()
 
         extensions.configure<LibraryExtension> {
             configureAndroidLibrary(android = this)

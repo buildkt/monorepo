@@ -31,11 +31,38 @@ don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `architecture-rules`) | Kotlin JVM, Dokka, ktlint | — |
 | `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
+| `convention.module.graph` | The root project only | Renders the sample apps' module graph into `README.md` (`generateModuleGraph`, `checkModuleGraph`); see [Module graph](#module-graph) | — |
 
 The composition and feature plugins also generate Roborazzi screenshot tests from every `@Preview` in the
 module's namespace package (including private previews), with snapshots in the module's `snapshots/` folder.
 The generated tests are JUnit 4, so they only run once the JUnit Vintage engine is on the test runtime
 classpath; until then they compile but are not executed.
+
+## Module graph
+
+Every convention plugin registers an `assertModuleGraph` task (part of `check`). It fails if the module declares a
+project dependency, in any configuration including tests and KSP, that breaks the layer rules. A module's layer comes
+from its path (`internal/ModuleGraphRules.kt`):
+
+| Layer | Path | May depend on |
+|-------|------|---------------|
+| app | `:samples:<app>:app` | composition, library |
+| composition | `:samples:<app>:composition` | feature, data, domain, library |
+| feature | `:samples:<app>:feature:<screen>` | domain, library |
+| data | `:samples:<app>:data` | domain, library |
+| domain | `:samples:<app>:domain` | library |
+| library | `:library:…` | library |
+
+Sample modules may only depend on modules of their own app, and a module outside these paths is rejected.
+Each module checks only its own dependencies, so there's no cross-project configuration.
+
+`convention.module.graph` (applied by the root project) collects the verified edges and renders the sample apps'
+graph as Mermaid into the root `README.md`:
+
+- `./gradlew generateModuleGraph` rewrites the graph between the README's `module-graph` markers.
+- `./gradlew checkModuleGraph` fails if that graph is stale. CI runs it together with `assertModuleGraph`.
+
+The rules and renderer are unit-tested: `./gradlew :build-logic:convention:test`.
 
 ## Module recipes
 

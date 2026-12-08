@@ -132,6 +132,12 @@ inconsistencies and shortcuts are the main risk, not missing features.
    (e.g. `com.jraska.module.graph.assertion`: `feature -/-> feature`, `feature -/-> data`, `domain -> nothing`).
    This is the rule that actually matters in a multi-module showcase and is currently unenforced
    (nothing prevents feature→feature dependencies).
+   **Done (Phase 2)** without the jraska plugin: its root-level graph walk sees nothing for unconfigured projects
+   under `org.gradle.configureondemand=true`. Instead, every convention plugin registers a per-module
+   `assertModuleGraph` (part of `check` and a CI step) that checks the module's own declared project dependencies
+   against path-based layer rules. The root `convention.module.graph` renders the verified edges as Mermaid into the
+   README, and `checkModuleGraph` fails CI if that graph is stale. The rules are unit-tested in `build-logic`.
+   The two redundant grep rules are removed together with the Konsist migration.
 
 ### 5. CI / release
 
@@ -192,7 +198,7 @@ Ordered for value / risk. Each phase is independently mergeable.
 - [x] Drop root `subprojects {}` block.
 
 ### Phase 2 — Enforce the architecture for real (1 day)
-- [ ] Add module-graph assertions (feature ↛ feature, feature ↛ data, domain is a leaf) and a generated graph in README.
+- [x] Add module-graph assertions (feature ↛ feature, feature ↛ data, domain is a leaf) and a generated graph in README.
 - [ ] Migrate grep rules to Konsist; add a "no hard-coded strings in Reducer/Pane" rule.
 - [ ] If the custom test stays, declare source dirs as task inputs.
 
