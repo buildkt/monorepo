@@ -252,7 +252,9 @@ private fun MyButtonDisabledPreview() {
 
 ## Test Dependencies
 
-Add to your module's `build.gradle.kts`:
+Sample `feature`, `composition` and `data` modules already get `libs.bundles.test.unit` from their convention
+plugin (features and composition also get `libs.bundles.test.screenshot`), so add only the extras. For other
+modules, add to the module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {

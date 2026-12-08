@@ -48,6 +48,10 @@ inconsistencies and shortcuts are the main risk, not missing features.
    `testImplementation(bundles.test.unit)`. The feature plugin already adds Hilt; move the rest in, so a feature
    module is just `plugins { convention.android.feature }` + `namespace` + `implementation(domain)`.
    Same for `app` (duplicate `ksp(hilt.compiler)` + `ksp(hilt.android.compiler)`) and `data`.
+   **Done (Phase 1)**: the feature, data, composition and application plugins now add each layer's bundle, the
+   Hilt/Room compilers, `ui-tooling` and the test bundles, and wire the app's own `domain` / `data` / `composition`
+   module by convention. Feature build files are 7–8 lines (13 with screen-specific libraries), `data` is 7.
+   `parcelize` stays opt-in. Every module resolves exactly the same dependencies as before.
 4. **Plugins apply things that don't belong**: `dokka` on sample `data` modules; `ksp` on every Android library;
    `activity-provider` forced on every feature; unused `libs` val in `AndroidCompositionPlugin`;
    `AndroidLibraryPlugin` configures Kotlin *inside* the `LibraryExtension` block.
@@ -174,7 +178,7 @@ Ordered for value / risk. Each phase is independently mergeable.
 ### Phase 1 — Build logic that teaches (1–2 days)
 - [x] Extract shared Android/Kotlin/Compose config helpers; remove duplication.
 - [x] Replace `afterEvaluate` with `androidComponents.finalizeDsl` (used a lazy provider; see finding 1.2).
-- [ ] Fold per-module boilerplate into `convention.android.feature/data/application`; target: feature build file ≤ 10 lines.
+- [x] Fold per-module boilerplate into `convention.android.feature/data/application`; target: feature build file ≤ 10 lines.
 - [ ] Add `convention.publishing`; version in `gradle.properties`; make `mvi:core` a pure Kotlin module.
 - [ ] Drop root `subprojects {}` block.
 
