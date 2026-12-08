@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(libs.android.tools.build.gradle)
     implementation(libs.android.kotlin.gradle.plugin)
+    implementation(libs.maven.publish.plugin)
     implementation(libs.roborazzi.plugin.lib)
 }
 
@@ -34,6 +35,10 @@ gradlePlugin {
         register("kotlinLibrary") {
             id = "convention.kotlin.library"
             implementationClass = "com.buildkt.conventions.KotlinLibraryPlugin"
+        }
+        register("publishing") {
+            id = libs.plugins.convention.publishing.get().pluginId
+            implementationClass = "com.buildkt.conventions.PublishingPlugin"
         }
     }
 }

@@ -58,8 +58,14 @@ inconsistencies and shortcuts are the main risk, not missing features.
 5. **Library modules bypass conventions**: `design-system:compose` and `mvi:*` re-apply `ktlint`, override test
    options (`useJUnit()` vs JUnit Platform), and copy a ~40-line POM block four times with a hard-coded version.
    Add a `convention.publishing` plugin that reads `group`/`version` from `gradle.properties`.
+   **Done (Phase 1)** for `mvi:*`: `convention.publishing` holds the shared POM, signing and Maven Central setup;
+   `GROUP` / `VERSION_NAME` live in `library/mvi/gradle.properties`. The MVI build files no longer re-apply ktlint
+   or override test options. `design-system:compose` (`useJUnit()`) is left for the Phase 5 screenshot work.
 6. **`mvi:core` is an Android library** although documented as platform-agnostic. Make it a
    `convention.kotlin.library` (or KMP) module; it only needs coroutines.
+   **Done (Phase 1)**: `mvi:core`, `annotation` and `annotation-processor` use `convention.kotlin.library`. The
+   published `core` artifact is now a JAR with the same classes instead of an AAR, so the next release should bump
+   `VERSION_NAME` rather than reuse 0.5.0.
 7. Root `build.gradle.kts` `subprojects { force(kotlinMetadataJvm) }` — cross-project configuration that hurts
    isolated projects; move into the convention plugins or a version-catalog constraint.
 8. `android.uniquePackageNames=false` and `r8.strictFullModeForKeepRules=false` deserve a comment or removal.
@@ -179,7 +185,7 @@ Ordered for value / risk. Each phase is independently mergeable.
 - [x] Extract shared Android/Kotlin/Compose config helpers; remove duplication.
 - [x] Replace `afterEvaluate` with `androidComponents.finalizeDsl` (used a lazy provider; see finding 1.2).
 - [x] Fold per-module boilerplate into `convention.android.feature/data/application`; target: feature build file ≤ 10 lines.
-- [ ] Add `convention.publishing`; version in `gradle.properties`; make `mvi:core` a pure Kotlin module.
+- [x] Add `convention.publishing`; version in `gradle.properties`; make `mvi:core` a pure Kotlin module.
 - [ ] Drop root `subprojects {}` block.
 
 ### Phase 2 — Enforce the architecture for real (1 day)
