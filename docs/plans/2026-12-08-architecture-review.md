@@ -124,8 +124,11 @@ inconsistencies and shortcuts are the main risk, not missing features.
 3. **Screenshots are not verified in CI.** The removed workflow only *recorded* and auto-committed
    (`continue-on-error: true`), so visual regressions were never caught; `build.yml` currently doesn't verify
    either. Add `verifyRoborazziDebug` on PRs; record only on an explicit label/comment (Phase 5).
-4. **Two publish workflows both trigger on `release`** (`publish.yml`, `publish-to-maven-central.yml`) → double
-   publish attempt; JDK 17 vs 21 and action versions v4 vs v6/v7 are inconsistent.
+4. ~~**Two publish workflows both trigger on `release`** (`publish.yml`, `publish-to-maven-central.yml`) → double
+   publish attempt; JDK 17 vs 21 and action versions v4 vs v6/v7 are inconsistent.~~
+   **Done (Phase 0)**: kept `publish-to-maven-central.yml` (correct secrets, used for the only release), removed
+   `publish.yml` (signed with a `SIGNING_KEY` secret that doesn't exist), added a manual dry run signed with a
+   throwaway key, JDK 17 and checkout@v7 / setup-java@v6 / setup-gradle@v6 everywhere.
 5. README says the design system is "ready for Maven Central"; it has no publishing config.
 6. No `assembleRelease` / R8 job, no Android Lint (`lint` with baseline), no dependency-analysis, no Detekt.
 
@@ -148,7 +151,9 @@ Ordered for value / risk. Each phase is independently mergeable.
   (`:library:design-system:compose:*`), listed all six convention plugins in the root README, and rewrote
   `build-logic/README.md` from the plugin sources (SDK 37, all plugins, per-layer module recipes).
   Historical plans under `docs/plans/done/` are left as written.
-- [ ] Remove the duplicate publish workflow; unify JDK + action versions.
+- [x] Remove the duplicate publish workflow; unify JDK + action versions.
+  Kept `publish-to-maven-central.yml`, removed `publish.yml`, added a signed manual dry run; JDK 17 and the same
+  checkout / setup-java / setup-gradle versions in every workflow.
 - [x] Decide `build.yml` vs `run-module-checks.yml`; add architecture-rules to the module list.
   Kept `build.yml` (all modules, PR + main, read-only token, timeouts, main runs not cancelled, explicit
   architecture-rules step); deleted the affected-modules workflow and its reusable callers; declared the scanned
