@@ -169,15 +169,16 @@ See [build-logic/README.md](build-logic/README.md) for what each plugin applies.
 
 ## Publishing Libraries
 
-The MVI library is configured for Maven Central publishing:
+The MVI modules apply the `convention.publishing` plugin, which publishes them signed to Maven Central with a
+shared POM. Group and version live in `library/mvi/gradle.properties` (`GROUP`, `VERSION_NAME`); bump the
+version there once per release.
 
 ```bash
-# Publish to Maven Local for testing
+# Publish to Maven Local for testing (signing key required, see the publish workflow's dry run)
 ./gradlew :library:mvi:core:publishToMavenLocal
-
-# Publish to Maven Central (requires signing configuration)
-./gradlew :library:mvi:core:publish
 ```
+
+Releases go through `.github/workflows/publish-to-maven-central.yml`, triggered by a GitHub release.
 
 ## Reference Samples
 

@@ -24,3 +24,17 @@ internal fun Project.sampleLayerPath(layer: String): String? =
     generateSequence(parent) { it.parent }
         .firstNotNullOfOrNull { it.childProjects[layer] }
         ?.path
+
+/**
+ * Pins `kotlin-metadata-jvm` to the Kotlin version in every configuration of this project.
+ *
+ * Dagger/Hilt's compiler brings an older `kotlin-metadata-jvm` (2.3.x) onto the KSP and Hilt processor
+ * classpaths, which can't read the metadata the current Kotlin compiler writes. Applied by every Android
+ * convention plugin (all Hilt users), instead of a root `subprojects { }` block.
+ */
+internal fun Project.alignKotlinMetadataJvm() {
+    val kotlinMetadataJvm = libs.library("kotlinMetadataJvm")
+    configurations.configureEach {
+        resolutionStrategy.force(kotlinMetadataJvm)
+    }
+}

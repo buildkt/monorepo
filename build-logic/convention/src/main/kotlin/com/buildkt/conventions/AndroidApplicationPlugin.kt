@@ -2,6 +2,7 @@ package com.buildkt.conventions
 
 import com.android.build.api.dsl.ApplicationExtension
 import com.buildkt.conventions.internal.AndroidConfiguration
+import com.buildkt.conventions.internal.alignKotlinMetadataJvm
 import com.buildkt.conventions.internal.configureAndroidCommon
 import com.buildkt.conventions.internal.configureCompose
 import com.buildkt.conventions.internal.libs
@@ -24,6 +25,8 @@ class AndroidApplicationPlugin : Plugin<Project> {
         pluginManager.apply("com.google.devtools.ksp")
         pluginManager.apply("com.google.dagger.hilt.android")
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
+
+        alignKotlinMetadataJvm()
 
         extensions.configure<ApplicationExtension> {
             configureAndroidCommon(android = this)

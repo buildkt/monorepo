@@ -29,7 +29,8 @@ don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).
 | `convention.android.feature` | `samples/*/feature/*` (MVI screens) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | the app's `domain`; `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose; `debugImplementation(ui-tooling)`; unit and screenshot test bundles |
 | `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
-| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `architecture-rules`) | Kotlin JVM, Dokka, ktlint | — |
+| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `architecture-rules`) | Kotlin JVM, Dokka, ktlint | — |
+| `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
 
 The composition and feature plugins also generate Roborazzi screenshot tests from every `@Preview` in the
 module's namespace package (including private previews), with snapshots in the module's `snapshots/` folder.
