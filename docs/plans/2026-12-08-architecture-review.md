@@ -131,8 +131,9 @@ inconsistencies and shortcuts are the main risk, not missing features.
 
 ### 6. Docs
 
-- Stale references: `apps/pricetrack` (AGENTS.md ×5, `feature-generation.md`, `testing.md`),
-  `samples/electronics` / `samples/supermarket` (don't exist), `FEATURE_GENERATION.md` (renamed).
+- ~~Stale references: `apps/pricetrack` (AGENTS.md ×5, `feature-generation.md`, `testing.md`),
+  `samples/electronics` / `samples/supermarket` (don't exist), `FEATURE_GENERATION.md` (renamed).~~
+  **Fixed in Phase 0.**
 - Missing: a single **ADR folder** explaining the key decisions (why composition module, why custom MVI vs. a
   library, why string vs typed routes, why Room SSOT). For a showcase, the *why* is the product.
 - No generated **module dependency graph** image in README.
@@ -142,7 +143,11 @@ inconsistencies and shortcuts are the main risk, not missing features.
 Ordered for value / risk. Each phase is independently mergeable.
 
 ### Phase 0 — Hygiene (½ day)
-- [ ] Fix stale doc paths (`apps/` → `samples/`, remove electronics/supermarket, `FEATURE_GENERATION.md`).
+- [x] Fix stale doc paths (`apps/` → `samples/`, remove electronics/supermarket, `FEATURE_GENERATION.md`).
+  Also removed `design-system-bootstrap` references (docs + labeler), fixed Roborazzi task paths
+  (`:library:design-system:compose:*`), listed all six convention plugins in the root README, and rewrote
+  `build-logic/README.md` from the plugin sources (SDK 37, all plugins, per-layer module recipes).
+  Historical plans under `docs/plans/done/` are left as written.
 - [ ] Remove the duplicate publish workflow; unify JDK + action versions.
 - [x] Decide `build.yml` vs `run-module-checks.yml`; add architecture-rules to the module list.
   Kept `build.yml` (all modules, PR + main, read-only token, timeouts, main runs not cancelled, explicit
