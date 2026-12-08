@@ -32,7 +32,9 @@ don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `architecture-rules`) | Kotlin JVM, Dokka, ktlint | — |
 
 The composition and feature plugins also generate Roborazzi screenshot tests from every `@Preview` in the
-module's namespace package (including private previews) and write them to the module's `snapshots/` folder.
+module's namespace package (including private previews), with snapshots in the module's `snapshots/` folder.
+The generated tests are JUnit 4, so they only run once the JUnit Vintage engine is on the test runtime
+classpath; until then they compile but are not executed.
 
 ## Module recipes
 
