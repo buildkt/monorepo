@@ -135,7 +135,7 @@ com.buildkt.{appname}.feature.{name} # Feature modules
 ./gradlew :samples:pricetrack:feature:product-list:test
 
 # Record screenshot baselines
-./gradlew :library:design-system:recordRoborazziDebug
+./gradlew :library:design-system:compose:recordRoborazziDebug
 ```
 
 ## Pull Request Process

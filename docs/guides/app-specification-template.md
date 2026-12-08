@@ -205,8 +205,6 @@ Or use bullet format:
 
 **Examples:**
 - App structure & Navigation: `@samples/pricetrack:app`
-- E-commerce patterns: `@samples/electronics`
-- Grocery patterns: `@samples/supermarket`
 
 ---
 

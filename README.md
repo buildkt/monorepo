@@ -144,9 +144,14 @@ The project uses custom Gradle convention plugins for consistent configuration:
 
 | Plugin | Description |
 |--------|-------------|
-| `convention.android.application` | Android app configuration with R8, signing |
-| `convention.android.feature` | Feature module with Compose, MVI dependencies |
-| `convention.android.library` | Standard Android library configuration |
+| `convention.android.application` | Launcher app: Compose, Hilt, KSP, shared library modules |
+| `convention.android.composition` | Composition root: DI modules, navigation graph, MVI codegen |
+| `convention.android.data` | Data layer: KSP (Room), Kotlin serialization |
+| `convention.android.feature` | Feature module: Compose, Hilt, MVI + design system, preview screenshot tests |
+| `convention.android.library` | Plain Android library |
+| `convention.kotlin.library` | Pure Kotlin/JVM module (e.g. `domain`) |
+
+See [build-logic/README.md](build-logic/README.md) for what each plugin applies.
 
 ## Testing
 
@@ -155,8 +160,8 @@ The project uses custom Gradle convention plugins for consistent configuration:
 ./gradlew test
 
 # Screenshot tests (Roborazzi)
-./gradlew :library:design-system:recordRoborazziDebug  # Record baselines
-./gradlew :library:design-system:verifyRoborazziDebug  # Verify against baselines
+./gradlew :library:design-system:compose:recordRoborazziDebug  # Record baselines
+./gradlew :library:design-system:compose:verifyRoborazziDebug  # Verify against baselines
 
 # Lint
 ./gradlew ktlintCheck
@@ -178,8 +183,6 @@ The MVI library is configured for Maven Central publishing:
 
 The `samples/` directory contains standalone feature implementations and reference apps:
 
-- **electronics** - E-commerce app with product listing, detail, and checkout
-- **supermarket** - Grocery shopping app with cart and orders
 - **pricetrack** - Full-stack grocery price tracker with multi-feature navigation
 
 These serve as reference implementations for common UI patterns and can be composed into larger applications.

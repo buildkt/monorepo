@@ -65,7 +65,7 @@ data class {ModelName}(
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Feature complies with `FEATURE_GENERATION.md` patterns.
+- [ ] Feature complies with `docs/guides/feature-generation.md` patterns.
 - [ ] Offline-first implementation with Room.
 - [ ] MVI structure (UiState, Intent, Reducer, SideEffects) implemented.
 - [ ] UI uses `ScreenScaffold` and handles Loading/Error states.

@@ -19,10 +19,6 @@ design-system:
   - changed-files:
       - any-glob-to-any-file: library/design-system/**
 
-design-system-bootstrap:
-  - changed-files:
-      - any-glob-to-any-file: library/design-system-bootstrap/**
-
 # Samples
 app:pricetrack:
   - changed-files:
