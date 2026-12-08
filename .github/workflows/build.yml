@@ -1,19 +1,30 @@
 name: Build & Test
 
+# Single CI pipeline for pull requests and main.
+# Runs every module's checks instead of a hand-maintained "affected modules" list:
+# new modules are covered automatically and the Gradle build cache keeps unchanged
+# modules cheap.
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Supersede outdated PR runs, but let every commit on main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,6 +44,7 @@ jobs:
   unit-tests:
     name: Unit Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,6 +57,10 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      # Own step so a layering violation is reported by name rather than buried in the test run.
+      - name: Check architecture rules
+        run: ./gradlew :library:architecture-rules:test
 
       - name: Run unit tests
         run: ./gradlew test --continue
@@ -60,6 +76,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [lint, unit-tests]
     steps:
       - name: Checkout
