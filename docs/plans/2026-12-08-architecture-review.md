@@ -151,7 +151,9 @@ Ordered for value / risk. Each phase is independently mergeable.
   (`:library:design-system:compose:*`), listed all six convention plugins in the root README, and rewrote
   `build-logic/README.md` from the plugin sources (SDK 37, all plugins, per-layer module recipes).
   Historical plans under `docs/plans/done/` are left as written.
-- [ ] Remove the duplicate publish workflow; unify JDK + action versions.
+- [x] Remove the duplicate publish workflow; unify JDK + action versions.
+  Kept `publish-to-maven-central.yml`, removed `publish.yml`, added a signed manual dry run; JDK 17 and the same
+  checkout / setup-java / setup-gradle versions in every workflow.
 - [x] Decide `build.yml` vs `run-module-checks.yml`; add architecture-rules to the module list.
   Kept `build.yml` (all modules, PR + main, read-only token, timeouts, main runs not cancelled, explicit
   architecture-rules step); deleted the affected-modules workflow and its reusable callers; declared the scanned
