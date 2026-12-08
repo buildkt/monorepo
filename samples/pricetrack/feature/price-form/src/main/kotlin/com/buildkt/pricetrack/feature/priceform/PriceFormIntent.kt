@@ -11,7 +11,7 @@ sealed interface PriceFormIntent {
 
     data class AmountChanged(val value: String) : PriceFormIntent
 
-    data class AmountValidationError(val error: String?) : PriceFormIntent
+    data class AmountValidationError(val error: AmountValidationErrorType?) : PriceFormIntent
 
     data object SaveChanges : PriceFormIntent
 

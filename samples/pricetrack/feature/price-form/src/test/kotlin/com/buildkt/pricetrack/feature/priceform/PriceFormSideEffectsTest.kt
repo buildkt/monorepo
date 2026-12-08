@@ -25,7 +25,7 @@ class PriceFormSideEffectsTest {
         assertTrue(result is SideEffectResult.NewIntent)
         val intent = result.intent
         assertTrue(intent is PriceFormIntent.AmountValidationError)
-        assertEquals("Enter a price.", intent.error)
+        assertEquals(AmountValidationErrorType.REQUIRED, intent.error)
     }
 
     @Test
@@ -38,7 +38,7 @@ class PriceFormSideEffectsTest {
         assertTrue(result is SideEffectResult.NewIntent)
         val intent = result.intent
         assertTrue(intent is PriceFormIntent.AmountValidationError)
-        assertEquals("Enter a valid amount (e.g. 3 or 3.50).", intent.error)
+        assertEquals(AmountValidationErrorType.INVALID_FORMAT, intent.error)
     }
 
     @Test

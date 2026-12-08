@@ -229,12 +229,16 @@ private fun LaunchProductSnackbar(
     snackbarHostState: SnackbarHostState,
     productSnackbarUiState: ProductSnackbarUiState?,
 ) {
+    // Resolve the texts here: stringResource can't be called inside LaunchedEffect.
+    val snackbarUiState = productSnackbarUiState?.snackbarUiState
+    val message = snackbarUiState?.let { stringResource(id = it.messageRes) }
+    val actionLabel = snackbarUiState?.actionLabelRes?.let { stringResource(id = it) }
+
     LaunchedEffect(productSnackbarUiState) {
-        val snackbarUiState = productSnackbarUiState?.snackbarUiState
-        if (snackbarUiState != null) {
+        if (message != null) {
             val result = snackbarHostState.showSnackbar(
-                message = snackbarUiState.message,
-                actionLabel = snackbarUiState.actionLabel
+                message = message,
+                actionLabel = actionLabel
             )
 
             when (result) {

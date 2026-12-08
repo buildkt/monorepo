@@ -38,7 +38,7 @@ class ProductFormSideEffectsTest {
         assertTrue(result is SideEffectResult.NewIntent)
         val intent = result.intent
         assertTrue(intent is ProductFormIntent.NameChangeValidationError)
-        assertEquals("Enter at least a local (Spanish) or Dutch name.", intent.error)
+        assertEquals(NameValidationErrorType.NAME_OR_HELPER_TEXT_REQUIRED, intent.error)
     }
 
     @Test

@@ -109,7 +109,7 @@ private fun lookupBarcode(repository: ProductRepository) = sideEffect<ProductFor
 private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> { state, _ ->
     if (state.helperText.isBlank() && state.name.isBlank()) {
         return@sideEffect ProductFormIntent.NameChangeValidationError(
-            error = "Enter at least a local (Spanish) or Dutch name."
+            error = NameValidationErrorType.NAME_OR_HELPER_TEXT_REQUIRED
         )
     }
 
@@ -163,7 +163,7 @@ private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormU
 private val validateProductNames = sideEffect<ProductFormUiState, ProductFormIntent> { state, _ ->
     val error = when {
         state.helperText.isBlank() && state.name.isBlank() ->
-            "Enter at least a local (Spanish) or Dutch name."
+            NameValidationErrorType.NAME_OR_HELPER_TEXT_REQUIRED
         else -> null
     }
     ProductFormIntent.NameChangeValidationError(error = error)

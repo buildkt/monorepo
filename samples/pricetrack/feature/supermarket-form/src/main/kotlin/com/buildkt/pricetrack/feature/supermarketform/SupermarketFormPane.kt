@@ -81,7 +81,12 @@ fun SupermarketFormPane(
                             contentDescription = null
                         )
                     },
-                    errorText = state.nameError,
+                    errorText = when (state.nameError) {
+                        NameValidationErrorType.REQUIRED -> stringResource(
+                            id = R.string.pricetrack_supermarket_form_name_field_required_error
+                        )
+                        null -> null
+                    },
                 )
 
                 TextField(
@@ -95,7 +100,12 @@ fun SupermarketFormPane(
                             contentDescription = null
                         )
                     },
-                    errorText = state.mapsLinkError,
+                    errorText = when (state.mapsLinkError) {
+                        MapsLinkValidationErrorType.REQUIRED -> stringResource(
+                            id = R.string.pricetrack_supermarket_form_maps_link_field_required_error
+                        )
+                        null -> null
+                    },
                 )
 
                 TextField(

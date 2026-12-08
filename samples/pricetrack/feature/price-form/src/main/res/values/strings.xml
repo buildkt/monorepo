@@ -8,6 +8,8 @@
     <string name="pricetrack_price_form_originally_recorded_label">Originally recorded: %1$s</string>
     <string name="pricetrack_price_form_supermarket_field_label">Supermarket</string>
     <string name="pricetrack_price_form_price_field_label">Price</string>
+    <string name="pricetrack_price_form_price_field_required_error">Enter a price.</string>
+    <string name="pricetrack_price_form_price_field_invalid_format_error">Enter a valid amount (e.g. 3 or 3.50).</string>
 
     <string name="pricetrack_price_form_error_no_internet">No internet connection</string>
     <string name="pricetrack_price_form_error_server">Server error. Please try again later.</string>

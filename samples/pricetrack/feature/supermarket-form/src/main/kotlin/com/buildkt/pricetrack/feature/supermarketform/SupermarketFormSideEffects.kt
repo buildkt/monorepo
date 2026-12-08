@@ -22,13 +22,13 @@ class SupermarketFormSideEffectsImpl @Inject constructor(private val repository:
 
 val validateSupermarketName =
     sideEffect<SupermarketFormUiState, SupermarketFormIntent> { state, _ ->
-        val error = if (state.name.isBlank()) "Name is required." else null
+        val error = if (state.name.isBlank()) NameValidationErrorType.REQUIRED else null
         SupermarketFormIntent.NameValidationError(error)
     }
 
 val validateSupermarketMapsLink =
     sideEffect<SupermarketFormUiState, SupermarketFormIntent> { state, _ ->
-        val error = if (state.mapsLink.isBlank()) "Google Maps link is required." else null
+        val error = if (state.mapsLink.isBlank()) MapsLinkValidationErrorType.REQUIRED else null
         SupermarketFormIntent.MapsLinkValidationError(error)
     }
 

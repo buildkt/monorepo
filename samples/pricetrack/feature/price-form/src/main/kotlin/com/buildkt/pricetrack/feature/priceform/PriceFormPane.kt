@@ -157,7 +157,15 @@ fun PriceFormPane(
                     modifier = Modifier.fillMaxWidth(),
                     value = state.amountInput,
                     onValueChange = { onIntent(PriceFormIntent.AmountChanged(it)) },
-                    errorText = state.amountError,
+                    errorText = when (state.amountError) {
+                        AmountValidationErrorType.REQUIRED -> stringResource(
+                            id = R.string.pricetrack_price_form_price_field_required_error
+                        )
+                        AmountValidationErrorType.INVALID_FORMAT -> stringResource(
+                            id = R.string.pricetrack_price_form_price_field_invalid_format_error
+                        )
+                        null -> null
+                    },
                     label = stringResource(id = R.string.pricetrack_price_form_price_field_label),
                     leadingIcon = {
                         Icon(

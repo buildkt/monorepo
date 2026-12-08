@@ -84,6 +84,8 @@ inconsistencies and shortcuts are the main risk, not missing features.
 1. **Hard-coded user strings in reducers** (`"Product deleted"`, `"Undo"`, `"Error restoring the product"` in
    `ProductListReducer`) — contradicts the strings.xml rule; the arch rule doesn't catch it. Model UI text as
    `@StringRes`/sealed message types in state.
+   **Fixed in Phase 0** (plus validation messages in three form side effects, the "Since" label in product-search,
+   and supermarket-detail's exception-message matching). A Konsist rule to keep it fixed is still Phase 2.
 2. **`Flow<PagingData>` inside `Intent` and `UiState`.** Makes state non-comparable/non-restorable and re-maps the
    flow on every reduction. Expose paging via a dedicated stream (e.g. `cachedIn(viewModelScope)` held outside the
    reduced state) and document the pattern — this is a common question the showcase should answer well.
@@ -158,7 +160,10 @@ Ordered for value / risk. Each phase is independently mergeable.
   Kept `build.yml` (all modules, PR + main, read-only token, timeouts, main runs not cancelled, explicit
   architecture-rules step); deleted the affected-modules workflow and its reusable callers; declared the scanned
   sources as inputs of `:library:architecture-rules:test`.
-- [ ] Move hard-coded reducer/pane strings to resources in pricetrack.
+- [x] Move hard-coded reducer/pane strings to resources in pricetrack.
+  Validation errors are typed enums in `UiState` resolved by the Pane (price-form, product-form, supermarket-form);
+  product-list snackbars carry `@StringRes` ids; supermarket-detail uses a typed `LocalType.NOT_FOUND` instead of
+  matching an exception message.
 
 ### Phase 1 — Build logic that teaches (1–2 days)
 - [ ] Extract shared Android/Kotlin/Compose config helpers; remove duplication.

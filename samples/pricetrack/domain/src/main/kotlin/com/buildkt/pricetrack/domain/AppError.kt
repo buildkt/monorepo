@@ -47,6 +47,7 @@ sealed interface AppError {
             DISK_FULL,
             IO_ERROR,
             CONSTRAINT_VIOLATION,
+            NOT_FOUND, // The requested record doesn't exist locally
             UNKNOWN
         }
     }

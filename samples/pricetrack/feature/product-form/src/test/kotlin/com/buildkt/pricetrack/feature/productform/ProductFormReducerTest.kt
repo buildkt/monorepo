@@ -152,7 +152,8 @@ class ProductFormReducerTest {
 
     @Test
     fun `NameChanged updates name and clears nameError`() {
-        val initialState = ProductFormUiState(name = "Old", nameError = "Error")
+        val initialState =
+            ProductFormUiState(name = "Old", nameError = NameValidationErrorType.NAME_OR_HELPER_TEXT_REQUIRED)
         val newState = ProductFormReducer.reduce(
             initialState,
             ProductFormIntent.NameChanged("New Name"),
@@ -167,10 +168,10 @@ class ProductFormReducerTest {
         val initialState = ProductFormUiState()
         val newState = ProductFormReducer.reduce(
             initialState,
-            ProductFormIntent.NameChangeValidationError("Name required"),
+            ProductFormIntent.NameChangeValidationError(NameValidationErrorType.NAME_OR_HELPER_TEXT_REQUIRED),
         )
 
-        assertEquals("Name required", newState.nameError)
+        assertEquals(NameValidationErrorType.NAME_OR_HELPER_TEXT_REQUIRED, newState.nameError)
     }
 
     @Test

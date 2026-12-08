@@ -44,7 +44,7 @@ class SupermarketDetailSideEffectsTest {
         assertTrue(result is SideEffectResult.NewIntent)
         val intent = result.intent
         assertTrue(intent is SupermarketDetailIntent.LoadSupermarketResult.Failure)
-        assertTrue(intent.error is AppError.Unknown)
+        assertEquals(AppError.Data.Local(type = AppError.Data.LocalType.NOT_FOUND), intent.error)
     }
 
     @Test

@@ -22,7 +22,7 @@ class SupermarketFormSideEffectsTest {
         assertTrue(result is SideEffectResult.NewIntent)
         val intent = result.intent
         assertTrue(intent is SupermarketFormIntent.NameValidationError)
-        assertEquals("Name is required.", intent.error)
+        assertEquals(NameValidationErrorType.REQUIRED, intent.error)
     }
 
     @Test
@@ -44,7 +44,7 @@ class SupermarketFormSideEffectsTest {
         assertTrue(result is SideEffectResult.NewIntent)
         val intent = result.intent
         assertTrue(intent is SupermarketFormIntent.MapsLinkValidationError)
-        assertEquals("Google Maps link is required.", intent.error)
+        assertEquals(MapsLinkValidationErrorType.REQUIRED, intent.error)
     }
 
     @Test

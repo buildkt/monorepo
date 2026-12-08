@@ -12,6 +12,11 @@
     <string name="pricetrack_product_list_price_since_label">Since</string>
     <string name="pricetrack_product_list_search_label">Search products</string>
 
+    <string name="pricetrack_product_list_product_deleted_snackbar_message">Product deleted</string>
+    <string name="pricetrack_product_list_product_deleted_snackbar_undo_action">Undo</string>
+    <string name="pricetrack_product_list_restore_product_error_snackbar_message">Error restoring the product</string>
+    <string name="pricetrack_product_list_restore_product_error_snackbar_retry_action">Retry</string>
+
     <string name="pricetrack_product_list_error_no_internet">No internet connection</string>
     <string name="pricetrack_product_list_error_server">Server error. Please try again later.</string>
     <string name="pricetrack_product_list_error_unknown">An unexpected error occurred</string>

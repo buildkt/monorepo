@@ -8,8 +8,8 @@ data class SupermarketFormUiState(
     val name: String = "",
     val logoUri: String = "",
     val mapsLink: String = "",
-    val nameError: String? = null,
-    val mapsLinkError: String? = null,
+    val nameError: NameValidationErrorType? = null,
+    val mapsLinkError: MapsLinkValidationErrorType? = null,
     val editingSupermarketId: String? = null,
     val isLoading: Boolean = false,
     val isEditMode: Boolean = false,
@@ -21,4 +21,12 @@ data class SupermarketFormUiState(
             mapsLinkError == null &&
             name.isNotBlank() &&
             mapsLink.isNotBlank()
+}
+
+enum class NameValidationErrorType {
+    REQUIRED,
+}
+
+enum class MapsLinkValidationErrorType {
+    REQUIRED,
 }

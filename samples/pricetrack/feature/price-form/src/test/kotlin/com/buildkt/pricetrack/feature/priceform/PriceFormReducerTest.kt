@@ -111,7 +111,7 @@ class PriceFormReducerTest {
 
     @Test
     fun `AmountChanged updates amountInput and clears amountError`() {
-        val initialState = PriceFormUiState(amountInput = "0", amountError = "Invalid")
+        val initialState = PriceFormUiState(amountInput = "0", amountError = AmountValidationErrorType.INVALID_FORMAT)
         val newState = PriceFormReducer.reduce(
             initialState,
             PriceFormIntent.AmountChanged("12.50"),
@@ -126,10 +126,10 @@ class PriceFormReducerTest {
         val initialState = PriceFormUiState()
         val newState = PriceFormReducer.reduce(
             initialState,
-            PriceFormIntent.AmountValidationError("Amount is required"),
+            PriceFormIntent.AmountValidationError(AmountValidationErrorType.REQUIRED),
         )
 
-        assertEquals("Amount is required", newState.amountError)
+        assertEquals(AmountValidationErrorType.REQUIRED, newState.amountError)
     }
 
     @Test

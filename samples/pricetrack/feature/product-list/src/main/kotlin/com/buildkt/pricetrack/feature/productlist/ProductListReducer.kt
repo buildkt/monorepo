@@ -28,7 +28,10 @@ val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer
         is ProductListIntent.PromptForRestoreDeletedProduct -> state.copy(
             deletedProductSnackbar = ProductSnackbarUiState(
                 productId = intent.productId,
-                SnackbarUiState(message = "Product deleted", actionLabel = "Undo"),
+                SnackbarUiState(
+                    messageRes = R.string.pricetrack_product_list_product_deleted_snackbar_message,
+                    actionLabelRes = R.string.pricetrack_product_list_product_deleted_snackbar_undo_action,
+                ),
             )
         )
 
@@ -52,7 +55,10 @@ val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer
             deletedProductSnackbar = null,
             errorOnRestoringDeletedProductSnackbar = ProductSnackbarUiState(
                 productId = intent.productId,
-                SnackbarUiState(message = "Error restoring the product", actionLabel = "Retry"),
+                SnackbarUiState(
+                    messageRes = R.string.pricetrack_product_list_restore_product_error_snackbar_message,
+                    actionLabelRes = R.string.pricetrack_product_list_restore_product_error_snackbar_retry_action,
+                ),
             )
         )
 
