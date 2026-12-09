@@ -14,8 +14,13 @@ import kotlinx.coroutines.flow.merge
  * - Navigation triggers
  * - Complex or long-running computations
  *
- * It receives the current state `S` and the triggering intent `I` as context, and returns
+ * It receives the state and the triggering intent `I` as context, and returns
  * a [SideEffectResult] that dictates the next action in the MVI loop.
+ *
+ * ### Which state a side effect receives
+ * The state from just before the reducer handled the triggering intent, and it stays that value while the side
+ * effect runs: later reductions don't change it. A side effect that needs what its own intent carries reads it from
+ * the intent, not from the state the reducer will build from it.
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
@@ -31,7 +36,7 @@ fun interface SideEffect<S, I, out N> : IntentSideEffect<S, I, I, N> {
     /**
      * Executes the side effect's logic.
      *
-     * @param state The current screen state at the time the side effect was triggered.
+     * @param state The state from just before the reducer handled [intent]; see "Which state a side effect receives".
      * @param intent The intent that triggered this side effect.
      * @return A [SideEffectResult] representing the outcome of the operation.
      */
