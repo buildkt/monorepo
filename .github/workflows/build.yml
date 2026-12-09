@@ -24,7 +24,7 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -40,6 +40,19 @@ jobs:
 
       - name: Run ktlint
         run: ./gradlew ktlintCheck --continue
+
+      # Android Lint, including the architecture rules from :library:lint-rules (dispatchers,
+      # Pane purity, hard-coded UI text, raw error messages).
+      - name: Run Android Lint
+        run: ./gradlew lint --continue
+
+      - name: Upload lint reports
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: lint-reports
+          path: '**/build/reports/lint-results-*.*'
+          retention-days: 7
 
   unit-tests:
     name: Unit Tests
@@ -57,10 +70,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-
-      # Own step so a layering violation is reported by name rather than buried in the test run.
-      - name: Check architecture rules
-        run: ./gradlew :library:architecture-rules:test
 
       # Every module's layer dependencies, plus the README graph being up to date.
       - name: Check module graph

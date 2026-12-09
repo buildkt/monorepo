@@ -58,13 +58,20 @@ Nested `AGENTS.md` files under `samples/`, `docs/guides/`, etc. summarize that s
 - **Integration**: The `:library:coroutines:di` module is automatically included in all sample apps via the `AndroidApplicationPlugin`.
 
 ### Machine-Verifiable Architecture Rules
-- All agent code is verified automatically by the `:library:architecture-rules` unit test suite during `./gradlew test`.
-- Rules enforced:
-  - Injected Coroutine Dispatchers (`@IoDispatcher`, `@MainDispatcher`).
-  - Pane Purity (no inline I/O, `openInputStream`, or `withContext` inside `@Composable *Pane` files).
-  - Pure Domain layer (no Android SDK or `data` imports).
-  - Feature module layer boundary (no direct imports of `data` classes).
-  - Resource strings for user-facing errors (`strings.xml`).
+All code is checked automatically; run these before opening a PR (CI runs all of them):
+
+- **Module graph** (`./gradlew assertModuleGraph`, part of `check`): a feature depends only on `domain` and libraries,
+  never on `data` or another feature; `domain` is a leaf; sample apps never depend on each other. See the README's
+  "Module graph" section.
+- **Android Lint** (`./gradlew lint`), with the custom checks in `:library:lint-rules`:
+  - `InjectedDispatcher`: no `Dispatchers.IO` / `Main` / `Default`; inject `@IoDispatcher`, `@MainDispatcher` or
+    `@DefaultDispatcher`.
+  - `PaneInlineIo`: no `withContext`, `openInputStream`, `readBytes`, … inside `*Pane.kt`; do the work in SideEffects.
+  - `HardcodedUiText`: no literal user-facing text in Panes (outside `@Preview`) or Reducers; use `strings.xml`.
+  - `RawErrorMessage`: a Pane never shows `Throwable.message` or `AppError.message`; map the error type to a string
+    resource.
+- Suppress a lint check only where the rule genuinely doesn't apply, with `@Suppress("IssueId")` and a comment
+  saying why (see `CoroutinesModule`).
 
 ### Data layer
 - **Local-First & Offline Support**: Room is the single source of truth. All reads occur reactively from Room DB (`Flow` or `PagingSource`).

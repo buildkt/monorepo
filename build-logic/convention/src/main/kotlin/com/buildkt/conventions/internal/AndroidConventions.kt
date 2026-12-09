@@ -19,6 +19,8 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
         }
     }
 
+    configureLint(android.lint)
+
     android.defaultConfig.apply {
         minSdk = AndroidConfiguration.SDK_MIN_VERSION
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

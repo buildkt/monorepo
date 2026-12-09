@@ -153,7 +153,7 @@ private fun AppError.asString(): String = when (this) {
         AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
             R.string.pricetrack_supermarket_detail_error_server
         )
-        else -> message ?: stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
+        else -> stringResource(R.string.pricetrack_supermarket_detail_error_unknown)
     }
     is AppError.Data.Local -> when (type) {
         AppError.Data.LocalType.NOT_FOUND -> stringResource(R.string.pricetrack_supermarket_detail_error_not_found)

@@ -412,7 +412,7 @@ private fun AppError.asString(): String = when (this) {
             R.string.pricetrack_product_detail_error_server
         )
 
-        else -> message ?: stringResource(R.string.pricetrack_product_detail_error_unknown)
+        else -> stringResource(R.string.pricetrack_product_detail_error_unknown)
     }
 
     is AppError.Data.Local -> stringResource(R.string.pricetrack_product_detail_error_unknown)

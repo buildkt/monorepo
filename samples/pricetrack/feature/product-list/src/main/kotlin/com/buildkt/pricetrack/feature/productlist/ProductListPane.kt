@@ -214,7 +214,7 @@ private fun AppError.asString(): String = when (this) {
         AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(
             R.string.pricetrack_product_list_error_server
         )
-        else -> message ?: stringResource(R.string.pricetrack_product_list_error_unknown)
+        else -> stringResource(R.string.pricetrack_product_list_error_unknown)
     }
     is AppError.Data.Local -> stringResource(R.string.pricetrack_product_list_error_unknown)
     is AppError.Auth -> stringResource(R.string.pricetrack_product_list_error_unknown)

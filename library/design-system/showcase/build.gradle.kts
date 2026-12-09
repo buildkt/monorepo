@@ -10,6 +10,9 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+
+    // The showcase renders sample content to demo components, like a gallery of previews.
+    lint { disable += "HardcodedUiText" }
 }
 
 dependencies {

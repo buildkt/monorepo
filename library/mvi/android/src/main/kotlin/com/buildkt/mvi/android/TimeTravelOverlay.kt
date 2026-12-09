@@ -50,6 +50,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -61,7 +62,6 @@ import com.buildkt.mvi.StateSnapshot
 import com.buildkt.mvi.TimeTravelDebugger
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -348,7 +348,7 @@ private fun <S, I> HistoryItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val dateFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.getDefault())
+    val dateFormat = SimpleDateFormat("HH:mm:ss.SSS", LocalConfiguration.current.locales[0])
     val timeString = dateFormat.format(Date(stateHistory.timestamp))
 
     val defaultTextColor =
