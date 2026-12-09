@@ -5,7 +5,8 @@ This is the platform-agnostic core of the BuildKt MVI framework. It contains the
 ## Key Components
 
 - **`Reducer<S, I>`**: A functional interface for pure state transitions.
-- **`SideEffect<S, I>`**: A functional interface for asynchronous operations.
+- **`SideEffect<S, I, N>`**: A functional interface for asynchronous operations; `N` is the navigation event type
+  (`Nothing` for side effects that never navigate).
 - **`Middleware<S, I>`**: A mechanism to intercept the MVI loop for logging, analytics, or debugging.
 - **`StateHolder<S, I, N>`**: The internal engine that manages the Unidirectional Data Flow (UDF).
 

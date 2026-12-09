@@ -13,7 +13,7 @@ import com.buildkt.mvi.TimeTravelMiddleware
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 abstract class ViewModel<State, Intent : Any>(
     initialState: State,
     reducer: Reducer<State, Intent>,
-    sideEffects: SideEffectMap<State, Intent>,
+    sideEffects: SideEffectMap<State, Intent, NavigationEvent>,
     private val middlewares: List<Middleware<State, Intent>> = emptyList(),
     private val stateHistoryStorage: StateHistoryStorage<State, Intent>? = null,
     private val onPersistenceError: ((Throwable) -> Unit)? = null
@@ -65,7 +65,7 @@ abstract class ViewModel<State, Intent : Any>(
             coroutineScope = viewModelScope
         )
 
-    override val navigationEvents: SharedFlow<NavigationEvent> = stateHolder.navigationEvents
+    override val navigationEvents: Flow<NavigationEvent> = stateHolder.navigationEvents
     override val uiState: StateFlow<State> = stateHolder.uiState
 
     override fun onIntent(intent: Intent) {

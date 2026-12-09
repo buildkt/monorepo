@@ -68,7 +68,7 @@ class DefaultStateHolderTest {
             }
         }
 
-        val sideEffects = SideEffectMap<TestState, TestIntent> { intent ->
+        val sideEffects = SideEffectMap<TestState, TestIntent, TestNavEvent> { intent ->
             if (intent == TestIntent.AsyncIncrement) {
                 SideEffect { _, _ -> SideEffectResult.NewIntent(TestIntent.Increment) }
             } else {
@@ -90,7 +90,7 @@ class DefaultStateHolderTest {
 
     @Test
     fun `side effect can dispatch navigation event`() = testScope.runTest {
-        val sideEffects = SideEffectMap<TestState, TestIntent> { intent ->
+        val sideEffects = SideEffectMap<TestState, TestIntent, TestNavEvent> { intent ->
             if (intent == TestIntent.NavIntent) {
                 SideEffect { _, _ -> SideEffectResult.Navigation(TestNavEvent.GoBack) }
             } else {
@@ -125,10 +125,12 @@ class DefaultStateHolderTest {
             }
         }
 
-        val sideEffects = SideEffectMap<TestState, TestIntent> { intent ->
+        val sideEffects = SideEffectMap<TestState, TestIntent, TestNavEvent> { intent ->
             if (intent == TestIntent.NavIntent) {
                 SideEffect { _, _ ->
-                    val nav: SideEffectResult<TestIntent> = SideEffectResult.Navigation(TestNavEvent.GoBack)
+                    val nav: SideEffectResult<TestIntent, TestNavEvent> = SideEffectResult.Navigation(
+                        TestNavEvent.GoBack
+                    )
                     nav + SideEffectResult.NewIntent(TestIntent.Increment)
                 }
             } else {

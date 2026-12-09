@@ -45,7 +45,7 @@ abstract class Middleware<S, I> {
      * @param intent The original intent that triggered this side effect.
      */
     open suspend fun onSideEffect(
-        sideEffect: SideEffect<S, I>,
+        sideEffect: SideEffect<S, I, *>,
         intent: I,
     ) {}
 
@@ -56,7 +56,7 @@ abstract class Middleware<S, I> {
      * @param intent The original intent that triggered the side effect.
      */
     open suspend fun onSideEffectResult(
-        result: SideEffectResult<I>,
+        result: SideEffectResult<I, *>,
         intent: I,
     ) {}
 }

@@ -19,8 +19,10 @@ import kotlinx.coroutines.flow.merge
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
+ * @param N The type of navigation events this side effect may emit. A side effect that never navigates is a
+ *   `SideEffect<S, I, Nothing>`, which fits wherever a `SideEffect<S, I, N>` is expected.
  */
-fun interface SideEffect<S, I> {
+fun interface SideEffect<S, I, out N> {
     /**
      * Executes the side effect's logic.
      *
@@ -31,7 +33,7 @@ fun interface SideEffect<S, I> {
     suspend operator fun invoke(
         state: S,
         intent: I,
-    ): SideEffectResult<I>
+    ): SideEffectResult<I, N>
 }
 
 /**
@@ -48,8 +50,9 @@ fun interface SideEffect<S, I> {
  * trigger both navigation and a state update simultaneously.
  *
  * @param I The type of the intents produced by the side effect.
+ * @param N The type of the navigation events produced by the side effect.
  */
-sealed class SideEffectResult<out I> {
+sealed class SideEffectResult<out I, out N> {
     /**
      * Combines this result with another result.
      *
@@ -57,7 +60,9 @@ sealed class SideEffectResult<out I> {
      * events are preserved (the latest navigation event takes precedence if multiple are combined).
      */
     @Suppress("UNCHECKED_CAST")
-    operator fun plus(other: SideEffectResult<@UnsafeVariance I>): SideEffectResult<I> {
+    operator fun plus(
+        other: SideEffectResult<@UnsafeVariance I, @UnsafeVariance N>,
+    ): SideEffectResult<I, N> {
         if (this is NoOp) return other
         if (other is NoOp) return this
 
@@ -102,34 +107,34 @@ sealed class SideEffectResult<out I> {
             mergedIntents != emptyFlow<Any>() && mergedNav != null -> Combined(
                 mergedIntents,
                 mergedNav
-            ) as SideEffectResult<I>
-            mergedIntents != emptyFlow<Any>() -> NewIntents(mergedIntents) as SideEffectResult<I>
-            mergedNav != null -> Navigation(mergedNav) as SideEffectResult<I>
+            ) as SideEffectResult<I, N>
+            mergedIntents != emptyFlow<Any>() -> NewIntents(mergedIntents) as SideEffectResult<I, N>
+            mergedNav != null -> Navigation(mergedNav) as SideEffectResult<I, N>
             else -> NoOp
         }
     }
 
     /** Indicates that the side effect completed without producing any further action. */
-    data object NoOp : SideEffectResult<Nothing>()
+    data object NoOp : SideEffectResult<Nothing, Nothing>()
 
     /** Indicates that the side effect produced a single new intent to be processed. */
-    data class NewIntent<I>(val intent: I) : SideEffectResult<I>()
+    data class NewIntent<I>(val intent: I) : SideEffectResult<I, Nothing>()
 
     /** Indicates that the side effect produced a stream of new intents to be processed over time. */
-    data class NewIntents<I>(val intents: Flow<I>) : SideEffectResult<I>()
+    data class NewIntents<I>(val intents: Flow<I>) : SideEffectResult<I, Nothing>()
 
     /**
      * Indicates that the side effect triggered a navigation event.
-     * The [event] is a generic object to be interpreted by a platform-specific navigation handler,
-     * ensuring this core library remains platform-agnostic.
+     * The [event] has the screen's navigation type (on Android, `NavigationEvent`) and is interpreted by a
+     * platform-specific navigation handler, which keeps this core library platform-agnostic.
      */
-    data class Navigation(val event: Any) : SideEffectResult<Nothing>()
+    data class Navigation<N>(val event: N) : SideEffectResult<Nothing, N>()
 
     /**
      * A combination of multiple intent streams and/or a navigation event.
      * Usually created via the `plus` operator on other [SideEffectResult]s.
      */
-    data class Combined<I>(val intents: Flow<I>? = null, val navigation: Any? = null) : SideEffectResult<I>()
+    data class Combined<I, N>(val intents: Flow<I>? = null, val navigation: N? = null) : SideEffectResult<I, N>()
 }
 
 /**
@@ -140,7 +145,7 @@ sealed class SideEffectResult<out I> {
  *              If it returns a non-null [I], it will be dispatched as a [SideEffectResult.NewIntent].
  *              If it returns `null`, it becomes a [SideEffectResult.NoOp].
  */
-fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S, I> =
+fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S, I, Nothing> =
     SideEffect { state, intent ->
         block(state, intent)?.let { SideEffectResult.NewIntent(intent = it) } ?: SideEffectResult.NoOp
     }
@@ -149,7 +154,7 @@ fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S,
  * A default [SideEffect] that does nothing and produces a [SideEffectResult.NoOp].
  * Useful for defaults or for intents that require no asynchronous work.
  */
-fun <S, I> noOpSideEffect(): SideEffect<S, I> = SideEffect { _, _ -> SideEffectResult.NoOp }
+fun <S, I> noOpSideEffect(): SideEffect<S, I, Nothing> = SideEffect { _, _ -> SideEffectResult.NoOp }
 
 /**
  * Creates a [SideEffect] that starts an observable stream of work and can emit multiple new intents
@@ -159,7 +164,7 @@ fun <S, I> noOpSideEffect(): SideEffect<S, I> = SideEffect { _, _ -> SideEffectR
  * @param block A lambda that receives the current state and returns a [Flow] of intents.
  * @return A [SideEffect] that wraps the provided flow.
  */
-fun <S, I> observableSideEffect(block: (state: S) -> Flow<I>): SideEffect<S, I> =
+fun <S, I> observableSideEffect(block: (state: S) -> Flow<I>): SideEffect<S, I, Nothing> =
     SideEffect { state, _ ->
         SideEffectResult.NewIntents(intents = block(state))
     }

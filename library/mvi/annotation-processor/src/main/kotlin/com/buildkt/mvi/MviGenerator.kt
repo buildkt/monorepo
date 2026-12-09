@@ -57,7 +57,8 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         }
         val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
             uiStateTypeName,
-            intentTypeName
+            intentTypeName,
+            MEMBER_NAVIGATION_EVENT
         )
 
         val fileBuilder = FileSpec.builder(
@@ -71,7 +72,8 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                 .addSuperinterface(
                     superinterface = MEMBER_SIDE_EFFECT_MAP.parameterizedBy(
                         uiStateTypeName,
-                        intentTypeName
+                        intentTypeName,
+                        MEMBER_NAVIGATION_EVENT
                     )
                 )
 
@@ -123,7 +125,8 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
 
         val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
             uiStateDeclaration.toClassName(),
-            intentDeclaration.toClassName()
+            intentDeclaration.toClassName(),
+            MEMBER_NAVIGATION_EVENT
         )
 
         val classBuilder = TypeSpec.classBuilder(builderClassName)
@@ -172,7 +175,8 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         }
         val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
             uiStateTypeName,
-            intentTypeName
+            intentTypeName,
+            MEMBER_NAVIGATION_EVENT
         )
 
         val fileBuilder = FileSpec.builder(
@@ -185,7 +189,8 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                 .addSuperinterface(
                     superinterface = MEMBER_SIDE_EFFECT_MAP.parameterizedBy(
                         uiStateTypeName,
-                        intentTypeName
+                        intentTypeName,
+                        MEMBER_NAVIGATION_EVENT
                     )
                 )
 
@@ -399,7 +404,10 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                         .constructorBuilder()
                         .addParameter("initialState", uiState)
                         .addParameter("reducer", reducerType)
-                        .addParameter("sideEffects", MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent))
+                        .addParameter(
+                            "sideEffects",
+                            MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent, MEMBER_NAVIGATION_EVENT)
+                        )
                         .addParameter("middlewares", middlewareListType)
                         .build()
                 ).addSuperclassConstructorParameter("initialState = initialState")
@@ -420,7 +428,10 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                         .constructorBuilder()
                         .addParameter("initialState", uiState)
                         .addParameter("reducer", reducerType)
-                        .addParameter("sideEffects", MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent))
+                        .addParameter(
+                            "sideEffects",
+                            MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent, MEMBER_NAVIGATION_EVENT)
+                        )
                         .addParameter("middlewares", middlewareListType)
                         .build()
                 ).addProperty(
@@ -440,7 +451,7 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                 .addProperty(
                     PropertySpec.builder(
                         "sideEffects",
-                        MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent),
+                        MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent, MEMBER_NAVIGATION_EVENT),
                         KModifier.PRIVATE
                     ).initializer("sideEffects").build()
                 ).addProperty(
@@ -697,7 +708,7 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
             |   val hiltSideEffects = entryPoint.get${baseName}SideEffectMap()
             """.trimMargin()
         } else {
-            "   val hiltSideEffects = SideEffectMap<%T,%T> { null }"
+            "   val hiltSideEffects = SideEffectMap<%T,%T,NavigationEvent> { null }"
         }
 
         val codeTemplate = """
@@ -705,7 +716,7 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
             |   val config = %T().apply(config)
             |$hiltSideEffectsCode
             |   val dslSideEffects = config.getSideEffects()
-            |   val combinedSideEffects = SideEffectMap<%T,%T> { intent -> dslSideEffects?.get(intent) ?: hiltSideEffects.get(intent) ?: noOpSideEffect() }
+            |   val combinedSideEffects = SideEffectMap<%T,%T,NavigationEvent> { intent -> dslSideEffects?.get(intent) ?: hiltSideEffects.get(intent) ?: noOpSideEffect() }
             |
             |   $initialStateCode
             |   val viewModel: %T = viewModel(factory = %T(initialState = resolvedInitialState, reducer = config.reducer, sideEffects = combinedSideEffects, middlewares = config.middlewares))
@@ -819,6 +830,7 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         val MEMBER_SAVED_STATE_HANDLE = ClassName("androidx.lifecycle", "SavedStateHandle")
         val MEMBER_SIDE_EFFECT = ClassName("com.buildkt.mvi", "SideEffect")
         val MEMBER_SIDE_EFFECT_MAP = ClassName("com.buildkt.mvi", "SideEffectMap")
+        val MEMBER_NAVIGATION_EVENT = ClassName("com.buildkt.mvi.android", "NavigationEvent")
         val MEMBER_SNACKBAR_HOST_STATE = ClassName("androidx.compose.material3", "SnackbarHostState")
         val MEMBER_VIEW_MODEL_PROVIDER_FACTORY =
             ClassName("androidx.lifecycle", "ViewModelProvider", "Factory")

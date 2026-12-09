@@ -64,7 +64,7 @@ class DefaultStateHolderOrderingTest {
     @Test
     fun `a slow side effect does not hold up the reduction of later intents`() =
         TestScope(StandardTestDispatcher()).runTest {
-            val sideEffects = SideEffectMap<List<Int>, Intent> { intent ->
+            val sideEffects = SideEffectMap<List<Int>, Intent, Nothing> { intent ->
                 if (intent == Intent.Slow) {
                     SideEffect { _, _ ->
                         delay(timeMillis = 1_000)
