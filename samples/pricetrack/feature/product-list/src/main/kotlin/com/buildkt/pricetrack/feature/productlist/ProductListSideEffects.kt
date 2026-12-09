@@ -23,17 +23,14 @@ class ProductListSideEffectsImpl @Inject constructor(private val productReposito
     override val restoreDeletedProductResultSuccess = loadProducts(productRepository)
 }
 
-internal fun handleSavedState() = sideEffect<ProductListUiState, ProductListIntent> { _, intent ->
-    if (intent !is ProductListIntent.HandleSavedState) {
-        error("handleSavedState only handles ProductListIntent.HandleSavedState. Current intent is $intent")
+internal fun handleSavedState() =
+    sideEffect<ProductListUiState, ProductListIntent.HandleSavedState, ProductListIntent> { _, intent ->
+        when (val result = intent.savedState) {
+            is ProductListSavedState.ProductDeleted -> ProductListIntent.PromptForRestoreDeletedProduct(
+                productId = result.productId
+            )
+        }
     }
-
-    when (val result = intent.savedState) {
-        is ProductListSavedState.ProductDeleted -> ProductListIntent.PromptForRestoreDeletedProduct(
-            productId = result.productId
-        )
-    }
-}
 
 internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> { _, _ ->
     try {
@@ -47,35 +44,29 @@ internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductLis
     }
 }
 
-internal fun restoreProduct(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> {
-        _,
-        intent
-    ->
-    if (intent !is ProductListIntent.RestoreDeletedProductAccepted) {
-        error("restoreProduct only handles ProductListIntent.RestoreProductAccepted. Current intent is $intent")
-    }
-
-    try {
-        val restoredProduct = repository.restore(intent.productId)
-        when (restoredProduct != null) {
-            true -> ProductListIntent.RestoreDeletedProductResult.Success(
-                product = restoredProduct
-            )
-            else -> ProductListIntent.RestoreDeletedProductResult.Failure(
+internal fun restoreProduct(repository: ProductRepository) =
+    sideEffect<ProductListUiState, ProductListIntent.RestoreDeletedProductAccepted, ProductListIntent> { _, intent ->
+        try {
+            val restoredProduct = repository.restore(intent.productId)
+            when (restoredProduct != null) {
+                true -> ProductListIntent.RestoreDeletedProductResult.Success(
+                    product = restoredProduct
+                )
+                else -> ProductListIntent.RestoreDeletedProductResult.Failure(
+                    productId = intent.productId,
+                    error = AppError.Unknown(IllegalStateException("Cannot restore product ${intent.productId}"))
+                )
+            }
+        } catch (e: AppErrorException) {
+            ProductListIntent.RestoreDeletedProductResult.Failure(
                 productId = intent.productId,
-                error = AppError.Unknown(IllegalStateException("Cannot restore product ${intent.productId}"))
+                error = e.error
+            )
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            ProductListIntent.RestoreDeletedProductResult.Failure(
+                productId = intent.productId,
+                error = AppError.Unknown(e)
             )
         }
-    } catch (e: AppErrorException) {
-        ProductListIntent.RestoreDeletedProductResult.Failure(
-            productId = intent.productId,
-            error = e.error
-        )
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        ProductListIntent.RestoreDeletedProductResult.Failure(
-            productId = intent.productId,
-            error = AppError.Unknown(e)
-        )
     }
-}

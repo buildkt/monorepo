@@ -124,9 +124,7 @@ private fun checkBiometricAvailability(
     }
 }
 
-private val ValidateEmail = sideEffect<LoginUiState, LoginIntent> { _, intent ->
-    if (intent !is LoginIntent.EmailChanged) return@sideEffect null
-
+private val ValidateEmail = sideEffect<LoginUiState, LoginIntent.EmailChanged, LoginIntent> { _, intent ->
     val emailPattern = Pattern
         .compile(
             /* regex = */
@@ -142,9 +140,7 @@ private val ValidateEmail = sideEffect<LoginUiState, LoginIntent> { _, intent ->
     }
 }
 
-private val ValidatePassword = sideEffect<LoginUiState, LoginIntent> { _, intent ->
-    if (intent !is LoginIntent.PasswordChanged) return@sideEffect null
-
+private val ValidatePassword = sideEffect<LoginUiState, LoginIntent.PasswordChanged, LoginIntent> { _, intent ->
     when {
         intent.password.isBlank() -> LoginIntent.PasswordValidationError(error = PasswordValidationErrorType.REQUIRED)
         intent.password.length < 8 -> LoginIntent.PasswordValidationError(

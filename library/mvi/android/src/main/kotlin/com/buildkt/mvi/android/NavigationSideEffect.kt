@@ -1,118 +1,62 @@
 package com.buildkt.mvi.android
 
-import com.buildkt.mvi.SideEffect
+import com.buildkt.mvi.IntentSideEffect
 import com.buildkt.mvi.SideEffectResult
 
 /**
- * Creates a [SideEffect] that triggers a navigation event.
+ * Creates a side effect that emits a fixed [NavigationEvent], such as popping the back stack.
  *
- * This function has two overloads:
- * 1.  **Static Event**: Pass a predefined [NavigationEvent] directly. This is ideal for simple,
- *     non-dynamic navigation actions, such as popping the back stack.
- *
- *     Example:
- *     ```kotlin
- *     sideEffects {
- *       goBack = navigate(event = NavigationEvent.PopBack)
- *     }
- *     ```
- *
- * 2.  **Dynamic Event**: Provide a lambda that receives the current state and intent and
- *     returns a [NavigationEvent]. This is an advanced use case for when the entire navigation
- *     action, not just the route, needs to be determined at runtime.
- *
- *     Example:
- *     ```kotlin
- *     sideEffects {
- *       processAction = navigate { state, intent ->
- *         if (state.isFlowComplete) {
- *           NavigationEvent.PopBackWithResult(key = "result", result = state.resultData)
- *         } else {
- *           NavigationEvent.To(route = "next-step/${intent.id}")
- *         }
- *       }
- *     }
- *     ```
- *
- * @param S The screen's `UiState` type.
- * @param I The screen's `Intent` type.
- * @param event A static [NavigationEvent] or a lambda `(S, I) -> NavigationEvent` to dynamically create one.
- * @return A [SideEffect] that emits the resulting [NavigationEvent].
- */
-fun <S, I> navigateToEvent(event: NavigationEvent): SideEffect<S, I, NavigationEvent> = SideEffect { _, _ ->
-    SideEffectResult.Navigation(event = event)
-}
-
-/**
- * Creates a [SideEffect] that triggers a navigation event.
- *
- * This function has two overloads:
- * 1.  **Static Event**: Pass a predefined [NavigationEvent] directly. This is ideal for simple,
- *     non-dynamic navigation actions, such as popping the back stack.
- *
- *     Example:
- *     ```kotlin
- *     sideEffects {
- *       goBack = navigate(event = NavigationEvent.PopBack)
- *     }
- *     ```
- *
- * 2.  **Dynamic Event**: Provide a lambda that receives the current state and intent and
- *     returns a [NavigationEvent]. This is an advanced use case for when the entire navigation
- *     action, not just the route, needs to be determined at runtime.
- *
- *     Example:
- *     ```kotlin
- *     sideEffects {
- *       processAction = navigate { state, intent ->
- *         if (state.isFlowComplete) {
- *           NavigationEvent.PopBackWithResult(key = "result", result = state.resultData)
- *         } else {
- *           NavigationEvent.To(route = "next-step/${intent.id}")
- *         }
- *       }
- *     }
- *     ```
- *
- * @param S The screen's `UiState` type.
- * @param I The screen's `Intent` type.
- * @param event A static [NavigationEvent] or a lambda `(S, I) -> NavigationEvent` to dynamically create one.
- * @return A [SideEffect] that emits the resulting [NavigationEvent].
- */
-inline fun <S, I : Any, reified T : I> navigateToEvent(
-    crossinline event: (state: S, intent: T) -> NavigationEvent
-): SideEffect<S, I, NavigationEvent> = SideEffect { state, intent ->
-    if (intent is T) {
-        SideEffectResult.Navigation(event = event(state, intent))
-    } else {
-        SideEffectResult.NoOp
-    }
-}
-
-/**
- * Creates a [SideEffect] that dynamically constructs a [NavigationEvent].
- *
- * This is an advanced use case for when the entire navigation action, not just the route,
- * needs to be determined at runtime based on the current state and intent.
- *
- * Example:
+ * It fits any intent's entry of the navigation DSL's `sideEffects { }` block; the state and intent types are inferred
+ * from it:
+ * ```kotlin
  * sideEffects {
- *   addressSelected = navigateRoute { state, intent ->
- *      NavigationEvent.To(route = "details/${intent.addressId}")
- *   }
+ *     navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
  * }
+ * ```
  *
  * @param S The screen's `UiState` type.
- * @param I The screen's `Intent` type.
- * @param event A lambda that receives the current state and intent and must return a [NavigationEvent].
- * @return A [SideEffect] that emits the dynamically created [NavigationEvent].
+ * @param T The intent subtype this side effect handles.
+ * @param event The navigation event to emit.
  */
-inline fun <S, I : Any, reified T : I> navigateToRoute(
-    crossinline route: (state: S, intent: T) -> String
-): SideEffect<S, I, NavigationEvent> = SideEffect { state, intent ->
-    if (intent is T) {
+fun <S, T> navigateToEvent(event: NavigationEvent): IntentSideEffect<S, T, Nothing, NavigationEvent> =
+    IntentSideEffect { _, _ -> SideEffectResult.Navigation(event = event) }
+
+/**
+ * Creates a side effect that builds its [NavigationEvent] from the state and the intent, for when the whole
+ * navigation action, not just the route, depends on them. The intent arrives typed to the DSL entry's subtype:
+ * ```kotlin
+ * sideEffects {
+ *     deleteResultSuccess = navigateToEvent { _, intent ->
+ *         NavigationEvent.PopBackWithResult(key = "deleted", result = intent.productId)
+ *     }
+ * }
+ * ```
+ *
+ * @param S The screen's `UiState` type.
+ * @param T The intent subtype this side effect handles.
+ * @param event Returns the navigation event to emit.
+ */
+fun <S, T> navigateToEvent(
+    event: (state: S, intent: T) -> NavigationEvent,
+): IntentSideEffect<S, T, Nothing, NavigationEvent> =
+    IntentSideEffect { state, intent -> SideEffectResult.Navigation(event = event(state, intent)) }
+
+/**
+ * Creates a side effect that navigates to the route built from the state and the intent. The intent arrives typed to
+ * the DSL entry's subtype:
+ * ```kotlin
+ * sideEffects {
+ *     productSelected = navigateToRoute { _, intent -> "products/${intent.productId}" }
+ * }
+ * ```
+ *
+ * @param S The screen's `UiState` type.
+ * @param T The intent subtype this side effect handles.
+ * @param route Returns the destination route.
+ */
+fun <S, T> navigateToRoute(
+    route: (state: S, intent: T) -> String,
+): IntentSideEffect<S, T, Nothing, NavigationEvent> =
+    IntentSideEffect { state, intent ->
         SideEffectResult.Navigation(event = NavigationEvent.To(route = route(state, intent)))
-    } else {
-        SideEffectResult.NoOp
     }
-}

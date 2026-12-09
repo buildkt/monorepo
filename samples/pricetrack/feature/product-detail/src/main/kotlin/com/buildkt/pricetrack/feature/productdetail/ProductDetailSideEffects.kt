@@ -21,11 +21,10 @@ class ProductDetailSideEffectsImpl @Inject constructor(
 }
 
 internal fun deleteProduct(productRepository: ProductRepository) =
-    sideEffect<ProductDetailUiState, ProductDetailIntent> {
+    sideEffect<ProductDetailUiState, ProductDetailIntent.DeleteProduct, ProductDetailIntent> {
             state,
             intent
         ->
-        if (intent !is ProductDetailIntent.DeleteProduct) return@sideEffect null
         if (state.productId.isEmpty()) return@sideEffect null
 
         try {
@@ -43,8 +42,7 @@ internal fun deleteProduct(productRepository: ProductRepository) =
 internal fun loadProductDetail(
     productRepository: ProductRepository,
     priceRepository: PriceRepository,
-) = sideEffect<ProductDetailUiState, ProductDetailIntent> { _, intent ->
-    intent as ProductDetailIntent.LoadProduct
+) = sideEffect<ProductDetailUiState, ProductDetailIntent.LoadProduct, ProductDetailIntent> { _, intent ->
     try {
         val product = productRepository.getProductById(intent.productId)
             ?: return@sideEffect ProductDetailIntent.LoadProductResult.Failure(

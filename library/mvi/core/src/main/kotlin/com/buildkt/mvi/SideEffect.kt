@@ -19,10 +19,15 @@ import kotlinx.coroutines.flow.merge
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
+ * A `SideEffect` accepts any of the screen's intents. To handle one intent subtype with its properties typed, write an
+ * [IntentSideEffect] instead: the generated `SideEffectMap` declares one per intent.
+ *
+ * @param S The type of the screen's state.
+ * @param I The type of the screen's intents.
  * @param N The type of navigation events this side effect may emit. A side effect that never navigates is a
  *   `SideEffect<S, I, Nothing>`, which fits wherever a `SideEffect<S, I, N>` is expected.
  */
-fun interface SideEffect<S, I, out N> {
+fun interface SideEffect<S, I, out N> : IntentSideEffect<S, I, I, N> {
     /**
      * Executes the side effect's logic.
      *
@@ -30,11 +35,43 @@ fun interface SideEffect<S, I, out N> {
      * @param intent The intent that triggered this side effect.
      * @return A [SideEffectResult] representing the outcome of the operation.
      */
-    suspend operator fun invoke(
+    override suspend operator fun invoke(
         state: S,
         intent: I,
     ): SideEffectResult<I, N>
 }
+
+/**
+ * A side effect for one intent subtype [T] of the screen's intents [I]: it receives the intent already typed, so it
+ * reads `intent.productId` without an `is` check or cast, and returns intents of the screen's type.
+ *
+ * The generated `SideEffectMap` declares an `IntentSideEffect<S, T, I, N>?` property per intent subtype `T`. Because
+ * [T] is contravariant, a [SideEffect] for all intents (`IntentSideEffect<S, I, I, N>`) fits any of them too.
+ *
+ * @param S The type of the screen's state.
+ * @param T The intent subtype this side effect handles.
+ * @param I The type of the intents it produces (the screen's intent type).
+ * @param N The type of navigation events it may emit.
+ */
+fun interface IntentSideEffect<S, in T, out I, out N> {
+    /**
+     * Executes the side effect's logic.
+     *
+     * @param state The screen state from before [intent] was reduced.
+     * @param intent The intent that triggered this side effect.
+     */
+    suspend operator fun invoke(
+        state: S,
+        intent: T,
+    ): SideEffectResult<I, N>
+}
+
+/**
+ * Binds this side effect to an [intent] already known to be a [T], as a [SideEffect] the state holder can run.
+ * Used by the generated `SideEffectMap.get`, after its `when` has matched the intent's type.
+ */
+fun <S, T : I, I, N> IntentSideEffect<S, T, I, N>.boundTo(intent: T): SideEffect<S, I, N> =
+    SideEffect { state, _ -> this(state, intent) }
 
 /**
  * Represents the possible outcomes of executing a [SideEffect].
@@ -147,6 +184,18 @@ sealed class SideEffectResult<out I, out N> {
  */
 fun <S, I> sideEffect(block: suspend (state: S, intent: I) -> I?): SideEffect<S, I, Nothing> =
     SideEffect { state, intent ->
+        block(state, intent)?.let { SideEffectResult.NewIntent(intent = it) } ?: SideEffectResult.NoOp
+    }
+
+/**
+ * Like [sideEffect], for one intent subtype [T]: the [block] receives the intent typed, without an `is` check or
+ * cast. For example `sideEffect<FormUiState, FormIntent.Load, FormIntent> { _, intent -> load(intent.id) }`.
+ *
+ * @param block Returns the next intent to dispatch, or `null` for [SideEffectResult.NoOp].
+ */
+@JvmName("intentSideEffect")
+fun <S, T, I> sideEffect(block: suspend (state: S, intent: T) -> I?): IntentSideEffect<S, T, I, Nothing> =
+    IntentSideEffect { state, intent ->
         block(state, intent)?.let { SideEffectResult.NewIntent(intent = it) } ?: SideEffectResult.NoOp
     }
 

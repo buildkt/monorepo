@@ -17,10 +17,12 @@ import com.squareup.kotlinpoet.INT
 import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.LONG
 import com.squareup.kotlinpoet.LambdaTypeName
+import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
+import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.UNIT
@@ -90,17 +92,21 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                 .returns(sideEffectInterface.copy(nullable = true))
                 .beginControlFlow("return when (intent)")
 
-        val nullableSideEffectInterface = sideEffectInterface.copy(nullable = true)
         annotatedIntents.forEach { intentClass ->
             val propName = getUniquePropName(intentClass, intentDeclaration)
             interfaceBuilder.addProperty(
                 PropertySpec
-                    .builder(propName, nullableSideEffectInterface)
+                    .builder(propName, intentSideEffectType(uiStateTypeName, intentClass, intentTypeName))
                     .addModifiers(KModifier.OPEN)
                     .initializer("null")
                     .build()
             )
-            getFunctionBody.addStatement("is %T -> %L", intentClass.toClassName(), propName)
+            getFunctionBody.addStatement(
+                "is %T -> %L?.%M(intent)",
+                intentClass.toClassName(),
+                propName,
+                MEMBER_BOUND_TO
+            )
         }
 
         getFunctionBody.addStatement("else -> null").endControlFlow()
@@ -123,18 +129,19 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
         val builderClassName = ClassName(packageName, "${baseName}SideEffectBuilder")
 
-        val sideEffectInterface = MEMBER_SIDE_EFFECT.parameterizedBy(
-            uiStateDeclaration.toClassName(),
-            intentDeclaration.toClassName(),
-            MEMBER_NAVIGATION_EVENT
-        )
-
         val classBuilder = TypeSpec.classBuilder(builderClassName)
         annotatedIntents.forEach { intentClass ->
             val propName = getUniquePropName(intentClass, intentDeclaration)
             classBuilder.addProperty(
                 PropertySpec
-                    .builder(propName, sideEffectInterface.copy(nullable = true))
+                    .builder(
+                        propName,
+                        intentSideEffectType(
+                            uiStateDeclaration.toClassName(),
+                            intentClass,
+                            intentDeclaration.toClassName()
+                        )
+                    )
                     .mutable(mutable = true)
                     .initializer("null")
                     .build()
@@ -208,22 +215,30 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                 .returns(sideEffectInterface.copy(nullable = true))
                 .beginControlFlow("return when (intent)")
 
-        val nullableSideEffectInterface = sideEffectInterface.copy(nullable = true)
         annotatedIntents.forEach { intentClass ->
             val propName = getUniquePropName(intentClass, intentDeclaration)
             constructorBuilder.addParameter(
                 ParameterSpec
-                    .builder(propName, nullableSideEffectInterface)
+                    .builder(propName, intentSideEffectType(uiStateTypeName, intentClass, intentTypeName))
                     .defaultValue("null")
                     .build()
             )
             classBuilder.addProperty(
                 PropertySpec
-                    .builder(propName, nullableSideEffectInterface, KModifier.PRIVATE)
+                    .builder(
+                        propName,
+                        intentSideEffectType(uiStateTypeName, intentClass, intentTypeName),
+                        KModifier.PRIVATE
+                    )
                     .initializer(propName)
                     .build()
             )
-            getFunctionBody.addStatement("is %T -> %L", intentClass.toClassName(), propName)
+            getFunctionBody.addStatement(
+                "is %T -> %L?.%M(intent)",
+                intentClass.toClassName(),
+                propName,
+                MEMBER_BOUND_TO
+            )
         }
 
         getFunctionBody.addStatement("else -> null").endControlFlow()
@@ -803,6 +818,15 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         }
     }
 
+    /** The type of a side effect for one intent subtype: it receives that subtype and produces the screen's intents. */
+    private fun intentSideEffectType(
+        uiState: TypeName,
+        intentClass: KSClassDeclaration,
+        intent: TypeName
+    ): TypeName = MEMBER_INTENT_SIDE_EFFECT
+        .parameterizedBy(uiState, intentClass.toClassName(), intent, MEMBER_NAVIGATION_EVENT)
+        .copy(nullable = true)
+
     private fun getUniquePropName(
         intentClass: KSClassDeclaration,
         rootIntent: KSClassDeclaration
@@ -830,6 +854,8 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         val MEMBER_SAVED_STATE_HANDLE = ClassName("androidx.lifecycle", "SavedStateHandle")
         val MEMBER_SIDE_EFFECT = ClassName("com.buildkt.mvi", "SideEffect")
         val MEMBER_SIDE_EFFECT_MAP = ClassName("com.buildkt.mvi", "SideEffectMap")
+        val MEMBER_INTENT_SIDE_EFFECT = ClassName("com.buildkt.mvi", "IntentSideEffect")
+        val MEMBER_BOUND_TO = MemberName("com.buildkt.mvi", "boundTo")
         val MEMBER_NAVIGATION_EVENT = ClassName("com.buildkt.mvi.android", "NavigationEvent")
         val MEMBER_SNACKBAR_HOST_STATE = ClassName("androidx.compose.material3", "SnackbarHostState")
         val MEMBER_VIEW_MODEL_PROVIDER_FACTORY =

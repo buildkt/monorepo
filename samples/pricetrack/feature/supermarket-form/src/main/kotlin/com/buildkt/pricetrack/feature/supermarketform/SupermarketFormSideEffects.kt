@@ -33,8 +33,7 @@ val validateSupermarketMapsLink =
     }
 
 fun loadSupermarket(repository: SupermarketRepository) =
-    sideEffect<SupermarketFormUiState, SupermarketFormIntent> { _, intent ->
-        intent as SupermarketFormIntent.LoadSupermarket
+    sideEffect<SupermarketFormUiState, SupermarketFormIntent.LoadSupermarket, SupermarketFormIntent> { _, intent ->
         val id = intent.supermarketId ?: return@sideEffect null
         try {
             val supermarket = repository.getById(id)

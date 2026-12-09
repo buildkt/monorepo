@@ -16,40 +16,28 @@ class ProductSearchSideEffectsImpl @Inject constructor(private val productReposi
     override val loadBrands = loadBrands(productRepository)
 }
 
-internal fun triggerSearch(repository: ProductRepository) = sideEffect<ProductSearchUiState, ProductSearchIntent> {
-        state,
-        intent
-    ->
-    if (intent !is ProductSearchIntent.TriggerSearch) {
-        error("triggerSearch only handles ProductSearchIntent.TriggerSearch. Current intent is $intent")
+internal fun triggerSearch(repository: ProductRepository) =
+    sideEffect<ProductSearchUiState, ProductSearchIntent.TriggerSearch, ProductSearchIntent> { state, intent ->
+        try {
+            val resultsFlow = repository.getPagedAll(query = state.query, brand = state.selectedBrand)
+            ProductSearchIntent.SearchResult.Success(results = resultsFlow)
+        } catch (e: AppErrorException) {
+            ProductSearchIntent.SearchResult.Failure(error = e.error)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            ProductSearchIntent.SearchResult.Failure(error = AppError.Unknown(e))
+        }
     }
 
-    try {
-        val resultsFlow = repository.getPagedAll(query = state.query, brand = state.selectedBrand)
-        ProductSearchIntent.SearchResult.Success(results = resultsFlow)
-    } catch (e: AppErrorException) {
-        ProductSearchIntent.SearchResult.Failure(error = e.error)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        ProductSearchIntent.SearchResult.Failure(error = AppError.Unknown(e))
+internal fun loadBrands(repository: ProductRepository) =
+    sideEffect<ProductSearchUiState, ProductSearchIntent.LoadBrands, ProductSearchIntent> { _, intent ->
+        try {
+            val brands = repository.getBrands()
+            ProductSearchIntent.LoadBrandsResult.Success(brands = brands)
+        } catch (e: AppErrorException) {
+            ProductSearchIntent.LoadBrandsResult.Failure(error = e.error)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            ProductSearchIntent.LoadBrandsResult.Failure(error = AppError.Unknown(e))
+        }
     }
-}
-
-internal fun loadBrands(repository: ProductRepository) = sideEffect<ProductSearchUiState, ProductSearchIntent> {
-        _,
-        intent
-    ->
-    if (intent !is ProductSearchIntent.LoadBrands) {
-        error("loadBrands only handles ProductSearchIntent.LoadBrands. Current intent is $intent")
-    }
-
-    try {
-        val brands = repository.getBrands()
-        ProductSearchIntent.LoadBrandsResult.Success(brands = brands)
-    } catch (e: AppErrorException) {
-        ProductSearchIntent.LoadBrandsResult.Failure(error = e.error)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        ProductSearchIntent.LoadBrandsResult.Failure(error = AppError.Unknown(e))
-    }
-}

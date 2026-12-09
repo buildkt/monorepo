@@ -122,14 +122,17 @@ For larger features, you can move side effects into a separate class and use the
 @MviSideEffects(uiState = ProfileUiState::class)
 class ProfileSideEffects @Inject constructor(
     private val repository: ProfileRepository
-) : ProfileSideEffectMap {
-    override val loadProfile = sideEffect { _, _ ->
-        val user = repository.getUser()
+) : ProfileSideEffectMap() {
+    override val loadProfile = sideEffect<ProfileUiState, ProfileIntent.LoadProfile, ProfileIntent> { _, intent ->
+        val user = repository.getUser(intent.userId) // `intent` is already a LoadProfile: no cast
         ProfileIntent.OnProfileLoaded(user.name)
     }
 }
 ```
-The processor will automatically generate the `ProfileSideEffectMap` interface and a Hilt module to bind your implementation.
+The processor will automatically generate the `ProfileSideEffectMap` class and a Hilt module to bind your implementation.
+Each of its properties is typed to one intent subtype (`IntentSideEffect<ProfileUiState, ProfileIntent.LoadProfile, …>`),
+so a side effect receives its intent typed. An override needs the type arguments spelled out, as above; in the navigation
+DSL's `sideEffects { }` block they are inferred. A `sideEffect<S, I>` written for all intents still fits any entry.
 
 ---
 
@@ -144,7 +147,11 @@ Handles asynchronous work. `N` is the navigation event type (`NavigationEvent` o
 never navigate return `SideEffect<S, I, Nothing>`, which fits any screen's map.
 - `sideEffect { ... }`: One-shot async operations (API, DB).
 - `observableSideEffect { ... }`: Long-running streams (WebSockets, Flow).
-- `navigateToRoute { ... }`: Type-safe navigation events.
+- `navigateToRoute { state, intent -> ... }` / `navigateToEvent { ... }`: navigation events, with `intent` typed to
+  the entry's intent subtype.
+
+`IntentSideEffect<S, T, I, N>` is the same for one intent subtype `T`; `SideEffect<S, I, N>` is the case where `T`
+is all of `I`.
 
 ### `Navigation DSL`
 Navigation is decoupled from the UI. Side effects can return `NavigationEvent`s (type-checked: anything else does not
