@@ -1,4 +1,6 @@
 plugins {
+    alias(libs.plugins.convention.module.graph)
+
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.convention.android.application) apply false
