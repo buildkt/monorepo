@@ -79,6 +79,9 @@ All code is checked automatically; run these before opening a PR (CI runs all of
 - **Conflict Resolution**: Implement Last-Write-Wins (LWW) conflict resolution using `ConflictResolver` comparing local `updatedAtMillis` vs remote `updatedAtMillis`.
 - **Background Sync Engine**: Use `SyncManager` and AndroidX WorkManager `SyncWorker` (with `NetworkType.CONNECTED` constraint) to drain pending local operation queues, pull remote updates, and execute conflict resolution in the background. See `samples/pricetrack/data` for the reference implementation.
 - **Configuration**: Use `RemoteModule` in `composition` to configure `HttpClient`. Centralize the `apikey` and use an `AuthInterceptor` to inject the `Authorization: Bearer <token>` header automatically.
+    - **Keys**: never a literal in source. Read them from the git-ignored `local.properties` (with an environment variable for CI) into a `BuildConfig` field; see `samples/pricetrack/composition/build.gradle.kts` and `samples/pricetrack/README.md`.
+    - **No `runBlocking`**: Ktor interceptors and response validators already run in coroutines, so call suspend functions (such as `SessionManager`) directly.
+    - **Logging**: install Ktor `Logging` in debug builds only (`BuildConfig.DEBUG`) and mask the `apikey` and `Authorization` headers with `sanitizeHeader`.
 - **Session Management**: Use `SessionManager` (via `DataStore`) in the `data` layer to persist `accessToken`, `refreshToken`, and `userId`.
 
 ### Presentation layer
