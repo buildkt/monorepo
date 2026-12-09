@@ -66,7 +66,7 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
         }
     }
 
-    suspend fun clearSession() {
+    open suspend fun clearSession() {
         context.sessionDataStore.edit { prefs ->
             prefs.remove(accessTokenKey)
             prefs.remove(refreshTokenKey)

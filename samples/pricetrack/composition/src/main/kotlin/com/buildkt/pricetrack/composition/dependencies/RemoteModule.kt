@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.composition.dependencies
 
 import android.util.Log
+import com.buildkt.pricetrack.composition.BuildConfig
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorAuthRemoteDataSource
@@ -17,6 +18,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.ResponseException
@@ -35,7 +38,6 @@ import io.ktor.serialization.kotlinx.json.json
 import javax.inject.Qualifier
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 
 @Qualifier
@@ -72,22 +74,29 @@ internal object RemoteModule {
             )
         }
 
-        install(Logging) {
-            level = LogLevel.ALL
-            logger = object : Logger {
-                override fun log(message: String) {
-                    Log.d("Ktor", message)
-                }
-            }
-        }
+        if (BuildConfig.DEBUG) installDebugLogging()
     }
 
     @Provides
     @Singleton
     @SupabaseHttpClient
-    fun provideSupabaseHttpClient(sessionManager: SessionManager): HttpClient = HttpClient(OkHttp) {
-        val apiKey = "sb_publishable_3hV6wLK3J-So4Fmk6oWmvg_y-XRHFr-"
+    fun provideSupabaseHttpClient(sessionManager: SessionManager): HttpClient = supabaseHttpClient(
+        engine = OkHttp.create(),
+        apiKey = BuildConfig.SUPABASE_API_KEY,
+        sessionManager = sessionManager,
+    )
 
+    /**
+     * The Supabase client: every request carries [apiKey] and the session's bearer token (the key when signed out),
+     * and a 401 clears the session. Takes the [engine] so tests can run it on a `MockEngine`; [debugLogging] is off in
+     * release builds.
+     */
+    fun supabaseHttpClient(
+        engine: HttpClientEngine,
+        apiKey: String,
+        sessionManager: SessionManager,
+        debugLogging: Boolean = BuildConfig.DEBUG,
+    ): HttpClient = HttpClient(engine) {
         expectSuccess = true
 
         defaultRequest {
@@ -110,11 +119,32 @@ internal object RemoteModule {
             handleResponseExceptionWithRequest { exception, _ ->
                 val clientException = exception as? ResponseException ?: return@handleResponseExceptionWithRequest
                 if (clientException.response.status == HttpStatusCode.Unauthorized) {
-                    runBlocking { sessionManager.clearSession() }
+                    sessionManager.clearSession() // The validator already runs in a coroutine
                 }
             }
         }
 
+        if (debugLogging) installDebugLogging()
+
+        install("AuthInterceptor") {
+            requestPipeline.intercept(HttpRequestPipeline.State) {
+                // Interceptors are suspend functions: read the session without blocking the request thread
+                val session = sessionManager.session.firstOrNull()
+                if (session != null) {
+                    context.header("Authorization", "Bearer ${session.accessToken}")
+                } else {
+                    context.header("Authorization", "Bearer $apiKey")
+                }
+                proceed()
+            }
+        }
+    }
+
+    /**
+     * Logs requests and responses, with the API key and the bearer token masked. Only installed in debug builds, so a
+     * release build never logs and a session's tokens can't reach logcat.
+     */
+    private fun HttpClientConfig<*>.installDebugLogging() {
         install(Logging) {
             level = LogLevel.ALL
             logger = object : Logger {
@@ -122,17 +152,8 @@ internal object RemoteModule {
                     Log.d("Ktor", message)
                 }
             }
-        }
-
-        install("AuthInterceptor") {
-            requestPipeline.intercept(HttpRequestPipeline.State) {
-                val session = runBlocking { sessionManager.session.firstOrNull() }
-                if (session != null) {
-                    context.header("Authorization", "Bearer ${session.accessToken}")
-                } else {
-                    context.header("Authorization", "Bearer $apiKey")
-                }
-                proceed()
+            sanitizeHeader { header ->
+                header == HttpHeaders.Authorization || header.equals("apikey", ignoreCase = true)
             }
         }
     }
