@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.composition.presentation.content
 
 import com.buildkt.coroutines.IoDispatcher
+import com.buildkt.mvi.IntentSideEffect
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.SideEffect
 import com.buildkt.mvi.SideEffectResult
@@ -24,34 +25,36 @@ class MainSideEffects @Inject constructor(
     override val listenSessionUpdates: SideEffect<MainUiState, MainIntent, NavigationEvent> =
         listenSessionUpdates(sessionManager)
 
-    override val sessionUpdate: SideEffect<MainUiState, MainIntent, NavigationEvent> = SideEffect { _, intent ->
-        if (intent is MainIntent.SessionUpdate && intent.session == null) {
-            withContext(ioDispatcher) {
-                database.clearAllTables()
-            }
-            SideEffectResult.Navigation(
-                event = NavigationEvent.To(
-                    route = PriceTrackRoute.Login.route,
-                    popUpToRoute = PriceTrackRoute.navGraphRoute,
-                    inclusive = true
+    override val sessionUpdate =
+        IntentSideEffect<MainUiState, MainIntent.SessionUpdate, MainIntent, NavigationEvent> { _, intent ->
+            if (intent.session == null) {
+                withContext(ioDispatcher) {
+                    database.clearAllTables()
+                }
+                SideEffectResult.Navigation(
+                    event = NavigationEvent.To(
+                        route = PriceTrackRoute.Login.route,
+                        popUpToRoute = PriceTrackRoute.navGraphRoute,
+                        inclusive = true
+                    )
                 )
-            )
-        } else {
-            SideEffectResult.NoOp
-        }
-    }
-
-    override val tabSelected: SideEffect<MainUiState, MainIntent, NavigationEvent> = SideEffect { state, intent ->
-        if (intent !is MainIntent.TabSelected || state.selectedTab == intent.tab) {
-            SideEffectResult.NoOp
-        } else {
-            val route = when (intent.tab) {
-                MainTab.Products -> PriceTrackRoute.ProductList.route
-                MainTab.Account -> PriceTrackRoute.AccountMenu.route
+            } else {
+                SideEffectResult.NoOp
             }
-            SideEffectResult.Navigation(event = NavigationEvent.To(route))
         }
-    }
+
+    override val tabSelected =
+        IntentSideEffect<MainUiState, MainIntent.TabSelected, MainIntent, NavigationEvent> { state, intent ->
+            if (state.selectedTab == intent.tab) {
+                SideEffectResult.NoOp
+            } else {
+                val route = when (intent.tab) {
+                    MainTab.Products -> PriceTrackRoute.ProductList.route
+                    MainTab.Account -> PriceTrackRoute.AccountMenu.route
+                }
+                SideEffectResult.Navigation(event = NavigationEvent.To(route))
+            }
+        }
 }
 
 private fun listenSessionUpdates(sessionManager: SessionManager) = observableSideEffect<MainUiState, MainIntent> { _ ->

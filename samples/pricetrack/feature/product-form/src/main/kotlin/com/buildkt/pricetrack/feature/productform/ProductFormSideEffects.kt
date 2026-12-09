@@ -60,8 +60,7 @@ private fun prepareCameraCapture(
 private fun processImageUri(
     context: Context,
     ioDispatcher: CoroutineDispatcher,
-) = sideEffect<ProductFormUiState, ProductFormIntent> { _, intent ->
-    if (intent !is ProductFormIntent.ImageUriPicked) return@sideEffect null
+) = sideEffect<ProductFormUiState, ProductFormIntent.ImageUriPicked, ProductFormIntent> { _, intent ->
     try {
         val uri = Uri.parse(intent.uriString)
         val bytes = withContext(ioDispatcher) {
@@ -79,54 +78,48 @@ private fun processImageUri(
     }
 }
 
-private fun loadProduct(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> {
-        _,
-        intent
-    ->
-    intent as ProductFormIntent.LoadProduct
-    val productId = intent.productId ?: return@sideEffect null
-    try {
-        val product = repository
-            .getProductById(productId)
-            ?: return@sideEffect ProductFormIntent.LoadProductResult.ProductNotFoundError
+private fun loadProduct(repository: ProductRepository) =
+    sideEffect<ProductFormUiState, ProductFormIntent.LoadProduct, ProductFormIntent> { _, intent ->
+        val productId = intent.productId ?: return@sideEffect null
+        try {
+            val product = repository
+                .getProductById(productId)
+                ?: return@sideEffect ProductFormIntent.LoadProductResult.ProductNotFoundError
 
-        ProductFormIntent.LoadProductResult.Success(
-            name = product.name,
-            helperText = product.helperText.orEmpty(),
-            barcode = product.barcode,
-            brand = product.brand,
-            imageUrl = product.imageUrl
-        )
-    } catch (e: AppErrorException) {
-        ProductFormIntent.LoadProductResult.Failure(error = e.error)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        ProductFormIntent.LoadProductResult.Failure(error = AppError.Unknown(e))
-    }
-}
-
-private fun lookupBarcode(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> {
-        _,
-        intent
-    ->
-    intent as ProductFormIntent.BarcodeScanned
-    try {
-        val info = repository.getProductInfoByBarcode(intent.value)
-        if (info != null) {
-            ProductFormIntent.BarcodeLookupResult.Success(
-                barcode = info.barcode,
-                name = info.name,
-                brand = info.brand,
-                imageUrl = info.imageUrl
+            ProductFormIntent.LoadProductResult.Success(
+                name = product.name,
+                helperText = product.helperText.orEmpty(),
+                barcode = product.barcode,
+                brand = product.brand,
+                imageUrl = product.imageUrl
             )
-        } else {
+        } catch (e: AppErrorException) {
+            ProductFormIntent.LoadProductResult.Failure(error = e.error)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            ProductFormIntent.LoadProductResult.Failure(error = AppError.Unknown(e))
+        }
+    }
+
+private fun lookupBarcode(repository: ProductRepository) =
+    sideEffect<ProductFormUiState, ProductFormIntent.BarcodeScanned, ProductFormIntent> { _, intent ->
+        try {
+            val info = repository.getProductInfoByBarcode(intent.value)
+            if (info != null) {
+                ProductFormIntent.BarcodeLookupResult.Success(
+                    barcode = info.barcode,
+                    name = info.name,
+                    brand = info.brand,
+                    imageUrl = info.imageUrl
+                )
+            } else {
+                ProductFormIntent.BarcodeLookupResult.Failure
+            }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
             ProductFormIntent.BarcodeLookupResult.Failure
         }
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        ProductFormIntent.BarcodeLookupResult.Failure
     }
-}
 
 private fun saveProduct(repository: ProductRepository) = sideEffect<ProductFormUiState, ProductFormIntent> { state, _ ->
     if (state.helperText.isBlank() && state.name.isBlank()) {

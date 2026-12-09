@@ -18,29 +18,22 @@ import com.buildkt.pricetrack.feature.authenticationlogin.loginPane
 import com.buildkt.pricetrack.feature.priceform.PriceFormReducer
 import com.buildkt.pricetrack.feature.priceform.PriceFormSavedState
 import com.buildkt.pricetrack.feature.priceform.priceFormPane
-import com.buildkt.pricetrack.feature.productdetail.ProductDetailIntent
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailReducer
 import com.buildkt.pricetrack.feature.productdetail.ProductDetailUiState
 import com.buildkt.pricetrack.feature.productdetail.productDetailPane
 import com.buildkt.pricetrack.feature.productform.ProductFormReducer
 import com.buildkt.pricetrack.feature.productform.productFormPane
-import com.buildkt.pricetrack.feature.productlist.ProductListIntent
 import com.buildkt.pricetrack.feature.productlist.ProductListReducer
 import com.buildkt.pricetrack.feature.productlist.ProductListSavedState
-import com.buildkt.pricetrack.feature.productlist.ProductListUiState
 import com.buildkt.pricetrack.feature.productlist.productListPane
-import com.buildkt.pricetrack.feature.productsearch.ProductSearchIntent
 import com.buildkt.pricetrack.feature.productsearch.ProductSearchReducer
-import com.buildkt.pricetrack.feature.productsearch.ProductSearchUiState
 import com.buildkt.pricetrack.feature.productsearch.productSearchPane
 import com.buildkt.pricetrack.feature.supermarketdetail.SupermarketDetailReducer
 import com.buildkt.pricetrack.feature.supermarketdetail.SupermarketDetailUiState
 import com.buildkt.pricetrack.feature.supermarketdetail.supermarketDetailPane
 import com.buildkt.pricetrack.feature.supermarketform.SupermarketFormReducer
 import com.buildkt.pricetrack.feature.supermarketform.supermarketFormPane
-import com.buildkt.pricetrack.feature.supermarketlist.SupermarketListIntent
 import com.buildkt.pricetrack.feature.supermarketlist.SupermarketListReducer
-import com.buildkt.pricetrack.feature.supermarketlist.SupermarketListUiState
 import com.buildkt.pricetrack.feature.supermarketlist.supermarketListPane
 
 internal fun NavGraphBuilder.priceTrackNavigation(
@@ -102,10 +95,9 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         sideEffects {
             addNewProduct = navigateToRoute { _, _ -> PriceTrackRoute.AddProduct.route }
 
-            productSelected =
-                navigateToRoute<ProductListUiState, ProductListIntent, ProductListIntent.ProductSelected> { _, intent ->
-                    PriceTrackRoute.ProductDetail(productId = intent.productId)
-                }
+            productSelected = navigateToRoute { _, intent ->
+                PriceTrackRoute.ProductDetail(productId = intent.productId)
+            }
 
             navigateToSearch = navigateToRoute { _, _ -> PriceTrackRoute.ProductSearch.route }
 
@@ -117,13 +109,9 @@ internal fun NavGraphBuilder.priceTrackNavigation(
         reducer = ProductSearchReducer
 
         sideEffects {
-            productSelected =
-                navigateToRoute<ProductSearchUiState, ProductSearchIntent, ProductSearchIntent.ProductSelected> {
-                        _,
-                        intent
-                    ->
-                    PriceTrackRoute.ProductDetail(productId = intent.productId)
-                }
+            productSelected = navigateToRoute { _, intent ->
+                PriceTrackRoute.ProductDetail(productId = intent.productId)
+            }
 
             navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
         }
@@ -140,7 +128,7 @@ internal fun NavGraphBuilder.priceTrackNavigation(
             }
 
             editPrice = navigateToRoute { state, intent ->
-                val priceId = (intent as ProductDetailIntent.EditPrice).priceId
+                val priceId = intent.priceId
 
                 PriceTrackRoute.EditPrice(productId = state.productId, priceId = priceId)
             }
@@ -150,8 +138,6 @@ internal fun NavGraphBuilder.priceTrackNavigation(
             }
 
             deleteProductResultSuccess = navigateToEvent { _, intent ->
-                if (intent !is ProductDetailIntent.DeleteProductResult.Success) error("Invalid intent $intent")
-
                 NavigationEvent.PopBackWithResult(
                     key = ProductListSavedState::class.qualifiedName!!,
                     result = ProductListSavedState.ProductDeleted(productId = intent.productId)
@@ -190,31 +176,23 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
             addSupermarketClicked = navigateToRoute { _, _ -> PriceTrackRoute.AddSupermarket.route }
 
-            supermarketClicked =
-                navigateToEvent<
-                    SupermarketListUiState,
-                    SupermarketListIntent,
-                    SupermarketListIntent.SupermarketClicked
-                    > {
-                        state,
-                        intent
-                    ->
-                    val supermarketId = intent.supermarketId
+            supermarketClicked = navigateToEvent { state, intent ->
+                val supermarketId = intent.supermarketId
 
-                    if (state.isSelectionMode) {
-                        val supermarket = state.supermarkets.find { it.id == supermarketId }
-                        NavigationEvent.PopBackWithResult(
-                            key = PriceFormSavedState::class.qualifiedName!!,
-                            result = PriceFormSavedState.SupermarketSelected(
-                                supermarketId = supermarketId,
-                                supermarketName = supermarket?.name.orEmpty(),
-                                supermarketLogoUri = supermarket?.logoUri
-                            )
+                if (state.isSelectionMode) {
+                    val supermarket = state.supermarkets.find { it.id == supermarketId }
+                    NavigationEvent.PopBackWithResult(
+                        key = PriceFormSavedState::class.qualifiedName!!,
+                        result = PriceFormSavedState.SupermarketSelected(
+                            supermarketId = supermarketId,
+                            supermarketName = supermarket?.name.orEmpty(),
+                            supermarketLogoUri = supermarket?.logoUri
                         )
-                    } else {
-                        NavigationEvent.To(route = PriceTrackRoute.SupermarketDetail(supermarketId = supermarketId))
-                    }
+                    )
+                } else {
+                    NavigationEvent.To(route = PriceTrackRoute.SupermarketDetail(supermarketId = supermarketId))
                 }
+            }
         }
     }
 

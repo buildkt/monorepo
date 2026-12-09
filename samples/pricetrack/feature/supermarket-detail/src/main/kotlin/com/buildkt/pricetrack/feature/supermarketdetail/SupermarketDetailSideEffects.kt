@@ -26,14 +26,10 @@ class SupermarketDetailSideEffects @Inject constructor(
 }
 
 private fun loadSupermarket(repository: SupermarketRepository) =
-    sideEffect<SupermarketDetailUiState, SupermarketDetailIntent> {
+    sideEffect<SupermarketDetailUiState, SupermarketDetailIntent.LoadSupermarket, SupermarketDetailIntent> {
             _,
             intent
         ->
-        if (intent !is SupermarketDetailIntent.LoadSupermarket) {
-            error("Expected SupermarketDetailIntent.LoadSupermarket intent but was $intent")
-        }
-
         try {
             val supermarket = repository.getById(intent.supermarketId)
             if (supermarket != null) {
@@ -52,14 +48,10 @@ private fun loadSupermarket(repository: SupermarketRepository) =
     }
 
 private fun deleteSupermarket(repository: SupermarketRepository) =
-    sideEffect<SupermarketDetailUiState, SupermarketDetailIntent> {
+    sideEffect<SupermarketDetailUiState, SupermarketDetailIntent.DeleteSupermarket, SupermarketDetailIntent> {
             state,
             intent
         ->
-        if (intent !is SupermarketDetailIntent.DeleteSupermarket) {
-            error("Expected SupermarketDetailIntent.DeleteSupermarket intent but was $intent")
-        }
-
         try {
             repository.delete(state.supermarketId)
             SupermarketDetailIntent.DeleteSupermarketResult.Success(state.supermarketId)

@@ -47,8 +47,7 @@ val validatePriceAmount =
 fun loadPriceForm(
     supermarketRepository: SupermarketRepository,
     priceRepository: PriceRepository,
-) = sideEffect<PriceFormUiState, PriceFormIntent> { state, intent ->
-    intent as PriceFormIntent.LoadPriceForm
+) = sideEffect<PriceFormUiState, PriceFormIntent.LoadPriceForm, PriceFormIntent> { state, intent ->
     try {
         val supermarkets = supermarketRepository.getAll()
         if (supermarkets.isEmpty()) {

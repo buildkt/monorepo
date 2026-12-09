@@ -30,14 +30,10 @@ private fun logout(repository: AuthRepository) = sideEffect<AccountMenuUiState, 
     null
 }
 
-private fun setBiometricEnabled(repository: AuthRepository) = sideEffect<AccountMenuUiState, AccountMenuIntent> {
-        _,
-        intent
-    ->
-    if (intent is AccountMenuIntent.SetBiometricEnabled) {
+private fun setBiometricEnabled(repository: AuthRepository) =
+    sideEffect<AccountMenuUiState, AccountMenuIntent.SetBiometricEnabled, AccountMenuIntent> { _, intent ->
         repository.setBiometricEnabled(intent.enabled)
-    }
 
-    // Don't notify the user about the result of the operation.
-    null
-}
+        // Don't notify the user about the result of the operation.
+        null
+    }
