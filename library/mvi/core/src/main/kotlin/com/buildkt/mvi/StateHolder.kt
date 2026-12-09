@@ -2,6 +2,7 @@ package com.buildkt.mvi
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -93,8 +94,17 @@ interface DebuggableStateHolder<State, Intent, NavEvent> : StateHolder<State, In
  *     c. Invokes `onSideEffectResult` on all middlewares with the outcome.
  *     d. Processes the [SideEffectResult] (e.g., dispatching new intents or navigation events).
  *
+ * ### Ordering and atomicity
+ * Steps 2–5 run on a single consumer coroutine that takes intents from a queue, so intents are reduced one at a
+ * time and in the order [onIntent] was called, on any dispatcher. That includes intents dispatched by side effects,
+ * which join the back of the queue. Each reduction is applied atomically to [uiState]. Side effects (step 6) run in
+ * their own coroutines, so they may complete in any order. Each one receives the state from *before* its intent was
+ * reduced.
+ *
  * This class is pure Kotlin and depends on an external [CoroutineScope], making it fully
- * portable across different platforms (Android, Desktop, etc.) and easily testable.
+ * portable across different platforms (Android, Desktop, etc.) and easily testable. The holder keeps a coroutine
+ * running in that scope for as long as the scope is active. In tests, pass `backgroundScope` rather than
+ * `runTest`'s own scope.
  *
  * @param State The type representing the screen's UI state.
  * @param Intent The type representing user actions or events.
@@ -143,40 +153,68 @@ class DefaultStateHolder<State, Intent : Any, NavEvent>(
         }
     }
 
+    /**
+     * Intents waiting to be reduced, in the order [onIntent] received them. Unlimited, so [onIntent]
+     * never suspends or drops an intent.
+     */
+    private val intents = Channel<Intent>(capacity = Channel.UNLIMITED)
+
+    init {
+        // The single consumer: reductions run one at a time, in arrival order, whatever the dispatcher.
+        coroutineScope.launch {
+            for (intent in intents) process(intent)
+        }
+    }
+
     override fun restoreState(state: State) {
         _uiState.value = state
     }
 
     override fun onIntent(intent: Intent) {
-        coroutineScope.launch {
-            middlewares.forEach { it.onIntent(intent) }
-            val stateAtTimeOfReduction = uiState.value
+        intents.trySend(element = intent)
+    }
 
-            val newUiState = reducer.reduce(stateAtTimeOfReduction, intent)
-            _uiState.value = newUiState
-            middlewares.forEach { it.onStateReduced(newUiState, intent) }
+    private suspend fun process(intent: Intent) {
+        middlewares.forEach { it.onIntent(intent) }
+        val (stateAtTimeOfReduction, newUiState) = reduce(intent)
+        middlewares.forEach { it.onStateReduced(newUiState, intent) }
 
-            sideEffects[intent]?.let { sideEffect ->
-                middlewares.forEach { it.onSideEffect(sideEffect, intent) }
-                val result = sideEffect(stateAtTimeOfReduction, intent)
-                middlewares.forEach { it.onSideEffectResult(result, intent) }
+        val sideEffect = sideEffects[intent] ?: return
+        // Side effects run concurrently so a slow one never holds up the reduction of later intents.
+        coroutineScope.launch { runSideEffect(sideEffect, stateAtTimeOfReduction, intent) }
+    }
 
-                @Suppress("UNCHECKED_CAST")
-                when (result) {
-                    is SideEffectResult.NewIntent -> onIntent(intent = result.intent)
-                    is SideEffectResult.NewIntents -> result.intents.collect(collector = ::onIntent)
-                    is SideEffectResult.Navigation -> _navigationEvents.emit(
-                        value = result.event as? NavEvent ?: return@let
-                    )
-                    is SideEffectResult.Combined -> {
-                        result.navigation?.let { navEvent ->
-                            _navigationEvents.emit(value = navEvent as? NavEvent ?: return@let)
-                        }
-                        result.intents?.collect(collector = ::onIntent)
-                    }
-                    is SideEffectResult.NoOp -> { /* Do nothing */ }
+    /**
+     * Applies the reducer atomically: if [restoreState] replaced the state in the meantime, the reducer runs again on
+     * the restored state instead of overwriting it. Returns the state before and after the reduction.
+     */
+    private fun reduce(intent: Intent): Pair<State, State> {
+        while (true) {
+            val previous = _uiState.value
+            val next = reducer.reduce(previous, intent)
+            if (_uiState.compareAndSet(expect = previous, update = next)) return previous to next
+        }
+    }
+
+    private suspend fun runSideEffect(sideEffect: SideEffect<State, Intent>, state: State, intent: Intent) {
+        middlewares.forEach { it.onSideEffect(sideEffect, intent) }
+        val result = sideEffect(state, intent)
+        middlewares.forEach { it.onSideEffectResult(result, intent) }
+
+        @Suppress("UNCHECKED_CAST")
+        when (result) {
+            is SideEffectResult.NewIntent -> onIntent(intent = result.intent)
+            is SideEffectResult.NewIntents -> result.intents.collect(collector = ::onIntent)
+            is SideEffectResult.Navigation -> _navigationEvents.emit(
+                value = result.event as? NavEvent ?: return
+            )
+            is SideEffectResult.Combined -> {
+                result.navigation?.let { navEvent ->
+                    _navigationEvents.emit(value = navEvent as? NavEvent ?: return@let)
                 }
+                result.intents?.collect(collector = ::onIntent)
             }
+            is SideEffectResult.NoOp -> { /* Do nothing */ }
         }
     }
 }
