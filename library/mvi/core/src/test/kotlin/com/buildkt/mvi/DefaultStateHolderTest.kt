@@ -32,7 +32,7 @@ class DefaultStateHolderTest {
             initialState = TestState(),
             reducer = { state, _ -> state },
             sideEffects = { null },
-            coroutineScope = this
+            coroutineScope = backgroundScope
         )
 
         assertEquals(TestState(0), stateHolder.uiState.value)
@@ -51,7 +51,7 @@ class DefaultStateHolderTest {
             initialState = TestState(),
             reducer = reducer,
             sideEffects = { null },
-            coroutineScope = this
+            coroutineScope = backgroundScope
         )
 
         stateHolder.onIntent(TestIntent.Increment)
@@ -80,7 +80,7 @@ class DefaultStateHolderTest {
             initialState = TestState(),
             reducer = reducer,
             sideEffects = sideEffects,
-            coroutineScope = this
+            coroutineScope = backgroundScope
         )
 
         stateHolder.onIntent(TestIntent.AsyncIncrement)
@@ -102,7 +102,7 @@ class DefaultStateHolderTest {
             initialState = TestState(),
             reducer = { state, _ -> state },
             sideEffects = sideEffects,
-            coroutineScope = this
+            coroutineScope = backgroundScope
         )
 
         val navEvents = mutableListOf<TestNavEvent>()
@@ -140,7 +140,7 @@ class DefaultStateHolderTest {
             initialState = TestState(),
             reducer = reducer,
             sideEffects = sideEffects,
-            coroutineScope = this
+            coroutineScope = backgroundScope
         )
 
         val navEvents = mutableListOf<TestNavEvent>()
@@ -161,7 +161,7 @@ class DefaultStateHolderTest {
             initialState = TestState(0),
             reducer = { state, _ -> state },
             sideEffects = { null },
-            coroutineScope = this
+            coroutineScope = backgroundScope
         )
 
         stateHolder.restoreState(TestState(10))

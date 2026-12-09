@@ -8,8 +8,11 @@ package com.buildkt.mvi
  * ### Lifecycle and Execution:
  * - Each function in the middleware corresponds to a specific point in the MVI loop.
  * - Middlewares are executed in the order they are provided to the `StateHolder`.
- * - All middleware functions are `suspend` functions and are executed within the same
- *   coroutine as the intent processing.
+ * - All middleware functions are `suspend` functions.
+ * - [onIntent] and [onStateReduced] run on the holder's intent queue, one intent at a time and in order. A slow
+ *   implementation delays the reduction of later intents.
+ * - [onSideEffect] and [onSideEffectResult] run in the side effect's own coroutine, so calls for different intents
+ *   may interleave.
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
