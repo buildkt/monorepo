@@ -1,10 +1,21 @@
 package com.buildkt.mvi.android
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.buildkt.mvi.Reducer
 import com.buildkt.mvi.SideEffectMap
+import com.buildkt.mvi.StateHistoryStorage
+import com.buildkt.mvi.StateSnapshot
+import com.buildkt.mvi.TimeTravelMiddleware
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -59,5 +70,62 @@ class ViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(TestState(1), viewModel.uiState.value)
+    }
+
+    private class RecordingStorage : StateHistoryStorage<TestState, TestIntent> {
+        val saved = mutableListOf<List<StateSnapshot<TestState, TestIntent>>>()
+
+        override suspend fun saveHistory(history: List<StateSnapshot<TestState, TestIntent>>) {
+            saved += history
+        }
+
+        override suspend fun loadHistory(): List<StateSnapshot<TestState, TestIntent>> = emptyList()
+
+        override suspend fun clearHistory() = Unit
+    }
+
+    private class PersistingViewModel(storage: RecordingStorage, persistenceScope: CoroutineScope?) :
+        ViewModel<TestState, TestIntent>(
+            initialState = TestState(),
+            reducer = Reducer { state, _ -> state.copy(count = state.count + 1) },
+            sideEffects = SideEffectMap { null },
+            middlewares = listOf(
+                TimeTravelMiddleware(enable = true, maxHistorySize = 10, preloadedStates = emptyList()),
+            ),
+            stateHistoryStorage = storage,
+            persistenceScope = persistenceScope,
+        )
+
+    /** Creates the ViewModel in a store, sends one intent, then clears the store, which calls `onCleared`. */
+    private fun clearAfterOneIntent(storage: RecordingStorage, persistenceScope: CoroutineScope?) {
+        val store = ViewModelStore()
+        val factory = viewModelFactory { initializer { PersistingViewModel(storage, persistenceScope) } }
+        val viewModel = ViewModelProvider.create(store, factory)[PersistingViewModel::class]
+        viewModel.onIntent(TestIntent.Increment)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        store.clear()
+        testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    @Test
+    fun `clearing the ViewModel saves the history on the injected persistence scope`() {
+        val storage = RecordingStorage()
+        val persistenceScope = CoroutineScope(SupervisorJob() + testDispatcher)
+
+        clearAfterOneIntent(storage, persistenceScope)
+
+        assertEquals(1, storage.saved.size)
+        assertEquals(TestState(1), storage.saved.single().last().state)
+        persistenceScope.cancel()
+    }
+
+    @Test
+    fun `without a persistence scope nothing is saved on clear`() {
+        val storage = RecordingStorage()
+
+        clearAfterOneIntent(storage, persistenceScope = null)
+
+        assertTrue(storage.saved.isEmpty())
     }
 }

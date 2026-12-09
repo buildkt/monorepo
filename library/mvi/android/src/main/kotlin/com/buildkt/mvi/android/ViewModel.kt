@@ -11,8 +11,6 @@ import com.buildkt.mvi.StateHolder
 import com.buildkt.mvi.TimeTravelDebugger
 import com.buildkt.mvi.TimeTravelMiddleware
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -36,8 +34,12 @@ import kotlinx.coroutines.launch
  * @param reducer The pure function responsible for state transitions.
  * @param sideEffects The mapping of intents to asynchronous business logic.
  * @param middlewares A list of observers (e.g., logging, time-travel) to intercept the loop.
- * @param stateHistoryStorage Optional storage for persisting time-travel history across process death.
+ * @param stateHistoryStorage Optional storage for persisting time-travel history across process death. History is
+ *   saved when the ViewModel is cleared, if a [persistenceScope] is given too.
  * @param onPersistenceError Optional callback invoked if history persistence fails.
+ * @param persistenceScope Scope that saves the history when the ViewModel is cleared. It must outlive the ViewModel,
+ *   since `viewModelScope` is already cancelled by then, and its dispatcher should suit the storage's I/O: with
+ *   Hilt, inject the app's `@ApplicationScope` scope. The ViewModel never cancels it, as the caller owns it.
  */
 abstract class ViewModel<State, Intent : Any>(
     initialState: State,
@@ -45,17 +47,10 @@ abstract class ViewModel<State, Intent : Any>(
     sideEffects: SideEffectMap<State, Intent, NavigationEvent>,
     private val middlewares: List<Middleware<State, Intent>> = emptyList(),
     private val stateHistoryStorage: StateHistoryStorage<State, Intent>? = null,
-    private val onPersistenceError: ((Throwable) -> Unit)? = null
+    private val onPersistenceError: ((Throwable) -> Unit)? = null,
+    private val persistenceScope: CoroutineScope? = null,
 ) : ViewModel(),
     StateHolder<State, Intent, NavigationEvent> {
-    /**
-     * Scope used for persistence on clear; independent of viewModelScope so save can complete
-     * after the ViewModel is cleared. A published library can't depend on the monorepo's injected
-     * dispatcher qualifiers, hence the direct `Dispatchers.IO`.
-     */
-    @Suppress("InjectedDispatcher")
-    private val persistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
     private val stateHolder =
         DefaultStateHolder<State, Intent, NavigationEvent>(
             initialState = initialState,
@@ -89,6 +84,7 @@ abstract class ViewModel<State, Intent : Any>(
 
     private fun persistHistoryBeforeClear() {
         val stateHistoryStorage = stateHistoryStorage ?: return
+        val persistenceScope = persistenceScope ?: return
         val timeTravelDebugger = getTimeTravelDebugger() ?: return
         val historyFlow = timeTravelDebugger.getHistoryStateFlow()
 
