@@ -1,6 +1,5 @@
 package com.buildkt.pricetrack.composition.presentation.content
 
-import com.buildkt.pricetrack.composition.navigation.PriceTrackRoute
 import com.buildkt.pricetrack.domain.Session
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,31 +45,31 @@ class MainReducerTest {
     }
 
     @Test
-    fun `RouteChanged sets showBottomBar to true for ProductList route`() {
+    fun `DestinationChanged shows the bottom bar on the Products tab root`() {
         val initialState = MainUiState(showBottomBar = false)
         val newState = MainReducer.reduce(
             initialState,
-            MainIntent.RouteChanged(PriceTrackRoute.ProductList.route),
+            MainIntent.DestinationChanged(tab = MainTab.Products),
         )
         assertTrue(newState.showBottomBar)
     }
 
     @Test
-    fun `RouteChanged sets showBottomBar to true for AccountMenu route`() {
+    fun `DestinationChanged shows the bottom bar on the Account tab root`() {
         val initialState = MainUiState(showBottomBar = false)
         val newState = MainReducer.reduce(
             initialState,
-            MainIntent.RouteChanged(PriceTrackRoute.AccountMenu.route),
+            MainIntent.DestinationChanged(tab = MainTab.Account),
         )
         assertTrue(newState.showBottomBar)
     }
 
     @Test
-    fun `RouteChanged sets showBottomBar to false for other routes`() {
+    fun `DestinationChanged hides the bottom bar on other screens`() {
         val initialState = MainUiState(showBottomBar = true)
         val newState = MainReducer.reduce(
             initialState,
-            MainIntent.RouteChanged(PriceTrackRoute.Login.route),
+            MainIntent.DestinationChanged(tab = null),
         )
         assertFalse(newState.showBottomBar)
     }

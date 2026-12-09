@@ -94,69 +94,21 @@ fun ProductListPane(
 
 ### Step 5: Wire Navigation
 In the `composition` module (or feature composition root), use the generated DSL to wire everything together.
+Each `@MviScreen` also generates a type-safe route, `<Screen>Route`, from the Pane's `@NavArgument` parameters
+(a `data object` when there are none, a `data class` otherwise; nullable arguments default to `null`). Navigate with
+those route objects, never strings: a missing or mistyped argument then doesn't compile.
 
 ```kotlin
-productListPane(navController, route = "products") {
-    reducer = ProductListReducer
-    sideEffects {
-        paneLaunched = loadProducts(repository)
-        itemClicked = navigateToRoute { _, intent -> "detail/${intent.id}" }
+navigation<MyAppGraph>(startDestination = ProductListRoute) {
+    productListPane(navController) {
+        reducer = ProductListReducer
+        sideEffects {
+            paneLaunched = loadProducts(repository)
+            itemClicked = navigateToRoute { _, intent -> ProductDetailRoute(productId = intent.id) }
+        }
     }
 }
 ```
 
----
-
-## 🎨 UI & Design System
-Building UI in BuildKT is about assembly, not just coding. We follow the **Material 3 Expressive** design language.
-- **`library:design-system`**: Contains `ScreenScaffold`, `ExtendedMaterialTheme`, and specialized tokens for spacing and typography.
-- **Expressive Styling**:
-    - **Typography**: Use `TextStyle.Display` for prominent headers.
-    - **Shapes**: Components like `Button` and `TextField` use larger corner radii (20dp).
-    - **Fields**: Use the design system `TextField` for the expressive underlined style.
-    - **Grouping**: Use the `Card` component to group related `ListItem` elements into sections. When nesting `ListItem` inside a `Card`, set the `ListItem`'s `containerColor` to `Color.Transparent` via `ListItemDefaults.colors(containerColor = Color.Transparent)`. This ensures visual consistency with the design system's expressive layout.
-- **Loading States**:
-    - **Lists/Details**: Use `ScreenScaffold(isLoading = state.isLoading)` to show a full-screen loading indicator while initial data is fetched.
-    - **Root Navigation/Auth**: When determining the `startDestination` (e.g., Login vs. Home), use a nullable `Boolean?` for the authentication state in `MainUiState`. Show `ScreenScaffold(isLoading = true)` while the state is `null` to avoid UI flashes during app startup.
-    - **Forms**: Do **NOT** use `ScreenScaffold(isLoading = ...)`. Instead, pass the loading state to individual components (e.g., `Button(isLoading = state.isLoading)` and `TextField(enabled = !state.isLoading)`). This allows the user to see the form content while an action (like "Saving") is in progress. Refer to `LoginPane.kt` in `samples/pricetrack/feature/authentication-login` for an example.
-- **Previews**: Every `Pane` must have a `@PreviewLightDark` at the bottom of the file covering Loading, Success, and Error states.
-- **Error Resolution**: Use `@Composable` extension functions on `AppError` within your `Pane` file to resolve errors into localized strings (e.g., `AppError.asString()`).
-
-### 4. Search Pattern
-Choose between two primary search implementations:
-1. **Inline Filter**: Use for simple lists where the search input lives within the list screen (e.g., in a `TextField` above the list).
-2. **Dedicated Search Pane**: Use for complex apps (like Gmail or PriceTrack) where the search experience requires its own screen.
-    - Trigger search from an icon in the `TopAppBar`.
-    - Use `SurfaceTopAppBarSearch` in the search pane to provide a focused, full-screen input experience.
-    - Implement debounced results (300ms) to optimize repository calls.
-
-### 5. Authentication & Identity
-Authentication features must provide a simplified, production-ready experience:
-- **Biometrics & Passkeys**: Always implement `CredentialManager` and `androidx.biometric` out of the box.
-- **Activity Context**: Use `ActivityProvider` from `:library:activity-provider` in `SideEffects` to obtain the required `Activity` context for identity APIs.
-- **Autofill**: Annotate email and password `TextField`s with `semantics { contentType = ContentType.EmailAddress }` and `Password` to enable system-level autocomplete suggestions.
-- **Auto-Login**: Trigger automatic credential retrieval in `LaunchedEffect(Unit)` using an `AutoBiometricLogin` intent.
-
----
-
-## 🤖 Working with AI Agents
-BuildKT is optimized for AI assistance. When asking an agent to build a feature:
-1. **Reference `AGENTS.md`**: It provides the project map.
-2. **Use the Spec**: Copy `docs/specs/_TEMPLATE_FEATURE_SPEC.md` and fill it out.
-3. **Prompt Example**: *"Implement the feature in @docs/specs/my-feature.md following the patterns in @docs/guides/feature-generation.md and using @samples/pricetrack as a reference."*
-
----
-
-## 📜 Checklist for Production-Ready Features
-- [ ] **Domain**: Pure Kotlin, no Android imports.
-- [ ] **Data**: Repository implements a local-first offline strategy with `PendingSyncState`, `updatedAtMillis`, `ConflictResolver` (LWW), WorkManager `SyncWorker`, and uses `runDataCatching` for error mapping.
-- [ ] **MVI**: Reducer is a PascalCase `val`, SideEffects are pure and testable.
-- [ ] **UI**: Uses `ScreenScaffold` and handles loading/error states correctly (individual component loading for forms, full-screen for lists).
-- [ ] **DI**: Hilt modules provided for Database and Repositories.
-- [ ] **Tests**: Reducer and SideEffects have unit tests.
-- [ ] **Strings**: All hardcoded strings moved to `strings.xml` with proper prefixing.
-
----
-
-## 📚 Reference Implementations
-- **`samples/pricetrack`**: Comprehensive example of multi-feature navigation, Room, and the canonical `app` module structure.
+A screen that adds and edits (a form) is a single destination. Give the Pane an optional argument, such as
+`@NavArgument productId: String? = null`, and navigate with `ProductFormRoute(productId = null)` to add.

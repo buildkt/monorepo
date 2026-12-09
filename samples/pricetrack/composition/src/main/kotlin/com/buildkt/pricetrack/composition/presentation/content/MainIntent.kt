@@ -10,5 +10,6 @@ sealed interface MainIntent {
 
     data class SessionUpdate(val session: Session?) : MainIntent
 
-    data class RouteChanged(val route: String?) : MainIntent
+    /** The destination changed; [tab] is the tab whose root screen it is, or `null` for any other screen. */
+    data class DestinationChanged(val tab: MainTab?) : MainIntent
 }

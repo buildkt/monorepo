@@ -72,7 +72,7 @@ sealed interface ProfileIntent {
 ```
 
 ### 2. Annotate Your Screen
-Apply `@MviScreen` to your Composable. The processor will generate a `ProfilePaneViewModel` and a `profilePane` navigation extension.
+Apply `@MviScreen` to your Composable. The processor will generate a `ProfileViewModel`, a `profilePane` navigation extension and a type-safe `ProfileRoute` (a `@Serializable` class with one property per `@NavArgument` parameter).
 
 ```kotlin
 @MviScreen(
@@ -95,8 +95,8 @@ fun ProfilePane(
 In your `NavHost`, use the generated extension function to define your logic.
 
 ```kotlin
-NavHost(navController, startDestination = "profile") {
-    profilePane(route = "profile") {
+NavHost(navController, startDestination = ProfileRoute) {
+    profilePane(navController) {
         // Pure function to update state
         reducer = Reducer { state, intent ->
             when (intent) {
@@ -188,10 +188,13 @@ compile), which are collected at the screen level. Events emitted while the scre
 configuration change, are buffered and delivered once when it collects again:
 ```kotlin
 sideEffects {
-    loginSuccess = navigateToRoute { _, _ -> "home_screen" }
+    loginSuccess = navigateToRoute { _, _ -> HomeRoute }
     goBack = navigateToEvent(NavigationEvent.PopBack)
 }
 ```
+
+`navigateToRoute` takes a route object: the `<Screen>Route` generated for the destination, such as
+`ProductDetailRoute(productId = intent.productId)`. `NavigationEvent.To` and `PopUpTo` accept those objects too.
 
 ### 🕒 Time-Travel Debugging
 One of the most powerful features of BuildKt MVI is the built-in time-travel debugger. It allows you to:
@@ -202,7 +205,7 @@ One of the most powerful features of BuildKt MVI is the built-in time-travel deb
 
 To enable it, simply configure the `timeTravel` DSL in your navigation:
 ```kotlin
-profilePane(route = "profile") {
+profilePane(navController) {
     timeTravel {
         enable = true
         maxHistorySize = 100 // Keep the last 100 snapshots

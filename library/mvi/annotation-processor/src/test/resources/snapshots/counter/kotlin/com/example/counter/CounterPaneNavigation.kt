@@ -15,6 +15,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.buildkt.mvi.SideEffectMap
 import com.buildkt.mvi.android.CollectNavigationEvents
 import com.buildkt.mvi.android.NavigationEvent
@@ -24,13 +25,22 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlin.String
 import kotlin.Unit
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 
-public fun NavGraphBuilder.counterPane(
-  navController: NavController,
-  route: String,
-  config: CounterConfig.() -> Unit,
-) {
-  composable(route = route) { backStackEntry ->
+/**
+ * The type-safe navigation route to [CounterPane], generated from its `@NavArgument` parameters.
+ */
+@Serializable
+public data class CounterRoute(
+  public val counterId: String,
+  public val label: String? = null,
+)
+
+/**
+ * Registers [CounterPane] as the destination for [CounterRoute]; navigate to it with that route object.
+ */
+public fun NavGraphBuilder.counterPane(navController: NavController, config: CounterConfig.() -> Unit) {
+  composable<CounterRoute> { backStackEntry ->
      val config = CounterConfig().apply(config)
      val entryPoint = EntryPointAccessors.fromApplication(LocalContext.current, CounterEntryPoint::class.java)
      val hiltSideEffects = entryPoint.getCounterSideEffectMap()
@@ -43,13 +53,14 @@ public fun NavGraphBuilder.counterPane(
 
      CollectNavigationEvents(viewModel, navController)
 
-     val counterId = backStackEntry.arguments?.getString("counterId") ?: error("'counterId' argument is required")
+     val route = backStackEntry.toRoute<CounterRoute>()
 
      Box(modifier = Modifier.fillMaxSize()) {
          CounterPane(
               state = state,
           onIntent = viewModel::onIntent,
-          counterId = counterId
+          counterId = route.counterId,
+          label = route.label
          )
 
          if (config.timeTravelDebugging?.enableTimeTravelOverlayUi == true) {

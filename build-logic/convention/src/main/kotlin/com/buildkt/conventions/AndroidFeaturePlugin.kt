@@ -27,6 +27,8 @@ class AndroidFeaturePlugin : Plugin<Project> {
         pluginManager.apply("com.android.library")
         pluginManager.apply("com.google.devtools.ksp")
         pluginManager.apply("com.google.dagger.hilt.android")
+        // For the @Serializable navigation routes @MviScreen generates
+        pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
 
         alignKotlinMetadataJvm()

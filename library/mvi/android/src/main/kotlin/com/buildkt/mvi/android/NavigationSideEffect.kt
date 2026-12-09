@@ -46,16 +46,16 @@ fun <S, T> navigateToEvent(
  * the DSL entry's subtype:
  * ```kotlin
  * sideEffects {
- *     productSelected = navigateToRoute { _, intent -> "products/${intent.productId}" }
+ *     productSelected = navigateToRoute { _, intent -> ProductDetailRoute(productId = intent.productId) }
  * }
  * ```
  *
  * @param S The screen's `UiState` type.
  * @param T The intent subtype this side effect handles.
- * @param route Returns the destination route.
+ * @param route Returns the destination: a `@Serializable` route object, such as a generated `<Screen>Route`.
  */
 fun <S, T> navigateToRoute(
-    route: (state: S, intent: T) -> String,
+    route: (state: S, intent: T) -> Any,
 ): IntentSideEffect<S, T, Nothing, NavigationEvent> =
     IntentSideEffect { state, intent ->
         SideEffectResult.Navigation(event = NavigationEvent.To(route = route(state, intent)))

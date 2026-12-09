@@ -24,6 +24,15 @@ All published MVI modules (`core`, `android`, `annotation`, `annotation-processo
 - **Tests must give the state holder `backgroundScope`.** `DefaultStateHolder` now has an intent consumer that runs
   for the holder's lifetime, so a test that passes the `runTest` scope itself never finishes. Run that coroutine with
   `runCurrent()` or `advanceTimeBy()`, not `advanceUntilIdle()`, which skips background work.
+- **Navigation uses type-safe routes.**
+  - `@MviScreen` generates a `@Serializable` `<Screen>Route` from the Pane's `@NavArgument` parameters, and the
+    generated `<screen>Pane(navController) { }` registers the screen for that route. It no longer takes a `route`
+    string, so one Pane is one destination.
+  - Navigate with route objects: `navigateToRoute { _, intent -> ProductDetailRoute(productId = intent.productId) }`.
+    `NavigationEvent.To` and `PopUpTo` take `Any`, so a route object or a string.
+  - The module that compiles the generated code needs the `org.jetbrains.kotlin.plugin.serialization` plugin.
+  - A `@NavArgument` must be a `String`, `Int`, `Long`, `Float` or `Boolean`, nullable or not; other types are a
+    compile error instead of being read as `Parcelable`.
 - **The `ViewModel` no longer creates its own persistence scope.** To keep saving time-travel history on clear, pass
   `persistenceScope` (with Hilt, the app's `@ApplicationScope` scope) along with `stateHistoryStorage`. Generated
   screens aren't affected.

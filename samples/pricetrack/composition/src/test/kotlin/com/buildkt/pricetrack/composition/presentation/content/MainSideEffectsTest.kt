@@ -6,7 +6,7 @@ import androidx.room.InvalidationTracker
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.buildkt.mvi.SideEffectResult
 import com.buildkt.mvi.android.NavigationEvent
-import com.buildkt.pricetrack.composition.navigation.PriceTrackRoute
+import com.buildkt.pricetrack.composition.navigation.PriceTrackGraph
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductDao
@@ -14,6 +14,8 @@ import com.buildkt.pricetrack.data.local.ProductRemoteKeysDao
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SupermarketDao
 import com.buildkt.pricetrack.domain.Session
+import com.buildkt.pricetrack.feature.accountmenu.AccountMenuRoute
+import com.buildkt.pricetrack.feature.authenticationlogin.LoginRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -59,8 +61,8 @@ class MainSideEffectsTest {
         assertTrue(result is SideEffectResult.Navigation)
         val event = result.event
         assertTrue(event is NavigationEvent.To)
-        assertEquals(PriceTrackRoute.Login.route, event.route)
-        assertEquals(PriceTrackRoute.navGraphRoute, event.popUpToRoute)
+        assertEquals(LoginRoute, event.route)
+        assertEquals(PriceTrackGraph, event.popUpToRoute)
         assertTrue(event.inclusive)
         assertTrue(fakeDb.clearAllTablesCalled)
     }
@@ -93,7 +95,7 @@ class MainSideEffectsTest {
         assertTrue(result is SideEffectResult.Navigation)
         val event = result.event
         assertTrue(event is NavigationEvent.To)
-        assertEquals(PriceTrackRoute.AccountMenu.route, event.route)
+        assertEquals(AccountMenuRoute, event.route)
     }
 
     @Test

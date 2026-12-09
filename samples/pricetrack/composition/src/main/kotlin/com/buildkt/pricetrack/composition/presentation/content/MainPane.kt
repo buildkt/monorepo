@@ -9,8 +9,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.mvi.MviScreen
-import com.buildkt.pricetrack.composition.navigation.PriceTrackRoute
+import com.buildkt.pricetrack.composition.navigation.PriceTrackGraph
 import com.buildkt.pricetrack.composition.navigation.priceTrackNavigation
+import com.buildkt.pricetrack.composition.navigation.topLevelTab
 import com.buildkt.pricetrack.composition.presentation.component.BottomNavigationBar
 import com.buildkt.pricetrack.composition.presentation.theme.PriceTrackTheme
 
@@ -29,10 +30,10 @@ fun MainPane(
     LaunchedEffect(key1 = Unit) { onIntent(MainIntent.ListenSessionUpdates) }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
+    val topLevelTab = navBackStackEntry?.destination.topLevelTab()
 
-    LaunchedEffect(currentRoute) {
-        onIntent(MainIntent.RouteChanged(currentRoute))
+    LaunchedEffect(topLevelTab) {
+        onIntent(MainIntent.DestinationChanged(tab = topLevelTab))
     }
 
     PriceTrackTheme {
@@ -51,7 +52,7 @@ fun MainPane(
                 if (state.isAuthenticated != null) {
                     NavHost(
                         navController = navController,
-                        startDestination = PriceTrackRoute.navGraphRoute,
+                        startDestination = PriceTrackGraph,
                         builder = {
                             priceTrackNavigation(
                                 isUserAuthenticated = state.isAuthenticated,
