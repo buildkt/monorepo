@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.feature.productsearch
 
 import com.buildkt.mvi.MviSideEffects
+import com.buildkt.mvi.latest
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
@@ -12,7 +13,8 @@ import kotlinx.coroutines.CancellationException
 class ProductSearchSideEffectsImpl @Inject constructor(private val productRepository: ProductRepository,) :
     ProductSearchSideEffectMap() {
 
-    override val triggerSearch = triggerSearch(productRepository)
+    // Latest: a newer search cancels one still running, so a slow older query can't overwrite newer results.
+    override val triggerSearch = triggerSearch(productRepository).latest()
     override val loadBrands = loadBrands(productRepository)
 }
 

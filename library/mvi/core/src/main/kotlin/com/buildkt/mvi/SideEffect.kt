@@ -70,8 +70,10 @@ fun interface IntentSideEffect<S, in T, out I, out N> {
  * Binds this side effect to an [intent] already known to be a [T], as a [SideEffect] the state holder can run.
  * Used by the generated `SideEffectMap.get`, after its `when` has matched the intent's type.
  */
-fun <S, T : I, I, N> IntentSideEffect<S, T, I, N>.boundTo(intent: T): SideEffect<S, I, N> =
-    SideEffect { state, _ -> this(state, intent) }
+fun <S, T : I, I, N> IntentSideEffect<S, T, I, N>.boundTo(intent: T): SideEffect<S, I, N> {
+    val typed = this
+    return SideEffect<S, I, N> { state, _ -> typed(state, intent) }.withConcurrency(typed.concurrency)
+}
 
 /**
  * Represents the possible outcomes of executing a [SideEffect].

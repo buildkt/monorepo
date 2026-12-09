@@ -70,6 +70,13 @@ class LogMiddleware<S, I> internal constructor(private val config: LogMiddleware
         log(config.tag, "└ (From ${intent::class.simpleName})")
     }
 
+    override suspend fun onSideEffectError(error: Throwable, intent: I) {
+        if (intent == null) return
+
+        // Always at error level, whatever logLevel says: an uncaught side-effect exception is never routine.
+        Log.e(config.tag, "SIDE EFFECT (ERROR) from ${intent::class.simpleName}", error)
+    }
+
     private fun log(tag: String, message: String) {
         when (config.logLevel) {
             Log.VERBOSE -> Log.v(tag, message)
