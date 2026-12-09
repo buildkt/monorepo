@@ -153,6 +153,27 @@ never navigate return `SideEffect<S, I, Nothing>`, which fits any screen's map.
 `IntentSideEffect<S, T, I, N>` is the same for one intent subtype `T`; `SideEffect<S, I, N>` is the case where `T`
 is all of `I`.
 
+#### Concurrency
+By default, side effects for the same intent type run in parallel. Choose a strategy when that's wrong:
+- `.latest()`: a new run cancels the one in progress (search-as-you-type).
+- `.dropWhileRunning()`: a new run is ignored while one is in progress (a double-tapped "save").
+- `.queued()`: runs wait for each other, in arrival order.
+
+```kotlin
+override val triggerSearch = triggerSearch(productRepository).latest()
+```
+
+#### Errors
+Catch the errors you expect in the side effect and turn them into a result intent. `runCatchingCancellable { }`
+helps: unlike `runCatching`, it never swallows cancellation. For the rest:
+- Every middleware hears about an uncaught side-effect exception through `onSideEffectError` (`LogMiddleware`
+  logs it).
+- A middleware implementing `SideEffectErrorHandler` recovers from it instead of letting it crash the app:
+  ```kotlin
+  middlewares += sideEffectErrorHandler { _, _ -> ProfileIntent.ShowGenericError }
+  ```
+  Without one, the exception propagates as before.
+
 ### `Navigation DSL`
 Navigation is decoupled from the UI. Side effects can return `NavigationEvent`s (type-checked: anything else does not
 compile), which are collected at the screen level. Events emitted while the screen is not collecting, e.g. during a

@@ -1,6 +1,9 @@
 package com.buildkt.mvi
 
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -173,8 +176,39 @@ class DefaultStateHolder<State, Intent : Any, NavEvent>(
         middlewares.forEach { it.onStateReduced(newUiState, intent) }
 
         val sideEffect = sideEffects[intent] ?: return
-        // Side effects run concurrently so a slow one never holds up the reduction of later intents.
-        coroutineScope.launch { runSideEffect(sideEffect, stateAtTimeOfReduction, intent) }
+        // Side effects run in their own coroutines so a slow one never holds up the reduction of later intents.
+        launchSideEffect(intent::class, sideEffect.concurrency) {
+            runSideEffect(sideEffect, stateAtTimeOfReduction, intent)
+        }
+    }
+
+    /**
+     * Per intent type, the latest side-effect run ([SideEffectConcurrency.LATEST], [SideEffectConcurrency.DROP]) or
+     * the queue of pending runs ([SideEffectConcurrency.QUEUE]). Only touched from the intent consumer coroutine.
+     */
+    private val runningSideEffects = mutableMapOf<KClass<*>, Job>()
+    private val queuedSideEffects = mutableMapOf<KClass<*>, Channel<suspend () -> Unit>>()
+
+    private fun launchSideEffect(key: KClass<*>, concurrency: SideEffectConcurrency, run: suspend () -> Unit) {
+        when (concurrency) {
+            SideEffectConcurrency.PARALLEL -> coroutineScope.launch { run() }
+            SideEffectConcurrency.LATEST -> {
+                runningSideEffects[key]?.cancel()
+                runningSideEffects[key] = coroutineScope.launch { run() }
+            }
+            SideEffectConcurrency.DROP -> {
+                if (runningSideEffects[key]?.isActive == true) return
+                runningSideEffects[key] = coroutineScope.launch { run() }
+            }
+            SideEffectConcurrency.QUEUE -> {
+                val queue = queuedSideEffects.getOrPut(key) {
+                    Channel<suspend () -> Unit>(capacity = Channel.UNLIMITED).also { queue ->
+                        coroutineScope.launch { for (queued in queue) queued() }
+                    }
+                }
+                queue.trySend(element = run)
+            }
+        }
     }
 
     /**
@@ -190,10 +224,32 @@ class DefaultStateHolder<State, Intent : Any, NavEvent>(
     }
 
     private suspend fun runSideEffect(sideEffect: SideEffect<State, Intent, NavEvent>, state: State, intent: Intent) {
-        middlewares.forEach { it.onSideEffect(sideEffect, intent) }
-        val result = sideEffect(state, intent)
-        middlewares.forEach { it.onSideEffectResult(result, intent) }
+        try {
+            middlewares.forEach { it.onSideEffect(sideEffect, intent) }
+            val result = sideEffect(state, intent)
+            middlewares.forEach { it.onSideEffectResult(result, intent) }
+            dispatch(result)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            handleSideEffectError(error = e, intent = intent)
+        }
+    }
 
+    /**
+     * Tells every middleware about [error], then lets the [SideEffectErrorHandler] middlewares recover from it. With
+     * none registered the error is rethrown into [coroutineScope], as before error handlers existed.
+     */
+    private suspend fun handleSideEffectError(error: Throwable, intent: Intent) {
+        middlewares.forEach { it.onSideEffectError(error, intent) }
+
+        @Suppress("UNCHECKED_CAST")
+        val handlers = middlewares.filterIsInstance<SideEffectErrorHandler<*>>() as List<SideEffectErrorHandler<Intent>>
+        if (handlers.isEmpty()) throw error
+        handlers.forEach { handler -> handler.recover(error, intent)?.let(::onIntent) }
+    }
+
+    private suspend fun dispatch(result: SideEffectResult<Intent, NavEvent>) {
         when (result) {
             is SideEffectResult.NewIntent -> onIntent(intent = result.intent)
             is SideEffectResult.NewIntents -> result.intents.collect(collector = ::onIntent)

@@ -59,6 +59,19 @@ abstract class Middleware<S, I> {
         result: SideEffectResult<I, *>,
         intent: I,
     ) {}
+
+    /**
+     * Called when a [SideEffect] throws an exception it didn't catch itself, before any [SideEffectErrorHandler]
+     * decides what happens next. Observing only: use it for logging or crash reporting. Never called for
+     * cancellation.
+     *
+     * @param error The exception the side effect threw.
+     * @param intent The intent that triggered the side effect.
+     */
+    open suspend fun onSideEffectError(
+        error: Throwable,
+        intent: I,
+    ) {}
 }
 
 /**
