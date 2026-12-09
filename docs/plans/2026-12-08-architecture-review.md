@@ -217,6 +217,10 @@ inconsistencies and shortcuts are the main risk, not missing features.
    **Done (Phase 0)**: `build.yml` runs every module (no list to maintain) and has a dedicated
    "Check architecture rules" step. If CI time grows, add affected-module detection derived from the Gradle
    project graph (e.g. `dropbox/affectedmoduledetector`), never a hand-written list.
+   **Done (Phase 5)**: the root `affectedModules` task maps a PR's changed files to modules and adds their
+   dependents from the edges `assertModuleGraph` already publishes, so no extra plugin. Pull requests run ktlint,
+   lint, tests and assemble only there; a build change (build-logic, `gradle/`, root build files, the workflow)
+   runs everything, docs-only runs no module checks, and pushes to `main` stay full.
 3. **Screenshots are not verified in CI.** The removed workflow only *recorded* and auto-committed
    (`continue-on-error: true`), so visual regressions were never caught; `build.yml` currently doesn't verify
    either. Add `verifyRoborazziDebug` on PRs; record only on an explicit label/comment (Phase 5).
@@ -287,7 +291,7 @@ Ordered for value / risk. Each phase is independently mergeable.
 - [x] Room schema export + migration tests; one Compose UI/E2E smoke test per app.
 
 ### Phase 5 — CI quality gates (1 day)
-- [ ] Affected-module detection from the Gradle graph.
+- [x] Affected-module detection from the Gradle graph.
 - [ ] `verifyRoborazzi` on PRs; record on demand.
 - [ ] Android Lint with baseline, `assembleRelease` with R8, dependency-analysis plugin.
 

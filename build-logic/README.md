@@ -36,7 +36,7 @@ root `AGENTS.md` ("Machine-Verifiable Architecture Rules").
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `lint-rules`) | Kotlin JVM, Dokka, ktlint, Android Lint | — |
 | `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
-| `convention.module.graph` | The root project only | Renders the sample apps' module graph into `README.md` (`generateModuleGraph`, `checkModuleGraph`); see [Module graph](#module-graph) | — |
+| `convention.module.graph` | The root project only | Renders the sample apps' module graph into `README.md` (`generateModuleGraph`, `checkModuleGraph`) and lists the modules a change affects (`affectedModules`); see [Module graph](#module-graph) | — |
 
 The composition and feature plugins also generate Roborazzi screenshot tests from every `@Preview` in the
 module's namespace package (including private previews), with snapshots in the module's `snapshots/` folder.
@@ -66,8 +66,14 @@ graph as Mermaid into the root `README.md`:
 
 - `./gradlew generateModuleGraph` rewrites the graph between the README's `module-graph` markers.
 - `./gradlew checkModuleGraph` fails if that graph is stale. CI runs it together with `assertModuleGraph`.
+- `./gradlew affectedModules [-PaffectedBase=origin/main]` writes the modules changed since the merge base with
+  that ref (uncommitted and untracked files included), plus every module that depends on them, to
+  `build/affected-modules.txt`. A change to the build itself (`build-logic/`, `gradle/`, the root build files,
+  `.github/workflows/build.yml`) writes `ALL`; files outside every module, such as docs, affect nothing.
+  Pull-request CI runs ktlint, lint, tests and assemble only in those modules
+  (`.github/scripts/affected-gradle.sh`); pushes to `main` check everything.
 
-The rules and renderer are unit-tested: `./gradlew :build-logic:convention:test`.
+The rules, the renderer and the affected-module mapping are unit-tested: `./gradlew :build-logic:convention:test`.
 
 ## Module recipes
 

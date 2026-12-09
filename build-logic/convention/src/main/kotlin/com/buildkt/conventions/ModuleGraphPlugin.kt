@@ -25,6 +25,8 @@ import org.gradle.work.DisableCachingByDefault
  *
  * - `./gradlew generateModuleGraph` rewrites the graph between the README's module graph markers.
  * - `./gradlew checkModuleGraph` fails if the README graph is out of date (run in CI).
+ * - `./gradlew affectedModules [-PaffectedBase=origin/main]` writes the modules a change affects to
+ *   `build/affected-modules.txt` (see [AffectedModulesTask]); CI checks only those on pull requests.
  *
  * Both run every module's `assertModuleGraph` first, so the graph only ever shows allowed edges.
  */
@@ -56,6 +58,21 @@ class ModuleGraphPlugin : Plugin<Project> {
             description = "Fails if the module graph in README.md is out of date."
             edgeFiles.from(moduleGraph)
             this.readme.set(readme)
+        }
+
+        val rootDirectory = layout.projectDirectory
+        tasks.register<AffectedModulesTask>("affectedModules") {
+            group = "verification"
+            description = "Lists the modules changed since -PaffectedBase (default origin/main) and their dependents."
+            baseRef.set(providers.gradleProperty("affectedBase").orElse("origin/main"))
+            moduleDirs.set(
+                subprojects
+                    .filter { it.projectDir.resolve("build.gradle.kts").isFile }
+                    .associate { it.path to it.projectDir.relativeTo(rootDir).invariantSeparatorsPath },
+            )
+            edgeFiles.from(moduleGraph)
+            repositoryDir.set(rootDirectory)
+            outputFile.set(layout.buildDirectory.file("affected-modules.txt"))
         }
         Unit
     }
