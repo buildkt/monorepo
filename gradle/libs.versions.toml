@@ -78,11 +78,14 @@ compose-shimmer = { module = "com.valentinilk.shimmer:compose-shimmer", version 
 
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
+hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
 hilt-compiler = { module = "androidx.hilt:hilt-compiler", version = "1.4.0" }
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version = "1.4.0" }
 
 javax-inject = { module = "javax.inject:javax.inject", version.ref = "javaxInject" }
 junit = { module = "junit:junit", version = "4.13.2" }
+# Runs JUnit 4 tests (Robolectric) on the JUnit Platform the modules use
+junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version = "5.10.1" }
 
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version = "2.4.20" }
 
@@ -122,6 +125,8 @@ robolectric = { module = "org.robolectric:robolectric", version = "4.16.1" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
+room-gradle-plugin = { module = "androidx.room:room-gradle-plugin", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 
 [plugins]

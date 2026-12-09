@@ -170,6 +170,16 @@ inconsistencies and shortcuts are the main risk, not missing features.
 6. `loadProducts` wraps a non-throwing `getPagedAll()` in try/catch — dead error path that teaches the wrong thing.
    **Done (Phase 4)** with the paging change: `loadProducts` is gone, as product list pages through a `StateStream`.
 7. No instrumented/E2E tests and no DAO/migration tests (Room `MigrationTestHelper`), no Room schema export check.
+   **Done (Phase 4)**:
+   - **Schema export:** the data convention plugin applies Room's Gradle plugin, and pricetrack's version-6 schema is
+     checked in under `data/schemas/`.
+   - **Migrations:** `PriceTrackMigrations` holds the version and the migrations. The database is rebuilt only from
+     the pre-export versions 1–5; the dead `MIGRATION_2_3` and the blanket destructive fallback are gone.
+   - **`PriceTrackMigrationTest`** (Robolectric) migrates every exported schema to the current version.
+   - **`AppSmokeTest`** (Robolectric, Hilt, Compose) starts `MainActivity` and goes from login to account creation.
+     Pricetrack is the only app; `samples/freezertracker` holds only a stale `build/` folder.
+   - **Still open:** both tests run on the JVM. An instrumented run on a device and a CI check that an existing schema
+     JSON never changes are left to Phase 5.
 
 ### 4. Architecture enforcement (`library/architecture-rules`)
 
@@ -274,7 +284,7 @@ Ordered for value / risk. Each phase is independently mergeable.
 - [x] Reducer owned by feature (default in generated DSL); composition only wires navigation.
 - [x] Paging pattern out of `UiState`/`Intent`; document it in `feature-generation.md`.
 - [x] `RemoteModule`: remove `runBlocking`, debug-only logging, key from `local.properties` → `BuildConfig`.
-- [ ] Room schema export + migration tests; one Compose UI/E2E smoke test per app.
+- [x] Room schema export + migration tests; one Compose UI/E2E smoke test per app.
 
 ### Phase 5 — CI quality gates (1 day)
 - [ ] Affected-module detection from the Gradle graph.
