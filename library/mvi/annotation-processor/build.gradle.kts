@@ -9,6 +9,8 @@ dependencies {
     implementation(libs.ksp.symbol.processing.api)
     testImplementation(libs.bundles.test.unit)
     testImplementation(libs.kotlin.compile.testing.ksp)
+    // So the test sources' Reducer resolves, as @MviReducer matching needs its type
+    testImplementation(projects.library.mvi.core)
 }
 
 mavenPublishing {

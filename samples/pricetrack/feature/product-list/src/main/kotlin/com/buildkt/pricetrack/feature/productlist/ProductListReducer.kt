@@ -1,9 +1,11 @@
 package com.buildkt.pricetrack.feature.productlist
 
 import androidx.paging.map
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 import kotlinx.coroutines.flow.map
 
+@MviReducer
 val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer { state, intent ->
     when (intent) {
         is ProductListIntent.LoadProductList,

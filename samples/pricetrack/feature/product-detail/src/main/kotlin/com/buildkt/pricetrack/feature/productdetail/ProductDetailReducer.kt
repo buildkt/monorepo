@@ -1,9 +1,12 @@
 package com.buildkt.pricetrack.feature.productdetail
 
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 import kotlin.math.roundToInt
 
 internal const val MILLIS_PER_DAY = 86_400_000f
+
+@MviReducer
 val ProductDetailReducer: Reducer<ProductDetailUiState, ProductDetailIntent> = Reducer { state, intent ->
     when (intent) {
         is ProductDetailIntent.LoadProduct,

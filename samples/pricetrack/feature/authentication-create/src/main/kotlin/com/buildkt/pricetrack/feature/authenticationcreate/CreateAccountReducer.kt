@@ -1,7 +1,9 @@
 package com.buildkt.pricetrack.feature.authenticationcreate
 
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 
+@MviReducer
 val CreateAccountReducer: Reducer<CreateAccountUiState, CreateAccountIntent> = Reducer { state, intent ->
     when (intent) {
         is CreateAccountIntent.EmailChanged -> state.copy(

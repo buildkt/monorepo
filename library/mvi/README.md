@@ -91,21 +91,28 @@ fun ProfilePane(
 }
 ```
 
-### 3. Wire with Generated DSL
-In your `NavHost`, use the generated extension function to define your logic.
+### 3. Write the Reducer
+The reducer, a pure function from state and intent to the next state, lives in the feature. `@MviReducer` makes it
+the screen's default, so whoever wires navigation doesn't have to know it:
+
+```kotlin
+@MviReducer
+val ProfileReducer: Reducer<ProfileUiState, ProfileIntent> = Reducer { state, intent ->
+    when (intent) {
+        is LoadProfile -> state.copy(isLoading = true)
+        is OnProfileLoaded -> state.copy(isLoading = false, name = intent.name)
+        is OnError -> state.copy(isLoading = false, error = intent.message)
+    }
+}
+```
+
+### 4. Wire with Generated DSL
+In your `NavHost`, use the generated extension function to connect the screen. Setting `reducer` here overrides the
+`@MviReducer` default.
 
 ```kotlin
 NavHost(navController, startDestination = ProfileRoute) {
     profilePane(navController) {
-        // Pure function to update state
-        reducer = Reducer { state, intent ->
-            when (intent) {
-                is LoadProfile -> state.copy(isLoading = true)
-                is OnProfileLoaded -> state.copy(isLoading = false, name = intent.name)
-                is OnError -> state.copy(isLoading = false, error = intent.message)
-            }
-        }
-
         // Suspending logic for API calls
         sideEffects {
             loadProfile = sideEffect { _, _ ->
@@ -117,7 +124,7 @@ NavHost(navController, startDestination = ProfileRoute) {
 }
 ```
 
-### 4. Advanced: Decoupled Side Effects (Hilt)
+### 5. Advanced: Decoupled Side Effects (Hilt)
 For larger features, you can move side effects into a separate class and use the `@MviSideEffects` annotation to enable Hilt injection.
 
 ```kotlin

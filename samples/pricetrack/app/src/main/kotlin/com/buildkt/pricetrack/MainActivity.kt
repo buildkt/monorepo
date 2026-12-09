@@ -12,7 +12,6 @@ import androidx.navigation.compose.rememberNavController
 import com.buildkt.mvi.android.CollectNavigationEvents
 import com.buildkt.pricetrack.composition.presentation.content.MainEntryPoint
 import com.buildkt.pricetrack.composition.presentation.content.MainPane
-import com.buildkt.pricetrack.composition.presentation.content.MainReducer
 import com.buildkt.pricetrack.composition.presentation.content.MainUiState
 import com.buildkt.pricetrack.composition.presentation.content.MainViewModel
 import com.buildkt.pricetrack.composition.presentation.content.MainViewModelFactory
@@ -31,7 +30,6 @@ class MainActivity : ComponentActivity() {
             val viewModel = viewModel<MainViewModel>(
                 factory = MainViewModelFactory(
                     initialState = MainUiState(),
-                    reducer = MainReducer,
                     sideEffects = EntryPointAccessors
                         .fromApplication(
                             context = LocalContext.current,

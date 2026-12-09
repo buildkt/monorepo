@@ -20,7 +20,7 @@ public class CounterViewModel(
 
 public class CounterViewModelFactory(
   private val initialState: CounterUiState,
-  private val reducer: Reducer<CounterUiState, CounterIntent>,
+  private val reducer: Reducer<CounterUiState, CounterIntent> = CounterReducer,
   private val sideEffects: SideEffectMap<CounterUiState, CounterIntent, NavigationEvent>,
   private val middlewares: List<Middleware<CounterUiState, CounterIntent>>,
 ) : ViewModelProvider.Factory {

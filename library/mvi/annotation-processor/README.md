@@ -14,7 +14,7 @@ Generates the screen's type-safe route, a `@Serializable` class built from its `
 ```kotlin
 NavHost(navController, startDestination = ProfileRoute) {
     profilePane(navController) {
-        reducer = ProfileReducer
+        // reducer defaults to the feature's @MviReducer; set it here only to override it
         sideEffects {
             loadUser = sideEffect { ... }
         }

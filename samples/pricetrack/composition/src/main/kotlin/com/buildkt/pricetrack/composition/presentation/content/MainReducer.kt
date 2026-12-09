@@ -1,7 +1,9 @@
 package com.buildkt.pricetrack.composition.presentation.content
 
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 
+@MviReducer
 val MainReducer = Reducer<MainUiState, MainIntent> { state, intent ->
     when (intent) {
         is MainIntent.ListenSessionUpdates -> state

@@ -47,6 +47,19 @@ navigateToRoute { _, intent -> UserDetailsRoute(userId = intent.userId) }
 
 ---
 
+### `@MviReducer`
+Marks the screen's reducer so the feature owns it. Put it on a top-level `Reducer<UiState, Intent>` property: the processor matches it to the `@MviScreen` with those types and makes it the default `reducer` of the generated config and `ViewModel` factory, so the navigation DSL doesn't need `reducer = …`. Setting `reducer` in the DSL still overrides it. Without one, the generated default ignores every intent and the processor warns.
+
+**Example:**
+```kotlin
+@MviReducer
+val ProfileReducer: Reducer<ProfileUiState, ProfileIntent> = Reducer { state, intent ->
+    when (intent) { /* … */ }
+}
+```
+
+---
+
 ### `@MviSideEffects`
 Enables decoupled, injectable side effects for complex features. Annotating a class with this triggers the generation of Hilt bindings.
 

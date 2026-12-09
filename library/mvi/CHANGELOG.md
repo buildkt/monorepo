@@ -49,6 +49,10 @@ All published MVI modules (`core`, `android`, `annotation`, `annotation-processo
   - A middleware implementing `SideEffectErrorHandler`, or built with `sideEffectErrorHandler { }`, can recover from
     the exception by returning an intent.
   - `runCatchingCancellable { }` catches errors without swallowing cancellation.
+- **`@MviReducer`:** mark a feature's top-level `Reducer<UiState, Intent>` with it, and it becomes the default
+  `reducer` of the generated config and `ViewModel` factory, so wiring a screen no longer needs `reducer = …`.
+  Setting `reducer` still overrides it. A screen without one keeps the old do-nothing default, and the processor now
+  warns about it.
 - **Documented side-effect state:** a side effect receives the state from before its intent was reduced, and it
   doesn't change while the side effect runs. See the README.
 - **Processor snapshot tests:** the code generated for representative screens is checked in under

@@ -1,7 +1,9 @@
 package com.buildkt.pricetrack.feature.priceform
 
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 
+@MviReducer
 val PriceFormReducer: Reducer<PriceFormUiState, PriceFormIntent> = Reducer { state, intent ->
     when (intent) {
         is PriceFormIntent.LoadPriceForm -> state.copy(

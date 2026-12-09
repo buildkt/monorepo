@@ -91,6 +91,15 @@ fun ProductListPane(
 ### Step 4: Write the Reducer & Side Effects
 - **Logic Rule**: If it's a synchronous state change (e.g., updating a text field), put it in the **Reducer**.
 - **Logic Rule**: If it touches a Repository, navigates, or performs validation, put it in **SideEffects**.
+- **Ownership Rule**: The reducer belongs to the feature. Annotate it with `@MviReducer` and the generated
+  navigation function uses it by default, so the composition module never assigns `reducer`:
+
+```kotlin
+@MviReducer
+val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer { state, intent ->
+    when (intent) { /* … */ }
+}
+```
 
 ### Step 5: Wire Navigation
 In the `composition` module (or feature composition root), use the generated DSL to wire everything together.
@@ -101,7 +110,7 @@ those route objects, never strings: a missing or mistyped argument then doesn't 
 ```kotlin
 navigation<MyAppGraph>(startDestination = ProductListRoute) {
     productListPane(navController) {
-        reducer = ProductListReducer
+        // No `reducer = …`: the feature's @MviReducer is the default
         sideEffects {
             paneLaunched = loadProducts(repository)
             itemClicked = navigateToRoute { _, intent -> ProductDetailRoute(productId = intent.id) }
