@@ -1,12 +1,11 @@
 package com.buildkt.mvi
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -25,11 +24,11 @@ import kotlinx.coroutines.launch
  */
 interface StateHolder<State, Intent, NavEvent> {
     /**
-     * A hot [kotlinx.coroutines.flow.Flow] that emits one-shot navigation events.
-     * It is designed to be collected by a UI coordinator responsible for navigation to ensure
-     * that events are consumed exactly once and not re-played on configuration changes.
+     * One-shot navigation events, to be collected by the single UI coordinator responsible for navigation.
+     * Each event is delivered exactly once. Events emitted while nobody collects (during a configuration change,
+     * or while the app is in the background) are buffered and delivered to the next collector, not dropped.
      */
-    val navigationEvents: SharedFlow<NavEvent>
+    val navigationEvents: Flow<NavEvent>
 
     /**
      * The single source of truth for the UI state, represented as a hot [StateFlow].
@@ -118,23 +117,17 @@ interface DebuggableStateHolder<State, Intent, NavEvent> : StateHolder<State, In
 class DefaultStateHolder<State, Intent : Any, NavEvent>(
     initialState: State,
     private val reducer: Reducer<State, Intent>,
-    private val sideEffects: SideEffectMap<State, Intent>,
+    private val sideEffects: SideEffectMap<State, Intent, NavEvent>,
     private val middlewares: List<Middleware<State, Intent>> = emptyList(),
     private val coroutineScope: CoroutineScope,
 ) : DebuggableStateHolder<State, Intent, NavEvent> {
     /**
-     * A hot flow for emitting one-shot navigation events.
-     *
-     * Using a [MutableSharedFlow] ensures that navigation events are delivered once and are not
-     * re-emitted on configuration changes (e.g., screen rotation), preventing duplicate
-     * navigation actions. It is designed to be collected by a UI-level coordinator.
+     * One-shot navigation events. A buffered [Channel] keeps events emitted while the UI isn't collecting (a
+     * configuration change, the app in the background) until the next collector arrives, and delivers each event
+     * once, so a navigation is never lost or replayed.
      */
-    private val _navigationEvents =
-        MutableSharedFlow<NavEvent>(
-            extraBufferCapacity = 1,
-            onBufferOverflow = BufferOverflow.DROP_OLDEST,
-        )
-    override val navigationEvents: SharedFlow<NavEvent> = _navigationEvents
+    private val _navigationEvents = Channel<NavEvent>(capacity = Channel.BUFFERED)
+    override val navigationEvents: Flow<NavEvent> = _navigationEvents.receiveAsFlow()
 
     /**
      * The single source of truth for the screen's UI state.
@@ -196,22 +189,17 @@ class DefaultStateHolder<State, Intent : Any, NavEvent>(
         }
     }
 
-    private suspend fun runSideEffect(sideEffect: SideEffect<State, Intent>, state: State, intent: Intent) {
+    private suspend fun runSideEffect(sideEffect: SideEffect<State, Intent, NavEvent>, state: State, intent: Intent) {
         middlewares.forEach { it.onSideEffect(sideEffect, intent) }
         val result = sideEffect(state, intent)
         middlewares.forEach { it.onSideEffectResult(result, intent) }
 
-        @Suppress("UNCHECKED_CAST")
         when (result) {
             is SideEffectResult.NewIntent -> onIntent(intent = result.intent)
             is SideEffectResult.NewIntents -> result.intents.collect(collector = ::onIntent)
-            is SideEffectResult.Navigation -> _navigationEvents.emit(
-                value = result.event as? NavEvent ?: return
-            )
+            is SideEffectResult.Navigation -> _navigationEvents.send(element = result.event)
             is SideEffectResult.Combined -> {
-                result.navigation?.let { navEvent ->
-                    _navigationEvents.emit(value = navEvent as? NavEvent ?: return@let)
-                }
+                result.navigation?.let { _navigationEvents.send(element = it) }
                 result.intents?.collect(collector = ::onIntent)
             }
             is SideEffectResult.NoOp -> { /* Do nothing */ }

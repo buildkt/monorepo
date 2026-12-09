@@ -10,8 +10,8 @@ class SideEffectResultTest {
 
     @Test
     fun `plus with NoOp should return the other result`() {
-        val noOp: SideEffectResult<String> = SideEffectResult.NoOp
-        val intent: SideEffectResult<String> = SideEffectResult.NewIntent("test")
+        val noOp: SideEffectResult<String, String> = SideEffectResult.NoOp
+        val intent: SideEffectResult<String, String> = SideEffectResult.NewIntent("test")
 
         assertEquals(intent, noOp + intent)
         assertEquals(intent, intent + noOp)
@@ -31,8 +31,8 @@ class SideEffectResultTest {
 
     @Test
     fun `plus Navigation and NewIntent should preserve both`() = runTest {
-        val nav: SideEffectResult<String> = SideEffectResult.Navigation("nav")
-        val intent: SideEffectResult<String> = SideEffectResult.NewIntent("intent")
+        val nav: SideEffectResult<String, String> = SideEffectResult.Navigation("nav")
+        val intent: SideEffectResult<String, String> = SideEffectResult.NewIntent("intent")
 
         val combined = nav + intent
 

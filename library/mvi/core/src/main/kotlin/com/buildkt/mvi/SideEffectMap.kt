@@ -13,11 +13,12 @@ package com.buildkt.mvi
  *
  * @param S The type of the screen's state.
  * @param I The type of the screen's intents.
+ * @param N The type of the screen's navigation events.
  */
-fun interface SideEffectMap<S, I> {
+fun interface SideEffectMap<S, I, out N> {
     /**
      * Given an [intent], returns the corresponding [SideEffect] to be executed, or `null` if
      * no side effect is mapped to this intent.
      */
-    operator fun get(intent: I): SideEffect<S, I>?
+    operator fun get(intent: I): SideEffect<S, I, N>?
 }

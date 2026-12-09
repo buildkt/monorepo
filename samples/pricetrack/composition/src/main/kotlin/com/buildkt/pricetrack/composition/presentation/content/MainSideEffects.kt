@@ -21,9 +21,10 @@ class MainSideEffects @Inject constructor(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : MainSideEffectMap() {
 
-    override val listenSessionUpdates: SideEffect<MainUiState, MainIntent> = listenSessionUpdates(sessionManager)
+    override val listenSessionUpdates: SideEffect<MainUiState, MainIntent, NavigationEvent> =
+        listenSessionUpdates(sessionManager)
 
-    override val sessionUpdate: SideEffect<MainUiState, MainIntent> = SideEffect { _, intent ->
+    override val sessionUpdate: SideEffect<MainUiState, MainIntent, NavigationEvent> = SideEffect { _, intent ->
         if (intent is MainIntent.SessionUpdate && intent.session == null) {
             withContext(ioDispatcher) {
                 database.clearAllTables()
@@ -40,7 +41,7 @@ class MainSideEffects @Inject constructor(
         }
     }
 
-    override val tabSelected: SideEffect<MainUiState, MainIntent> = SideEffect { state, intent ->
+    override val tabSelected: SideEffect<MainUiState, MainIntent, NavigationEvent> = SideEffect { state, intent ->
         if (intent !is MainIntent.TabSelected || state.selectedTab == intent.tab) {
             SideEffectResult.NoOp
         } else {

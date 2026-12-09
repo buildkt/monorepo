@@ -54,7 +54,7 @@ class LogMiddleware<S, I> internal constructor(private val config: LogMiddleware
         log(config.tag, "└ (Caused by ${intent::class.simpleName})")
     }
 
-    override suspend fun onSideEffect(sideEffect: SideEffect<S, I>, intent: I) {
+    override suspend fun onSideEffect(sideEffect: SideEffect<S, I, *>, intent: I) {
         if (!config.logSideEffectStart || intent == null) return
 
         log(config.tag, "┌ SIDE EFFECT (START)")
@@ -62,7 +62,7 @@ class LogMiddleware<S, I> internal constructor(private val config: LogMiddleware
         log(config.tag, "└ (Triggered by ${intent::class.simpleName})")
     }
 
-    override suspend fun onSideEffectResult(result: SideEffectResult<I>, intent: I) {
+    override suspend fun onSideEffectResult(result: SideEffectResult<I, *>, intent: I) {
         if (!config.logSideEffectResult || intent == null) return
 
         log(config.tag, "┌ SIDE EFFECT (RESULT)")

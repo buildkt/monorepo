@@ -139,14 +139,17 @@ The processor will automatically generate the `ProfileSideEffectMap` interface a
 A pure functional interface: `(State, Intent) -> State`. It is the **only** place where state is modified.
 It must be free of side effects to ensure $100\%$ predictability.
 
-### `SideEffect<S, I>`
-Handles asynchronous work.
+### `SideEffect<S, I, N>`
+Handles asynchronous work. `N` is the navigation event type (`NavigationEvent` on Android); the helpers below that
+never navigate return `SideEffect<S, I, Nothing>`, which fits any screen's map.
 - `sideEffect { ... }`: One-shot async operations (API, DB).
 - `observableSideEffect { ... }`: Long-running streams (WebSockets, Flow).
 - `navigateToRoute { ... }`: Type-safe navigation events.
 
 ### `Navigation DSL`
-Navigation is decoupled from the UI. Side effects can return `NavigationEvent`s, which are collected at the screen level:
+Navigation is decoupled from the UI. Side effects can return `NavigationEvent`s (type-checked: anything else does not
+compile), which are collected at the screen level. Events emitted while the screen is not collecting, e.g. during a
+configuration change, are buffered and delivered once when it collects again:
 ```kotlin
 sideEffects {
     loginSuccess = navigateToRoute { _, _ -> "home_screen" }

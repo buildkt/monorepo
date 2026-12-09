@@ -39,7 +39,7 @@ import com.buildkt.mvi.SideEffectResult
  * @param event A static [NavigationEvent] or a lambda `(S, I) -> NavigationEvent` to dynamically create one.
  * @return A [SideEffect] that emits the resulting [NavigationEvent].
  */
-fun <S, I> navigateToEvent(event: NavigationEvent): SideEffect<S, I> = SideEffect { _, _ ->
+fun <S, I> navigateToEvent(event: NavigationEvent): SideEffect<S, I, NavigationEvent> = SideEffect { _, _ ->
     SideEffectResult.Navigation(event = event)
 }
 
@@ -81,7 +81,7 @@ fun <S, I> navigateToEvent(event: NavigationEvent): SideEffect<S, I> = SideEffec
  */
 inline fun <S, I : Any, reified T : I> navigateToEvent(
     crossinline event: (state: S, intent: T) -> NavigationEvent
-): SideEffect<S, I> = SideEffect { state, intent ->
+): SideEffect<S, I, NavigationEvent> = SideEffect { state, intent ->
     if (intent is T) {
         SideEffectResult.Navigation(event = event(state, intent))
     } else {
@@ -109,7 +109,7 @@ inline fun <S, I : Any, reified T : I> navigateToEvent(
  */
 inline fun <S, I : Any, reified T : I> navigateToRoute(
     crossinline route: (state: S, intent: T) -> String
-): SideEffect<S, I> = SideEffect { state, intent ->
+): SideEffect<S, I, NavigationEvent> = SideEffect { state, intent ->
     if (intent is T) {
         SideEffectResult.Navigation(event = NavigationEvent.To(route = route(state, intent)))
     } else {
