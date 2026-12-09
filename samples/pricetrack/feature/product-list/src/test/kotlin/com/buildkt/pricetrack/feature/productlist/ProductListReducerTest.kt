@@ -1,15 +1,11 @@
 package com.buildkt.pricetrack.feature.productlist
 
-import androidx.paging.PagingData
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Product
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.flowOf
 
 class ProductListReducerTest {
 
@@ -22,49 +18,6 @@ class ProductListReducerTest {
         messageRes = R.string.pricetrack_product_list_restore_product_error_snackbar_message,
         actionLabelRes = R.string.pricetrack_product_list_restore_product_error_snackbar_retry_action,
     )
-
-    @Test
-    fun `LoadProductList sets loading state and clears error`() {
-        val initialState = ProductListUiState(error = AppError.Unknown(Exception()))
-        val newState = ProductListReducer.reduce(initialState, ProductListIntent.LoadProductList)
-
-        assertTrue(newState.isLoading)
-        assertNull(newState.error)
-    }
-
-    @Test
-    fun `RefreshProductList sets loading state and clears error`() {
-        val initialState = ProductListUiState(error = AppError.Unknown(Exception()))
-        val newState = ProductListReducer.reduce(initialState, ProductListIntent.RefreshProductList)
-
-        assertTrue(newState.isLoading)
-        assertNull(newState.error)
-    }
-
-    @Test
-    fun `LoadProductListResult Success updates state with products`() {
-        val initialState = ProductListUiState(isLoading = true)
-        val flow = flowOf(PagingData.from(listOf(Product(id = "p1", name = "Test", helperText = null))))
-        val intent = ProductListIntent.LoadProductListResult.Success(flow)
-
-        val newState = ProductListReducer.reduce(initialState, intent)
-
-        assertFalse(newState.isLoading)
-        assertNotNull(newState.products)
-        assertNull(newState.error)
-    }
-
-    @Test
-    fun `LoadProductListResult Failure updates error`() {
-        val initialState = ProductListUiState(isLoading = true)
-        val error = AppError.Unknown(Exception())
-        val intent = ProductListIntent.LoadProductListResult.Failure(error)
-
-        val newState = ProductListReducer.reduce(initialState, intent)
-
-        assertFalse(newState.isLoading)
-        assertEquals(error, newState.error)
-    }
 
     @Test
     fun `PromptForRestoreDeletedProduct sets deletedProductSnackbar`() {

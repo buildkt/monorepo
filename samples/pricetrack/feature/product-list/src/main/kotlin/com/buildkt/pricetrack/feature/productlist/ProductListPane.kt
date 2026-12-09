@@ -45,8 +45,11 @@ import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
+import com.buildkt.mvi.MviStream
 import com.buildkt.mvi.android.CollectSavedStateResults
 import com.buildkt.pricetrack.domain.AppError
+import com.buildkt.pricetrack.domain.AppErrorException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 @MviScreen(
@@ -58,15 +61,15 @@ fun ProductListPane(
     state: ProductListUiState,
     onIntent: (ProductListIntent) -> Unit,
     savedStateHandle: SavedStateHandle,
+    @MviStream(ProductListPagingStream::class) products: Flow<PagingData<ProductUiState>>,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val pagingItems = state.products.collectAsLazyPagingItems()
+    val pagingItems = products.collectAsLazyPagingItems()
 
-    val isRefreshing = pagingItems.loadState.refresh is LoadState.Loading
-    val isLoading = state.isLoading || (isRefreshing && pagingItems.itemCount == 0)
-
-    LaunchedEffect(key1 = Unit) { onIntent(ProductListIntent.LoadProductList) }
+    val refresh = pagingItems.loadState.refresh
+    val isLoading = refresh is LoadState.Loading && pagingItems.itemCount == 0
+    val loadError = (refresh as? LoadState.Error)?.error?.toAppError()
 
     CollectSavedStateResults<ProductListSavedState>(savedStateHandle) { result ->
         onIntent(ProductListIntent.HandleSavedState(result))
@@ -120,7 +123,7 @@ fun ProductListPane(
             }
         },
         content = {
-            if (pagingItems.itemCount == 0 && !state.isLoading) {
+            if (pagingItems.itemCount == 0 && refresh is LoadState.NotLoading) {
                 EmptyState(
                     title = stringResource(id = R.string.pricetrack_product_list_empty_state_title),
                     description = stringResource(id = R.string.pricetrack_product_list_empty_state_description),
@@ -192,7 +195,7 @@ fun ProductListPane(
                     }
                 }
             }
-            state.error?.let { error ->
+            loadError?.let { error ->
                 Text(
                     text = error.asString(),
                     color = MaterialTheme.colorScheme.error,
@@ -202,6 +205,9 @@ fun ProductListPane(
         },
     )
 }
+
+/** A paging load error as the [AppError] the repository raised, or [AppError.Unknown] for anything else. */
+private fun Throwable.toAppError(): AppError = (this as? AppErrorException)?.error ?: AppError.Unknown(this)
 
 /**
  * Resolves [AppError] into a user-friendly string for the Product List screen.
@@ -254,28 +260,27 @@ private fun LaunchProductSnackbar(
 private fun ProductListPanePreview() {
     ExtendedMaterialTheme {
         ProductListPane(
-            state = ProductListUiState(
-                products = flowOf(
-                    value = PagingData.from(
-                        data = listOf(
-                            ProductUiState(
-                                id = "1",
-                                name = "Campina melk",
-                                helperText = "Leche Campina",
-                                sincePrice = "$ 12.23"
-                            ),
-                            ProductUiState(
-                                id = "2",
-                                name = "Zoet appel",
-                                helperText = "Batata",
-                                sincePrice = "$ 14.00"
-                            ),
-                        )
-                    )
-                ),
-            ),
+            state = ProductListUiState(),
             onIntent = {},
             savedStateHandle = SavedStateHandle(),
+            products = flowOf(
+                value = PagingData.from(
+                    data = listOf(
+                        ProductUiState(
+                            id = "1",
+                            name = "Campina melk",
+                            helperText = "Leche Campina",
+                            sincePrice = "$ 12.23"
+                        ),
+                        ProductUiState(
+                            id = "2",
+                            name = "Zoet appel",
+                            helperText = "Batata",
+                            sincePrice = "$ 14.00"
+                        ),
+                    )
+                )
+            ),
         )
     }
 }
@@ -285,11 +290,10 @@ private fun ProductListPanePreview() {
 private fun ProductListPanePreview_EmptyState() {
     ExtendedMaterialTheme {
         ProductListPane(
-            state = ProductListUiState(
-                products = flowOf(value = PagingData.from(data = emptyList())),
-            ),
+            state = ProductListUiState(),
             onIntent = {},
             savedStateHandle = SavedStateHandle(),
+            products = flowOf(value = PagingData.from(data = emptyList())),
         )
     }
 }

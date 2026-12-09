@@ -8,14 +8,18 @@ import com.buildkt.mvi.Reducer
 import com.buildkt.mvi.SideEffectMap
 import com.buildkt.mvi.StateHistoryStorage
 import com.buildkt.mvi.StateSnapshot
+import com.buildkt.mvi.StateStream
 import com.buildkt.mvi.TimeTravelMiddleware
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -127,5 +131,35 @@ class ViewModelTest {
         clearAfterOneIntent(storage, persistenceScope = null)
 
         assertTrue(storage.saved.isEmpty())
+    }
+
+    @Test
+    fun `stream opens once per key, from the state`() = runTest {
+        val viewModel = TestViewModel(TestState(0))
+        var opened = 0
+        val doubled = StateStream<TestState, Int> { state, _ ->
+            opened++
+            state.map { it.count * 2 }
+        }
+
+        val first = viewModel.stream("doubled", doubled)
+        val again = viewModel.stream("doubled", doubled)
+        viewModel.onIntent(TestIntent.Increment)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(1, opened)
+        assertSame(first, again)
+        assertEquals(2, first.first())
+    }
+
+    @Test
+    fun `streams with different keys open separately`() = runTest {
+        val viewModel = TestViewModel(TestState(3))
+
+        val count = viewModel.stream("count", StateStream<TestState, Int> { state, _ -> state.map { it.count } })
+        val negated = viewModel.stream("negated", StateStream<TestState, Int> { state, _ -> state.map { -it.count } })
+
+        assertEquals(3, count.first())
+        assertEquals(-3, negated.first())
     }
 }

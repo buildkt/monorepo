@@ -121,3 +121,40 @@ navigation<MyAppGraph>(startDestination = ProductListRoute) {
 
 A screen that adds and edits (a form) is a single destination. Give the Pane an optional argument, such as
 `@NavArgument productId: String? = null`, and navigate with `ProductFormRoute(productId = null)` to add.
+
+### Paged lists: a stream next to the state, never inside it
+**Never put a `Flow<PagingData<…>>` in a `UiState` or an `Intent`.** The state stops being plain data: two states never
+compare equal, time travel can't restore one, and re-mapping the flow in the reducer restarts the pager on every
+intent. Instead, the paged list is a `StateStream` that the ViewModel opens once and keeps beside the state:
+
+1. **Write the stream** in the feature module: an `@Inject` class implementing `StateStream<UiState, PagingData<T>>`.
+   It maps domain items to UI items and caches in the scope it's given. A list that depends on the state (a search
+   query, a filter) derives from the `state` flow: `transformLatest` cancels the stale search, and a debounce belongs
+   here rather than in the Pane.
+   ```kotlin
+   class ProductListPagingStream @Inject constructor(
+       private val repository: ProductRepository,
+   ) : StateStream<ProductListUiState, PagingData<ProductUiState>> {
+       override fun open(state: StateFlow<ProductListUiState>, scope: CoroutineScope) =
+           repository.getPagedAll().map { page -> page.map(::ProductUiState) }.cachedIn(scope)
+   }
+   ```
+2. **Take it in the Pane** as an `@MviStream` parameter. The generated navigation code gets the stream from Hilt
+   and opens it through the ViewModel; the composition module wires nothing.
+   ```kotlin
+   fun ProductListPane(
+       state: ProductListUiState,
+       onIntent: (ProductListIntent) -> Unit,
+       @MviStream(ProductListPagingStream::class) products: Flow<PagingData<ProductUiState>>,
+   ) {
+       val pagingItems = products.collectAsLazyPagingItems()
+       val isLoading = pagingItems.loadState.refresh is LoadState.Loading && pagingItems.itemCount == 0
+       // …
+   }
+   ```
+3. **Leave loading out of the state.** Loading, empty and error come from `pagingItems.loadState`, so there are no
+   `LoadX`/`LoadXResult` intents and no `isLoading` flag for the list. Room invalidates the pager when the data
+   changes (a restore, a sync), so nothing reloads it by hand.
+4. **Test the stream** with `androidx.paging:paging-testing`: open it on a `MutableStateFlow` of the state with the
+   test's `backgroundScope`, and read pages with `asSnapshot()`. See `ProductListPagingStreamTest` and
+   `ProductSearchPagingStreamTest` (debounce, empty query, failed search) in `samples/pricetrack`.

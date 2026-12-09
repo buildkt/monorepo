@@ -1,23 +1,16 @@
 package com.buildkt.pricetrack.feature.productsearch
 
 import androidx.compose.runtime.Immutable
-import androidx.paging.PagingData
-import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.Product
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 @Immutable
 data class ProductSearchUiState(
     val query: String = "",
     val selectedBrand: String? = null,
     val availableBrands: List<String> = emptyList(),
-    val results: Flow<PagingData<ProductUiState>> = emptyFlow(),
-    val isLoading: Boolean = false,
-    val error: AppError? = null,
 )
 
 @Immutable

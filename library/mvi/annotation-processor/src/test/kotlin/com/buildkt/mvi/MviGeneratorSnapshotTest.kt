@@ -44,7 +44,7 @@ class MviGeneratorSnapshotTest {
     )
 
     @Test
-    fun `screen with navigation, required and optional nav arguments, a reducer and side effects`() = assertSnapshot(
+    fun `screen with navigation, nav arguments, a reducer, side effects and a stream`() = assertSnapshot(
         case = "counter",
         counterModel,
         SourceFile.kotlin(
@@ -55,8 +55,14 @@ class MviGeneratorSnapshotTest {
             import com.buildkt.mvi.MviScreen
             import com.buildkt.mvi.MviReducer
             import com.buildkt.mvi.MviSideEffects
+            import com.buildkt.mvi.MviStream
             import com.buildkt.mvi.NavArgument
             import com.buildkt.mvi.Reducer
+            import com.buildkt.mvi.StateStream
+            import kotlinx.coroutines.flow.Flow
+            import kotlinx.coroutines.CoroutineScope
+            import kotlinx.coroutines.flow.StateFlow
+            import kotlinx.coroutines.flow.map
 
             @MviScreen(uiState = CounterUiState::class, intent = CounterIntent::class)
             fun CounterPane(
@@ -64,6 +70,7 @@ class MviGeneratorSnapshotTest {
                 onIntent: (CounterIntent) -> Unit,
                 @NavArgument counterId: String,
                 @NavArgument label: String? = null,
+                @MviStream(CounterTicks::class) ticks: Flow<Int>,
             ) = Unit
 
             @MviSideEffects(uiState = CounterUiState::class)
@@ -71,6 +78,10 @@ class MviGeneratorSnapshotTest {
 
             @MviReducer
             val CounterReducer: Reducer<CounterUiState, CounterIntent> = Reducer { state, _ -> state }
+
+            class CounterTicks : StateStream<CounterUiState, Int> {
+                override fun open(state: StateFlow<CounterUiState>, scope: CoroutineScope) = state.map { it.hashCode() }
+            }
             """.trimIndent(),
         ),
     )
@@ -144,6 +155,37 @@ class MviGeneratorSnapshotTest {
                     "must be a String, Int, Long, Float or Boolean" in it
             },
             "Expected the unsupported-argument error, got:\n${result.kspErrors()}",
+        )
+    }
+
+    @Test
+    fun `a stream class that isn't a StateStream is an error`() {
+        val (result, _) = runProcessor(
+            counterModel,
+            SourceFile.kotlin(
+                "CounterPane.kt",
+                """
+                package com.example.counter
+
+                import com.buildkt.mvi.MviScreen
+                import com.buildkt.mvi.MviStream
+                import kotlinx.coroutines.flow.Flow
+
+                @MviScreen(uiState = CounterUiState::class, intent = CounterIntent::class)
+                fun CounterPane(
+                    state: CounterUiState,
+                    onIntent: (CounterIntent) -> Unit,
+                    @MviStream(NotAStream::class) ticks: Flow<Int>,
+                ) = Unit
+
+                class NotAStream
+                """.trimIndent(),
+            ),
+        )
+
+        assertTrue(
+            result.kspErrors().any { "@MviStream 'ticks'" in it && "doesn't implement StateStream" in it },
+            "Expected the not-a-StateStream error, got:\n${result.kspErrors()}",
         )
     }
 

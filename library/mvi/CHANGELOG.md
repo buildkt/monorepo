@@ -53,6 +53,10 @@ All published MVI modules (`core`, `android`, `annotation`, `annotation-processo
   `reducer` of the generated config and `ViewModel` factory, so wiring a screen no longer needs `reducer = …`.
   Setting `reducer` still overrides it. A screen without one keeps the old do-nothing default, and the processor now
   warns about it.
+- **`StateStream` and `@MviStream`:** a stream the screen shows beside its state, such as a paged list, is a
+  `StateStream` the ViewModel opens once (`ViewModel.stream`) from the state flow and its own scope. An `@MviStream`
+  `Flow` parameter of the Pane receives it, through a generated Hilt entry point. This keeps `Flow<PagingData>` out
+  of `UiState` and `Intent`.
 - **Documented side-effect state:** a side effect receives the state from before its intent was reduced, and it
   doesn't change while the side effect runs. See the README.
 - **Processor snapshot tests:** the code generated for representative screens is checked in under

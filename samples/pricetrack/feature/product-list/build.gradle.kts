@@ -6,3 +6,7 @@ plugins {
 android {
     namespace = "com.buildkt.pricetrack.feature.productlist"
 }
+
+dependencies {
+    testImplementation(libs.androidx.paging.testing)
+}

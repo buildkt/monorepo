@@ -1,32 +1,11 @@
 package com.buildkt.pricetrack.feature.productlist
 
-import androidx.paging.map
 import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
-import kotlinx.coroutines.flow.map
 
 @MviReducer
 val ProductListReducer: Reducer<ProductListUiState, ProductListIntent> = Reducer { state, intent ->
     when (intent) {
-        is ProductListIntent.LoadProductList,
-        is ProductListIntent.RefreshProductList -> state.copy(
-            isLoading = true,
-            error = null
-        )
-
-        is ProductListIntent.LoadProductListResult.Success -> state.copy(
-            isLoading = false,
-            products = intent.products.map { pagingData ->
-                pagingData.map { product -> ProductUiState(product) }
-            },
-            error = null,
-        )
-
-        is ProductListIntent.LoadProductListResult.Failure -> state.copy(
-            isLoading = false,
-            error = intent.error,
-        )
-
         is ProductListIntent.PromptForRestoreDeletedProduct -> state.copy(
             deletedProductSnackbar = ProductSnackbarUiState(
                 productId = intent.productId,

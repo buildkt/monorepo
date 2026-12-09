@@ -17,38 +17,6 @@ import kotlinx.coroutines.test.runTest
 class ProductSearchSideEffectsTest {
 
     @Test
-    fun `triggerSearch returns Success with paged results`() = runTest {
-        val fakeRepo = FakeProductRepository()
-        val sideEffects = ProductSearchSideEffectsImpl(fakeRepo)
-
-        val state = ProductSearchUiState(query = "milk", selectedBrand = "BrandA")
-        val result = sideEffects.triggerSearch.invoke(state, ProductSearchIntent.TriggerSearch)
-
-        assertTrue(result is SideEffectResult.NewIntent)
-        val intent = result.intent
-        assertTrue(intent is ProductSearchIntent.SearchResult.Success)
-        assertEquals("milk", fakeRepo.lastQuery)
-        assertEquals("BrandA", fakeRepo.lastBrand)
-    }
-
-    @Test
-    fun `triggerSearch returns Failure on exception`() = runTest {
-        val error = AppError.Unknown(Exception("Search failed"))
-        val fakeRepo = FakeProductRepository(searchError = AppErrorException(error))
-        val sideEffects = ProductSearchSideEffectsImpl(fakeRepo)
-
-        val result = sideEffects.triggerSearch.invoke(
-            ProductSearchUiState(),
-            ProductSearchIntent.TriggerSearch,
-        )
-
-        assertTrue(result is SideEffectResult.NewIntent)
-        val intent = result.intent
-        assertTrue(intent is ProductSearchIntent.SearchResult.Failure)
-        assertEquals(error, intent.error)
-    }
-
-    @Test
     fun `loadBrands returns Success with brands`() = runTest {
         val brands = listOf("BrandA", "BrandB")
         val fakeRepo = FakeProductRepository(brands = brands)
@@ -83,10 +51,11 @@ class ProductSearchSideEffectsTest {
     }
 }
 
-private class FakeProductRepository(
+internal class FakeProductRepository(
     private val brands: List<String> = emptyList(),
     private val searchError: Exception? = null,
     private val brandsError: Exception? = null,
+    private val products: List<Product> = emptyList(),
 ) : ProductRepository {
     var lastQuery: String? = null
     var lastBrand: String? = null
@@ -95,7 +64,7 @@ private class FakeProductRepository(
         searchError?.let { throw it }
         lastQuery = query
         lastBrand = brand
-        return flowOf(PagingData.empty())
+        return flowOf(PagingData.from(products))
     }
 
     override suspend fun getBrands(): List<String> {

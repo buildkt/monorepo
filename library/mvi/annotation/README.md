@@ -78,6 +78,20 @@ class ProfileSideEffects @Inject constructor(
 
 ---
 
+### `@MviStream`
+Feeds a `Flow<T>` parameter of the Pane from a `StateStream<UiState, T>`, so a stream such as a paged list stays out of the reduced state. The stream class needs an `@Inject` constructor: the generated navigation code gets it from a generated Hilt entry point (`<Screen>StreamEntryPoint`) and opens it once per ViewModel. A class that isn't a `StateStream` is a compile error.
+
+**Example:**
+```kotlin
+fun ProductListPane(
+    state: ProductListUiState,
+    onIntent: (ProductListIntent) -> Unit,
+    @MviStream(ProductListPagingStream::class) products: Flow<PagingData<ProductUiState>>,
+)
+```
+
+---
+
 ## 🛠 Why Annotations?
 BuildKt MVI uses a **compile-time code generation** strategy (via KSP). This approach offers several advantages:
 1. **Zero Runtime Overhead**: No reflection is used at runtime.
