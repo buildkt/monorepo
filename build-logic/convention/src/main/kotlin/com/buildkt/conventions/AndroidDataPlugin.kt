@@ -52,8 +52,13 @@ class AndroidDataPlugin : Plugin<Project> {
             add("implementation", libs.library("hilt.android"))
 
             add("ksp", libs.library("room.compiler"))
-            // androidx.hilt compiler, for @HiltWorker (WorkManager sync)
+            // androidx.hilt compiler, for @HiltWorker (WorkManager sync): it generates each worker's `@InstallIn`
+            // module (`SyncWorker_HiltModule`)
             add("ksp", libs.library("hilt.compiler"))
+            // Hilt's own compiler, which gives those generated modules the aggregation metadata
+            // (`hilt_aggregated_deps`) that puts them in the app's component. Without it HiltWorkerFactory knows no
+            // workers, and WorkManager falls back to reflection, which can't build an @AssistedInject worker.
+            add("ksp", libs.library("hilt.android.compiler"))
 
             add("testImplementation", libs.bundle("test.unit"))
             add("testImplementation", libs.library("room.testing"))
