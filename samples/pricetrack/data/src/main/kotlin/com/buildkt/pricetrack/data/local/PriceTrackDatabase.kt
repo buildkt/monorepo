@@ -11,8 +11,8 @@ import androidx.room.RoomDatabase
         SupermarketEntity::class,
         PriceEntity::class,
     ],
-    version = 6,
-    exportSchema = false,
+    version = PriceTrackMigrations.VERSION,
+    exportSchema = true,
 )
 abstract class PriceTrackDatabase : RoomDatabase() {
 

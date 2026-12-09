@@ -1,5 +1,6 @@
 package com.buildkt.conventions
 
+import androidx.room.gradle.RoomExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.buildkt.conventions.internal.alignKotlinMetadataJvm
 import com.buildkt.conventions.internal.bundle
@@ -13,13 +14,19 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 
-/** Data layer (`samples/<app>/data`): Room, remote data sources, sync. Implements the app's `domain`. */
+/**
+ * Data layer (`samples/<app>/data`): Room, remote data sources, sync. Implements the app's `domain`.
+ *
+ * Room exports each database version's schema to the module's `schemas/` folder, which is checked in: a schema change
+ * then shows up in review, and migration tests (Robolectric, `MigrationTestHelper`) read the old versions from it.
+ */
 class AndroidDataPlugin : Plugin<Project> {
 
     override fun apply(project: Project) = with(project) {
         pluginManager.apply("com.android.library")
         pluginManager.apply("org.jetbrains.dokka")
         pluginManager.apply("com.google.devtools.ksp")
+        pluginManager.apply("androidx.room")
         pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
 
@@ -28,6 +35,13 @@ class AndroidDataPlugin : Plugin<Project> {
 
         extensions.configure<LibraryExtension> {
             configureAndroidLibrary(android = this)
+
+            // Migration tests run on Robolectric, so the unit tests need the exported schemas as assets
+            sourceSets.getByName("test").assets.directories.add("schemas")
+        }
+
+        extensions.configure<RoomExtension> {
+            schemaDirectory("$projectDir/schemas")
         }
 
         dependencies {
@@ -42,6 +56,8 @@ class AndroidDataPlugin : Plugin<Project> {
             add("ksp", libs.library("hilt.compiler"))
 
             add("testImplementation", libs.bundle("test.unit"))
+            add("testImplementation", libs.library("room.testing"))
+            add("testRuntimeOnly", libs.library("junit.vintage.engine"))
         }
     }
 }

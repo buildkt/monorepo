@@ -19,6 +19,14 @@ its Supabase requests fail authentication.
 Only the publishable key belongs here: it's meant for clients and is limited by Supabase's row-level security. Never
 put a service-role key in an app.
 
+## Tests
+
+- `./gradlew :samples:pricetrack:app:testDebugUnitTest` runs `AppSmokeTest`, which starts the whole app on
+  Robolectric and goes from login to creating an account.
+- `./gradlew :samples:pricetrack:data:testDebugUnitTest` includes `PriceTrackMigrationTest`, which migrates every
+  exported schema in `data/schemas/` to the current version. To change the database, follow
+  `PriceTrackMigrations`' KDoc.
+
 ## Logging
 
 `RemoteModule` logs HTTP traffic in debug builds only, with the `apikey` and `Authorization` headers masked. Release

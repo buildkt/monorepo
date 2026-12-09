@@ -212,6 +212,41 @@ class MyRepositoryImplTest {
 }
 ```
 
+### Room schemas and migration tests
+
+The data convention plugin (`convention.android.data`) applies Room's Gradle plugin, so every build exports the
+database schema to the module's `schemas/` folder. **Check the JSON in**: a schema change then shows up in review.
+
+Room needs a migration for every version bump, or it would rebuild the database and lose changes still waiting to
+sync. Keep the versions and migrations in one place, as pricetrack's `PriceTrackMigrations` does:
+
+1. **Bump the version** (`PriceTrackMigrations.VERSION`, used by `@Database(version = …)`).
+2. **Add the migration**: a `Migration(n, n + 1)` (or an `@AutoMigration`) to `PriceTrackMigrations.ALL`.
+3. **Export the schema:** build, and check in the new `schemas/…/<n + 1>.json`.
+
+`PriceTrackMigrationTest` (Robolectric, `MigrationTestHelper`) then fails on any of these:
+- a version with no migration;
+- a broken chain of migrations;
+- a migration whose result differs from the entities.
+
+Changing an entity without bumping the version can't be caught by a test: the build silently rewrites the current
+version's JSON. Look out for a modified (not added) schema file in a diff.
+
+Robolectric tests are JUnit 4. The modules run on the JUnit Platform, so a module with Robolectric tests also needs
+`testRuntimeOnly(libs.junit.vintage.engine)` (the data plugin adds it). Use `@Config(sdk = [35])`: newer SDKs need
+Java 21, and the toolchain is 17.
+
+## App Smoke Test
+
+Each app has one Robolectric test that starts it for real, so a missing Hilt binding, a broken navigation graph or a
+screen that crashes when it's composed fails CI. See `samples/pricetrack/app/src/test/.../AppSmokeTest.kt`. It uses:
+- **Hilt:** `@HiltAndroidTest` with `@Config(application = HiltTestApplication::class)`, and a `HiltAndroidRule`
+  ordered before the Compose rule. The test application also keeps background sync from starting.
+- **The real activity:** `createAndroidComposeRule<MainActivity>()`.
+- **A short journey:** a fresh, signed-out install lands on login, and the "Create one" link (clicked with
+  `performFirstLinkClick()`) opens account creation. Wait with `waitUntilExactlyOneExists(…)` rather than asserting
+  right away, since screens load asynchronously.
+
 ## Screenshot Testing
 
 The design system uses Roborazzi for screenshot testing.

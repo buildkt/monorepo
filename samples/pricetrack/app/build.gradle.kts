@@ -17,3 +17,13 @@ dependencies {
     // androidx.hilt compiler, for HiltWorkerFactory (WorkManager sync)
     ksp(libs.hilt.compiler)
 }
+
+// The smoke test: the real app on Robolectric, with Hilt's test application and Compose UI test
+dependencies {
+    testImplementation(libs.bundles.test.unit)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.hilt.android.compiler)
+    testRuntimeOnly(libs.junit.vintage.engine)
+}

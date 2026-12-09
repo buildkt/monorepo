@@ -1,0 +1,28 @@
+package com.buildkt.pricetrack.data.local
+
+import androidx.room.migration.Migration
+
+/**
+ * The [PriceTrackDatabase] versions and the migrations between them.
+ *
+ * Schemas are exported (in `data/schemas/`) from [FIRST_EXPORTED_VERSION] on. Older installs have nothing to migrate
+ * from, so they're rebuilt ([DESTRUCTIVE_FROM]); from [FIRST_EXPORTED_VERSION] on, every version bump needs a migration
+ * here, as rebuilding would lose changes still waiting to sync. `PriceTrackMigrationTest` fails without one.
+ *
+ * To change the schema: bump [VERSION], add a `Migration(VERSION - 1, VERSION)` (or an `@AutoMigration`) to [ALL],
+ * build to export the new schema, and check in its JSON with the change.
+ */
+object PriceTrackMigrations {
+
+    /** The current schema version, used by [PriceTrackDatabase]'s `@Database`. */
+    const val VERSION = 6
+
+    /** The first version whose schema is exported, so the first one a migration can start from. */
+    const val FIRST_EXPORTED_VERSION = 6
+
+    /** Versions from before schemas were exported: there's no migration path, so they're rebuilt. */
+    val DESTRUCTIVE_FROM: IntArray = (1 until FIRST_EXPORTED_VERSION).toList().toIntArray()
+
+    /** Every migration from [FIRST_EXPORTED_VERSION] to [VERSION], in order. */
+    val ALL: Array<Migration> = emptyArray()
+}
