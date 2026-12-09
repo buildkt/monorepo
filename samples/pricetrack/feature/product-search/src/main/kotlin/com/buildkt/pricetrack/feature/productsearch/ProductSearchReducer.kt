@@ -1,9 +1,11 @@
 package com.buildkt.pricetrack.feature.productsearch
 
 import androidx.paging.map
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 import kotlinx.coroutines.flow.map
 
+@MviReducer
 val ProductSearchReducer: Reducer<ProductSearchUiState, ProductSearchIntent> = Reducer { state, intent ->
     when (intent) {
         is ProductSearchIntent.UpdateQuery -> state.copy(

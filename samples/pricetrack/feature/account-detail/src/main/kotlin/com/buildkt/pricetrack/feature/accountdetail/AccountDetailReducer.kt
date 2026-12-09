@@ -1,7 +1,9 @@
 package com.buildkt.pricetrack.feature.accountdetail
 
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 
+@MviReducer
 val AccountDetailReducer: Reducer<AccountDetailUiState, AccountDetailIntent> = Reducer { state, intent ->
     when (intent) {
         AccountDetailIntent.LoadAccountDetail -> state.copy(

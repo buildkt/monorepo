@@ -1,7 +1,9 @@
 package com.buildkt.pricetrack.feature.productform
 
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 
+@MviReducer
 val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer { state, intent ->
     when (intent) {
         is ProductFormIntent.HelperTextChanged -> state.copy(

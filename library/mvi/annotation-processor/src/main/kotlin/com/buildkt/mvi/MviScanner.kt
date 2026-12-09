@@ -4,6 +4,7 @@ import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
+import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.Modifier as KspModifier
 import com.squareup.kotlinpoet.LambdaTypeName
@@ -128,6 +129,39 @@ internal class MviScanner(private val logger: KSPLogger) {
         }
     }
 
+    /**
+     * The top-level `@MviReducer` property typed `Reducer<UiState, Intent>` for this screen, or `null` when there's
+     * none. More than one for the same screen, or one that isn't a top-level property, is an error.
+     */
+    fun findReducer(
+        reducerSymbols: Sequence<KSAnnotated>,
+        paneFunction: KSFunctionDeclaration,
+        uiStateDeclaration: KSClassDeclaration,
+        intentDeclaration: KSClassDeclaration
+    ): KSPropertyDeclaration? {
+        val expectedTypes = listOf(uiStateDeclaration, intentDeclaration).map { it.qualifiedName?.asString() }
+
+        val matches = reducerSymbols
+            .filterIsInstance<KSPropertyDeclaration>()
+            .filter { property ->
+                val type = property.type.resolve()
+                type.declaration.qualifiedName?.asString() == MviReducerNames.REDUCER &&
+                    type.arguments.map { it.type?.resolve()?.declaration?.qualifiedName?.asString() } == expectedTypes
+            }.toList()
+
+        matches.filter { it.parentDeclaration != null }.forEach { property ->
+            logger.error("@MviReducer '${property.simpleName.asString()}' must be a top-level property.", property)
+        }
+        if (matches.size > 1) {
+            logger.error(
+                "More than one @MviReducer for '${paneFunction.simpleName.asString()}': " +
+                    matches.joinToString { it.simpleName.asString() },
+                paneFunction
+            )
+        }
+        return matches.singleOrNull()?.takeIf { it.parentDeclaration == null }
+    }
+
     fun findSideEffectsImplementation(
         sideEffectsSymbols: Sequence<KSAnnotated>,
         uiStateDeclaration: KSClassDeclaration
@@ -151,4 +185,9 @@ internal class MviScanner(private val logger: KSPLogger) {
                 }
             }
     }
+}
+
+/** Qualified names the scanner matches reducers against. */
+internal object MviReducerNames {
+    const val REDUCER = "com.buildkt.mvi.Reducer"
 }

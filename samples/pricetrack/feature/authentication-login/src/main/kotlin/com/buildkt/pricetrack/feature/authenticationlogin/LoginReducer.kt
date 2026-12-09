@@ -1,7 +1,9 @@
 package com.buildkt.pricetrack.feature.authenticationlogin
 
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 
+@MviReducer
 val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent ->
     when (intent) {
         is LoginIntent.BiometricLogin -> state.copy(

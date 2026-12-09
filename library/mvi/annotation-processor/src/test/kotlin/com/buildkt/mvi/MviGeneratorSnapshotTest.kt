@@ -44,7 +44,7 @@ class MviGeneratorSnapshotTest {
     )
 
     @Test
-    fun `screen with navigation, required and optional nav arguments, and side effects`() = assertSnapshot(
+    fun `screen with navigation, required and optional nav arguments, a reducer and side effects`() = assertSnapshot(
         case = "counter",
         counterModel,
         SourceFile.kotlin(
@@ -53,8 +53,10 @@ class MviGeneratorSnapshotTest {
             package com.example.counter
 
             import com.buildkt.mvi.MviScreen
+            import com.buildkt.mvi.MviReducer
             import com.buildkt.mvi.MviSideEffects
             import com.buildkt.mvi.NavArgument
+            import com.buildkt.mvi.Reducer
 
             @MviScreen(uiState = CounterUiState::class, intent = CounterIntent::class)
             fun CounterPane(
@@ -66,6 +68,9 @@ class MviGeneratorSnapshotTest {
 
             @MviSideEffects(uiState = CounterUiState::class)
             class CounterSideEffectsImpl
+
+            @MviReducer
+            val CounterReducer: Reducer<CounterUiState, CounterIntent> = Reducer { state, _ -> state }
             """.trimIndent(),
         ),
     )
@@ -139,6 +144,37 @@ class MviGeneratorSnapshotTest {
                     "must be a String, Int, Long, Float or Boolean" in it
             },
             "Expected the unsupported-argument error, got:\n${result.kspErrors()}",
+        )
+    }
+
+    @Test
+    fun `two reducers for one screen is an error`() {
+        val (result, _) = runProcessor(
+            counterModel,
+            SourceFile.kotlin(
+                "CounterPane.kt",
+                """
+                package com.example.counter
+
+                import com.buildkt.mvi.MviReducer
+                import com.buildkt.mvi.MviScreen
+                import com.buildkt.mvi.Reducer
+
+                @MviScreen(uiState = CounterUiState::class, intent = CounterIntent::class)
+                fun CounterPane(state: CounterUiState, onIntent: (CounterIntent) -> Unit) = Unit
+
+                @MviReducer
+                val CounterReducer: Reducer<CounterUiState, CounterIntent> = Reducer { state, _ -> state }
+
+                @MviReducer
+                val OtherCounterReducer: Reducer<CounterUiState, CounterIntent> = Reducer { state, _ -> state }
+                """.trimIndent(),
+            ),
+        )
+
+        assertTrue(
+            result.kspErrors().any { "More than one @MviReducer" in it && "OtherCounterReducer" in it },
+            "Expected the duplicate-reducer error, got:\n${result.kspErrors()}",
         )
     }
 

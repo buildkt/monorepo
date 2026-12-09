@@ -1,7 +1,9 @@
 package com.buildkt.pricetrack.feature.supermarketlist
 
+import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
 
+@MviReducer
 val SupermarketListReducer: Reducer<SupermarketListUiState, SupermarketListIntent> = Reducer { state, intent ->
     when (intent) {
         is SupermarketListIntent.LoadSupermarketList -> state.copy(

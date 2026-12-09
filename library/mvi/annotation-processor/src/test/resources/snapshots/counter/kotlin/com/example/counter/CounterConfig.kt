@@ -7,7 +7,7 @@ import kotlin.Unit
 import kotlin.collections.MutableList
 
 public class CounterConfig {
-  public var reducer: Reducer<CounterUiState, CounterIntent> = Reducer { state, _ -> state }
+  public var reducer: Reducer<CounterUiState, CounterIntent> = CounterReducer
 
   public var initialState: CounterUiState? = null
 

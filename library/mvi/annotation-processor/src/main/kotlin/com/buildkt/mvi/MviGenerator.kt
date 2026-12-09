@@ -259,7 +259,8 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         sideEffectBuilderClassName: ClassName,
         sideEffectMapClassName: ClassName,
         annotatedIntents: List<KSClassDeclaration>,
-        requiresInitialState: Boolean
+        requiresInitialState: Boolean,
+        reducer: MemberName?
     ): ClassName {
         val packageName = paneFunction.packageName.asString()
         val baseName = paneFunction.simpleName.asString().removeSuffix("Pane")
@@ -295,7 +296,14 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                     PropertySpec
                         .builder("reducer", reducerType)
                         .mutable(true)
-                        .initializer("%T { state, _ -> state }", MEMBER_REDUCER) // Default no-op
+                        .apply {
+                            // The feature's @MviReducer, else a no-op the processor has already warned about
+                            if (reducer != null) {
+                                initializer("%M", reducer)
+                            } else {
+                                initializer("%T { state, _ -> state }", MEMBER_REDUCER)
+                            }
+                        }
                         .build()
                 ).addProperty(
                     PropertySpec
@@ -390,7 +398,8 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         uiStateDeclaration: KSClassDeclaration,
         intentDeclaration: KSClassDeclaration,
         sideEffectMapClassName: ClassName,
-        configClassName: ClassName
+        configClassName: ClassName,
+        reducer: MemberName?
     ): Pair<ClassName, ClassName> {
         val packageName = paneFunction.packageName.asString()
         val paneName = paneFunction.simpleName.asString()
@@ -442,7 +451,12 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
                     FunSpec
                         .constructorBuilder()
                         .addParameter("initialState", uiState)
-                        .addParameter("reducer", reducerType)
+                        .addParameter(
+                            ParameterSpec
+                                .builder("reducer", reducerType)
+                                .apply { if (reducer != null) defaultValue("%M", reducer) }
+                                .build()
+                        )
                         .addParameter(
                             "sideEffects",
                             MEMBER_SIDE_EFFECT_MAP.parameterizedBy(uiState, intent, MEMBER_NAVIGATION_EVENT)

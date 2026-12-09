@@ -9,6 +9,7 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.validate
 import com.squareup.kotlinpoet.ClassName
+import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.ksp.toClassName
 
@@ -38,12 +39,13 @@ class MviScaffoldingProcessor(codeGenerator: CodeGenerator, private val logger: 
         val (validPaneSymbols, invalidPaneSymbols) = paneSymbols.partition { it.validate() }
 
         val sideEffectsSymbols = resolver.getSymbolsWithAnnotation("com.buildkt.mvi.MviSideEffects")
+        val reducerSymbols = resolver.getSymbolsWithAnnotation(MviReducer::class.qualifiedName!!)
 
         validPaneSymbols
             .filterIsInstance<KSFunctionDeclaration>()
             .forEach { paneFunction ->
                 try {
-                    processPane(paneFunction, sideEffectsSymbols)
+                    processPane(paneFunction, sideEffectsSymbols, reducerSymbols)
                 } catch (e: Exception) {
                     logger.error(
                         "Failed to process @MviScreen on ${paneFunction.simpleName.asString()}: ${e.stackTraceToString()}",
@@ -57,7 +59,8 @@ class MviScaffoldingProcessor(codeGenerator: CodeGenerator, private val logger: 
 
     private fun processPane(
         paneFunction: KSFunctionDeclaration,
-        sideEffectsSymbols: Sequence<KSAnnotated>
+        sideEffectsSymbols: Sequence<KSAnnotated>,
+        reducerSymbols: Sequence<KSAnnotated>
     ) {
         val mviConfig = scanner.getMviDeclarationsFromAnnotation(paneFunction)
         val uiStateDeclaration = mviConfig.uiStateDeclaration
@@ -67,6 +70,16 @@ class MviScaffoldingProcessor(codeGenerator: CodeGenerator, private val logger: 
 
         val relevantIntents = scanner.collectAllIntentClasses(intentDeclaration)
         val navArguments = scanner.findNavArguments(paneFunction)
+        val reducer = scanner
+            .findReducer(reducerSymbols, paneFunction, uiStateDeclaration, intentDeclaration)
+            ?.let { MemberName(it.packageName.asString(), it.simpleName.asString()) }
+        if (reducer == null) {
+            logger.warn(
+                "No @MviReducer for '${paneFunction.simpleName.asString()}': the generated default reducer ignores " +
+                    "every intent, so set 'reducer' wherever the screen is wired.",
+                paneFunction
+            )
+        }
 
         val sideEffectMapClassName = generator.generateSideEffectMapInterface(
             mviConfig.requiresInitialState,
@@ -98,7 +111,8 @@ class MviScaffoldingProcessor(codeGenerator: CodeGenerator, private val logger: 
             sideEffectBuilderClassName,
             dslSideEffectMapClassName,
             relevantIntents,
-            mviConfig.requiresInitialState
+            mviConfig.requiresInitialState,
+            reducer
         )
 
         val sideEffectsImplementation = scanner.findSideEffectsImplementation(
@@ -120,7 +134,8 @@ class MviScaffoldingProcessor(codeGenerator: CodeGenerator, private val logger: 
             uiStateDeclaration,
             intentDeclaration,
             sideEffectMapClassName,
-            configClassName
+            configClassName,
+            reducer
         )
 
         if (mviConfig.generateNavigation) {
