@@ -43,12 +43,14 @@ plugins {
 
 dependencies {
     // Core MVI & Android helpers
-    implementation("com.buildkt.mvi:android:0.5.0")
+    implementation("com.buildkt.mvi:android:0.6.0")
 
     // KSP Annotation Processor
-    ksp("com.buildkt.mvi:annotation-processor:0.5.0")
+    ksp("com.buildkt.mvi:annotation-processor:0.6.0")
 }
 ```
+
+Upgrading from 0.5? [CHANGELOG.md](CHANGELOG.md) lists the breaking changes and what to change.
 
 ---
 
@@ -152,6 +154,12 @@ never navigate return `SideEffect<S, I, Nothing>`, which fits any screen's map.
 
 `IntentSideEffect<S, T, I, N>` is the same for one intent subtype `T`; `SideEffect<S, I, N>` is the case where `T`
 is all of `I`.
+
+#### Which state a side effect receives
+The state from **before** the reducer handled the triggering intent, and it doesn't change while the side effect
+runs. If a reducer sets `query = intent.text` for `QueryChanged`, the side effect for that intent still sees the
+previous query: read `intent.text` instead. State from later intents never shows up mid-run either; pass what a
+long-running side effect needs through its intent.
 
 #### Concurrency
 By default, side effects for the same intent type run in parallel. Choose a strategy when that's wrong:

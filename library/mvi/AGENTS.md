@@ -20,6 +20,9 @@ If you are modifying the library itself:
     - `MviScanner`: Metadata extraction and validation.
     - `MviGenerator`: KotlinPoet-based file generation.
     - `MviScaffoldingProcessor`: Orchestration.
+    - `MviGeneratorSnapshotTest` compares the generated code with snapshots in `src/test/resources/snapshots`. After
+      an intended generator change, rewrite them with `./gradlew :library:mvi:annotation-processor:test -PupdateSnapshots`
+      and review their diff.
 
 ## Where to learn more
 

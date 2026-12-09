@@ -8,6 +8,7 @@ dependencies {
     implementation(libs.ksp.poet)
     implementation(libs.ksp.symbol.processing.api)
     testImplementation(libs.bundles.test.unit)
+    testImplementation(libs.kotlin.compile.testing.ksp)
 }
 
 mavenPublishing {
@@ -16,4 +17,9 @@ mavenPublishing {
         description =
             "The KSP (Kotlin Symbol Processing) annotation processor that generates MVI boilerplate for the buildkt MVI framework."
     }
+}
+
+tasks.test {
+    // `-PupdateSnapshots` rewrites the generator snapshots; see MviGeneratorSnapshotTest.
+    systemProperty("mvi.updateSnapshots", providers.gradleProperty("updateSnapshots").isPresent)
 }
