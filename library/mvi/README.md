@@ -203,6 +203,27 @@ sideEffects {
 `navigateToRoute` takes a route object: the `<Screen>Route` generated for the destination, such as
 `ProductDetailRoute(productId = intent.productId)`. `NavigationEvent.To` and `PopUpTo` accept those objects too.
 
+### `StateStream<S, T>` and `@MviStream`
+Some things a screen shows aren't state: a paged list is a `Flow<PagingData<…>>`, which can't be compared, restored by
+time travel or re-mapped on every reduction. A `StateStream` opens such a flow once per ViewModel, from the screen's
+state flow and a scope that lives as long as the ViewModel (`cachedIn(scope)`). An `@MviStream(MyStream::class)`
+`Flow<T>` parameter of the Pane receives it: the generated code gets `MyStream` from Hilt (it needs an `@Inject`
+constructor) and opens it through `ViewModel.stream`, which keeps the same flow across recompositions and
+configuration changes.
+```kotlin
+class SearchResults @Inject constructor(private val repository: Repository) :
+    StateStream<SearchUiState, PagingData<Item>> {
+    override fun open(state: StateFlow<SearchUiState>, scope: CoroutineScope) = state
+        .map { it.query }
+        .distinctUntilChanged()
+        .flatMapLatest { query -> repository.search(query) }
+        .cachedIn(scope)
+}
+
+fun SearchPane(state: SearchUiState, onIntent: (SearchIntent) -> Unit, @MviStream(SearchResults::class) results: Flow<PagingData<Item>>)
+```
+`docs/guides/feature-generation.md` has the full paging pattern.
+
 ### 🕒 Time-Travel Debugging
 One of the most powerful features of BuildKt MVI is the built-in time-travel debugger. It allows you to:
 - **Inspect State History**: View a list of all state transitions and the intents that caused them.

@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
@@ -37,11 +38,9 @@ import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
+import com.buildkt.mvi.MviStream
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-
-private const val SEARCH_DEBOUNCE_MS = 300L
 
 @MviScreen(
     uiState = ProductSearchUiState::class,
@@ -51,21 +50,14 @@ private const val SEARCH_DEBOUNCE_MS = 300L
 fun ProductSearchPane(
     state: ProductSearchUiState,
     onIntent: (ProductSearchIntent) -> Unit,
+    @MviStream(ProductSearchPagingStream::class) results: Flow<PagingData<ProductUiState>>,
     modifier: Modifier = Modifier,
 ) {
-    val pagingItems = state.results.collectAsLazyPagingItems()
+    val pagingItems = results.collectAsLazyPagingItems()
+    val refresh = pagingItems.loadState.refresh
 
     LaunchedEffect(Unit) {
         onIntent(ProductSearchIntent.LoadBrands)
-    }
-
-    LaunchedEffect(state.query, state.selectedBrand) {
-        if (state.query.isBlank() && state.selectedBrand == null) {
-            onIntent(ProductSearchIntent.ClearSearch)
-            return@LaunchedEffect
-        }
-        delay(duration = SEARCH_DEBOUNCE_MS.milliseconds)
-        onIntent(ProductSearchIntent.TriggerSearch)
     }
 
     ScreenScaffold(
@@ -78,7 +70,7 @@ fun ProductSearchPane(
                 onBackClicked = { onIntent(ProductSearchIntent.NavigateBack) }
             )
         },
-        isLoading = state.isLoading,
+        isLoading = refresh is LoadState.Loading,
         content = {
             Column(modifier = Modifier.fillMaxSize()) {
                 if (state.availableBrands.isNotEmpty()) {
@@ -103,7 +95,7 @@ fun ProductSearchPane(
                 }
 
                 if (pagingItems.itemCount == 0 &&
-                    !state.isLoading &&
+                    refresh is LoadState.NotLoading &&
                     (state.query.isNotBlank() || state.selectedBrand != null)
                 ) {
                     EmptyState(
@@ -179,20 +171,20 @@ private fun ProductSearchPanePreview() {
                 query = "Milk",
                 availableBrands = listOf("Campina", "Arla", "Alpro"),
                 selectedBrand = "Campina",
-                results = flowOf(
-                    value = PagingData.from(
-                        data = listOf(
-                            ProductUiState(
-                                id = "1",
-                                name = "Campina melk",
-                                helperText = "Leche Campina",
-                                sincePrice = "$ 12.23"
-                            )
+            ),
+            onIntent = {},
+            results = flowOf(
+                value = PagingData.from(
+                    data = listOf(
+                        ProductUiState(
+                            id = "1",
+                            name = "Campina melk",
+                            helperText = "Leche Campina",
+                            sincePrice = "$ 12.23"
                         )
                     )
                 )
             ),
-            onIntent = {}
         )
     }
 }

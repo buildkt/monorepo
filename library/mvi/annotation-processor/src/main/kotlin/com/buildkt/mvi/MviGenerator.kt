@@ -1,11 +1,13 @@
 package com.buildkt.mvi
 
+import com.google.devtools.ksp.getAllSuperTypes
 import com.google.devtools.ksp.processing.CodeGenerator
 import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
+import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.Modifier as KspModifier
 import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.BOOLEAN
@@ -684,6 +686,10 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
             val argName = navArg.name
             composableArgs.add("$argName = route.$argName")
         }
+
+        val streams = streamParameters(paneFunction)
+        streams.forEach { composableArgs.add("${it.name} = ${it.name}") }
+        val streamEntryPointClassName = ClassName(packageName, "${baseName}StreamEntryPoint")
         val composableArgsString = composableArgs.joinToString(separator = ",\n        ")
 
         val paneFunctionName = paneFunction.simpleName.asString()
@@ -715,7 +721,7 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
             |   $initialStateCode
             |   val viewModel: %T = viewModel(factory = %T(initialState = resolvedInitialState, reducer = config.reducer, sideEffects = combinedSideEffects, middlewares = config.middlewares))
             |   val state by viewModel.uiState.collectAsState()
-            |
+            |${streamsCode(streams)}
             |   CollectNavigationEvents(viewModel, navController)
             |
             |   $argumentExtractionBlock
@@ -768,10 +774,19 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         args.add(viewModelClassName)
         args.add(factoryClassName)
 
-        // 6. Argument for argumentExtractionBlock
+        // 6. Argument for the stream entry point
+        if (streams.isNotEmpty()) args.add(streamEntryPointClassName)
+
+        // 7. Argument for argumentExtractionBlock
         if (navArguments.isNotEmpty()) args.add(routeClassName)
 
         navFunBuilder.addCode(codeTemplate, *args.toTypedArray())
+
+        if (streams.isNotEmpty()) {
+            fileBuilder
+                .addType(streamEntryPoint(streamEntryPointClassName, paneName, streams))
+                .addImport("androidx.compose.runtime", "remember")
+        }
 
         fileBuilder
             .addType(routeType(routeClassName, paneName, navArguments))
@@ -780,6 +795,68 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
             .build()
             .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
     }
+
+    /** A Pane parameter fed by `@MviStream`: its name and the `StateStream` class that feeds it. */
+    private class StreamParameter(val name: String, val streamClassName: ClassName)
+
+    /**
+     * The Pane's `@MviStream` parameters. A stream class that isn't a `StateStream` is an error; whether it streams
+     * the parameter's type is left to the Kotlin compiler, which checks the generated `viewModel.stream(…)` call.
+     */
+    private fun streamParameters(paneFunction: KSFunctionDeclaration): List<StreamParameter> =
+        paneFunction.parameters.mapNotNull { param ->
+            val annotation = param.annotations.firstOrNull { it.shortName.asString() == "MviStream" }
+                ?: return@mapNotNull null
+            val streamType = annotation.arguments.first().value as? KSType ?: return@mapNotNull null
+            val streamDeclaration = streamType.declaration as? KSClassDeclaration ?: return@mapNotNull null
+            val isStateStream = streamDeclaration.getAllSuperTypes().any {
+                it.declaration.qualifiedName?.asString() == "com.buildkt.mvi.StateStream"
+            }
+            if (!isStateStream) {
+                logger.error(
+                    "@MviStream '${param.name?.asString()}' in '${paneFunction.simpleName.asString()}' names " +
+                        "${streamDeclaration.simpleName.asString()}, which doesn't implement StateStream.",
+                    param,
+                )
+            }
+            StreamParameter(param.name!!.asString(), streamDeclaration.toClassName())
+        }
+
+    /**
+     * Opens each stream once per ViewModel; `remember` keeps the call from repeating on every recomposition. The
+     * template's `%T` is the stream entry point.
+     */
+    private fun streamsCode(streams: List<StreamParameter>): String {
+        if (streams.isEmpty()) return ""
+        val opens = streams.joinToString(separator = "\n") {
+            "|   val ${it.name} = remember(viewModel) { viewModel.stream(\"${it.name}\", streamEntryPoint.${it.getter}()) }"
+        }
+        val entryPoint = "EntryPointAccessors.fromApplication(LocalContext.current, %T::class.java)"
+        return "\n|   val streamEntryPoint = $entryPoint\n$opens\n|"
+    }
+
+    private val StreamParameter.getter get() = "get${name.replaceFirstChar { it.uppercase(Locale.getDefault()) }}"
+
+    /** The Hilt entry point the navigation code gets the Pane's `StateStream`s from. */
+    private fun streamEntryPoint(className: ClassName, paneName: String, streams: List<StreamParameter>): TypeSpec =
+        TypeSpec
+            .interfaceBuilder(className)
+            .addKdoc("Gets the `StateStream`s that feed [%L]'s `@MviStream` parameters.\n", paneName)
+            .addAnnotation(ClassName("dagger.hilt", "EntryPoint"))
+            .addAnnotation(
+                AnnotationSpec
+                    .builder(ClassName("dagger.hilt", "InstallIn"))
+                    .addMember("%T::class", ClassName("dagger.hilt.components", "SingletonComponent"))
+                    .build()
+            ).addFunctions(
+                streams.map {
+                    FunSpec
+                        .builder(it.getter)
+                        .addModifiers(KModifier.ABSTRACT)
+                        .returns(it.streamClassName)
+                        .build()
+                }
+            ).build()
 
     /**
      * The screen's type-safe route: a `@Serializable` data object without nav arguments, else a data class with one

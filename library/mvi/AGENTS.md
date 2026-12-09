@@ -15,7 +15,7 @@ Custom MVI stack for Compose: **reducers**, **side effects**, **`@MviScreen`** (
 If you are modifying the library itself:
 - `core/`: Pure Kotlin. Contains the MVI loop, `Middleware`, and `TimeTravelDebugger`.
 - `android/`: Android-specific implementations (`ViewModel`, `NavigationEvent`, `TimeTravelOverlay`).
-- `annotation/`: The `@MviScreen`, `@NavArgument`, `@MviReducer` and `@MviSideEffects` definitions.
+- `annotation/`: The `@MviScreen`, `@NavArgument`, `@MviReducer`, `@MviSideEffects` and `@MviStream` definitions.
 - `annotation-processor/`: KSP-based code generation.
     - `MviScanner`: Metadata extraction and validation.
     - `MviGenerator`: KotlinPoet-based file generation.

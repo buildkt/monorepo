@@ -8,6 +8,7 @@ import com.buildkt.mvi.Reducer
 import com.buildkt.mvi.SideEffectMap
 import com.buildkt.mvi.StateHistoryStorage
 import com.buildkt.mvi.StateHolder
+import com.buildkt.mvi.StateStream
 import com.buildkt.mvi.TimeTravelDebugger
 import com.buildkt.mvi.TimeTravelMiddleware
 import kotlinx.coroutines.CoroutineScope
@@ -66,6 +67,17 @@ abstract class ViewModel<State, Intent : Any>(
     override fun onIntent(intent: Intent) {
         stateHolder.onIntent(intent)
     }
+
+    private val streams = mutableMapOf<String, Flow<*>>()
+
+    /**
+     * The flow [stream] opens from this screen's state, opened on the first call for [key] and returned again for it
+     * afterwards, so a recomposition or configuration change keeps the same (cached) stream. Generated navigation
+     * code calls this for every `@MviStream` Pane parameter, with the parameter's name as [key].
+     */
+    @Suppress("UNCHECKED_CAST") // Every key is only ever opened with the one stream type the Pane declares for it
+    fun <T> stream(key: String, stream: StateStream<State, T>): Flow<T> =
+        synchronized(streams) { streams.getOrPut(key) { stream.open(uiState, viewModelScope) } } as Flow<T>
 
     /**
      * Returns a time-travel debugger when this ViewModel has TimeTravelMiddleware in its middlewares.

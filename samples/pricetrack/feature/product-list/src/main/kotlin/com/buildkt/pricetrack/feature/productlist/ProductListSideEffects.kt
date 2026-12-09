@@ -14,13 +14,7 @@ class ProductListSideEffectsImpl @Inject constructor(private val productReposito
 
     override val handleSavedState = handleSavedState()
 
-    override val loadProductList = loadProducts(productRepository)
-
-    override val refreshProductList = loadProducts(productRepository)
-
     override val restoreDeletedProductAccepted = restoreProduct(productRepository)
-
-    override val restoreDeletedProductResultSuccess = loadProducts(productRepository)
 }
 
 internal fun handleSavedState() =
@@ -31,18 +25,6 @@ internal fun handleSavedState() =
             )
         }
     }
-
-internal fun loadProducts(repository: ProductRepository) = sideEffect<ProductListUiState, ProductListIntent> { _, _ ->
-    try {
-        val productsFlow = repository.getPagedAll()
-        ProductListIntent.LoadProductListResult.Success(products = productsFlow)
-    } catch (e: AppErrorException) {
-        ProductListIntent.LoadProductListResult.Failure(error = e.error)
-    } catch (e: Exception) {
-        if (e is CancellationException) throw e
-        ProductListIntent.LoadProductListResult.Failure(error = AppError.Unknown(e))
-    }
-}
 
 internal fun restoreProduct(repository: ProductRepository) =
     sideEffect<ProductListUiState, ProductListIntent.RestoreDeletedProductAccepted, ProductListIntent> { _, intent ->

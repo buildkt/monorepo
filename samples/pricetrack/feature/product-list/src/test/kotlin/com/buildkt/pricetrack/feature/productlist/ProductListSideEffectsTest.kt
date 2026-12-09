@@ -30,21 +30,6 @@ class ProductListSideEffectsTest {
     }
 
     @Test
-    fun `loadProductList returns Success with paged flow`() = runTest {
-        val fakeRepo = FakeProductRepository()
-        val sideEffects = ProductListSideEffectsImpl(fakeRepo)
-
-        val result = sideEffects.loadProductList.invoke(
-            ProductListUiState(),
-            ProductListIntent.LoadProductList,
-        )
-
-        assertTrue(result is SideEffectResult.NewIntent)
-        val resultIntent = result.intent
-        assertTrue(resultIntent is ProductListIntent.LoadProductListResult.Success)
-    }
-
-    @Test
     fun `restoreProduct returns Success when restored product is non-null`() = runTest {
         val restored = Product(id = "p123", name = "Milk", helperText = null)
         val fakeRepo = FakeProductRepository(restoredProduct = restored)
@@ -78,9 +63,12 @@ class ProductListSideEffectsTest {
     }
 }
 
-private class FakeProductRepository(private val restoredProduct: Product? = null) : ProductRepository {
+internal class FakeProductRepository(
+    private val restoredProduct: Product? = null,
+    private val products: List<Product> = emptyList(),
+) : ProductRepository {
     override fun getPagedAll(query: String?, brand: String?): Flow<PagingData<Product>> =
-        flowOf(PagingData.empty())
+        flowOf(PagingData.from(products))
 
     override suspend fun getBrands(): List<String> = emptyList()
     override suspend fun getProductById(id: String): Product? = null

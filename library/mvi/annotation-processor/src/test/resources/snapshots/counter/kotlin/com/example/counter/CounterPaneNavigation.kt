@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -21,11 +22,23 @@ import com.buildkt.mvi.android.CollectNavigationEvents
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.TimeTravelOverlay
 import com.buildkt.mvi.noOpSideEffect
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import kotlin.String
 import kotlin.Unit
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+
+/**
+ * Gets the `StateStream`s that feed [CounterPane]'s `@MviStream` parameters.
+ */
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+public interface CounterStreamEntryPoint {
+  public fun getTicks(): CounterTicks
+}
 
 /**
  * The type-safe navigation route to [CounterPane], generated from its `@NavArgument` parameters.
@@ -51,6 +64,9 @@ public fun NavGraphBuilder.counterPane(navController: NavController, config: Cou
      val viewModel: CounterViewModel = viewModel(factory = CounterViewModelFactory(initialState = resolvedInitialState, reducer = config.reducer, sideEffects = combinedSideEffects, middlewares = config.middlewares))
      val state by viewModel.uiState.collectAsState()
 
+     val streamEntryPoint = EntryPointAccessors.fromApplication(LocalContext.current, CounterStreamEntryPoint::class.java)
+     val ticks = remember(viewModel) { viewModel.stream("ticks", streamEntryPoint.getTicks()) }
+
      CollectNavigationEvents(viewModel, navController)
 
      val route = backStackEntry.toRoute<CounterRoute>()
@@ -60,7 +76,8 @@ public fun NavGraphBuilder.counterPane(navController: NavController, config: Cou
               state = state,
           onIntent = viewModel::onIntent,
           counterId = route.counterId,
-          label = route.label
+          label = route.label,
+          ticks = ticks
          )
 
          if (config.timeTravelDebugging?.enableTimeTravelOverlayUi == true) {
