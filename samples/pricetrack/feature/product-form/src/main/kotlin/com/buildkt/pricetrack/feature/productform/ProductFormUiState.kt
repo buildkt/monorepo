@@ -20,6 +20,8 @@ data class ProductFormUiState(
     val selectedImageBytes: ByteArray? = null,
     val selectedImageContentType: String? = null,
     val isImageLoading: Boolean = false,
+    /** Content URI of a camera capture file, waiting for the Pane to launch the camera with it. */
+    val pendingCameraCaptureUri: String? = null,
 
     val isLoading: Boolean = false,
     val isProductFound: Boolean? = null,
@@ -55,6 +57,7 @@ data class ProductFormUiState(
         }
         if (selectedImageContentType != other.selectedImageContentType) return false
         if (isImageLoading != other.isImageLoading) return false
+        if (pendingCameraCaptureUri != other.pendingCameraCaptureUri) return false
         if (isLoading != other.isLoading) return false
         if (isProductFound != other.isProductFound) return false
         if (isProductSaved != other.isProductSaved) return false
@@ -77,6 +80,7 @@ data class ProductFormUiState(
         result = 31 * result + (selectedImageBytes?.contentHashCode() ?: 0)
         result = 31 * result + (selectedImageContentType?.hashCode() ?: 0)
         result = 31 * result + isImageLoading.hashCode()
+        result = 31 * result + (pendingCameraCaptureUri?.hashCode() ?: 0)
         result = 31 * result + isLoading.hashCode()
         result = 31 * result + (isProductFound?.hashCode() ?: 0)
         result = 31 * result + (isProductSaved?.hashCode() ?: 0)

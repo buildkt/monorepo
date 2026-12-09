@@ -37,7 +37,6 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import coil3.compose.AsyncImage
 import com.buildkt.barcode.BarcodeScannerPane
 import com.buildkt.material3.ExtendedMaterialTheme
@@ -100,6 +99,15 @@ fun ProductFormPane(
         }
     )
 
+    // SideEffects create the capture file; launch the camera once its URI arrives, and keep the URI
+    // saveable so the result can still be handled after the activity is recreated.
+    LaunchedEffect(key1 = state.pendingCameraCaptureUri) {
+        val uri = state.pendingCameraCaptureUri?.let(android.net.Uri::parse) ?: return@LaunchedEffect
+        capturedImageUri = uri
+        onIntent(ProductFormIntent.CameraCaptureLaunched)
+        cameraLauncher.launch(uri)
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { isGranted ->
@@ -144,20 +152,7 @@ fun ProductFormPane(
                     },
                     onClick = {
                         showImageSourcePicker = false
-                        val directory = java.io.File(context.cacheDir, "images")
-                        directory.mkdirs()
-                        val file = java.io.File.createTempFile(
-                            "product_${System.currentTimeMillis()}",
-                            ".jpg",
-                            directory
-                        )
-                        val uri = FileProvider.getUriForFile(
-                            context,
-                            "${context.packageName}.fileprovider",
-                            file
-                        )
-                        capturedImageUri = uri
-                        cameraLauncher.launch(uri)
+                        onIntent(ProductFormIntent.TakePhotoClicked)
                     }
                 )
             }

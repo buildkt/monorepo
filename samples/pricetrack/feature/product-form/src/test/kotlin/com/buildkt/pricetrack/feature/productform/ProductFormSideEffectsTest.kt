@@ -53,6 +53,16 @@ class ProductFormSideEffectsTest {
     }
 
     @Test
+    fun `takePhotoClicked returns NoOp when the capture file can't be created`() = runTest {
+        val result = sideEffects.takePhotoClicked.invoke(
+            ProductFormUiState(),
+            ProductFormIntent.TakePhotoClicked,
+        )
+
+        assertTrue(result is SideEffectResult.NoOp)
+    }
+
+    @Test
     fun `loadProduct with null productId returns NoOp`() = runTest {
         val result = sideEffects.loadProduct.invoke(
             ProductFormUiState(),

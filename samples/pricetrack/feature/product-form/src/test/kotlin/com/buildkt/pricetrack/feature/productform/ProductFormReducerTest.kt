@@ -75,6 +75,26 @@ class ProductFormReducerTest {
     }
 
     @Test
+    fun `CameraCaptureReady stores the pending capture uri`() {
+        val newState = ProductFormReducer.reduce(
+            ProductFormUiState(),
+            ProductFormIntent.CameraCaptureReady("content://app.fileprovider/my_images/p.jpg"),
+        )
+
+        assertEquals("content://app.fileprovider/my_images/p.jpg", newState.pendingCameraCaptureUri)
+    }
+
+    @Test
+    fun `CameraCaptureLaunched clears the pending capture uri`() {
+        val newState = ProductFormReducer.reduce(
+            ProductFormUiState(pendingCameraCaptureUri = "content://app.fileprovider/my_images/p.jpg"),
+            ProductFormIntent.CameraCaptureLaunched,
+        )
+
+        assertNull(newState.pendingCameraCaptureUri)
+    }
+
+    @Test
     fun `LoadProduct with productId sets loading and edit mode`() {
         val initialState = ProductFormUiState()
         val newState = ProductFormReducer.reduce(
