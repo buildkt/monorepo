@@ -584,6 +584,17 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         val paneName = paneFunction.simpleName.asString()
         val baseName = paneName.removeSuffix("Pane")
         val navFunName = paneName.replaceFirstChar { it.lowercase(Locale.getDefault()) }
+        val routeClassName = ClassName(packageName, "${baseName}Route")
+
+        navArguments
+            .filter { it.typeName.copy(nullable = false) !in SUPPORTED_NAV_ARGUMENT_TYPES }
+            .forEach { navArg ->
+                logger.error(
+                    "@NavArgument '${navArg.name}' in '$paneName' has type ${navArg.typeName}; a route argument must " +
+                        "be a String, Int, Long, Float or Boolean (nullable or not). Pass an ID and load the rest.",
+                    paneFunction,
+                )
+            }
 
         val fileBuilder =
             FileSpec
@@ -623,8 +634,11 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
             FunSpec
                 .builder(navFunName)
                 .receiver(MEMBER_NAV_GRAPH_BUILDER)
-                .addParameter("navController", MEMBER_NAV_CONTROLLER)
-                .addParameter("route", String::class)
+                .addKdoc(
+                    "Registers [%L] as the destination for [%T]; navigate to it with that route object.\n",
+                    paneName,
+                    routeClassName,
+                ).addParameter("navController", MEMBER_NAV_CONTROLLER)
 
         if (requiresInitialState) {
             navFunBuilder.addParameter("initialState", uiStateTypeName)
@@ -638,58 +652,9 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
             )
         )
 
-        val argumentExtractionBlock =
-            navArguments.joinToString("\n") { navArg ->
-                val name = navArg.name
-                val typeName = navArg.typeName
-                val isNullable = typeName.isNullable
-                val nonNullTypeName = typeName.copy(nullable = false)
-                val basePath = "val $name = backStackEntry.arguments?.getString(\"$name\")"
-
-                when (nonNullTypeName) {
-                    STRING -> when {
-                        isNullable -> basePath
-                        else -> """$basePath ?: error("'$name' argument is required")"""
-                    }
-
-                    LONG -> if (isNullable) {
-                        """val $name = backStackEntry.arguments?.getString("$name")?.toLongOrNull()"""
-                    } else {
-                        """$basePath?.toLongOrNull() ?: error("'$name' argument must be Long")"""
-                    }
-
-                    INT -> if (isNullable) {
-                        """val $name = backStackEntry.arguments?.getString("$name")?.toIntOrNull()"""
-                    } else {
-                        """$basePath?.toIntOrNull() ?: error("'$name' argument must be Int")"""
-                    }
-
-                    BOOLEAN -> if (isNullable) {
-                        """val $name = backStackEntry.arguments?.getString("$name")?.toBoolean()"""
-                    } else {
-                        """$basePath?.toBoolean() ?: error("'$name' argument must be Boolean")"""
-                    }
-
-                    FLOAT -> if (isNullable) {
-                        """val $name = backStackEntry.arguments?.getString("$name")?.toFloatOrNull()"""
-                    } else {
-                        """$basePath?.toFloatOrNull() ?: error("'$name' argument must be Float")"""
-                    }
-
-                    else -> {
-                        if (!isNullable) {
-                            logger.warn(
-                                "Unsupported NavArgument type '$typeName' for '$name'. Mapping as Parcelable."
-                            )
-                        }
-                        if (isNullable) {
-                            """val $name: $typeName = backStackEntry.arguments?.getParcelable("$name")"""
-                        } else {
-                            """val $name: $typeName = backStackEntry.arguments?.getParcelable("$name")!!"""
-                        }
-                    }
-                }
-            }
+        // The pane reads its arguments from the typed route; a route without arguments has nothing to read.
+        val argumentExtractionBlock = if (navArguments.isEmpty()) "" else "val route = backStackEntry.toRoute<%T>()"
+        if (navArguments.isNotEmpty()) fileBuilder.addImport("androidx.navigation", "toRoute")
 
         val composableArgs = mutableListOf<String>()
         composableArgs.add("state = state")
@@ -703,7 +668,7 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
 
         navArguments.forEach { navArg ->
             val argName = navArg.name
-            composableArgs.add("$argName = $argName")
+            composableArgs.add("$argName = route.$argName")
         }
         val composableArgsString = composableArgs.joinToString(separator = ",\n        ")
 
@@ -727,7 +692,7 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         }
 
         val codeTemplate = """
-            |composable(route = route) { backStackEntry ->
+            |composable<%T> { backStackEntry ->
             |   val config = %T().apply(config)
             |$hiltSideEffectsCode
             |   val dslSideEffects = config.getSideEffects()
@@ -765,6 +730,7 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         """.trimMargin()
 
         val args = mutableListOf<Any>()
+        args.add(routeClassName) // 0. %T for the destination
         args.add(configClassName) // 1. %T for config initialization
 
         // 2. Arguments for hiltSideEffectsCode
@@ -788,13 +754,55 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         args.add(viewModelClassName)
         args.add(factoryClassName)
 
+        // 6. Argument for argumentExtractionBlock
+        if (navArguments.isNotEmpty()) args.add(routeClassName)
+
         navFunBuilder.addCode(codeTemplate, *args.toTypedArray())
 
         fileBuilder
+            .addType(routeType(routeClassName, paneName, navArguments))
             .addFunction(navFunBuilder.build())
             .addImport("com.buildkt.mvi", "noOpSideEffect")
             .build()
             .writeTo(codeGenerator, Dependencies(true, paneFunction.containingFile!!))
+    }
+
+    /**
+     * The screen's type-safe route: a `@Serializable` data object without nav arguments, else a data class with one
+     * property per `@NavArgument`. Nullable arguments default to `null`, so an optional one can be left out.
+     */
+    private fun routeType(routeClassName: ClassName, paneName: String, navArguments: List<NavArgumentInfo>): TypeSpec {
+        val serializable = AnnotationSpec.builder(MEMBER_SERIALIZABLE).build()
+        val kdoc = "The type-safe navigation route to [$paneName], generated from its `@NavArgument` parameters.\n"
+
+        if (navArguments.isEmpty()) {
+            return TypeSpec
+                .objectBuilder(routeClassName)
+                .addModifiers(KModifier.DATA)
+                .addAnnotation(serializable)
+                .addKdoc(kdoc)
+                .build()
+        }
+
+        val constructor = FunSpec.constructorBuilder()
+        val properties = navArguments.map { navArg ->
+            constructor.addParameter(
+                ParameterSpec
+                    .builder(navArg.name, navArg.typeName)
+                    .apply { if (navArg.typeName.isNullable) defaultValue("null") }
+                    .build()
+            )
+            PropertySpec.builder(navArg.name, navArg.typeName).initializer(navArg.name).build()
+        }
+
+        return TypeSpec
+            .classBuilder(routeClassName)
+            .addModifiers(KModifier.DATA)
+            .addAnnotation(serializable)
+            .addKdoc(kdoc)
+            .primaryConstructor(constructor.build())
+            .addProperties(properties)
+            .build()
     }
 
     private fun isConstructible(declaration: KSClassDeclaration): Boolean {
@@ -852,6 +860,10 @@ internal class MviGenerator(private val codeGenerator: CodeGenerator, private va
         val MEMBER_REDUCER = ClassName("com.buildkt.mvi", "Reducer")
 
         val MEMBER_SAVED_STATE_HANDLE = ClassName("androidx.lifecycle", "SavedStateHandle")
+        val MEMBER_SERIALIZABLE = ClassName("kotlinx.serialization", "Serializable")
+
+        // What Navigation's type-safe routes serialize without a custom NavType.
+        val SUPPORTED_NAV_ARGUMENT_TYPES = setOf(STRING, INT, LONG, FLOAT, BOOLEAN)
         val MEMBER_SIDE_EFFECT = ClassName("com.buildkt.mvi", "SideEffect")
         val MEMBER_SIDE_EFFECT_MAP = ClassName("com.buildkt.mvi", "SideEffectMap")
         val MEMBER_INTENT_SIDE_EFFECT = ClassName("com.buildkt.mvi", "IntentSideEffect")

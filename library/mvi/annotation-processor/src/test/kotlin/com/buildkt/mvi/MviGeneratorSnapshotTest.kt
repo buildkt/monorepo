@@ -44,7 +44,7 @@ class MviGeneratorSnapshotTest {
     )
 
     @Test
-    fun `screen with navigation, a nav argument and side effects`() = assertSnapshot(
+    fun `screen with navigation, required and optional nav arguments, and side effects`() = assertSnapshot(
         case = "counter",
         counterModel,
         SourceFile.kotlin(
@@ -57,7 +57,12 @@ class MviGeneratorSnapshotTest {
             import com.buildkt.mvi.NavArgument
 
             @MviScreen(uiState = CounterUiState::class, intent = CounterIntent::class)
-            fun CounterPane(state: CounterUiState, onIntent: (CounterIntent) -> Unit, @NavArgument counterId: String) = Unit
+            fun CounterPane(
+                state: CounterUiState,
+                onIntent: (CounterIntent) -> Unit,
+                @NavArgument counterId: String,
+                @NavArgument label: String? = null,
+            ) = Unit
 
             @MviSideEffects(uiState = CounterUiState::class)
             class CounterSideEffectsImpl
@@ -107,6 +112,33 @@ class MviGeneratorSnapshotTest {
         assertTrue(
             result.kspErrors().any { "must have a 'state' parameter" in it },
             "Expected the missing-state error, got:\n${result.kspErrors()}",
+        )
+    }
+
+    @Test
+    fun `a nav argument a route can't carry is an error`() {
+        val (result, _) = runProcessor(
+            counterModel,
+            SourceFile.kotlin(
+                "CounterPane.kt",
+                """
+                package com.example.counter
+
+                import com.buildkt.mvi.MviScreen
+                import com.buildkt.mvi.NavArgument
+
+                @MviScreen(uiState = CounterUiState::class, intent = CounterIntent::class)
+                fun CounterPane(state: CounterUiState, onIntent: (CounterIntent) -> Unit, @NavArgument state2: CounterUiState) = Unit
+                """.trimIndent(),
+            ),
+        )
+
+        assertTrue(
+            result.kspErrors().any {
+                "@NavArgument 'state2'" in it &&
+                    "must be a String, Int, Long, Float or Boolean" in it
+            },
+            "Expected the unsupported-argument error, got:\n${result.kspErrors()}",
         )
     }
 

@@ -3,6 +3,7 @@ package com.buildkt.mvi.android
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavController
+import androidx.navigation.navOptions
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -15,13 +16,14 @@ import kotlinx.coroutines.flow.onEach
  */
 sealed interface NavigationEvent {
     /**
-     * Navigates to a specific route string.
+     * Navigates to a route: preferably a `@Serializable` route object, such as the `<Screen>Route` that `@MviScreen`
+     * generates; a route string also works.
      *
      * @param route The destination route.
-     * @param popUpToRoute Optional route to pop up to before navigating.
+     * @param popUpToRoute Optional route (object or string) to pop up to before navigating.
      * @param inclusive Whether the `popUpToRoute` itself should be popped.
      */
-    data class To(val route: String, val popUpToRoute: String? = null, val inclusive: Boolean = false) : NavigationEvent
+    data class To(val route: Any, val popUpToRoute: Any? = null, val inclusive: Boolean = false) : NavigationEvent
 
     /** Pops the current screen from the back stack. */
     data object PopBack : NavigationEvent
@@ -29,10 +31,10 @@ sealed interface NavigationEvent {
     /**
      * Pops the back stack up to a specific destination.
      *
-     * @param route The destination to pop to.
+     * @param route The destination to pop to: a `@Serializable` route object or a route string.
      * @param inclusive Whether the destination itself should also be popped.
      */
-    data class PopUpTo(val route: String, val inclusive: Boolean = false) : NavigationEvent
+    data class PopUpTo(val route: Any, val inclusive: Boolean = false) : NavigationEvent
 
     /**
      * Pops the current screen and returns a result to the previous destination.
@@ -70,12 +72,26 @@ fun <S, I : Any> CollectNavigationEvents(viewModel: ViewModel<S, I>, navControll
  */
 private fun NavController.navigate(navEvent: NavigationEvent) {
     when (navEvent) {
-        is NavigationEvent.To -> navigate(route = navEvent.route) {
-            navEvent.popUpToRoute?.let { popUpTo(it) { inclusive = navEvent.inclusive } }
+        is NavigationEvent.To -> {
+            val options = navOptions {
+                when (val popUpTo = navEvent.popUpToRoute) {
+                    null -> Unit
+                    is String -> popUpTo(route = popUpTo) { inclusive = navEvent.inclusive }
+                    else -> popUpTo(route = popUpTo) { inclusive = navEvent.inclusive }
+                }
+            }
+            // A String goes to the string overload: the generic one would try to serialize it as a route object.
+            when (val route = navEvent.route) {
+                is String -> navigate(route = route, navOptions = options)
+                else -> navigate(route = route, navOptions = options)
+            }
         }
 
         is NavigationEvent.PopBack -> popBackStack()
-        is NavigationEvent.PopUpTo -> popBackStack(navEvent.route, navEvent.inclusive)
+        is NavigationEvent.PopUpTo -> when (val route = navEvent.route) {
+            is String -> popBackStack(route = route, inclusive = navEvent.inclusive)
+            else -> popBackStack(route = route, inclusive = navEvent.inclusive)
+        }
         is NavigationEvent.PopBackWithResult<*> -> {
             // Set the result on the SavedStateHandle of the previous back stack entry.
             previousBackStackEntry?.savedStateHandle?.set(navEvent.key, navEvent.result)

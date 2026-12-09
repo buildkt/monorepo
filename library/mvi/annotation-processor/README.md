@@ -9,18 +9,19 @@ For every `@MviScreen` annotated Composable, the processor generates a complete 
 ### 1. `*ViewModel` & `*Factory`
 Generates a specialized Android `ViewModel` that hosts the MVI loop. It also generates a `ViewModelProvider.Factory` so that the ViewModel can be instantiated with the necessary logic (Reducer, SideEffects) without manual plumbing.
 
-### 2. `NavGraphBuilder.*Pane()`
-Generates a type-safe extension function for the Jetpack Navigation Component. This is where you configure your screen's behavior:
+### 2. `*Route` & `NavGraphBuilder.*Pane()`
+Generates the screen's type-safe route, a `@Serializable` class built from its `@NavArgument` parameters (`ProfileRoute`, or `ProfileRoute(userId)` with an argument), and an extension function that registers the screen as that route's destination. This is where you configure your screen's behavior:
 ```kotlin
-navController.composable(...) {
-    profilePane(navController, route = "profile") {
-        reducer = ProfileReducer()
+NavHost(navController, startDestination = ProfileRoute) {
+    profilePane(navController) {
+        reducer = ProfileReducer
         sideEffects {
             loadUser = sideEffect { ... }
         }
     }
 }
 ```
+The module compiling the generated code needs the Kotlin serialization plugin (`org.jetbrains.kotlin.plugin.serialization`) for the routes.
 
 ### 3. `*SideEffectMap`
 Generates an interface and a DSL implementation that maps your `Intent` sealed classes to their corresponding `SideEffect` logic. It automatically handles the `when(intent)` routing for you.
@@ -36,7 +37,7 @@ If you use decoupled side effects with `@MviSideEffects`, the processor generate
 2. **Validation**: It ensures the Composable has the required `state` and `onIntent` parameters with matching types.
 3. **Intent Analysis**: It inspects the `Intent` sealed hierarchy to build a exhaustive mapping of possible actions.
 4. **Code Generation**: Using **KotlinPoet**, it writes the `ViewModel`, `Navigation`, and `SideEffect` infrastructure files.
-5. **Argument Binding**: It looks for `@NavArgument` and generates the code to extract those values from the `NavBackStackEntry`.
+5. **Argument Binding**: It turns the `@NavArgument` parameters into the route's properties and reads them back with `toRoute()`.
 
 ---
 

@@ -7,9 +7,11 @@ import com.buildkt.mvi.SideEffect
 import com.buildkt.mvi.SideEffectResult
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.observableSideEffect
-import com.buildkt.pricetrack.composition.navigation.PriceTrackRoute
+import com.buildkt.pricetrack.composition.navigation.PriceTrackGraph
+import com.buildkt.pricetrack.composition.navigation.route
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
+import com.buildkt.pricetrack.feature.authenticationlogin.LoginRoute
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.map
@@ -33,8 +35,8 @@ class MainSideEffects @Inject constructor(
                 }
                 SideEffectResult.Navigation(
                     event = NavigationEvent.To(
-                        route = PriceTrackRoute.Login.route,
-                        popUpToRoute = PriceTrackRoute.navGraphRoute,
+                        route = LoginRoute,
+                        popUpToRoute = PriceTrackGraph,
                         inclusive = true
                     )
                 )
@@ -48,11 +50,7 @@ class MainSideEffects @Inject constructor(
             if (state.selectedTab == intent.tab) {
                 SideEffectResult.NoOp
             } else {
-                val route = when (intent.tab) {
-                    MainTab.Products -> PriceTrackRoute.ProductList.route
-                    MainTab.Account -> PriceTrackRoute.AccountMenu.route
-                }
-                SideEffectResult.Navigation(event = NavigationEvent.To(route))
+                SideEffectResult.Navigation(event = NavigationEvent.To(route = intent.tab.route()))
             }
         }
 }

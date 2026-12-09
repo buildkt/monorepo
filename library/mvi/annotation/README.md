@@ -29,7 +29,7 @@ fun ProfilePane(
 ---
 
 ### `@NavArgument`
-Automates the extraction of navigation parameters. Mark any parameter in an `@MviScreen` Composable with this annotation, and the framework will handle the `SavedStateHandle` retrieval for you.
+Declares a navigation argument. Each `@NavArgument` parameter of an `@MviScreen` Composable becomes a property of the screen's generated type-safe route, and the generated navigation function passes it back to the Pane. Supported types are `String`, `Int`, `Long`, `Float` and `Boolean`, nullable or not; a nullable argument defaults to `null` in the route. Pass an ID and load the rest, rather than a whole object.
 
 **Example:**
 ```kotlin
@@ -38,8 +38,11 @@ Automates the extraction of navigation parameters. Mark any parameter in an `@Mv
 fun UserDetailsPane(
     state: UserUiState,
     onIntent: (UserIntent) -> Unit,
-    @NavArgument userId: String // Automatically extracted from route "user/{userId}"
+    @NavArgument userId: String, // Generates @Serializable data class UserDetailsRoute(val userId: String)
 ) { ... }
+
+// Navigate with the route object:
+navigateToRoute { _, intent -> UserDetailsRoute(userId = intent.userId) }
 ```
 
 ---
