@@ -14,6 +14,13 @@ sealed interface ProductFormIntent {
 
     data object ImageProcessingStarted : ProductFormIntent
 
+    /** The user chose to take a photo: SideEffects create the capture file and its content URI. */
+    data object TakePhotoClicked : ProductFormIntent
+
+    data class CameraCaptureReady(val uriString: String) : ProductFormIntent
+
+    data object CameraCaptureLaunched : ProductFormIntent
+
     data class ImageSelected(val bytes: ByteArray, val contentType: String) : ProductFormIntent
 
     data class LoadProduct(val productId: String?) : ProductFormIntent

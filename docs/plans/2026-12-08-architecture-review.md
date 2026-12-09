@@ -127,6 +127,13 @@ inconsistencies and shortcuts are the main risk, not missing features.
    **Fixed in Phase 0**: `samples/**/*.kt` and `library/**/*.kt` are now declared inputs.
 2. **Line-grep is brittle** (misses wildcard imports, aliases, multi-line calls; false positives in comments).
    Replace with **Konsist** (Kotlin-aware architecture tests) for code rules.
+   **Done (Phase 2)** with **Android Lint** instead of Konsist: type-resolved UAST checks in `:library:lint-rules`,
+   unit-tested with `lint-tests`, run by every convention plugin (JVM modules via `com.android.lint`) and by CI's
+   `./gradlew lint`. Lint tracks its inputs itself, so item 1's workaround is gone with the deleted
+   `:library:architecture-rules` module. Rules: `InjectedDispatcher`, `PaneInlineIo`, `HardcodedUiText` (new:
+   Panes outside previews, and Reducers) and `RawErrorMessage`, which replaces the old "no
+   `AppError.Unknown(Exception("…"))` in SideEffects" rule: those messages never reach users, but nine Panes did show
+   `AppError.message` for network errors, now fixed.
 3. **Two rules are redundant with the module graph**: domain is a JVM module (can't import Android) and features don't
    depend on `data` (can't import it). Enforce the *dependency graph* instead with a module-graph assertion
    (e.g. `com.jraska.module.graph.assertion`: `feature -/-> feature`, `feature -/-> data`, `domain -> nothing`).
@@ -137,7 +144,7 @@ inconsistencies and shortcuts are the main risk, not missing features.
    `assertModuleGraph` (part of `check` and a CI step) that checks the module's own declared project dependencies
    against path-based layer rules. The root `convention.module.graph` renders the verified edges as Mermaid into the
    README, and `checkModuleGraph` fails CI if that graph is stale. The rules are unit-tested in `build-logic`.
-   The two redundant grep rules are removed together with the Konsist migration.
+   The two redundant grep rules (domain imports, feature → data imports) were dropped with the lint migration.
 
 ### 5. CI / release
 
@@ -199,8 +206,8 @@ Ordered for value / risk. Each phase is independently mergeable.
 
 ### Phase 2 — Enforce the architecture for real (1 day)
 - [x] Add module-graph assertions (feature ↛ feature, feature ↛ data, domain is a leaf) and a generated graph in README.
-- [ ] Migrate grep rules to Konsist; add a "no hard-coded strings in Reducer/Pane" rule.
-- [ ] If the custom test stays, declare source dirs as task inputs.
+- [x] Migrate grep rules to Konsist; add a "no hard-coded strings in Reducer/Pane" rule. (Done with Android Lint.)
+- [x] If the custom test stays, declare source dirs as task inputs. (Moot: the custom test module is deleted.)
 
 ### Phase 3 — Harden the MVI library (2–3 days, bump to 0.6.0)
 - [ ] Ordered intent processing + atomic `update {}`.

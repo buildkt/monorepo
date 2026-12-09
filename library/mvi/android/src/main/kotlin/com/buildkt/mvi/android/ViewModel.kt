@@ -50,8 +50,10 @@ abstract class ViewModel<State, Intent : Any>(
     StateHolder<State, Intent, NavigationEvent> {
     /**
      * Scope used for persistence on clear; independent of viewModelScope so save can complete
-     * after the ViewModel is cleared.
+     * after the ViewModel is cleared. A published library can't depend on the monorepo's injected
+     * dispatcher qualifiers, hence the direct `Dispatchers.IO`.
      */
+    @Suppress("InjectedDispatcher")
     private val persistenceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val stateHolder =

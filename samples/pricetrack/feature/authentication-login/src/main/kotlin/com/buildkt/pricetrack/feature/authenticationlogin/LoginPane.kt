@@ -218,7 +218,7 @@ private fun AppError.asString(): String = when (this) {
         AppError.Data.NetworkType.NO_INTERNET -> stringResource(R.string.authentication_login_error_no_internet)
         AppError.Data.NetworkType.SERVER_ERROR,
         AppError.Data.NetworkType.SERVICE_UNAVAILABLE -> stringResource(R.string.authentication_login_error_server)
-        else -> message ?: stringResource(R.string.authentication_login_error_unknown)
+        else -> stringResource(R.string.authentication_login_error_unknown)
     }
     is AppError.Data.Local -> stringResource(R.string.authentication_login_error_unknown)
     is AppError.Auth -> when (type) {

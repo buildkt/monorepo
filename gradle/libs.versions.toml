@@ -20,6 +20,8 @@ pagingCompose = "3.5.1"
 
 roborazzi="1.80.0"
 mavenPublish = "0.35.0"
+# Android Lint ships with AGP: its version is always the AGP version + 23.0.0
+lint = "32.5.3"
 room="2.8.5"
 
 [libraries]
@@ -102,6 +104,9 @@ preview-scanner-compose = { module = "io.github.sergio-sastre.ComposablePreviewS
 preview-scanner-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
 roborazzi-plugin-lib = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
 maven-publish-plugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "mavenPublish" }
+lint-api = { module = "com.android.tools.lint:lint-api", version.ref = "lint" }
+lint-checks = { module = "com.android.tools.lint:lint-checks", version.ref = "lint" }
+lint-tests = { module = "com.android.tools.lint:lint-tests", version.ref = "lint" }
 
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.3.1" }
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.3.1" }

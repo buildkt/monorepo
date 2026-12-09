@@ -23,6 +23,16 @@ val ProductFormReducer: Reducer<ProductFormUiState, ProductFormIntent> = Reducer
             isImageLoading = true,
         )
 
+        is ProductFormIntent.TakePhotoClicked -> state
+
+        is ProductFormIntent.CameraCaptureReady -> state.copy(
+            pendingCameraCaptureUri = intent.uriString,
+        )
+
+        is ProductFormIntent.CameraCaptureLaunched -> state.copy(
+            pendingCameraCaptureUri = null,
+        )
+
         is ProductFormIntent.ImageSelected -> state.copy(
             selectedImageBytes = intent.bytes,
             selectedImageContentType = intent.contentType,

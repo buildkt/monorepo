@@ -2,6 +2,7 @@ package com.buildkt.pricetrack.feature.productform
 
 import android.content.Context
 import android.net.Uri
+import androidx.core.content.FileProvider
 import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
@@ -10,6 +11,7 @@ import com.buildkt.pricetrack.domain.AppErrorException
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.repository.ProductRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -33,6 +35,26 @@ class ProductFormSideEffectsImpl @Inject constructor(
     override val saveChanges = saveProduct(productRepository)
 
     override val imageUriPicked = processImageUri(context, ioDispatcher)
+
+    override val takePhotoClicked = prepareCameraCapture(context, ioDispatcher)
+}
+
+/** Creates the file the camera writes to, under the `images/` cache path the app's FileProvider shares. */
+private fun prepareCameraCapture(
+    context: Context,
+    ioDispatcher: CoroutineDispatcher,
+) = sideEffect<ProductFormUiState, ProductFormIntent> { _, _ ->
+    try {
+        val file = withContext(ioDispatcher) {
+            val directory = File(context.cacheDir, "images").apply { mkdirs() }
+            File.createTempFile("product_${System.currentTimeMillis()}", ".jpg", directory)
+        }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        ProductFormIntent.CameraCaptureReady(uriString = uri.toString())
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        null
+    }
 }
 
 private fun processImageUri(

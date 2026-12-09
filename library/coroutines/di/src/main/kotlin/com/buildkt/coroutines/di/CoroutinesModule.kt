@@ -15,6 +15,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
+// The one place allowed to reference Dispatchers directly: everything else injects the qualified dispatchers.
+@Suppress("InjectedDispatcher")
 @Module
 @InstallIn(SingletonComponent::class)
 object CoroutinesModule {
