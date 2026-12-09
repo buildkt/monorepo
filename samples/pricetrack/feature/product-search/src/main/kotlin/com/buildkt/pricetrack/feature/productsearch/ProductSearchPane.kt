@@ -40,7 +40,7 @@ import com.buildkt.material3.tokens.spacers
 import com.buildkt.mvi.MviScreen
 import com.buildkt.mvi.MviStream
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 
 @MviScreen(
     uiState = ProductSearchUiState::class,
@@ -173,7 +173,8 @@ private fun ProductSearchPanePreview() {
                 selectedBrand = "Campina",
             ),
             onIntent = {},
-            results = flowOf(
+            // A StateFlow, so the paged items are there on the first frame instead of a loading state
+            results = MutableStateFlow(
                 value = PagingData.from(
                     data = listOf(
                         ProductUiState(

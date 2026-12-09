@@ -1,0 +1,86 @@
+name: Record screenshots
+
+# Updates the checked-in screenshot baselines (each module's snapshots/), only when asked:
+# - add the `record-screenshots` label to a pull request whose branch is in this repository, or
+# - run this workflow from the Actions tab on a branch.
+# It re-records only the screenshots that no longer match their baseline (and records missing ones), commits them to
+# the branch, and removes the label. Review the new images in the PR's diff.
+#
+# A commit pushed with the workflow's token doesn't start other workflows, so re-run "Build & Test" (or push again)
+# afterwards to get a green check on the new commit.
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-screenshots-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: Record screenshots
+    # Never for a fork's branch: this job can push
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'record-screenshots' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The branch itself, not the PR's merge commit, so the new baselines can be pushed to it
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # verifyAndRecord fails when it finds a changed screenshot, even though it records it. So it's an error only
+      # when the build failed and recorded nothing.
+      - name: Record changed screenshots
+        run: |
+          status=0
+          ./gradlew verifyAndRecordRoborazziDebug --continue || status=$?
+          if [ "$status" -ne 0 ] && ! git status --porcelain | grep -q 'snapshots/.*\.png$'; then
+            echo "The build failed without recording a screenshot; see the log above."
+            exit "$status"
+          fi
+
+      - name: Commit the new baselines
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git add -A -- ':(glob)**/snapshots/*.png'
+          if git diff --cached --quiet; then
+            echo "Every screenshot already matches its baseline."
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test: record changed screenshots"
+          git push origin "HEAD:$BRANCH"
+
+      # So adding the label again records again
+      - name: Remove the label
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: gh pr edit "$PR" --repo "$REPO" --remove-label record-screenshots

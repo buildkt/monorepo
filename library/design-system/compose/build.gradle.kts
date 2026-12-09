@@ -39,6 +39,8 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     testImplementation(libs.bundles.test.unit)
     testImplementation(libs.bundles.test.screenshot)
+    // The generated screenshot tests are JUnit 4; without this engine the JUnit Platform runs none of them
+    testRuntimeOnly(libs.junit.vintage.engine)
 }
 
 roborazzi {
