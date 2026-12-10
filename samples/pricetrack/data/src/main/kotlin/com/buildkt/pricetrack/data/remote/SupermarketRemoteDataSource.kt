@@ -1,83 +1,42 @@
 package com.buildkt.pricetrack.data.remote
 
+import com.buildkt.pricetrack.api.ApiRoutes.Supermarkets
+import com.buildkt.pricetrack.api.SupermarketDto
+import com.buildkt.pricetrack.api.SupermarketUpsertDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.request.patch
-import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
 import javax.inject.Inject
 
 interface SupermarketRemoteDataSource {
+    /** The shared supermarkets and the signed-in user's own. */
     suspend fun getSupermarkets(): List<SupermarketDto>
 
-    suspend fun createSupermarket(
-        id: String,
-        name: String,
-        logoUri: String,
-        mapsLink: String
-    ): SupermarketDto
+    /** Creates the supermarket [id] or replaces it; safe to retry. */
+    suspend fun upsertSupermarket(id: String, name: String, logoUri: String, mapsLink: String): SupermarketDto
 
-    suspend fun updateSupermarket(
-        id: String,
-        name: String,
-        logoUri: String,
-        mapsLink: String
-    ): SupermarketDto
-
+    /** Deletes the supermarket; deleting one that's already gone succeeds. */
     suspend fun deleteSupermarket(id: String)
 }
 
-class KtorSupermarketRemoteDataSource @Inject constructor(private val httpClient: HttpClient,) :
+class KtorSupermarketRemoteDataSource @Inject constructor(private val httpClient: HttpClient) :
     SupermarketRemoteDataSource {
 
-    override suspend fun getSupermarkets(): List<SupermarketDto> = httpClient.get("rest/v1/supermarkets") {
-        header("Accept", "application/json")
+    override suspend fun getSupermarkets(): List<SupermarketDto> = httpClient.get(Supermarkets.ALL).body()
+
+    override suspend fun upsertSupermarket(
+        id: String,
+        name: String,
+        logoUri: String,
+        mapsLink: String
+    ): SupermarketDto = httpClient.put(Supermarkets.byId(id)) {
+        setBody(SupermarketUpsertDto(name, logoUri, mapsLink))
     }.body()
 
-    override suspend fun createSupermarket(
-        id: String,
-        name: String,
-        logoUri: String,
-        mapsLink: String
-    ): SupermarketDto = httpClient.post("rest/v1/supermarkets") {
-        contentType(ContentType.Application.Json)
-        header("Prefer", "return=representation")
-        setBody(
-            SupermarketDto(
-                id = id,
-                name = name,
-                logoUri = logoUri,
-                mapsLink = mapsLink
-            )
-        )
-    }.body<List<SupermarketDto>>().first()
-
-    override suspend fun updateSupermarket(
-        id: String,
-        name: String,
-        logoUri: String,
-        mapsLink: String
-    ): SupermarketDto = httpClient.patch("rest/v1/supermarkets") {
-        url { parameters.append("id", "eq.$id") }
-        contentType(ContentType.Application.Json)
-        header("Prefer", "return=representation")
-        setBody(
-            SupermarketUpdateDto(
-                name = name,
-                logoUri = logoUri,
-                mapsLink = mapsLink
-            )
-        )
-    }.body<List<SupermarketDto>>().first()
-
     override suspend fun deleteSupermarket(id: String) {
-        httpClient.delete("rest/v1/supermarkets") {
-            url { parameters.append("id", "eq.$id") }
-        }
+        httpClient.delete(Supermarkets.byId(id))
     }
 }
