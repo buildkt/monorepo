@@ -14,12 +14,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 
-class SupabaseHttpClientTest {
+class PriceTrackApiClientTest {
 
     private val session = Session(
         accessToken = "access-token",
@@ -30,24 +31,24 @@ class SupabaseHttpClientTest {
     )
 
     @Test
-    fun `a signed-in request carries the API key and the session's bearer token`() = runTest {
+    fun `a signed-in request goes to the base URL with the session's bearer token`() = runTest {
         val requests = mutableListOf<HttpRequestData>()
         val client = client(FakeSessionManager(flowOf(session)), requests, HttpStatusCode.OK)
 
-        client.get("rest/v1/products")
+        client.get("api/v1/products")
 
-        assertEquals("test-key", requests.single().headers["apikey"])
+        assertEquals("http://api.test/api/v1/products", requests.single().url.toString())
         assertEquals("Bearer access-token", requests.single().headers[HttpHeaders.Authorization])
     }
 
     @Test
-    fun `a signed-out request authorizes with the API key`() = runTest {
+    fun `a signed-out request carries no authorization`() = runTest {
         val requests = mutableListOf<HttpRequestData>()
         val client = client(FakeSessionManager(flowOf(null)), requests, HttpStatusCode.OK)
 
-        client.get("rest/v1/products")
+        client.get("api/v1/auth/login")
 
-        assertEquals("Bearer test-key", requests.single().headers[HttpHeaders.Authorization])
+        assertNull(requests.single().headers[HttpHeaders.Authorization])
     }
 
     @Test
@@ -55,7 +56,7 @@ class SupabaseHttpClientTest {
         val sessionManager = FakeSessionManager(flowOf(session))
         val client = client(sessionManager, mutableListOf(), HttpStatusCode.Unauthorized)
 
-        assertFailsWith<ClientRequestException> { client.get("rest/v1/products") }
+        assertFailsWith<ClientRequestException> { client.get("api/v1/products") }
 
         assertTrue(sessionManager.cleared)
     }
@@ -65,18 +66,18 @@ class SupabaseHttpClientTest {
         val sessionManager = FakeSessionManager(flowOf(session))
         val client = client(sessionManager, mutableListOf(), HttpStatusCode.Forbidden)
 
-        assertFailsWith<ClientRequestException> { client.get("rest/v1/products") }
+        assertFailsWith<ClientRequestException> { client.get("api/v1/products") }
 
         assertFalse(sessionManager.cleared)
     }
 
     private fun client(sessionManager: SessionManager, requests: MutableList<HttpRequestData>, status: HttpStatusCode) =
-        RemoteModule.supabaseHttpClient(
+        RemoteModule.priceTrackApiClient(
             engine = MockEngine { request ->
                 requests += request
                 respond(content = "[]", status = status)
             },
-            apiKey = "test-key",
+            baseUrl = "http://api.test/",
             sessionManager = sessionManager,
             debugLogging = false, // android.util.Log isn't available in unit tests
         )

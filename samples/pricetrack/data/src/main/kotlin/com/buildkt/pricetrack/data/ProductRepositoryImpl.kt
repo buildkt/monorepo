@@ -13,6 +13,7 @@ import com.buildkt.pricetrack.data.local.ProductDao
 import com.buildkt.pricetrack.data.local.ProductEntity
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
+import com.buildkt.pricetrack.data.remote.ApiEndpoint
 import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteMediator
@@ -39,6 +40,7 @@ class ProductRepositoryImpl @Inject constructor(
     private val remoteDataSource: ProductRemoteDataSource,
     private val openFoodFactsRemoteDataSource: OpenFoodFactsRemoteDataSource,
     private val syncManager: SyncManager,
+    private val apiEndpoint: ApiEndpoint,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ProductRepository {
 
@@ -128,9 +130,8 @@ class ProductRepositoryImpl @Inject constructor(
             var imagePath: String? = null
             if (imageBytes != null) {
                 try {
-                    val path = "products/$id.jpg"
                     val ktContentType = contentType?.let { ContentType.parse(it) } ?: ContentType.Image.JPEG
-                    imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
+                    imagePath = remoteDataSource.uploadProductImage(id, imageBytes, ktContentType)
                 } catch (_: Exception) {
                     // Offline upload fallback
                 }
@@ -165,9 +166,8 @@ class ProductRepositoryImpl @Inject constructor(
             var updatedProduct = product
             if (imageBytes != null) {
                 try {
-                    val path = "products/${product.id}.jpg"
                     val ktContentType = contentType?.let { ContentType.parse(it) } ?: ContentType.Image.JPEG
-                    val imagePath = remoteDataSource.uploadProductImage(path, imageBytes, ktContentType)
+                    val imagePath = remoteDataSource.uploadProductImage(product.id, imageBytes, ktContentType)
                     updatedProduct = product.copy(imagePath = imagePath)
                 } catch (_: Exception) {
                     // Offline upload fallback
@@ -217,10 +217,5 @@ class ProductRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun buildImageUrl(imagePath: String?): String? =
-        imagePath?.let { "${SUPABASE_URL.removeSuffix("/")}/storage/v1/object/public/product-images/$it" }
-
-    companion object {
-        private const val SUPABASE_URL = "https://tohdrpumaltxjftpyhef.supabase.co/"
-    }
+    private fun buildImageUrl(imagePath: String?): String? = imagePath?.let(apiEndpoint::imageUrl)
 }
