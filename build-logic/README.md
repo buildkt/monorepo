@@ -54,10 +54,26 @@ every feature).
 | `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `lint-rules`) | Kotlin JVM, Dokka, ktlint, Android Lint | — |
+| `convention.kmp.compose.library` | Compose Multiplatform libraries under `library/` (Android + desktop), such as the design system | Kotlin Multiplatform, AGP's `com.android.kotlin.multiplatform.library`, Compose compiler, Compose Multiplatform, ktlint | `commonMain`: Compose Multiplatform runtime, foundation, UI, Material 3, resources, tooling preview; `commonTest`: kotlin-test, coroutines-test |
+| `convention.kmp.feature` | Multiplatform `samples/*/feature/*`: the screen in `commonMain`, the `@MviSideEffects` class in `androidMain` | everything `convention.kmp.compose.library` applies, plus KSP (Android target only), Kotlin serialization, Roborazzi | `commonMain`: the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:annotation`, `mvi:core`, Material icons, Coil, `javax.inject`. `androidMain`: Compose BOM, `activity-provider`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose. `kspAndroid`: MVI processor and Hilt compiler |
+| `convention.desktop.application` | `samples/*/desktop`: the desktop (JVM) entry point and composition root | Kotlin JVM, Compose compiler, Compose Multiplatform, ktlint | the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:core`, Compose Desktop for the current OS, coroutines-swing (`Dispatchers.Main`); kotlin-test, coroutines-test |
 | `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
 | `convention.module.graph` | The root project only | Renders the sample apps' module graph into `README.md` (`generateModuleGraph`, `checkModuleGraph`) and lists the modules a change affects (`affectedModules`); see [Module graph](#module-graph) | — |
 
-The composition and feature plugins also generate Roborazzi screenshot tests from every `@Preview` in the
+The multiplatform plugins (`convention.kmp.*`, `convention.desktop.application`) are new and no module uses them yet;
+see [the desktop support plan](../docs/plans/2026-12-10-desktop-support-plan.md). Two gaps remain before features
+move to them:
+
+- They don't run Android Lint, so the architecture checks from `:library:lint-rules` don't cover their code yet
+  (planned in PR 0.2).
+- Both targets run on a JVM, so `commonMain` may still use JVM-only libraries (`javax.inject`, the plain Kotlin
+  modules). That ends when a web or iOS target is added.
+
+Compose resources (`src/commonMain/composeResources/`) generate an internal `Res` class in `<namespace>.resources`,
+for example `com.buildkt.pricetrack.feature.supermarketlist.resources.Res`. Without that convention, Compose would name
+the package after the checkout folder. ktlint skips `build/generated/`, where `Res` and its helpers are generated.
+
+The composition and feature plugins (Android and multiplatform) also generate Roborazzi screenshot tests from every `@Preview` in the
 module's namespace package (including private previews), with snapshots in the module's `snapshots/` folder.
 The generated tests are JUnit 4, so they only run once the JUnit Vintage engine is on the test runtime
 classpath; until then they compile but are not executed.
@@ -71,7 +87,7 @@ from its path (`internal/ModuleGraphRules.kt`):
 | Layer | Path | May depend on |
 |-------|------|---------------|
 | app | `:samples:<app>:app` | composition, library |
-| composition | `:samples:<app>:composition` | feature, data, domain, library |
+| composition | `:samples:<app>:composition`, `:samples:<app>:desktop` (the desktop app is its own composition root) | feature, data, domain, library |
 | feature | `:samples:<app>:feature:<screen>` | domain, library |
 | data | `:samples:<app>:data` | domain, library |
 | domain | `:samples:<app>:domain` | library |

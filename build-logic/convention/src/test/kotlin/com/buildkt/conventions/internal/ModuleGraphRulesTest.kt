@@ -18,6 +18,7 @@ class ModuleGraphRulesTest {
     fun `layers come from module paths`() {
         assertEquals(Layer.APP, ModuleGraphRules.layerOf(app))
         assertEquals(Layer.COMPOSITION, ModuleGraphRules.layerOf(composition))
+        assertEquals(Layer.COMPOSITION, ModuleGraphRules.layerOf(":samples:pricetrack:desktop"))
         assertEquals(Layer.FEATURE, ModuleGraphRules.layerOf(feature))
         assertEquals(Layer.DATA, ModuleGraphRules.layerOf(data))
         assertEquals(Layer.DOMAIN, ModuleGraphRules.layerOf(domain))

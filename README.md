@@ -222,6 +222,9 @@ The project uses custom Gradle convention plugins for consistent configuration:
 | `convention.android.feature` | Feature module: Compose, Hilt, MVI + design system, preview screenshot tests |
 | `convention.android.library` | Plain Android library |
 | `convention.kotlin.library` | Pure Kotlin/JVM module (e.g. `domain`) |
+| `convention.kmp.compose.library` | Compose Multiplatform library (Android + desktop), e.g. the design system |
+| `convention.kmp.feature` | Feature module shared by Android and desktop: screen in `commonMain`, MVI codegen on Android |
+| `convention.desktop.application` | Desktop (JVM) app: entry point and composition root |
 
 See [build-logic/README.md](build-logic/README.md) for what each plugin applies.
 
