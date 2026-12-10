@@ -46,6 +46,14 @@ class ModuleGraphRendererTest {
     }
 
     @Test
+    fun `multiplatform main source sets count as production edges, their tests and KSP do not`() {
+        listOf("api", "implementation", "commonMainImplementation", "androidMainApi", "desktopMainImplementation")
+            .forEach { assertEquals(true, ModuleGraphRenderer.isGraphConfiguration(it), it) }
+        listOf("testImplementation", "commonTestImplementation", "androidHostTestImplementation", "kspAndroid")
+            .forEach { assertEquals(false, ModuleGraphRenderer.isGraphConfiguration(it), it) }
+    }
+
+    @Test
     fun `replaces only the text between the markers`() {
         val readme = "# Title\n${ModuleGraphRenderer.START_MARKER}\nold graph\n${ModuleGraphRenderer.END_MARKER}\nafter\n"
 

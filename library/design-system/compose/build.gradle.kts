@@ -1,44 +1,47 @@
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 
 plugins {
-    alias(libs.plugins.convention.android.library)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ktlint)
+    alias(libs.plugins.convention.kmp.compose.library)
     alias(libs.plugins.roborazzi)
 }
 
-android {
-    namespace = "com.buildkt.material3"
+kotlin {
+    android {
+        namespace = "com.buildkt.material3"
+    }
 
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            all {
-                it.useJUnit()
-                it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
-            }
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.cmp.runtime)
+            api(libs.cmp.foundation)
+            api(libs.cmp.ui)
+            api(libs.cmp.material3)
+            api(libs.cmp.material.icons.core)
+            api(libs.cmp.material.icons.extended)
+            api(libs.cmp.ui.tooling.preview)
+            implementation(libs.compose.shimmer)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.okhttp)
+            implementation(libs.coil.svg)
+        }
+        androidMain.dependencies {
+            api(libs.androidx.activity.compose)
+            api(libs.androidx.core.ktx)
+            api(libs.androidx.lifecycle.runtime.ktx)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.bundles.test.unit)
+            implementation(libs.bundles.test.screenshot)
+            // The generated screenshot tests are JUnit 4; without this engine the JUnit Platform runs none of them
+            runtimeOnly(libs.junit.vintage.engine)
         }
     }
 }
 
-dependencies {
-    api(platform(libs.androidx.compose.bom))
-    api(libs.androidx.activity.compose)
-    api(libs.androidx.core.ktx)
-    api(libs.androidx.lifecycle.runtime.ktx)
-    api(libs.androidx.material3)
-    api(libs.androidx.material3.icons.core)
-    api(libs.androidx.material3.icons.extended)
-    api(libs.androidx.ui)
-    api(libs.androidx.ui.graphics)
-    api(libs.androidx.ui.tooling.preview)
-    implementation(libs.compose.shimmer)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network.okhttp)
-    implementation(libs.coil.svg)
-    debugImplementation(libs.androidx.ui.tooling)
-    testImplementation(libs.bundles.test.unit)
-    testImplementation(libs.bundles.test.screenshot)
+compose.resources {
+    packageOfResClass = "com.buildkt.material3.resources"
+    // Features read the design system's strings through its components, never through its Res class
+    publicResClass = false
 }
 
 roborazzi {

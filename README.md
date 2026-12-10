@@ -112,6 +112,7 @@ graph TD
     subgraph pricetrack
         samples_pricetrack_app["app"]
         samples_pricetrack_composition["composition"]
+        samples_pricetrack_desktop["desktop"]
         samples_pricetrack_feature_account_detail["feature:account-detail"]
         samples_pricetrack_feature_account_menu["feature:account-menu"]
         samples_pricetrack_feature_authentication_create["feature:authentication-create"]
@@ -143,6 +144,8 @@ graph TD
     samples_pricetrack_composition --> samples_pricetrack_feature_supermarket_form
     samples_pricetrack_composition --> samples_pricetrack_feature_supermarket_list
     samples_pricetrack_data --> samples_pricetrack_domain
+    samples_pricetrack_desktop --> samples_pricetrack_domain
+    samples_pricetrack_desktop --> samples_pricetrack_feature_supermarket_list
     samples_pricetrack_feature_account_detail --> samples_pricetrack_domain
     samples_pricetrack_feature_account_menu --> samples_pricetrack_domain
     samples_pricetrack_feature_authentication_create --> samples_pricetrack_domain

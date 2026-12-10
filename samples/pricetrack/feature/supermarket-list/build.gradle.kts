@@ -1,7 +1,14 @@
 plugins {
-    alias(libs.plugins.convention.android.feature)
+    alias(libs.plugins.convention.kmp.feature)
 }
 
-android {
-    namespace = "com.buildkt.pricetrack.feature.supermarketlist"
+kotlin {
+    android {
+        namespace = "com.buildkt.pricetrack.feature.supermarketlist"
+    }
+}
+
+compose.resources {
+    packageOfResClass = "com.buildkt.pricetrack.feature.supermarketlist.resources"
+    publicResClass = false
 }

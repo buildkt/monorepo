@@ -45,6 +45,7 @@ include(":library:mvi:core")
 /* region: pricetrack sample */
 include(":samples:pricetrack:app")
 include(":samples:pricetrack:composition")
+include(":samples:pricetrack:desktop")
 include(":samples:pricetrack:data")
 include(":samples:pricetrack:domain")
 include(":samples:pricetrack:feature:account-detail")

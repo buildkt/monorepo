@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(libs.android.tools.build.gradle)
     implementation(libs.android.kotlin.gradle.plugin)
+    implementation(libs.compose.multiplatform.gradle.plugin)
     implementation(libs.maven.publish.plugin)
     implementation(libs.roborazzi.plugin.lib)
     implementation(libs.room.gradle.plugin)
@@ -39,6 +40,18 @@ gradlePlugin {
         register("androidLibrary") {
             id = libs.plugins.convention.android.library.get().pluginId
             implementationClass = "com.buildkt.conventions.AndroidLibraryPlugin"
+        }
+        register("desktopApplication") {
+            id = libs.plugins.convention.desktop.application.get().pluginId
+            implementationClass = "com.buildkt.conventions.DesktopApplicationPlugin"
+        }
+        register("kmpComposeLibrary") {
+            id = libs.plugins.convention.kmp.compose.library.get().pluginId
+            implementationClass = "com.buildkt.conventions.KmpComposeLibraryPlugin"
+        }
+        register("kmpFeature") {
+            id = libs.plugins.convention.kmp.feature.get().pluginId
+            implementationClass = "com.buildkt.conventions.KmpFeaturePlugin"
         }
         register("kotlinLibrary") {
             id = "convention.kotlin.library"
