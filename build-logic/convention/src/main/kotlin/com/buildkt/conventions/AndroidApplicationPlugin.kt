@@ -39,10 +39,15 @@ class AndroidApplicationPlugin : Plugin<Project> {
                 vectorDrawables { useSupportLibrary = true }
             }
 
+            // R8 shrinks, optimizes and obfuscates release builds, using the app's proguard-rules.pro and the
+            // libraries' consumer-rules.pro. CI's assemble catches R8 errors; a keep rule missing at runtime only shows
+            // when the release app runs.
             buildTypes.getByName("release") {
-                isMinifyEnabled = false
-                isShrinkResources = false
-                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+                isMinifyEnabled = true
+                isShrinkResources = true
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+                // The app's own rules, when it has any (the design-system showcase needs none)
+                file("proguard-rules.pro").takeIf { it.isFile }?.let { proguardFiles(it) }
             }
 
             packaging {

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.5.3" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.3)" variant="all" version="9.5.3">
+
+    <issue
+        id="VisibleForTests"
+        message="This method should only be accessed from tests or within private scope"
+        errorLine1="            savedStateHandle = SavedStateHandle(),"
+        errorLine2="                               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/com/buildkt/pricetrack/feature/priceform/PriceFormPane.kt"
+            line="221"
+            column="32"/>
+    </issue>
+
+</issues>

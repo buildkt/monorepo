@@ -9,6 +9,7 @@ dependencies {
     implementation(libs.maven.publish.plugin)
     implementation(libs.roborazzi.plugin.lib)
     implementation(libs.room.gradle.plugin)
+    implementation(libs.dependency.analysis.gradle.plugin)
 
     testImplementation(libs.kotlin.test.junit5)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
