@@ -7,6 +7,9 @@ hilt = "2.60.1"
 
 javaxInject = "1"
 
+exposed = "1.6.1"
+flyway = "13.14.0"
+
 ktor = "3.6.0"
 kotlin = "2.4.20"
 kotlinxCoroutines = "1.11.0"
@@ -103,7 +106,29 @@ ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 
-ksp-poet = { module = "com.squareup:kotlinpoet-ksp", version = "2.4.0" }
+# Backend (Ktor server): library/backend/* and samples/*/server
+ktor-server-auth = { module = "io.ktor:ktor-server-auth", version.ref = "ktor" }
+ktor-server-auth-jwt = { module = "io.ktor:ktor-server-auth-jwt", version.ref = "ktor" }
+ktor-server-call-id = { module = "io.ktor:ktor-server-call-id", version.ref = "ktor" }
+ktor-server-call-logging = { module = "io.ktor:ktor-server-call-logging", version.ref = "ktor" }
+ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negotiation", version.ref = "ktor" }
+ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
+ktor-server-default-headers = { module = "io.ktor:ktor-server-default-headers", version.ref = "ktor" }
+ktor-server-netty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor" }
+ktor-server-rate-limit = { module = "io.ktor:ktor-server-rate-limit", version.ref = "ktor" }
+ktor-server-status-pages = { module = "io.ktor:ktor-server-status-pages", version.ref = "ktor" }
+ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
+exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
+exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+hikari = { module = "com.zaxxer:HikariCP", version = "7.1.0" }
+postgresql = { module = "org.postgresql:postgresql", version = "42.7.15" }
+embedded-postgres = { module = "io.zonky.test:embedded-postgres", version = "2.2.3" }
+password4j = { module = "com.password4j:password4j", version = "1.8.4" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version = "1.6.8" }
+
+ksp-poet ={ module = "com.squareup:kotlinpoet-ksp", version = "2.4.0" }
 ksp-symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 kotlin-compile-testing-ksp = { module = "dev.zacsweers.kctfork:ksp", version.ref = "kctfork" }
 
@@ -141,6 +166,8 @@ convention-android-composition = { id = "convention.android.composition" }
 convention-android-data = { id = "convention.android.data" }
 convention-android-feature = { id = "convention.android.feature" }
 convention-android-library = { id = "convention.android.library" }
+convention-backend-application = { id = "convention.backend.application" }
+convention-backend-library = { id = "convention.backend.library" }
 convention-kotlin-library = { id = "convention.kotlin.library" }
 convention-module-graph = { id = "convention.module.graph" }
 convention-publishing = { id = "convention.publishing" }
