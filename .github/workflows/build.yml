@@ -10,8 +10,9 @@ name: Build & Test
 on:
   push:
     branches: [main]
+  # Pull requests into any branch, so stacked PRs (based on another PR's branch) are checked too, against
+  # the branch they target
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

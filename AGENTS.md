@@ -75,7 +75,8 @@ All code is checked automatically; run these before opening a PR (CI runs all of
 - Suppress a lint check only where the rule genuinely doesn't apply, with `@Suppress("IssueId")` and a comment
   saying why (see `CoroutinesModule`).
 - **Release build** (`./gradlew assembleRelease`) runs R8. When you add a library that uses reflection or
-  serialization, add its keep rules to the app's `proguard-rules.pro` and launch the release build once.
+  serialization, add its keep rules to the app's `proguard-rules.pro` and launch the release build once (see
+  "Trying a release build" in `docs/guides/testing.md`).
 - **Dependency health** (`./gradlew :module:projectHealth`): advisory for now; don't add dependencies it reports as
   unused.
 
@@ -122,6 +123,24 @@ All code is checked automatically; run these before opening a PR (CI runs all of
     - **Auth**: Map Credential Manager's `NoCredentialException` or `GetCredentialCancellationException` to `AppError.Auth`.
     - Use a `runDataCatching` utility to wrap repository calls and consistently propagate these errors (see `samples/pricetrack/data/src/main/kotlin/com/buildkt/pricetrack/data/mapper/ErrorMapper.kt`).
 - **Presentation**: Resolve `AppError` into user-friendly localized strings in the UI layer. Use `@Composable` extension functions to map errors to `stringResource` calls, ensuring consistent error messaging across the app (see `samples/pricetrack/feature/authentication-create/src/main/kotlin/com/buildkt/pricetrack/feature/authenticationcreate/CreateAccountPane.kt`).
+
+## Pull requests and stacking
+
+- **One PR per task.** When a task needs files that an open PR changes, stack it: base the new branch, and the PR,
+  on that PR's branch. Start the PR body with a note saying so, for example "Stacked on #12 (feature/x). Merge #12
+  first." CI runs for PRs into any branch, checking the changes against the branch the PR targets.
+- **After the bottom PR is squash-merged**, the PRs above it still carry its old commits. Move each one onto the new
+  base, bottom to top:
+  1. Rebase: `git rebase --onto origin/main <old-base-commit> <branch>`. For the next PR up, the new base is the
+     branch you just rebased and the old base is that branch's previous head.
+  2. Check that nothing but the base changed. If `main` holds only the squashed PR on top of the old base, the
+     rebased branch has the same tree as before (`git rev-parse <branch>^{tree}` equals
+     `git rev-parse <old-head>^{tree}`). If `main` has moved on, compare the branch's own changes instead:
+     `git diff <old-base-commit> <old-head>` against `git diff origin/main <branch>`.
+  3. Push with an explicit lease, so a push someone else made in the meantime isn't overwritten:
+     `git push --force-with-lease=<branch>:<old-head> origin <branch>`.
+  4. Retarget the PR now at the bottom to `main` (GitHub does it when the merged branch is deleted), and update each
+     PR's "Stacked on" note.
 
 ## What not to do
 
