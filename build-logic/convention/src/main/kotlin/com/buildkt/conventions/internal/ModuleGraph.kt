@@ -18,6 +18,7 @@ import org.gradle.kotlin.dsl.register
 internal const val ASSERT_MODULE_GRAPH_TASK = "assertModuleGraph"
 internal const val MODULE_GRAPH_USAGE = "buildkt-module-graph"
 internal const val MODULE_GRAPH_ELEMENTS = "moduleGraphElements"
+internal const val DEPENDENCY_ANALYSIS_PLUGIN = "com.autonomousapps.dependency-analysis"
 
 /**
  * Registers `assertModuleGraph`, which fails if this module declares a project dependency that breaks the layer
@@ -25,8 +26,12 @@ internal const val MODULE_GRAPH_ELEMENTS = "moduleGraphElements"
  *
  * Each module checks only its own dependencies, so the check needs no cross-project configuration. The edges it
  * verified are published as the `moduleGraphElements` variant, which the root `generateModuleGraph` task collects.
+ *
+ * It also applies the Dependency Analysis Gradle Plugin, so the root `buildHealth` task covers this module.
  */
 internal fun Project.configureModuleGraph() {
+    pluginManager.apply(DEPENDENCY_ANALYSIS_PLUGIN)
+
     val modulePath = path
     val assert = tasks.register<AssertModuleGraphTask>(ASSERT_MODULE_GRAPH_TASK) {
         group = "verification"

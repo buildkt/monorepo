@@ -70,8 +70,14 @@ All code is checked automatically; run these before opening a PR (CI runs all of
   - `HardcodedUiText`: no literal user-facing text in Panes (outside `@Preview`) or Reducers; use `strings.xml`.
   - `RawErrorMessage`: a Pane never shows `Throwable.message` or `AppError.message`; map the error type to a string
     resource.
+  - Every other Lint warning fails the build as well. Findings from before this rule are in the module's
+    `lint-baseline.xml`; fix them rather than adding to it.
 - Suppress a lint check only where the rule genuinely doesn't apply, with `@Suppress("IssueId")` and a comment
   saying why (see `CoroutinesModule`).
+- **Release build** (`./gradlew assembleRelease`) runs R8. When you add a library that uses reflection or
+  serialization, add its keep rules to the app's `proguard-rules.pro` and launch the release build once.
+- **Dependency health** (`./gradlew :module:projectHealth`): advisory for now; don't add dependencies it reports as
+  unused.
 
 ### Data layer
 - **Local-First & Offline Support**: Room is the single source of truth. All reads occur reactively from Room DB (`Flow` or `PagingSource`).

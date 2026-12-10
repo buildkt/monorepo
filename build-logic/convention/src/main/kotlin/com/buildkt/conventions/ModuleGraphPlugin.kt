@@ -1,5 +1,6 @@
 package com.buildkt.conventions
 
+import com.buildkt.conventions.internal.DEPENDENCY_ANALYSIS_PLUGIN
 import com.buildkt.conventions.internal.MODULE_GRAPH_USAGE
 import com.buildkt.conventions.internal.ModuleGraphRenderer
 import com.buildkt.conventions.internal.ProjectEdge
@@ -34,6 +35,8 @@ class ModuleGraphPlugin : Plugin<Project> {
 
     override fun apply(project: Project) = with(project) {
         check(this == rootProject) { "convention.module.graph is for the root project only." }
+        // The root side of dependency analysis: `./gradlew buildHealth` aggregates every module's advice
+        pluginManager.apply(DEPENDENCY_ANALYSIS_PLUGIN)
 
         val modules = configurations.dependencyScope("moduleGraph")
         val moduleGraph = configurations.resolvable("moduleGraphClasspath") {

@@ -167,8 +167,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # Debug and release. Release runs R8 (shrinking, obfuscation) and lintVital, so R8 errors such as missing
+      # classes fail here; a keep rule missing at runtime still only shows when the app runs.
       - name: Build all modules
         run: .github/scripts/affected-gradle.sh assemble
+
+      # Dependency analysis (unused, undeclared or misdeclared dependencies). Advisory for now: it prints the
+      # advice and never fails, since most of it comes from the convention plugins' shared bundles.
+      - name: Dependency health
+        run: .github/scripts/affected-gradle.sh projectHealth
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

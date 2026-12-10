@@ -128,6 +128,8 @@ room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 room-gradle-plugin = { module = "androidx.room:room-gradle-plugin", version.ref = "room" }
+# On build-logic's classpath (not a plugins {} alias): it must share a class loader with AGP
+dependency-analysis-gradle-plugin = { module = "com.autonomousapps:dependency-analysis-gradle-plugin", version = "3.21.0" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 
 [plugins]

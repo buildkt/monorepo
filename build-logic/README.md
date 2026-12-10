@@ -25,6 +25,25 @@ Every module, Android and pure Kotlin (via `com.android.lint`), runs Android Lin
 violation; reports go to `build/reports/lint-results-*.{html,sarif}`. The checks and their rationale are listed in the
 root `AGENTS.md` ("Machine-Verifiable Architecture Rules").
 
+- **Warnings fail too** (`warningsAsErrors`). Findings that predate this live in the module's `lint-baseline.xml`
+  (only a few modules have one) and aren't reported again. To fix one, delete its entry or refresh the baseline with
+  `./gradlew :module:updateLintBaseline`. Don't add new findings to a baseline to get a PR through.
+- The checks that look up newer library versions online (`GradleDependency`, `NewerVersionAvailable`,
+  `AndroidGradlePluginVersion`) are off: Dependabot proposes updates, and a build shouldn't start failing because a
+  library shipped.
+
+Applications build their release variant with R8 (`isMinifyEnabled`, `isShrinkResources`), using the app's
+`proguard-rules.pro` and the libraries' `consumer-rules.pro`. CI's `assemble` builds it, so R8 errors fail the PR.
+After adding a library that uses reflection or serialization, also run the release build on a device: a missing keep
+rule usually shows only at runtime.
+
+Every module also gets the [Dependency Analysis Gradle Plugin](https://github.com/autonomousapps/dependency-analysis-gradle-plugin)
+(applied with the module graph; it's on build-logic's classpath because it must share a class loader with AGP).
+`./gradlew buildHealth` writes `build/reports/dependency-analysis/build-health-report.txt`;
+`./gradlew :module:projectHealth` prints one module's advice. CI prints the affected modules' advice but doesn't fail
+on it yet: most of it comes from the convention plugins' shared bundles (for example biometric and credentials in
+every feature).
+
 ## Plugins
 
 | Plugin ID | Use for | Applies | Adds dependencies |

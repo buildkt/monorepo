@@ -226,7 +226,7 @@ inconsistencies and shortcuts are the main risk, not missing features.
    either. Add `verifyRoborazziDebug` on PRs; record only on an explicit label/comment (Phase 5).
    **Done (Phase 5)**:
    - **The tests never ran:** they're JUnit 4 and the JUnit Platform had no vintage engine, so `verifyRoborazzi`
-     passed having checked nothing. The preview convention now adds the engine; 106 screenshots run.
+     passed having checked nothing. The preview convention now adds the engine; 77 screenshots run in 13 modules.
    - **What they caught:** product-search's preview showed only a spinner since the paging stream change (its
      `flowOf` had no items on the first frame; now a `MutableStateFlow`), and product-form's two baselines still had
      the error text from before #149 (re-recorded).
@@ -240,6 +240,14 @@ inconsistencies and shortcuts are the main risk, not missing features.
    throwaway key, JDK 17 and checkout@v7 / setup-java@v6 / setup-gradle@v6 everywhere.
 5. README says the design system is "ready for Maven Central"; it has no publishing config.
 6. No `assembleRelease` / R8 job, no Android Lint (`lint` with baseline), no dependency-analysis, no Detekt.
+   **Done (Phase 5)**, except Detekt (ktlint and the custom Lint checks cover style and the architecture rules):
+   - **Lint:** warnings are errors. The 6 findings that predate this are in 5 modules' `lint-baseline.xml`; modules
+     without findings have no baseline file. The online version checks are off (Dependabot covers updates).
+   - **R8:** the app's release build shrinks code and resources, and CI's `assemble` builds it. The shrunk app,
+     launched on an emulator, opens login and navigates to account creation.
+   - **Dependency analysis:** the plugin runs in every module, and CI prints the affected modules' advice. It's
+     advisory: 647 lines of advice, mostly from the convention bundles; failing on it needs those bundles trimmed
+     first.
 
 ### 6. Docs
 
@@ -302,7 +310,7 @@ Ordered for value / risk. Each phase is independently mergeable.
 ### Phase 5 — CI quality gates (1 day)
 - [x] Affected-module detection from the Gradle graph.
 - [x] `verifyRoborazzi` on PRs; record on demand.
-- [ ] Android Lint with baseline, `assembleRelease` with R8, dependency-analysis plugin.
+- [x] Android Lint with baseline, `assembleRelease` with R8, dependency-analysis plugin.
 
 ### Phase 6 — Explain the why (ongoing)
 - [ ] `docs/adr/` with 5–6 ADRs for the core decisions.
