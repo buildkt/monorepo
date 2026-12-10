@@ -54,6 +54,8 @@ every feature).
 | `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `lint-rules`) | Kotlin JVM, Dokka, ktlint, Android Lint | — |
+| `convention.backend.library` | `library/backend/*` (server libraries) | Kotlin JVM, Kotlin serialization, ktlint, Android Lint (architecture rules), JUnit Platform | `kotlinx.coroutines.core`; `kotlin.test.junit5` and `kotlinx.coroutines.test` for tests |
+| `convention.backend.application` | `samples/*/server` (runnable Ktor servers) | `convention.backend.library` plus `application` | the app's `api-contract`; `backend:core`, Logback at runtime; `backend:testing`, Ktor test host and client for tests |
 | `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
 | `convention.module.graph` | The root project only | Renders the sample apps' module graph into `README.md` (`generateModuleGraph`, `checkModuleGraph`) and lists the modules a change affects (`affectedModules`); see [Module graph](#module-graph) | — |
 
@@ -73,9 +75,15 @@ from its path (`internal/ModuleGraphRules.kt`):
 | app | `:samples:<app>:app` | composition, library |
 | composition | `:samples:<app>:composition` | feature, data, domain, library |
 | feature | `:samples:<app>:feature:<screen>` | domain, library |
-| data | `:samples:<app>:data` | domain, library |
+| data | `:samples:<app>:data` | domain, api-contract, library |
 | domain | `:samples:<app>:domain` | library |
-| library | `:library:…` | library |
+| api-contract | `:samples:<app>:api-contract` | nothing (it is a leaf) |
+| server | `:samples:<app>:server` | api-contract, backend library |
+| library | `:library:…` (Android and Kotlin) | library |
+| backend library | `:library:backend:<name>` | backend library |
+
+Android and backend libraries never depend on each other, and no module depends on a server. Any module may add
+`:library:lint-rules` to `lintChecks`.
 
 Sample modules may only depend on modules of their own app, and a module outside these paths is rejected.
 Each module checks only its own dependencies, so there's no cross-project configuration.
