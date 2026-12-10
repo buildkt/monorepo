@@ -63,6 +63,10 @@ internal fun Project.configureCompose(android: CommonExtension) {
 internal fun Project.configurePreviewScreenshotTests(android: LibraryExtension) {
     pluginManager.apply("io.github.takahirom.roborazzi")
 
+    // The generated tests are JUnit 4 (Robolectric); the modules run on the JUnit Platform, which finds JUnit 4
+    // tests only through the vintage engine. Without it, verifyRoborazzi passes having run nothing.
+    dependencies.add("testRuntimeOnly", libs.library("junit.vintage.engine"))
+
     android.testOptions.unitTests.all {
         it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
     }

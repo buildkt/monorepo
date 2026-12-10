@@ -224,6 +224,15 @@ inconsistencies and shortcuts are the main risk, not missing features.
 3. **Screenshots are not verified in CI.** The removed workflow only *recorded* and auto-committed
    (`continue-on-error: true`), so visual regressions were never caught; `build.yml` currently doesn't verify
    either. Add `verifyRoborazziDebug` on PRs; record only on an explicit label/comment (Phase 5).
+   **Done (Phase 5)**:
+   - **The tests never ran:** they're JUnit 4 and the JUnit Platform had no vintage engine, so `verifyRoborazzi`
+     passed having checked nothing. The preview convention now adds the engine; 106 screenshots run.
+   - **What they caught:** product-search's preview showed only a spinner since the paging stream change (its
+     `flowOf` had no items on the first frame; now a `MutableStateFlow`), and product-form's two baselines still had
+     the error text from before #149 (re-recorded).
+   - **CI:** PR unit tests run with `-Proborazzi.test.verify=true` for the affected modules and upload the diffs on
+     failure. The `record-screenshots` label (or a manual run) re-records only the changed screenshots with
+     `verifyAndRecordRoborazziDebug` and commits them to the branch.
 4. ~~**Two publish workflows both trigger on `release`** (`publish.yml`, `publish-to-maven-central.yml`) → double
    publish attempt; JDK 17 vs 21 and action versions v4 vs v6/v7 are inconsistent.~~
    **Done (Phase 0)**: kept `publish-to-maven-central.yml` (correct secrets, used for the only release), removed
@@ -292,7 +301,7 @@ Ordered for value / risk. Each phase is independently mergeable.
 
 ### Phase 5 — CI quality gates (1 day)
 - [x] Affected-module detection from the Gradle graph.
-- [ ] `verifyRoborazzi` on PRs; record on demand.
+- [x] `verifyRoborazzi` on PRs; record on demand.
 - [ ] Android Lint with baseline, `assembleRelease` with R8, dependency-analysis plugin.
 
 ### Phase 6 — Explain the why (ongoing)

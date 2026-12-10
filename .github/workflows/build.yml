@@ -124,8 +124,10 @@ jobs:
       - name: Test build logic
         run: ./gradlew :build-logic:convention:test
 
-      - name: Run unit tests
-        run: .github/scripts/affected-gradle.sh test -- --continue
+      # Also compares every @Preview's screenshot with its checked-in baseline (snapshots/). To update the
+      # baselines, add the record-screenshots label to the PR or run the "Record screenshots" workflow.
+      - name: Run unit tests and verify screenshots
+        run: .github/scripts/affected-gradle.sh test -- --continue -Proborazzi.test.verify=true
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
@@ -133,6 +135,16 @@ jobs:
         with:
           name: test-results
           path: '**/build/reports/tests/'
+          retention-days: 7
+
+      # Reference, diff and new image side by side for each screenshot that changed
+      - name: Upload screenshot diffs
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshot-diffs
+          path: '**/build/outputs/roborazzi/*_compare.png'
+          if-no-files-found: ignore
           retention-days: 7
 
   build:

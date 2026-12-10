@@ -56,9 +56,9 @@ import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
 import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
 import com.patrykandpatrick.vico.compose.cartesian.axis.rememberAxisLabelComponent
-import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModel
 import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
-import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
+import com.patrykandpatrick.vico.compose.cartesian.data.LineCartesianLayerModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer.LineFill
 import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer.LineStroke
@@ -314,20 +314,26 @@ private fun PriceHistoryChart(
     chartSeries: List<ChartSeriesUiState>,
     modifier: Modifier = Modifier,
 ) {
-    val modelProducer = remember { CartesianChartModelProducer() }
-
-    LaunchedEffect(chartSeries) {
-        modelProducer.runTransaction {
-            lineModel {
-                chartSeries.forEach { series ->
-                    series(
-                        x = series.points.map { it.x },
-                        y = series.points.map { it.price },
-                    )
-                }
-            }
+    // The model is built in composition rather than with a CartesianChartModelProducer, whose transactions run off
+    // the main thread: that way the chart is drawn in the first frame, and screenshot tests capture it every time.
+    val model = remember(chartSeries) {
+        val plottable = chartSeries.filter { it.points.isNotEmpty() }
+        if (plottable.isEmpty()) {
+            null
+        } else {
+            CartesianChartModel(
+                LineCartesianLayerModel.build {
+                    plottable.forEach { series ->
+                        series(
+                            x = series.points.map { it.x },
+                            y = series.points.map { it.price },
+                        )
+                    }
+                },
+            )
         }
-    }
+    } ?: return
+
     val dateFormat = remember {
         SimpleDateFormat("dd MMM", Locale.getDefault())
     }
@@ -392,7 +398,7 @@ private fun PriceHistoryChart(
             ),
         ),
 
-        modelProducer = modelProducer,
+        model = model,
         modifier = modifier,
     )
 }

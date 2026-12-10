@@ -249,23 +249,45 @@ screen that crashes when it's composed fails CI. See `samples/pricetrack/app/src
 
 ## Screenshot Testing
 
-The design system uses Roborazzi for screenshot testing.
+Every `@Preview` is a Roborazzi screenshot test: in the design system, in feature modules and in composition modules
+(their convention plugins generate the tests). Each module keeps its baselines in `snapshots/`, checked in.
 
-### Recording Baselines
+### In CI
+
+Pull requests verify the screenshots of every affected module: the unit-test step runs with
+`-Proborazzi.test.verify=true`, so a preview that no longer matches its baseline fails the build. The run uploads a
+`screenshot-diffs` artifact with the reference, the difference and the new image side by side.
+
+When the change is intended, update the baselines:
+- **Add the `record-screenshots` label** to the PR (branches in this repository only), or run the **Record
+  screenshots** workflow on the branch from the Actions tab.
+- It re-records only the screenshots that changed (and records new previews), commits them to the branch and removes
+  the label. Check the new images in the PR's diff.
+- Its commit doesn't start CI on its own: re-run **Build & Test**, or push again.
+
+Prefer recording in CI over committing images from your machine: baselines then come from one environment.
+
+### Locally
 
 ```bash
-./gradlew :library:design-system:compose:recordRoborazziDebug
+# Verify one module
+./gradlew :samples:pricetrack:feature:product-list:verifyRoborazziDebug
+
+# Re-record only the screenshots that changed (the task fails when it records one; that's expected)
+./gradlew :samples:pricetrack:feature:product-list:verifyAndRecordRoborazziDebug
 ```
 
-### Verifying Screenshots
+Avoid `recordRoborazziDebug` for updates: it rewrites every image, including ones that differ only in invisible
+pixel noise. When a preview is deleted, delete its baseline by hand.
 
-```bash
-./gradlew :library:design-system:compose:verifyRoborazziDebug
-```
+The generated tests are JUnit 4 (Robolectric), so the convention plugins add the JUnit vintage engine. Without it the
+JUnit Platform finds none of them, and `verifyRoborazzi` passes having checked nothing.
 
 ### Adding New Screenshot Tests
 
-Components with `@Preview` annotations are automatically tested.
+Components with `@Preview` annotations are automatically tested. Give paged lists a `MutableStateFlow` of
+`PagingData.from(…)`, not `flowOf(…)`: only a `StateFlow` has the items on the first frame, which is the one a static
+preview shows.
 
 ```kotlin
 @Preview(name = "Default")
@@ -337,6 +359,6 @@ android {
 # With coverage report
 ./gradlew testDebugUnitTestCoverage
 
-# Screenshot tests
+# Screenshot tests (one module; drop the path for every module)
 ./gradlew :library:design-system:compose:verifyRoborazziDebug
 ```
