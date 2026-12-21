@@ -86,7 +86,7 @@ hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", ve
 javax-inject = { module = "javax.inject:javax.inject", version.ref = "javaxInject" }
 junit = { module = "junit:junit", version = "4.13.2" }
 # Runs JUnit 4 tests (Robolectric) on the JUnit Platform the modules use
-junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version = "5.10.1" }
+junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version = "6.1.3" }
 
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version = "2.5.0" }
 
