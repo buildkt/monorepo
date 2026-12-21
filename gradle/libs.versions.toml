@@ -11,7 +11,7 @@ ktor = "3.6.0"
 kotlin = "2.5.0"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.13.0"
-ksp = "2.3.12"
+ksp = "2.3.16"
 # kctfork releases track one Kotlin and KSP version each: 0.14.0 is Kotlin 2.4.20 and KSP 2.3.12.
 kctfork = "0.14.0"
 
