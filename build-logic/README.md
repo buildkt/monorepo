@@ -15,7 +15,11 @@ Every Android plugin sets the values in `internal/AndroidConfiguration.kt`:
 | `compileSdk` | 37 (minor API level 2) |
 | `minSdk` | 26 |
 | `targetSdk` (applications) | 37 |
-| JDK toolchain | 17 |
+| JDK toolchain | 21 |
+| Bytecode (JVM target) | 17 |
+
+Pure Kotlin modules use the same JDK and bytecode versions. The bytecode stays at 17 so that projects using the
+published libraries don't need Java 21, and Gradle itself can still run on Java 17.
 
 Unit tests run on the JUnit Platform with Android resources available. Modules with no handwritten tests
 don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).

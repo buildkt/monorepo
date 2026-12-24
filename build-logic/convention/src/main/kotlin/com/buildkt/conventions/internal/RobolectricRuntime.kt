@@ -29,7 +29,7 @@ private const val ROBOLECTRIC_GROUP = "org.robolectric"
  */
 private val androidAllVersions = mapOf(
     33 to "13-robolectric-9030017-i7", // The generated @Preview screenshot tests (Roborazzi's default)
-    35 to "15-robolectric-13954326-i7", // Handwritten tests; newer SDKs need Java 21
+    36 to "16-robolectric-13921718-i7", // Handwritten tests
 )
 
 /**

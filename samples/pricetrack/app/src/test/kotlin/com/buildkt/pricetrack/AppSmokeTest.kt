@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
  */
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
-@Config(application = HiltTestApplication::class, sdk = [35]) // Robolectric needs Java 21 for 36; the toolchain is 17
+@Config(application = HiltTestApplication::class, sdk = [36]) // The newest SDK Robolectric 4.16 emulates
 class AppSmokeTest {
 
     @get:Rule(order = 0)

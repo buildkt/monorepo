@@ -233,8 +233,8 @@ Changing an entity without bumping the version can't be caught by a test: the bu
 version's JSON. Look out for a modified (not added) schema file in a diff.
 
 Robolectric tests are JUnit 4. The modules run on the JUnit Platform, so a module with Robolectric tests also needs
-`testRuntimeOnly(libs.junit.vintage.engine)` (the data plugin adds it). Use `@Config(sdk = [35])`: newer SDKs need
-Java 21, and the toolchain is 17.
+`testRuntimeOnly(libs.junit.vintage.engine)` (the data plugin adds it). Use `@Config(sdk = [36])`: it's the
+newest SDK Robolectric 4.16 emulates, and without it a test would ask for the apps' `targetSdk`, 37.
 
 ## App Smoke Test
 
