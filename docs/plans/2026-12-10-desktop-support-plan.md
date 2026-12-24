@@ -81,7 +81,7 @@ Bring the spike's infrastructure over in reviewable pieces. No feature changes.
 |---|---|---|
 | 0.1 Build logic | `convention.kmp.compose.library`, `convention.kmp.feature`, `convention.desktop.application` from the spike. Module graph maps `:samples:<app>:desktop` to the composition layer (it is its own composition root) and counts multiplatform configurations. ktlint skips `build/generated`. README "Convention Plugins" table. | Build-logic tests pass. |
 | 0.2 Lint on shared code | Run Android Lint and `:library:lint-rules` on multiplatform modules (spike finding 9). `HardcodedUiText` and `RawErrorMessage` recognize `Res.string`. | A deliberate violation in `commonMain` fails `./gradlew lint`. |
-| 0.3 Compose versions | **Decided:** the BOM leads, and Compose Multiplatform stays on the same androidx minor version. They already match, so no version changes and no screenshots are re-recorded (see the correction to spike finding 5). Every multiplatform module gets the BOM on Android. The bump rule is in the version catalog, and Dependabot bumps both together. | A shared module resolves to the same androidx Compose on Android as the Android-only modules. |
+| 0.3 Compose versions | **Decided:** the BOM leads, and Compose Multiplatform stays on the same androidx minor version. They already match, so no version changes. Only the `LoadingIndicator` snapshots need re-recording, in 0.4 (see the correction to spike finding 5). Every multiplatform module gets the BOM on Android. The bump rule is in the version catalog, and Dependabot bumps both together. | A shared module resolves to the same androidx Compose on Android as the Android-only modules. |
 | 0.4 Design system | Design system to multiplatform as in the spike, plus a **branded static color scheme** in shared code (finding 8) and pricetrack's theme moved out of the Android-only `composition`. | Design-system screenshots pass on Android. |
 | 0.5 Desktop shell and CI | `samples/pricetrack/desktop` with the theme, an app icon, window title and remembered window size and position. CI compiles and tests desktop modules through `affectedModules`. | A PR touching a multiplatform module runs Android and desktop checks. |
 | 0.6 Design-system showcase on desktop | Split `:library:design-system:showcase` into `showcase:shared` (`convention.kmp.compose.library`: the 8 showcase panes, `ShowcasePane` and the navigation, in `commonMain`), `showcase:android` (today's app, reduced to `ShowcaseActivity`) and `showcase:desktop` (`convention.desktop.application`). AGP's multiplatform plugin only builds libraries, hence the split. On desktop the home list becomes a sidebar next to the selected pane, with a light/dark toggle in the window. | `./gradlew :library:design-system:showcase:desktop:run` shows every component. The Android showcase is unchanged. |
@@ -249,7 +249,7 @@ time is short; the app still ships with hand-written wiring.
 ## First steps
 
 1. PR 0.1 (build logic) into `feature/compose-multiplatform`, taken from the spike branch.
-2. Decide the Compose version policy (0.3). Done: no screenshots need re-recording.
+2. Decide the Compose version policy (0.3). Done: only the `LoadingIndicator` snapshots need re-recording, in 0.4.
 3. Start the Room multiplatform spike (M1 step 1) early, in parallel with M0. It is the largest unknown and depends only
    on PR 0.1.
 4. Add `feature/compose-multiplatform` to the `push` trigger in `build.yml`.
