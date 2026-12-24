@@ -18,8 +18,6 @@ dependencies {
     implementation(libs.androidx.material3.icons.extended)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.navigation.runtime.android)
-    testImplementation(libs.bundles.test.unit)
-    testImplementation(libs.robolectric)
 }
 
 mavenPublishing {
