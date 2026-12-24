@@ -15,7 +15,11 @@ Every Android plugin sets the values in `internal/AndroidConfiguration.kt`:
 | `compileSdk` | 37 (minor API level 2) |
 | `minSdk` | 26 |
 | `targetSdk` (applications) | 37 |
-| JDK toolchain | 17 |
+| JDK toolchain | 21 |
+
+Gradle itself also runs on Java 21 (`gradle/gradle-daemon-jvm.properties`), because it loads the lint rules and the KSP
+processor this build compiles. It finds or downloads that JDK, whatever `JAVA_HOME` is. To move to another version, change
+`JDK_VERSION`, run `./gradlew updateDaemonJvm --jvm-version=<version>` and update the workflows.
 
 Unit tests run on the JUnit Platform with Android resources available. Modules with no handwritten tests
 don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).
