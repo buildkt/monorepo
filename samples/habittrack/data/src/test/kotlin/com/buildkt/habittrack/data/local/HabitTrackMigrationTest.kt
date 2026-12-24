@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config
  * entities, fails here instead of on users' devices.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35]) // Robolectric needs Java 21 for 36; the toolchain is 17
+@Config(sdk = [36]) // The newest SDK Robolectric 4.16 emulates
 class HabitTrackMigrationTest {
 
     @get:Rule
