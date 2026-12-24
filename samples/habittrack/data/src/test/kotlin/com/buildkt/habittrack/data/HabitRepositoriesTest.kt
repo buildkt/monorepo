@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 
 /** Both repositories on a real, in-memory database: the rules they share span their tables. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35]) // Robolectric needs Java 21 for 36; the toolchain is 17
+@Config(sdk = [36]) // The newest SDK Robolectric 4.16 emulates
 class HabitRepositoriesTest {
 
     private val monday = LocalDate.of(2026, 3, 2)
