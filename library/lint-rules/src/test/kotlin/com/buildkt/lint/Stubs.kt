@@ -68,6 +68,35 @@ internal object Stubs {
         """,
     ).indented()
 
+    /** Compose Multiplatform resources: the library, and a module's generated `Res` class. */
+    val multiplatformResources: Array<TestFile> = arrayOf(
+        kotlin(
+            """
+            package org.jetbrains.compose.resources
+
+            import androidx.compose.runtime.Composable
+
+            class StringResource(val key: String)
+
+            @Composable fun stringResource(resource: StringResource): String = resource.key
+            """,
+        ).indented(),
+        kotlin(
+            """
+            package com.example.resources
+
+            import org.jetbrains.compose.resources.StringResource
+
+            object Res {
+                object string
+            }
+
+            val Res.string.login_title: StringResource get() = StringResource("login_title")
+            val Res.string.login_error: StringResource get() = StringResource("login_error")
+            """,
+        ).indented(),
+    )
+
     val appError: TestFile = kotlin(
         """
         package com.example.domain

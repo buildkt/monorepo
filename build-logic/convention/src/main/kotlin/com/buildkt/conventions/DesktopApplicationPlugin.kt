@@ -1,6 +1,8 @@
 package com.buildkt.conventions
 
+import com.android.build.api.dsl.Lint
 import com.buildkt.conventions.internal.AndroidConfiguration
+import com.buildkt.conventions.internal.configureLint
 import com.buildkt.conventions.internal.configureModuleGraph
 import com.buildkt.conventions.internal.libs
 import com.buildkt.conventions.internal.library
@@ -27,8 +29,11 @@ class DesktopApplicationPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         pluginManager.apply("org.jetbrains.compose")
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
+        // Android Lint for JVM modules, so the architecture checks run here too
+        pluginManager.apply("com.android.lint")
 
         configureModuleGraph()
+        extensions.configure<Lint> { configureLint(lint = this) }
 
         extensions.configure<KotlinJvmProjectExtension> {
             jvmToolchain(jdkVersion = AndroidConfiguration.JDK_VERSION)
