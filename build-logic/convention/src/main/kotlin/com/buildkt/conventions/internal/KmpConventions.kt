@@ -39,6 +39,8 @@ internal fun Project.configureKmpCompose() {
     pluginManager.apply("com.android.lint")
 
     configureModuleGraph()
+    // Each covers commonMain and its target's own source set
+    configureDetekt("detektMainAndroid", "detektMain${DESKTOP_TARGET.replaceFirstChar(Char::uppercase)}")
     // For the desktop target; the Android target has its own lint block, below
     extensions.configure<Lint> { configureLint(lint = this) }
 

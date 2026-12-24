@@ -225,13 +225,13 @@ library itself a multiplatform showcase.
 | Gate | When | Options |
 |---|---|---|
 | Compose version policy | M0, PR 0.3 | **Decided:** the BOM leads; Compose Multiplatform stays on the same androidx minor version |
-| Lint on shared code | M0, PR 0.2 | **Decided:** Android Lint on both targets, through the `com.android.lint` plugin. The existing rules work on shared code as they are, so no compiler or Detekt check is needed. |
+| Lint on shared code | M0, PR 0.2 | **Decided:** Android Lint on both targets, through the `com.android.lint` plugin. The architecture rules have since moved to Detekt, so they no longer depend on Android tooling ([buildkt/monorepo#193](https://github.com/buildkt/monorepo/issues/193)). |
 | First merge of the base branch into `main` | End of M0 | Merge (recommended: no feature changed yet) or keep everything on the base branch |
 | Desktop database | M1, step 1 | Room multiplatform (matches `AGENTS.md`); SQLDelight only if the spike fails |
 | Desktop token storage | M1, step 2.3 | OS credential store (Windows Credential Manager, macOS Keychain, Secret Service), or an encrypted file |
 | Injection framework | M5, step 3 | Hilt plus a provider, Metro, or Koin |
 | Code signing | M6 | Unsigned releases, or signing certificates and macOS notarization |
-| Web | After M6 | A separate plan: `BigDecimal`, `javax.inject`, OkHttp and browser storage stop working |
+| Web | After M6 | A separate plan: `BigDecimal`, `javax.inject`, OkHttp and browser storage stop working, and Detekt can't resolve types in web-only source sets, so most architecture rules skip them |
 
 ## Effort
 
