@@ -46,8 +46,8 @@ The rules are listed in the root `AGENTS.md` ("Machine-Verifiable Architecture R
   `detektKotlin` in the version catalog to match.
 
 Android and multiplatform modules also run Android Lint for its built-in checks (`internal/LintConventions.kt`);
-reports go to `build/reports/lint-results-*.{html,sarif}`. Pure Kotlin modules and desktop applications don't: they
-have no Android code, and their `lint` task is an empty one for CI to call.
+reports go to `build/reports/lint-results-*.{html,sarif}`. Pure Kotlin modules, backend modules and desktop
+applications don't: they have no Android code, and their `lint` task is an empty one for CI to call.
 
 - **Warnings fail too** (`warningsAsErrors`). Findings that predate this live in the module's `lint-baseline.xml`
   (only a few modules have one) and aren't reported again. To fix one, delete its entry or refresh the baseline with
@@ -78,6 +78,8 @@ every feature).
 | `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint, Detekt | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint, Detekt | unit test bundle |
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `detekt-rules`) | Kotlin JVM, Dokka, ktlint, Detekt | unit test bundle |
+| `convention.backend.library` | `library/backend/*` (server libraries) | Kotlin JVM, Kotlin serialization, ktlint, Detekt, JUnit Platform | `kotlinx.coroutines.core`; `kotlin.test.junit5` and `kotlinx.coroutines.test` for tests |
+| `convention.backend.application` | `samples/*/server` (runnable Ktor servers) | `convention.backend.library` plus `application` | the app's `api-contract`; `backend:core`, Logback at runtime; `backend:testing`, Ktor test host and client for tests |
 | `convention.kmp.compose.library` | Compose Multiplatform libraries under `library/` (Android + desktop), such as the design system | Kotlin Multiplatform, AGP's `com.android.kotlin.multiplatform.library`, Compose compiler, Compose Multiplatform, ktlint, Detekt, Android Lint | `commonMain`: Compose Multiplatform runtime, foundation, UI, Material 3, resources, tooling preview; `androidMain`: Compose BOM; `commonTest`: kotlin-test, coroutines-test |
 | `convention.kmp.feature` | Multiplatform `samples/*/feature/*`: the screen in `commonMain`, the `@MviSideEffects` class in `androidMain` | everything `convention.kmp.compose.library` applies, plus KSP (Android target only), Kotlin serialization, Roborazzi | `commonMain`: the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:annotation`, `mvi:core`, Material icons, Coil, `javax.inject`. `androidMain`: `activity-provider`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose. `kspAndroid`: MVI processor and Hilt compiler |
 | `convention.desktop.application` | `samples/*/desktop`: the desktop (JVM) entry point and composition root | Kotlin JVM, Compose compiler, Compose Multiplatform, ktlint, Detekt | the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:core`, Compose Desktop for the current OS, coroutines-swing (`Dispatchers.Main`); kotlin-test, coroutines-test |
@@ -114,9 +116,15 @@ from its path (`internal/ModuleGraphRules.kt`):
 | app | `:samples:<app>:app` | composition, library |
 | composition | `:samples:<app>:composition`, `:samples:<app>:desktop` (the desktop app is its own composition root) | feature, data, domain, library |
 | feature | `:samples:<app>:feature:<screen>` | domain, library |
-| data | `:samples:<app>:data` | domain, library |
+| data | `:samples:<app>:data` | domain, api-contract, library |
 | domain | `:samples:<app>:domain` | library |
-| library | `:library:…` | library |
+| api-contract | `:samples:<app>:api-contract` | nothing (it is a leaf) |
+| server | `:samples:<app>:server` | api-contract, backend library |
+| library | `:library:…` (Android and Kotlin) | library |
+| backend library | `:library:backend:<name>` | backend library |
+
+Android and backend libraries never depend on each other, and no module depends on a server. Every module runs
+`:library:detekt-rules` through `detektPlugins`, which is a build tool and not a dependency of its code.
 
 Sample modules may only depend on modules of their own app, and a module outside these paths is rejected.
 Each module checks only its own dependencies, so there's no cross-project configuration.

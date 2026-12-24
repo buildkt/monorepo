@@ -6,6 +6,7 @@ import com.buildkt.pricetrack.data.local.SupermarketDao
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.toEntity
 import com.buildkt.pricetrack.data.sync.SyncManager
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository

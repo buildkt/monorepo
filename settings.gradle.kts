@@ -29,6 +29,12 @@ dependencyResolutionManagement {
 include(":library:activity-provider")
 include(":library:barcode-scanner")
 
+include(":library:backend:auth")
+include(":library:backend:core")
+include(":library:backend:persistence")
+include(":library:backend:storage")
+include(":library:backend:testing")
+
 include(":library:coroutines:core")
 include(":library:coroutines:di")
 
@@ -54,6 +60,7 @@ include(":samples:habittrack:feature:today")
 /* endregion: habittrack sample */
 
 /* region: pricetrack sample */
+include(":samples:pricetrack:api-contract")
 include(":samples:pricetrack:app")
 include(":samples:pricetrack:composition")
 include(":samples:pricetrack:data")
@@ -70,5 +77,6 @@ include(":samples:pricetrack:feature:product-search")
 include(":samples:pricetrack:feature:supermarket-form")
 include(":samples:pricetrack:feature:supermarket-list")
 include(":samples:pricetrack:feature:supermarket-detail")
+include(":samples:pricetrack:server")
 /* endregion: pricetrack sample */
 /* endregion: samples */

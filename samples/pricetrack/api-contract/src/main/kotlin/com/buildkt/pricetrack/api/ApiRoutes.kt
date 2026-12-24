@@ -1,0 +1,61 @@
+package com.buildkt.pricetrack.api
+
+/**
+ * Every path of the PriceTrack API, shared by the server (route definitions) and the Android client (requests), so
+ * the two can't drift. Paths with an id have a function for the client and a `*_PATTERN` for the server.
+ */
+object ApiRoutes {
+    private const val V1 = "/api/v1"
+
+    object Auth {
+        const val SIGN_UP = "$V1/auth/signup"
+        const val LOG_IN = "$V1/auth/login"
+        const val REFRESH = "$V1/auth/refresh"
+        const val LOG_OUT = "$V1/auth/logout"
+    }
+
+    object Products {
+        const val ALL = "$V1/products"
+        const val BY_ID_PATTERN = "$ALL/{id}"
+        fun byId(id: String) = "$ALL/$id"
+
+        /** Query parameters of [ALL]. */
+        const val OFFSET = "offset"
+        const val LIMIT = "limit"
+        const val QUERY = "query"
+        const val BRAND = "brand"
+        const val MAX_LIMIT = 100
+    }
+
+    object Prices {
+        const val ALL = "$V1/prices"
+        const val BY_ID_PATTERN = "$ALL/{id}"
+        fun byId(id: String) = "$ALL/$id"
+
+        /** Query parameter of [ALL]: only the prices of this product. */
+        const val PRODUCT_ID = "productId"
+    }
+
+    object Supermarkets {
+        const val ALL = "$V1/supermarkets"
+        const val BY_ID_PATTERN = "$ALL/{id}"
+        fun byId(id: String) = "$ALL/$id"
+    }
+
+    object Images {
+        const val ALL = "$V1/images"
+
+        /** `PUT`: upload the image of a product (the product may not exist yet). */
+        const val PRODUCT_UPLOAD_PATTERN = "$ALL/products/{productId}"
+        fun productUpload(productId: String) = "$ALL/products/$productId"
+
+        /** `GET`, public: an uploaded image by the path the upload returned. */
+        const val DOWNLOAD_PATTERN = "$ALL/{path...}"
+        fun download(path: String) = "$ALL/$path"
+
+        const val MAX_BYTES = 5 * 1024 * 1024
+    }
+
+    const val HEALTH = "/health"
+    const val READY = "/ready"
+}

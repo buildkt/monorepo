@@ -135,6 +135,8 @@ graph TD
         samples_pricetrack_feature_supermarket_list["feature:supermarket-list"]
         samples_pricetrack_data["data"]
         samples_pricetrack_domain["domain"]
+        samples_pricetrack_api_contract["api-contract"]
+        samples_pricetrack_server["server"]
     end
     samples_habittrack_app --> samples_habittrack_composition
     samples_habittrack_composition --> samples_habittrack_data
@@ -159,6 +161,7 @@ graph TD
     samples_pricetrack_composition --> samples_pricetrack_feature_supermarket_detail
     samples_pricetrack_composition --> samples_pricetrack_feature_supermarket_form
     samples_pricetrack_composition --> samples_pricetrack_feature_supermarket_list
+    samples_pricetrack_data --> samples_pricetrack_api_contract
     samples_pricetrack_data --> samples_pricetrack_domain
     samples_pricetrack_feature_account_detail --> samples_pricetrack_domain
     samples_pricetrack_feature_account_menu --> samples_pricetrack_domain
@@ -172,6 +175,7 @@ graph TD
     samples_pricetrack_feature_supermarket_detail --> samples_pricetrack_domain
     samples_pricetrack_feature_supermarket_form --> samples_pricetrack_domain
     samples_pricetrack_feature_supermarket_list --> samples_pricetrack_domain
+    samples_pricetrack_server --> samples_pricetrack_api_contract
 ```
 <!-- module-graph:end -->
 
