@@ -17,7 +17,7 @@ interface HabitEntryDao {
     )
     fun observeByDate(habitId: String, date: LocalDate): Flow<List<HabitEntryEntity>>
 
-    /** The habit's totals from [from] (or its first entry) to [to], both included. Days without entries are left out. */
+    /** The habit's totals from [from] (or its first entry) to [to], both included. Empty days are left out. */
     @Query(
         """
         SELECT habitId, date, SUM(amount) AS total FROM habit_entries
