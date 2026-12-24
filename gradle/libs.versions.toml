@@ -3,7 +3,14 @@ agp = "9.5.3"
 
 camerax = "1.7.0"
 
-# Compose Multiplatform (JetBrains): the desktop and web counterpart of the androidx Compose artifacts
+# Compose Multiplatform (JetBrains): the desktop and web counterpart of the androidx Compose artifacts. On Android it
+# resolves to those artifacts, so it can change the Compose version of the whole app.
+# Version policy: androidx-compose-bom leads.
+# - Keep this on the BOM's androidx.compose.ui minor version (1.13.x with 1.13.x). The BOM may be a patch ahead.
+# - Never move it to a version that needs a newer androidx Compose or Material 3 than the BOM has: Gradle would
+#   silently upgrade Android past the BOM. What a release needs is in the .module file of its ui-android and
+#   material3-android artifacts on Maven Central.
+# - Bump both in one PR (Dependabot groups them) and let CI verify the screenshots.
 composeMultiplatform = "1.13.0"
 # JetBrains froze the multiplatform Material icons at 1.7.x
 composeMultiplatformIcons = "1.7.3"
