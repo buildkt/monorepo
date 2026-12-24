@@ -17,14 +17,16 @@ class PriceTrackDesktopAppTest {
 
     @Test
     fun `the window's content renders in the app's colors`() {
-        mapOf(false to ColorPalettes.Emerald.light, true to ColorPalettes.Emerald.dark).forEach { (darkTheme, colors) ->
+        val schemes = mapOf(false to ColorPalettes.Emerald.light, true to ColorPalettes.Emerald.dark)
+        schemes.forEach { (darkTheme, colors) ->
             val image = render(darkTheme)
             save(image, name = if (darkTheme) "app-dark.png" else "app-light.png")
 
             val pixels = Bitmap.makeFromImage(image)
             assertEquals(colors.background.toArgb(), pixels.getColor(5, pixels.height - 5))
             // The title, icon and text
-            assertTrue((0 until pixels.width).any { x -> pixels.getColor(x, pixels.height / 2) != pixels.getColor(5, 5) })
+            val middleRow = (0 until pixels.width).map { x -> pixels.getColor(x, pixels.height / 2) }
+            assertTrue(middleRow.any { it != colors.background.toArgb() })
         }
     }
 
