@@ -2,9 +2,10 @@
 <resources>
     <string name="habittrack_today_screen_title">Today</string>
     <string name="habittrack_today_settings_button_content_description">Settings</string>
+    <string name="habittrack_today_add_habit_button_content_description">Add habit</string>
 
     <string name="habittrack_today_empty_state_title">No habits yet</string>
-    <string name="habittrack_today_empty_state_description">Your daily habits will appear here.</string>
+    <string name="habittrack_today_empty_state_description">Add something you want to do every day.</string>
 
     <string name="habittrack_today_error_state_title">Your habits couldn\'t be loaded</string>
     <string name="habittrack_today_disk_full_error_message">Your phone\'s storage is full. Free up some space and try again.</string>

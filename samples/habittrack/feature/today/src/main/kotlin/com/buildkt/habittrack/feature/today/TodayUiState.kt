@@ -25,7 +25,10 @@ data class HabitUiState(val habit: Habit, val total: Long) {
     val isGoalMet: Boolean get() = total >= habit.dailyGoal
 }
 
-/** @property text What the user typed, in the unit the sheet asks for: see [parseAmount]. */
+/**
+ * @property text What the user typed, in the unit the sheet asks for: see
+ * [com.buildkt.habittrack.domain.parseAmount].
+ */
 data class OtherAmountUiState(
     val habit: Habit,
     val text: String = "",

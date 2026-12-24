@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habittrack_habit_form_add_screen_title">Add habit</string>
+    <string name="habittrack_habit_form_edit_screen_title">Edit habit</string>
+
+    <string name="habittrack_habit_form_name_field_label">Name</string>
+    <string name="habittrack_habit_form_empty_name_error_message">Enter a name</string>
+
+    <string name="habittrack_habit_form_type_section_title">What do you track?</string>
+    <string name="habittrack_habit_form_number_type_label">Number</string>
+    <string name="habittrack_habit_form_duration_type_label">Time</string>
+    <string name="habittrack_habit_form_volume_type_label">Volume</string>
+    <string name="habittrack_habit_form_type_locked_message">This can\'t change once you\'ve logged something.</string>
+
+    <string name="habittrack_habit_form_unit_field_label">Unit</string>
+    <string name="habittrack_habit_form_unit_field_supporting_text">Optional. For example pages, km or cups.</string>
+
+    <string name="habittrack_habit_form_goal_milliliters_label">Daily goal in milliliters</string>
+    <string name="habittrack_habit_form_goal_minutes_label">Daily goal in minutes</string>
+    <!-- What the habit counts: "Daily goal in pages" -->
+    <string name="habittrack_habit_form_goal_unit_label">Daily goal in %1$s</string>
+    <string name="habittrack_habit_form_goal_number_label">Daily goal</string>
+
+    <string name="habittrack_habit_form_quick_add_section_title">Quick add</string>
+    <string name="habittrack_habit_form_quick_add_section_description">Optional. Amounts you can log with one tap.</string>
+    <!-- Which button, from 1: "Quick add amount 1" -->
+    <string name="habittrack_habit_form_quick_add_field_content_description">Quick add amount %1$d</string>
+
+    <string name="habittrack_habit_form_invalid_whole_amount_error_message">Enter a whole number above zero</string>
+    <string name="habittrack_habit_form_invalid_number_amount_error_message">Enter a number above zero, with up to 2 decimals</string>
+
+    <string name="habittrack_habit_form_save_button_label">Save</string>
+
+    <string name="habittrack_habit_form_error_state_title">Your habit couldn\'t be loaded</string>
+    <string name="habittrack_habit_form_not_found_error_message">It may have been deleted.</string>
+    <string name="habittrack_habit_form_disk_full_error_message">Your phone\'s storage is full. Free up some space and try again.</string>
+    <string name="habittrack_habit_form_unknown_error_message">Something went wrong. Try again.</string>
+</resources>
