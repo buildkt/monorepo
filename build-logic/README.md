@@ -16,10 +16,10 @@ Every Android plugin sets the values in `internal/AndroidConfiguration.kt`:
 | `minSdk` | 26 |
 | `targetSdk` (applications) | 37 |
 | JDK toolchain | 21 |
-| Bytecode (JVM target) | 17 |
 
-Pure Kotlin modules use the same JDK and bytecode versions. The bytecode stays at 17 so that projects using the
-published libraries don't need Java 21, and Gradle itself can still run on Java 17.
+Gradle itself also runs on Java 21 (`gradle/gradle-daemon-jvm.properties`), because it loads the lint rules and the KSP
+processor this build compiles. It finds or downloads that JDK, whatever `JAVA_HOME` is. To move to another version, change
+`JDK_VERSION`, run `./gradlew updateDaemonJvm --jvm-version=<version>` and update the workflows.
 
 Unit tests run on the JUnit Platform with Android resources available. Modules with no handwritten tests
 don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).

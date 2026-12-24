@@ -4,15 +4,13 @@ import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import io.github.takahirom.roborazzi.RoborazziExtension
-import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 /**
  * Configuration every Android module shares: SDK levels, instrumentation runner,
- * JVM toolchain and bytecode version, and unit tests on the JUnit Platform with Android resources and, for
+ * JVM toolchain, and unit tests on the JUnit Platform with Android resources and, for
  * Robolectric, an Android runtime resolved by Gradle.
  */
 internal fun Project.configureAndroidCommon(android: CommonExtension) {
@@ -29,12 +27,6 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    val javaVersion = JavaVersion.toVersion(AndroidConfiguration.JVM_TARGET_VERSION)
-    android.compileOptions.apply {
-        sourceCompatibility = javaVersion
-        targetCompatibility = javaVersion
-    }
-
     val robolectricRuntime = registerRobolectricRuntime()
     android.testOptions.unitTests.apply {
         isIncludeAndroidResources = true
@@ -46,7 +38,6 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
 
     extensions.configure<KotlinAndroidProjectExtension> {
         jvmToolchain(jdkVersion = AndroidConfiguration.JDK_VERSION)
-        compilerOptions.jvmTarget.set(JvmTarget.fromTarget(AndroidConfiguration.JVM_TARGET_VERSION.toString()))
     }
 }
 
