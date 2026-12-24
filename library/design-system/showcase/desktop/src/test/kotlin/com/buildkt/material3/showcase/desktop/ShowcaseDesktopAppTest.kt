@@ -1,5 +1,8 @@
 package com.buildkt.material3.showcase.desktop
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -10,9 +13,13 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import com.buildkt.material3.ExtendedMaterialTheme
+import com.buildkt.material3.showcase.ShowcaseContent
 import com.buildkt.material3.showcase.ShowcasePane
 import java.awt.image.BufferedImage
 import java.io.File
@@ -46,6 +53,24 @@ class ShowcaseDesktopAppTest {
 
         onNode(isToggleable()).assertIsOn()
         assertNotEquals(light.cornerPixel(), dark.cornerPixel())
+    }
+
+    /** The phone app's navigation, which has the same content without the sidebar. */
+    @Test
+    fun `the home list opens every pane and its back button returns`() = runDesktopComposeUiTest {
+        mainClock.autoAdvance = false
+        var pane by mutableStateOf(ShowcasePane.Home)
+        setContent { ExtendedMaterialTheme { ShowcaseContent(pane = pane, onNavigate = { pane = it }) } }
+
+        panes.forEach {
+            onNodeWithText(it.title).performClick()
+            assertEquals(it, pane)
+            mainClock.advanceTimeBy(milliseconds = 1_000)
+
+            onNodeWithContentDescription("Back").performClick()
+            assertEquals(ShowcasePane.Home, pane)
+            mainClock.advanceTimeBy(milliseconds = 1_000)
+        }
     }
 
     private fun runShowcase(block: ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = WIDTH, height = 760) {
