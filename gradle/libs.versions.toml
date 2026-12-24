@@ -121,6 +121,7 @@ vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version 
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.3.1" }
 vico-core = { group = "com.patrykandpatrick.vico", name = "core", version = "2.5.2" }
 
+# When upgrading, also update the Android runtime versions in build-logic's RobolectricRuntime.kt
 robolectric = { module = "org.robolectric:robolectric", version = "4.16.1" }
 
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }

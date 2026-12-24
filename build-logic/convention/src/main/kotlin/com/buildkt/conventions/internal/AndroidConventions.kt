@@ -10,7 +10,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 /**
  * Configuration every Android module shares: SDK levels, instrumentation runner,
- * JVM toolchain, and unit tests on the JUnit Platform with Android resources.
+ * JVM toolchain, and unit tests on the JUnit Platform with Android resources and, for
+ * Robolectric, an Android runtime resolved by Gradle.
  */
 internal fun Project.configureAndroidCommon(android: CommonExtension) {
     android.compileSdk {
@@ -26,9 +27,13 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val robolectricRuntime = registerRobolectricRuntime()
     android.testOptions.unitTests.apply {
         isIncludeAndroidResources = true
-        all { it.configureDiscoveredTests(this@configureAndroidCommon) }
+        all {
+            it.configureDiscoveredTests(this@configureAndroidCommon)
+            it.useRobolectricRuntime(this@configureAndroidCommon, robolectricRuntime)
+        }
     }
 
     extensions.configure<KotlinAndroidProjectExtension> {
