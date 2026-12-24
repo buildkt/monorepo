@@ -1,7 +1,7 @@
 # The PriceTrack server. Build the distribution first; the image only adds a JRE (see README.md, "Deploy"):
 #   ./gradlew :samples:pricetrack:server:installDist
 #   docker build -t pricetrack-server samples/pricetrack/server
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 
 RUN addgroup -S app && adduser -S -G app app \
     && mkdir -p /app /data/storage && chown -R app:app /data

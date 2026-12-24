@@ -39,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35]) // Robolectric needs Java 21 for 36; the toolchain is 17
+@Config(sdk = [36]) // The newest SDK Robolectric 4.16 emulates
 class SyncManagerTest {
 
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
