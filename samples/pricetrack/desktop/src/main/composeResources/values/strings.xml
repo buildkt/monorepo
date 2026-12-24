@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pricetrack_desktop_app_name">PriceTrack</string>
+    <string name="pricetrack_desktop_empty_title">Nothing to track yet</string>
+    <string name="pricetrack_desktop_empty_description">Supermarkets, products and prices will appear here as their screens move to desktop.</string>
+</resources>

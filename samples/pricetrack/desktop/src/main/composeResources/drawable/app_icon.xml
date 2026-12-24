@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A white price tag on the Emerald palette's green -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="256dp"
+    android:height="256dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF00C853"
+        android:pathData="M6,1H18A5,5 0,0 1,23 6V18A5,5 0,0 1,18 23H6A5,5 0,0 1,1 18V6A5,5 0,0 1,6 1Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M6.5,5H12.1C12.5,5 12.9,5.2 13.2,5.4L18.6,10.9C19.2,11.5 19.2,12.4 18.6,13L13,18.6C12.4,19.2 11.5,19.2 10.9,18.6L5.4,13.2C5.2,12.9 5,12.5 5,12.1V6.5C5,5.7 5.7,5 6.5,5ZM8.5,7.1A1.4,1.4 0,1 0,8.5 9.9A1.4,1.4 0,1 0,8.5 7.1Z" />
+</vector>
