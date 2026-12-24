@@ -39,6 +39,47 @@ class RawErrorMessageDetectorTest {
     }
 
     @Test
+    fun `allows an error mapped to a multiplatform string resource`() {
+        lint()
+            .allowMissingSdk()
+            .files(
+                Stubs.compose,
+                Stubs.material,
+                Stubs.appError,
+                *Stubs.multiplatformResources,
+                kotlin(
+                    "src/com/example/ProfilePane.kt",
+                    """
+                    package com.example
+
+                    import androidx.compose.material3.Text
+                    import androidx.compose.runtime.Composable
+                    import com.example.domain.AppError
+                    import com.example.resources.Res
+                    import com.example.resources.login_error
+                    import com.example.resources.login_title
+                    import org.jetbrains.compose.resources.stringResource
+
+                    @Composable
+                    fun ProfilePane(error: AppError) {
+                        Text(error.text())
+                    }
+
+                    @Composable
+                    private fun AppError.text(): String =
+                        when (this) {
+                            is AppError.Auth -> stringResource(Res.string.login_error)
+                            is AppError.Unknown -> stringResource(Res.string.login_title)
+                        }
+                    """,
+                ).indented(),
+            )
+            .issues(RawErrorMessageDetector.ISSUE)
+            .run()
+            .expectClean()
+    }
+
+    @Test
     fun `allows other messages and error messages outside a Pane`() {
         lint()
             .allowMissingSdk()

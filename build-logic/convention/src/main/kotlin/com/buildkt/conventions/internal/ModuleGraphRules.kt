@@ -9,6 +9,7 @@ package com.buildkt.conventions.internal
  * |------|-------|
  * | `:samples:<app>:app` | [APP] |
  * | `:samples:<app>:composition` | [COMPOSITION] |
+ * | `:samples:<app>:desktop` | [COMPOSITION] (the desktop app is its own composition root and entry point) |
  * | `:samples:<app>:feature:<screen>` | [FEATURE] |
  * | `:samples:<app>:data` | [DATA] |
  * | `:samples:<app>:domain` | [DOMAIN] |
@@ -68,7 +69,7 @@ internal object ModuleGraphRules {
             segments.first() != "samples" || segments.size < 3 -> null
             segments.size == 3 -> when (segments[2]) {
                 "app" -> Layer.APP
-                "composition" -> Layer.COMPOSITION
+                "composition", "desktop" -> Layer.COMPOSITION
                 "data" -> Layer.DATA
                 "domain" -> Layer.DOMAIN
                 "api-contract" -> Layer.API_CONTRACT
@@ -121,5 +122,5 @@ internal object ModuleGraphRules {
 
     private fun pathHelp() =
         "Put modules under :library:<name>, :library:backend:<name> or " +
-            ":samples:<app>:{app,composition,data,domain,api-contract,server,feature:<screen>}."
+            ":samples:<app>:{app,composition,desktop,data,domain,api-contract,server,feature:<screen>}."
 }

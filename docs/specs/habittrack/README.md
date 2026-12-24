@@ -283,8 +283,8 @@ One pull request each, in order. Every one leaves the app building and passing t
 **Done when** the tests cover every rule under "Rules" that belongs to these layers.
 
 ### 3. Today
-- [ ] Habit cards with progress, quick add, *Other amount* sheet, undo.
-- [ ] The day changes correctly when the app is open at midnight or returns from the background.
+- [x] Habit cards with progress, quick add, *Other amount* sheet, undo.
+- [x] The day changes correctly when the app is open at midnight or returns from the background.
 
 **Done when** water, meditation and fruit can be logged by hand. **The app is usable daily from here.**
 
