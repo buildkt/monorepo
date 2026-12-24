@@ -32,7 +32,7 @@ mlkit-barcode-scanning = "17.3.0"
 paging = "3.5.1"
 pagingCompose = "3.5.1"
 
-roborazzi="1.80.0"
+roborazzi="1.82.0"
 mavenPublish = "0.35.0"
 # Android Lint ships with AGP: its version is always the AGP version + 23.0.0
 lint = "32.5.3"
@@ -94,7 +94,7 @@ cmp-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview
 compose-multiplatform-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "composeMultiplatform" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinxCoroutines" }
 
-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version = "3.6.3" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version = "3.7.0" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version = "3.6.3" }
 coil-svg = { module = "io.coil-kt.coil3:coil-svg", version = "3.6.3" }
 
@@ -140,8 +140,8 @@ lint-api = { module = "com.android.tools.lint:lint-api", version.ref = "lint" }
 lint-checks = { module = "com.android.tools.lint:lint-checks", version.ref = "lint" }
 lint-tests = { module = "com.android.tools.lint:lint-tests", version.ref = "lint" }
 
-vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.3.1" }
-vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.3.1" }
+vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.4.0" }
+vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.4.0" }
 vico-core = { group = "com.patrykandpatrick.vico", name = "core", version = "2.5.2" }
 
 # When upgrading, also update the Android runtime versions in build-logic's RobolectricRuntime.kt
