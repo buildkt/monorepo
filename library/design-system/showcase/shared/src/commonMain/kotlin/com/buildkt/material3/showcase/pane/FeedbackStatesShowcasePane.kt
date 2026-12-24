@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
@@ -21,13 +20,22 @@ import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle.Body
 import com.buildkt.material3.components.TextStyle.Headline
-import com.buildkt.material3.showcase.R
 import com.buildkt.material3.showcase.ShowcasePane
+import com.buildkt.material3.showcase.resources.Res
+import com.buildkt.material3.showcase.resources.design_system_showcase_feedback_empty_description
+import com.buildkt.material3.showcase.resources.design_system_showcase_feedback_empty_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_feedback_empty_title
+import com.buildkt.material3.showcase.resources.design_system_showcase_feedback_error_description
+import com.buildkt.material3.showcase.resources.design_system_showcase_feedback_error_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_feedback_error_title
+import com.buildkt.material3.showcase.resources.design_system_showcase_feedback_loading_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_feedback_loading_label
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FeedbackStatesShowcasePane(
-    onBackClicked: () -> Unit,
+    onBackClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     ScreenScaffold(
@@ -44,7 +52,7 @@ fun FeedbackStatesShowcasePane(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_feedback_loading_headline),
+                    text = stringResource(Res.string.design_system_showcase_feedback_loading_headline),
                     style = Headline
                 )
                 Row(
@@ -53,7 +61,7 @@ fun FeedbackStatesShowcasePane(
                 ) {
                     LoadingIndicator()
                     Text(
-                        text = stringResource(id = R.string.design_system_showcase_feedback_loading_label),
+                        text = stringResource(Res.string.design_system_showcase_feedback_loading_label),
                         style = Body
                     )
                 }
@@ -61,23 +69,23 @@ fun FeedbackStatesShowcasePane(
 
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_feedback_empty_headline),
+                    text = stringResource(Res.string.design_system_showcase_feedback_empty_headline),
                     style = Headline
                 )
                 EmptyState(
-                    title = stringResource(id = R.string.design_system_showcase_feedback_empty_title),
-                    description = stringResource(id = R.string.design_system_showcase_feedback_empty_description)
+                    title = stringResource(Res.string.design_system_showcase_feedback_empty_title),
+                    description = stringResource(Res.string.design_system_showcase_feedback_empty_description)
                 )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_feedback_error_headline),
+                    text = stringResource(Res.string.design_system_showcase_feedback_error_headline),
                     style = Headline
                 )
                 ErrorState(
-                    title = stringResource(id = R.string.design_system_showcase_feedback_error_title),
-                    description = stringResource(id = R.string.design_system_showcase_feedback_error_description),
+                    title = stringResource(Res.string.design_system_showcase_feedback_error_title),
+                    description = stringResource(Res.string.design_system_showcase_feedback_error_description),
                     onRetryClick = {}
                 )
             }

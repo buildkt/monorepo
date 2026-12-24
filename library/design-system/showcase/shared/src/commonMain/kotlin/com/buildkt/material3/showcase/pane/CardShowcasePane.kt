@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Card
@@ -22,13 +21,20 @@ import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle.Headline
-import com.buildkt.material3.showcase.R
 import com.buildkt.material3.showcase.ShowcasePane
+import com.buildkt.material3.showcase.resources.Res
+import com.buildkt.material3.showcase.resources.design_system_showcase_card_clickeable_card_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_card_info_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_card_interactive_subtitle
+import com.buildkt.material3.showcase.resources.design_system_showcase_card_interactive_title
+import com.buildkt.material3.showcase.resources.design_system_showcase_card_static_subtitle
+import com.buildkt.material3.showcase.resources.design_system_showcase_card_static_title
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CardShowcasePane(
-    onBackClicked: () -> Unit,
+    onBackClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     ScreenScaffold(
@@ -45,7 +51,7 @@ fun CardShowcasePane(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_card_clickeable_card_headline),
+                    text = stringResource(Res.string.design_system_showcase_card_clickeable_card_headline),
                     style = Headline
                 )
                 Card(
@@ -56,8 +62,8 @@ fun CardShowcasePane(
                         modifier = Modifier.padding(MaterialTheme.spacers.medium)
                     ) {
                         ListItem(
-                            firstLine = stringResource(id = R.string.design_system_showcase_card_interactive_title),
-                            secondLine = stringResource(id = R.string.design_system_showcase_card_interactive_subtitle),
+                            firstLine = stringResource(Res.string.design_system_showcase_card_interactive_title),
+                            secondLine = stringResource(Res.string.design_system_showcase_card_interactive_subtitle),
                             leadingContent = {
                                 IconBox(
                                     icon = Icons.Default.Star,
@@ -71,7 +77,7 @@ fun CardShowcasePane(
 
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_card_info_headline),
+                    text = stringResource(Res.string.design_system_showcase_card_info_headline),
                     style = Headline
                 )
                 Card(
@@ -79,8 +85,8 @@ fun CardShowcasePane(
                 ) {
                     Column(modifier = Modifier.padding(MaterialTheme.spacers.medium)) {
                         ListItem(
-                            firstLine = stringResource(id = R.string.design_system_showcase_card_static_title),
-                            secondLine = stringResource(id = R.string.design_system_showcase_card_static_subtitle),
+                            firstLine = stringResource(Res.string.design_system_showcase_card_static_title),
+                            secondLine = stringResource(Res.string.design_system_showcase_card_static_subtitle),
                             leadingContent = {
                                 IconBox(
                                     icon = Icons.Default.Info,

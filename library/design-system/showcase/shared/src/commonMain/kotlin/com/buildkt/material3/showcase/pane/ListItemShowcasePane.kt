@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.IconBox
@@ -20,13 +19,18 @@ import com.buildkt.material3.components.ListItemPlaceholder
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle.Headline
-import com.buildkt.material3.showcase.R
 import com.buildkt.material3.showcase.ShowcasePane
+import com.buildkt.material3.showcase.resources.Res
+import com.buildkt.material3.showcase.resources.design_system_showcase_listitem_first_line
+import com.buildkt.material3.showcase.resources.design_system_showcase_listitem_second_line
+import com.buildkt.material3.showcase.resources.design_system_showcase_listitem_skeleton_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_listitem_standard_headline
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ListItemShowcasePane(
-    onBackClicked: () -> Unit,
+    onBackClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     ScreenScaffold(
@@ -43,12 +47,12 @@ fun ListItemShowcasePane(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_listitem_standard_headline),
+                    text = stringResource(Res.string.design_system_showcase_listitem_standard_headline),
                     style = Headline
                 )
                 ListItem(
-                    firstLine = stringResource(id = R.string.design_system_showcase_listitem_first_line),
-                    secondLine = stringResource(id = R.string.design_system_showcase_listitem_second_line),
+                    firstLine = stringResource(Res.string.design_system_showcase_listitem_first_line),
+                    secondLine = stringResource(Res.string.design_system_showcase_listitem_second_line),
                     leadingContent = {
                         IconBox(
                             icon = Icons.Default.Person,
@@ -60,7 +64,7 @@ fun ListItemShowcasePane(
 
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_listitem_skeleton_headline),
+                    text = stringResource(Res.string.design_system_showcase_listitem_skeleton_headline),
                     style = Headline
                 )
                 ListItemPlaceholder()

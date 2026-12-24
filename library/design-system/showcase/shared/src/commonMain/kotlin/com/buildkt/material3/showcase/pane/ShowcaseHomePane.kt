@@ -11,15 +11,16 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Icon
 import com.buildkt.material3.components.ListItem
 import com.buildkt.material3.components.ScreenScaffold
-import com.buildkt.material3.showcase.R
 import com.buildkt.material3.showcase.ShowcasePane
+import com.buildkt.material3.showcase.resources.Res
+import com.buildkt.material3.showcase.resources.design_system_showcase_home_screen_subtitle
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ShowcaseHomePane(
@@ -39,7 +40,7 @@ fun ShowcaseHomePane(
             ShowcasePane.entries.filter { it != ShowcasePane.Home }.forEach { screen ->
                 ListItem(
                     firstLine = screen.title,
-                    secondLine = stringResource(id = R.string.design_system_showcase_home_screen_subtitle),
+                    secondLine = stringResource(Res.string.design_system_showcase_home_screen_subtitle),
                     trailingContent = {
                         Icon(imageVector = Filled.ArrowForward, contentDescription = "Open")
                     },

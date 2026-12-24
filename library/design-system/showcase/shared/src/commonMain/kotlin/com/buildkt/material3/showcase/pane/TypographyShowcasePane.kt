@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.ScreenScaffold
@@ -20,13 +19,20 @@ import com.buildkt.material3.components.TextStyle.Display
 import com.buildkt.material3.components.TextStyle.Headline
 import com.buildkt.material3.components.TextStyle.Label
 import com.buildkt.material3.components.TextStyle.Title
-import com.buildkt.material3.showcase.R
 import com.buildkt.material3.showcase.ShowcasePane
+import com.buildkt.material3.showcase.resources.Res
+import com.buildkt.material3.showcase.resources.design_system_showcase_typography_body
+import com.buildkt.material3.showcase.resources.design_system_showcase_typography_body_subtle
+import com.buildkt.material3.showcase.resources.design_system_showcase_typography_display
+import com.buildkt.material3.showcase.resources.design_system_showcase_typography_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_typography_label
+import com.buildkt.material3.showcase.resources.design_system_showcase_typography_title
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TypographyShowcasePane(
-    onBackClicked: () -> Unit,
+    onBackClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     ScreenScaffold(
@@ -43,27 +49,27 @@ fun TypographyShowcasePane(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_typography_display),
+                    text = stringResource(Res.string.design_system_showcase_typography_display),
                     style = Display
                 )
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_typography_headline),
+                    text = stringResource(Res.string.design_system_showcase_typography_headline),
                     style = Headline
                 )
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_typography_title),
+                    text = stringResource(Res.string.design_system_showcase_typography_title),
                     style = Title
                 )
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_typography_body),
+                    text = stringResource(Res.string.design_system_showcase_typography_body),
                     style = Body
                 )
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_typography_body_subtle),
+                    text = stringResource(Res.string.design_system_showcase_typography_body_subtle),
                     style = BodySubtle
                 )
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_typography_label),
+                    text = stringResource(Res.string.design_system_showcase_typography_label),
                     style = Label
                 )
             }

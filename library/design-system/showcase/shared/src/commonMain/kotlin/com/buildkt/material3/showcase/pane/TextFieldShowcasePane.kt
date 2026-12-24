@@ -13,20 +13,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextField
 import com.buildkt.material3.components.TextStyle.Headline
-import com.buildkt.material3.showcase.R
 import com.buildkt.material3.showcase.ShowcasePane
+import com.buildkt.material3.showcase.resources.Res
+import com.buildkt.material3.showcase.resources.design_system_showcase_textfield_error_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_textfield_error_label
+import com.buildkt.material3.showcase.resources.design_system_showcase_textfield_error_message
+import com.buildkt.material3.showcase.resources.design_system_showcase_textfield_standard_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_textfield_standard_label
+import com.buildkt.material3.showcase.resources.design_system_showcase_textfield_standard_supporting
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun TextFieldShowcasePane(
-    onBackClicked: () -> Unit,
+    onBackClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     var standardText by remember { mutableStateOf("") }
@@ -46,27 +52,27 @@ fun TextFieldShowcasePane(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_textfield_standard_headline),
+                    text = stringResource(Res.string.design_system_showcase_textfield_standard_headline),
                     style = Headline
                 )
                 TextField(
                     value = standardText,
                     onValueChange = { standardText = it },
-                    label = stringResource(id = R.string.design_system_showcase_textfield_standard_label),
-                    supportingText = stringResource(id = R.string.design_system_showcase_textfield_standard_supporting)
+                    label = stringResource(Res.string.design_system_showcase_textfield_standard_label),
+                    supportingText = stringResource(Res.string.design_system_showcase_textfield_standard_supporting)
                 )
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_textfield_error_headline),
+                    text = stringResource(Res.string.design_system_showcase_textfield_error_headline),
                     style = Headline
                 )
                 TextField(
                     value = errorText,
                     onValueChange = { errorText = it },
-                    label = stringResource(id = R.string.design_system_showcase_textfield_error_label),
-                    errorText = stringResource(id = R.string.design_system_showcase_textfield_error_message)
+                    label = stringResource(Res.string.design_system_showcase_textfield_error_label),
+                    errorText = stringResource(Res.string.design_system_showcase_textfield_error_message)
                 )
             }
         }

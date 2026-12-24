@@ -33,7 +33,9 @@ include(":library:coroutines:core")
 include(":library:coroutines:di")
 
 include(":library:design-system:compose")
-include(":library:design-system:showcase")
+include(":library:design-system:showcase:android")
+include(":library:design-system:showcase:desktop")
+include(":library:design-system:showcase:shared")
 
 include(":library:lint-rules")
 

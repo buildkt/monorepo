@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
@@ -21,13 +20,23 @@ import com.buildkt.material3.components.ButtonStyle.Primary
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle.Headline
-import com.buildkt.material3.showcase.R
 import com.buildkt.material3.showcase.ShowcasePane
+import com.buildkt.material3.showcase.resources.Res
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_disabled_and_loading_state_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_disabled_button_label
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_loading_button_label
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_outlined_button_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_outlined_button_label
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_primary_button_headline
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_primary_button_label
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_with_icon_button_label
+import com.buildkt.material3.showcase.resources.design_system_showcase_button_with_icon_headline
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ButtonShowcasePane(
-    onBackClicked: () -> Unit,
+    onBackClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     ScreenScaffold(
@@ -44,11 +53,11 @@ fun ButtonShowcasePane(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_button_primary_button_headline),
+                    text = stringResource(Res.string.design_system_showcase_button_primary_button_headline),
                     style = Headline
                 )
                 Button(
-                    text = stringResource(id = R.string.design_system_showcase_button_primary_button_label),
+                    text = stringResource(Res.string.design_system_showcase_button_primary_button_label),
                     onClick = {},
                     style = Primary
                 )
@@ -56,11 +65,11 @@ fun ButtonShowcasePane(
 
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_button_outlined_button_headline),
+                    text = stringResource(Res.string.design_system_showcase_button_outlined_button_headline),
                     style = Headline
                 )
                 Button(
-                    text = stringResource(id = R.string.design_system_showcase_button_outlined_button_label),
+                    text = stringResource(Res.string.design_system_showcase_button_outlined_button_label),
                     onClick = {},
                     style = Outlined
                 )
@@ -68,11 +77,11 @@ fun ButtonShowcasePane(
 
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
-                    text = stringResource(id = R.string.design_system_showcase_button_with_icon_headline),
+                    text = stringResource(Res.string.design_system_showcase_button_with_icon_headline),
                     style = Headline
                 )
                 Button(
-                    text = stringResource(id = R.string.design_system_showcase_button_with_icon_button_label),
+                    text = stringResource(Res.string.design_system_showcase_button_with_icon_button_label),
                     onClick = {},
                     leadingIcon = Icons.Default.Add
                 )
@@ -81,18 +90,18 @@ fun ButtonShowcasePane(
             Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                 Text(
                     text = stringResource(
-                        id = R.string.design_system_showcase_button_disabled_and_loading_state_headline
+                        Res.string.design_system_showcase_button_disabled_and_loading_state_headline
                     ),
                     style = Headline
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.small)) {
                     Button(
-                        text = stringResource(id = R.string.design_system_showcase_button_disabled_button_label),
+                        text = stringResource(Res.string.design_system_showcase_button_disabled_button_label),
                         onClick = {},
                         enabled = false
                     )
                     Button(
-                        text = stringResource(id = R.string.design_system_showcase_button_loading_button_label),
+                        text = stringResource(Res.string.design_system_showcase_button_loading_button_label),
                         onClick = {},
                         isLoading = true
                     )

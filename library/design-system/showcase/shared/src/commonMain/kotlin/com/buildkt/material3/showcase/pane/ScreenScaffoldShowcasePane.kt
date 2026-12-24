@@ -6,20 +6,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle.Body
 import com.buildkt.material3.components.TextStyle.Headline
-import com.buildkt.material3.showcase.R
 import com.buildkt.material3.showcase.ShowcasePane
+import com.buildkt.material3.showcase.resources.Res
+import com.buildkt.material3.showcase.resources.design_system_showcase_scaffold_description
+import com.buildkt.material3.showcase.resources.design_system_showcase_scaffold_headline
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ScreenScaffoldShowcasePane(
-    onBackClicked: () -> Unit,
+    onBackClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     ScreenScaffold(
@@ -33,11 +35,11 @@ fun ScreenScaffoldShowcasePane(
                 .padding(MaterialTheme.spacers.medium)
         ) {
             Text(
-                text = stringResource(id = R.string.design_system_showcase_scaffold_headline),
+                text = stringResource(Res.string.design_system_showcase_scaffold_headline),
                 style = Headline
             )
             Text(
-                text = stringResource(id = R.string.design_system_showcase_scaffold_description),
+                text = stringResource(Res.string.design_system_showcase_scaffold_description),
                 style = Body
             )
         }
