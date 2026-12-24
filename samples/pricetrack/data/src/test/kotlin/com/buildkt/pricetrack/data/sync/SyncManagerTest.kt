@@ -103,6 +103,7 @@ class SyncManagerTest {
 
     @Test
     fun `when the server has a newer edit, it wins`() = runBlocking<Unit> {
+        hasSyncedBefore()
         products.upsert(product("p1", name = "Mine", at = 100, pending = PendingSyncState.PENDING_UPDATE))
         remote.answer = { SyncResultDto(it.id, SyncOutcome.STALE, product = productDto("p1", "Theirs", at = 200)) }
 
@@ -114,6 +115,7 @@ class SyncManagerTest {
 
     @Test
     fun `an edit the user may not make is undone, one the server can't read is kept`() = runBlocking<Unit> {
+        hasSyncedBefore()
         products.upsert(product("theirs", name = "Mine", pending = PendingSyncState.PENDING_UPDATE))
         products.upsert(product("odd", name = "", pending = PendingSyncState.PENDING_UPDATE))
         remote.answer = {
@@ -171,7 +173,6 @@ class SyncManagerTest {
     @Test
     fun `updating a product keeps its prices`() = runBlocking<Unit> {
         seed()
-        database.syncStateDao().save(SyncStateEntity(cursor = "1"))
         remote.pages += SyncChangesDto(products = listOf(productDto("p1", "Renamed", at = 500)), nextCursor = "2")
 
         sync.syncNow()
@@ -183,7 +184,6 @@ class SyncManagerTest {
     @Test
     fun `a pull keeps edits that haven't been sent`() = runBlocking<Unit> {
         seed()
-        database.syncStateDao().save(SyncStateEntity(cursor = "1"))
         products.upsert(product("p1", name = "Unsent", at = 900, pending = PendingSyncState.PENDING_UPDATE))
         remote.answer = { SyncResultDto(it.id, SyncOutcome.REJECTED, ErrorCodes.BAD_REQUEST) }
         remote.pages += SyncChangesDto(products = listOf(productDto("p1", "Older", at = 500)), nextCursor = "2")
@@ -236,8 +236,12 @@ class SyncManagerTest {
         assertEquals(1, remote.cursors.size, "no request without a session")
     }
 
+    /** Without this, the first pull drops every synced row, as the server is about to send them all. */
+    private suspend fun hasSyncedBefore() = database.syncStateDao().save(SyncStateEntity(cursor = "1"))
+
     /** A product with a price at a supermarket, all synced. */
     private suspend fun seed() {
+        hasSyncedBefore()
         products.upsert(product("p1"))
         supermarkets.upsert(supermarket("s1"))
         prices.upsert(price("c1", "p1", "s1"))
