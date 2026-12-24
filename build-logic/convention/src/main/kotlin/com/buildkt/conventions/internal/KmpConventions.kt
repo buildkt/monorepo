@@ -71,6 +71,10 @@ internal fun Project.configureKmpCompose() {
             implementation(libs.library("cmp.components.resources"))
             implementation(libs.library("cmp.ui.tooling.preview"))
         }
+        // On Android, the JetBrains artifacts are the androidx ones. The BOM keeps them on the version the Android-only
+        // modules use; see the version policy at composeMultiplatform in libs.versions.toml
+        val composeBom = this@configureKmpCompose.dependencies.platform(libs.library("androidx.compose.bom").get())
+        sourceSets.getByName("androidMain").dependencies { implementation(composeBom) }
         sourceSets.getByName("commonTest").dependencies {
             implementation(libs.library("kotlin.test.junit5"))
             implementation(libs.library("kotlinx.coroutines.test"))
