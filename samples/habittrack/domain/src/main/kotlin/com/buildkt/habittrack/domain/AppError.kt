@@ -29,3 +29,6 @@ sealed interface AppError {
 
 /** Exception wrapper to propagate [AppError] through layers that rely on exceptions. */
 class AppErrorException(val error: AppError) : RuntimeException(error.toString())
+
+/** The [AppError] this exception carries, or [AppError.Unknown]. */
+fun Throwable.toAppError(): AppError = (this as? AppErrorException)?.error ?: AppError.Unknown(this)

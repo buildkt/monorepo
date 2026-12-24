@@ -32,17 +32,18 @@ import com.buildkt.material3.components.Text
 import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.spacers
 
-/** One habit: today's total against its goal, and the buttons that log an amount. */
+/** One habit: today's total against its goal, and the buttons that log an amount. The rest of the card opens it. */
 @Composable
 internal fun HabitCard(
     state: HabitUiState,
+    onClick: () -> Unit,
     onQuickAdd: (amount: Long) -> Unit,
     onOtherAmountClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val habit = state.habit
 
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Column(
             modifier = Modifier.padding(all = MaterialTheme.spacers.medium),
             verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.small),

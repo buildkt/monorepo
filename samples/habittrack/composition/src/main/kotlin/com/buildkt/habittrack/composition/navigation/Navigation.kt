@@ -3,6 +3,10 @@ package com.buildkt.habittrack.composition.navigation
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
+import com.buildkt.habittrack.feature.habitdetail.HabitDetailRoute
+import com.buildkt.habittrack.feature.habitdetail.habitDetailPane
+import com.buildkt.habittrack.feature.habitform.HabitFormRoute
+import com.buildkt.habittrack.feature.habitform.habitFormPane
 import com.buildkt.habittrack.feature.settings.SettingsRoute
 import com.buildkt.habittrack.feature.settings.settingsPane
 import com.buildkt.habittrack.feature.today.TodayRoute
@@ -21,7 +25,29 @@ internal fun NavGraphBuilder.habitTrackNavigation(navController: NavController) 
     navigation<HabitTrackGraph>(startDestination = TodayRoute) {
         todayPane(navController = navController) {
             sideEffects {
+                addHabit = navigateToRoute { _, _ -> HabitFormRoute(habitId = null) }
+
+                habitSelected = navigateToRoute { _, intent -> HabitDetailRoute(habitId = intent.habitId) }
+
                 openSettings = navigateToRoute { _, _ -> SettingsRoute }
+            }
+        }
+
+        habitDetailPane(navController = navController) {
+            sideEffects {
+                editHabit = navigateToRoute { state, _ -> HabitFormRoute(habitId = state.habitId) }
+
+                deleteHabitResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+
+                navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
+            }
+        }
+
+        habitFormPane(navController = navController) {
+            sideEffects {
+                saveResultSuccess = navigateToEvent(event = NavigationEvent.PopBack)
+
+                navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
             }
         }
 

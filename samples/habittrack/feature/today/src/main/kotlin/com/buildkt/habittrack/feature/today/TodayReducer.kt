@@ -1,10 +1,8 @@
 package com.buildkt.habittrack.feature.today
 
+import com.buildkt.habittrack.domain.MAX_AMOUNT_LENGTH
 import com.buildkt.mvi.MviReducer
 import com.buildkt.mvi.Reducer
-
-/** Enough for any daily amount, and far from overflowing once converted to base units. */
-private const val MAX_AMOUNT_LENGTH = 7
 
 @MviReducer
 val TodayReducer: Reducer<TodayUiState, TodayIntent> = Reducer { state, intent ->
@@ -49,6 +47,8 @@ val TodayReducer: Reducer<TodayUiState, TodayIntent> = Reducer { state, intent -
         is TodayIntent.SnackbarDismissed -> state.copy(snackbar = state.snackbar.takeUnless { it == intent.snackbar })
 
         // Or the message would show again on the way back
+        is TodayIntent.AddHabit,
+        is TodayIntent.HabitSelected,
         is TodayIntent.OpenSettings -> state.copy(snackbar = null)
 
         is TodayIntent.QuickAdd -> state

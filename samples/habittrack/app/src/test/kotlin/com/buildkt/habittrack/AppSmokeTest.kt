@@ -1,17 +1,24 @@
 package com.buildkt.habittrack
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.core.view.WindowCompat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -71,6 +78,44 @@ class AppSmokeTest {
 
         waitForText("12 min of 10 min")
     }
+
+    @Test
+    fun `a habit the user adds works like the ready-made ones, until it's deleted`() {
+        waitForText("0 ml of 2 L")
+        composeRule.onNodeWithContentDescription("Add habit").performClick()
+        waitForText("What do you track?")
+        type(field = "Name", text = "Reading")
+        type(field = "Unit", text = "pages")
+        type(field = "Daily goal in pages", text = "20")
+        composeRule.onNodeWithContentDescription("Quick add amount 1").performScrollTo().performTextInput("5")
+        composeRule.onNodeWithText("Save").performScrollTo().performClick()
+
+        // Last in the list, below the fold
+        composeRule.waitUntilExactlyOneExists(hasScrollToNodeAction(), timeoutMillis = 10_000)
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("0 of 20 pages"))
+        composeRule.onNodeWithContentDescription("Add 5 pages to Reading").performClick()
+        waitForText("5 of 20 pages")
+
+        // At the top of the card, away from its buttons and the message at the bottom of the screen
+        composeRule.onNode(hasText("Reading") and hasClickAction())
+            .performTouchInput { click(position = topCenter + Offset(x = 0f, y = 20f)) }
+        waitForText("Current streak")
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("5 pages"))
+        composeRule.onNodeWithText("5 pages").performClick()
+        waitForText("Edit entry")
+        composeRule.onNode(hasSetTextAction()).performTextReplacement("20")
+        composeRule.onNodeWithText("Save").performClick()
+        waitForText("20 pages")
+
+        composeRule.onNodeWithContentDescription("Delete habit").performClick()
+        waitForText("Delete Reading?")
+        composeRule.onNodeWithText("Delete").performClick()
+        waitForText("0 of 3 pieces")
+        composeRule.onAllNodesWithText("Reading").assertCountEquals(0)
+    }
+
+    private fun type(field: String, text: String) =
+        composeRule.onNode(hasText(field) and hasSetTextAction()).performScrollTo().performTextInput(text)
 
     @Test
     fun `the mode and the color theme chosen in Settings apply to the open app`() {

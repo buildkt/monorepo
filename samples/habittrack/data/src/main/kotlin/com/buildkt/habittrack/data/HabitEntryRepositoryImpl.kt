@@ -43,9 +43,10 @@ class HabitEntryRepositoryImpl @Inject constructor(
             .catchingDataErrors()
             .flowOn(ioDispatcher)
 
-    override fun observeDays(habitId: String, from: LocalDate, to: LocalDate): Flow<List<HabitDay>> =
+    override fun observeDays(habitId: String, from: LocalDate?, to: LocalDate): Flow<List<HabitDay>> =
         combine(entryDao.observeDailyTotals(habitId, from, to), habitDao.observeGoals(habitId)) { totals, goals ->
-            days(from = from, to = to, totals = totals, goals = goals)
+            val firstDay = from ?: (totals.map { it.date } + goals.map { it.effectiveFrom }).minOrNull() ?: to
+            days(from = firstDay, to = to, totals = totals, goals = goals)
         }
             .distinctUntilChanged()
             .catchingDataErrors()
@@ -56,6 +57,10 @@ class HabitEntryRepositoryImpl @Inject constructor(
         .distinctUntilChanged()
         .catchingDataErrors()
         .flowOn(ioDispatcher)
+
+    override suspend fun hasEntries(habitId: String): Boolean = withContext(ioDispatcher) {
+        runDataCatching { entryDao.hasEntries(habitId) }
+    }
 
     override suspend fun add(entry: HabitEntry): HabitEntry = write {
         entry.validate()?.let { throw AppErrorException(it) }

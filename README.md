@@ -113,6 +113,8 @@ graph TD
     subgraph habittrack
         samples_habittrack_app["app"]
         samples_habittrack_composition["composition"]
+        samples_habittrack_feature_habit_detail["feature:habit-detail"]
+        samples_habittrack_feature_habit_form["feature:habit-form"]
         samples_habittrack_feature_settings["feature:settings"]
         samples_habittrack_feature_today["feature:today"]
         samples_habittrack_data["data"]
@@ -139,9 +141,13 @@ graph TD
     samples_habittrack_app --> samples_habittrack_composition
     samples_habittrack_composition --> samples_habittrack_data
     samples_habittrack_composition --> samples_habittrack_domain
+    samples_habittrack_composition --> samples_habittrack_feature_habit_detail
+    samples_habittrack_composition --> samples_habittrack_feature_habit_form
     samples_habittrack_composition --> samples_habittrack_feature_settings
     samples_habittrack_composition --> samples_habittrack_feature_today
     samples_habittrack_data --> samples_habittrack_domain
+    samples_habittrack_feature_habit_detail --> samples_habittrack_domain
+    samples_habittrack_feature_habit_form --> samples_habittrack_domain
     samples_habittrack_feature_settings --> samples_habittrack_domain
     samples_habittrack_feature_today --> samples_habittrack_domain
     samples_pricetrack_app --> samples_pricetrack_composition

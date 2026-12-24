@@ -75,7 +75,7 @@ internal fun OtherAmountForm(
     }
 }
 
-/** Names the unit that [parseAmount] reads. */
+/** Names the unit that [com.buildkt.habittrack.domain.parseAmount] reads. */
 @Composable
 private fun Habit.amountLabel(): String = when (type) {
     HabitType.VOLUME -> stringResource(id = R.string.habittrack_today_other_amount_milliliters_label)
