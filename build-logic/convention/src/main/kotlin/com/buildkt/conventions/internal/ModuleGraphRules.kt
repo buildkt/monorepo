@@ -100,8 +100,8 @@ internal object ModuleGraphRules {
 
     private fun violation(path: String, layer: Layer, edge: ProjectEdge): String? {
         val target = edge.targetPath
-        // The architecture lint checks are a build tool every module runs, not code it links against
-        if (target == LINT_RULES_PROJECT && edge.configuration == "lintChecks") return null
+        // The architecture rules are a build tool every module runs, not code it links against
+        if (target == DETEKT_RULES_PROJECT && edge.configuration == "detektPlugins") return null
 
         val targetLayer = layerOf(target)
             ?: return "$path depends on $target (${edge.configuration}), which is in no known layer. ${pathHelp()}"

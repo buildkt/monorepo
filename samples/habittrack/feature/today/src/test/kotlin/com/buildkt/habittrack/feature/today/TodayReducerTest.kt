@@ -90,4 +90,9 @@ class TodayReducerTest {
         assertNull(undone.snackbar)
         assertEquals(TodaySnackbar.Failed(error), reduce(undone, TodayIntent.UndoFailed(error)).snackbar)
     }
+
+    @Test
+    fun `opening Settings hides the message, so it does not show again on the way back`() {
+        assertNull(reduce(loaded.copy(snackbar = logged), TodayIntent.OpenSettings).snackbar)
+    }
 }

@@ -60,7 +60,7 @@ server/
 - On the app side, test `SyncManager` with in-memory Room and a fake remote, and the migration with
   `PriceTrackMigrationTest`'s pattern.
 
-Run `./gradlew :samples:<app>:server:test :samples:<app>:server:ktlintCheck :samples:<app>:server:lint assertModuleGraph`.
+Run `./gradlew :samples:<app>:server:test :samples:<app>:server:ktlintCheck :samples:<app>:server:detekt assertModuleGraph`.
 
 ## Security checklist
 

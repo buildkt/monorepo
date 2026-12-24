@@ -83,8 +83,11 @@ jobs:
       - name: Run ktlint
         run: .github/scripts/affected-gradle.sh ktlintCheck -- --continue
 
-      # Android Lint, including the architecture rules from :library:lint-rules (dispatchers,
-      # Pane purity, hard-coded UI text, raw error messages).
+      # The architecture rules from :library:detekt-rules (dispatchers, Pane purity, hard-coded UI text, raw error
+      # messages).
+      - name: Run Detekt
+        run: .github/scripts/affected-gradle.sh detekt -- --continue
+
       - name: Run Android Lint
         run: .github/scripts/affected-gradle.sh lint -- --continue
 
@@ -93,7 +96,9 @@ jobs:
         if: failure()
         with:
           name: lint-reports
-          path: '**/build/reports/lint-results*.*'
+          path: |
+            **/build/reports/detekt/
+            **/build/reports/lint-results-*.*
           retention-days: 7
 
   unit-tests:

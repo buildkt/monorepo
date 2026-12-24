@@ -15,6 +15,11 @@ composeMultiplatform = "1.13.0"
 # JetBrains froze the multiplatform Material icons at 1.7.x
 composeMultiplatformIcons = "1.7.3"
 
+# Detekt 2 is in alpha, but Detekt 1.23 can't resolve types with this Kotlin version
+detekt = "2.0.0-alpha.8"
+# The Kotlin version Detekt analyses with (its release notes say which); only the rules' tests use it directly
+detektKotlin = "2.5.0"
+
 hilt = "2.60.1"
 
 javaxInject = "1"
@@ -23,7 +28,7 @@ exposed = "1.6.1"
 flyway = "13.14.0"
 aws = "2.61.7"
 
-ktor = "3.6.0"
+ktor = "3.6.3"
 kotlin = "2.5.0"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.13.0"
@@ -38,8 +43,6 @@ pagingCompose = "3.5.1"
 
 roborazzi="1.80.0"
 mavenPublish = "0.35.0"
-# Android Lint ships with AGP: its version is always the AGP version + 23.0.0
-lint = "32.5.3"
 room="2.8.5"
 
 [libraries]
@@ -104,6 +107,10 @@ coil-svg = { module = "io.coil-kt.coil3:coil-svg", version = "3.6.3" }
 
 compose-shimmer = { module = "com.valentinilk.shimmer:compose-shimmer", version = "1.5.0" }
 
+detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
+detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
+
 google-identity-googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version = "1.2.1" }
 
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
@@ -118,6 +125,7 @@ junit = { module = "junit:junit", version = "4.13.2" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version = "5.10.1" }
 
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version = "2.5.0" }
+kotlin-analysis-api-standalone = { module = "org.jetbrains.kotlin:kotlin-analysis-api-standalone-surface", version.ref = "detektKotlin" }
 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
@@ -173,9 +181,6 @@ preview-scanner-compose = { module = "io.github.sergio-sastre.ComposablePreviewS
 preview-scanner-roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
 roborazzi-plugin-lib = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
 maven-publish-plugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "mavenPublish" }
-lint-api = { module = "com.android.tools.lint:lint-api", version.ref = "lint" }
-lint-checks = { module = "com.android.tools.lint:lint-checks", version.ref = "lint" }
-lint-tests = { module = "com.android.tools.lint:lint-tests", version.ref = "lint" }
 
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version = "3.3.1" }
 vico-compose-m3 = { group = "com.patrykandpatrick.vico", name = "compose-m3", version = "3.3.1" }

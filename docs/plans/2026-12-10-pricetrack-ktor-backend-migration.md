@@ -141,7 +141,7 @@ Architecture rules (machine-verifiable, like the Android ones):
   `api-contract`, `library/backend/*` and optionally `domain`, never `data`, `composition` or features; Android
   modules never depend on `server` or `library/backend/*`; `api-contract` is a leaf (serialization only).
 - Layering inside `server`: routes don't touch repositories or Exposed, services don't touch Ktor `ApplicationCall`
-  (Konsist test in `server`'s test suite, or custom rules alongside `:library:lint-rules` if feasible for JVM).
+  (Konsist test in `server`'s test suite, or custom rules alongside `:library:detekt-rules` if feasible for JVM).
 - Same dispatcher discipline as `AGENTS.md`: DB work on an injected dispatcher, no `runBlocking`.
 
 ### 3.2 Server stack
