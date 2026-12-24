@@ -2,6 +2,7 @@ package com.buildkt.habittrack.composition.dependencies
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
+import com.buildkt.habittrack.data.DeviceClock
 import com.buildkt.habittrack.data.HabitRepositoryImpl
 import com.buildkt.habittrack.data.local.HabitTrackDatabase
 import com.buildkt.habittrack.domain.Habit
