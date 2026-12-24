@@ -147,6 +147,28 @@ class SyncRoutesTest : ServerTest() {
     }
 
     @Test
+    fun `a supermarket without a logo syncs`() = api {
+        val session = signUp()
+        val shop = supermarket("Shop")
+
+        val result = push(session, shop.copy(supermarket = shop.supermarket?.copy(logoUri = ""))).single()
+
+        assertEquals(SyncOutcome.APPLIED, result.outcome)
+        assertEquals("", pull(session).supermarkets.single().logoUri)
+    }
+
+    @Test
+    fun `a product with only a helper text syncs`() = api {
+        val session = signUp()
+        val milk = product("Milk")
+
+        val unnamed = milk.copy(product = ProductUpsertDto(name = "", helperText = "The blue carton"))
+
+        assertEquals(SyncOutcome.APPLIED, push(session, unnamed).single().outcome)
+        assertEquals("The blue carton", pull(session).products.single().helperText)
+    }
+
+    @Test
     fun `another user's price is not there`() = api {
         val ada = signUp("ada@example.com")
         val bob = signUp("bob@example.com")

@@ -8,7 +8,6 @@ import com.buildkt.pricetrack.server.Limits
 import com.buildkt.pricetrack.server.Written
 import com.buildkt.pricetrack.server.optionalText
 import com.buildkt.pricetrack.server.price.PriceRepository
-import com.buildkt.pricetrack.server.requiredText
 import java.time.Clock
 import java.util.UUID
 
@@ -40,10 +39,18 @@ class ProductService(
 
     /** [upsert] inside the caller's transaction, as an edit made at [atMillis]. */
     fun write(userId: UUID, id: UUID, body: ProductUpsertDto, atMillis: Long): Written<ProductDto> {
+        val name = optionalText("name", body.name, Limits.NAME)
+        val helperText = optionalText("helperText", body.helperText, Limits.TEXT)
+        // The app asks for one of the two
+        if (name == null &&
+            helperText == null
+        ) {
+            throw ApiException.badRequest("'name' or 'helperText' must not be blank")
+        }
         val fields = ProductRecord(
             id = id,
-            name = requiredText("name", body.name, Limits.NAME),
-            helperText = optionalText("helperText", body.helperText, Limits.TEXT),
+            name = name.orEmpty(),
+            helperText = helperText,
             barcode = optionalText("barcode", body.barcode, Limits.BARCODE),
             brand = optionalText("brand", body.brand, Limits.NAME),
             imagePath = optionalText("imagePath", body.imagePath, Limits.PATH),

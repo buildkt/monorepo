@@ -6,6 +6,7 @@ import com.buildkt.pricetrack.api.SupermarketDto
 import com.buildkt.pricetrack.api.SupermarketUpsertDto
 import com.buildkt.pricetrack.server.Limits
 import com.buildkt.pricetrack.server.Written
+import com.buildkt.pricetrack.server.optionalText
 import com.buildkt.pricetrack.server.price.PriceRepository
 import com.buildkt.pricetrack.server.requiredText
 import java.time.Clock
@@ -41,7 +42,8 @@ class SupermarketService(
         val fields = SupermarketRecord(
             id = id,
             name = requiredText("name", body.name, Limits.NAME),
-            logoUri = requiredText("logoUri", body.logoUri, Limits.URL),
+            // The app shows a placeholder without one
+            logoUri = optionalText("logoUri", body.logoUri, Limits.URL).orEmpty(),
             mapsLink = requiredText("mapsLink", body.mapsLink, Limits.URL),
             ownerId = userId,
             updatedAtMillis = atMillis,
