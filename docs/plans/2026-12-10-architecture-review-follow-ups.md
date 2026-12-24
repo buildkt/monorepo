@@ -17,7 +17,7 @@ when it lands, as the review did. Move this file to `done/` when it's empty.
   - the composition module as the only dependency of an app;
   - the custom MVI framework with KSP codegen instead of an off-the-shelf library;
   - Room as the single source of truth with last-write-wins sync;
-  - Android Lint (not Konsist or grep) for the architecture rules;
+  - Detekt with our own rules (not Konsist or grep) for the architecture rules;
   - the module-graph rules enforced in Gradle;
   - affected-module CI derived from the project graph.
 - [ ] **README**: a "how to read this repo in 15 minutes" path. The module graph section already exists.
@@ -55,5 +55,6 @@ when it lands, as the review did. Move this file to `done/` when it's empty.
 
 ## Decided against
 
-- **Detekt** (5.6): ktlint covers style, and the custom Lint checks in `:library:lint-rules` cover the architecture
-  rules. Reconsider only for a rule neither can express.
+- **Detekt's own rules** (5.6): ktlint covers style. Detekt itself runs since
+  [buildkt/monorepo#193](https://github.com/buildkt/monorepo/issues/193), but only for the architecture rules in
+  `:library:detekt-rules`, which were Android Lint checks before.

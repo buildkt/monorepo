@@ -48,6 +48,9 @@ val TodayReducer: Reducer<TodayUiState, TodayIntent> = Reducer { state, intent -
         // A newer message may already have replaced the dismissed one
         is TodayIntent.SnackbarDismissed -> state.copy(snackbar = state.snackbar.takeUnless { it == intent.snackbar })
 
+        // Or the message would show again on the way back
+        is TodayIntent.OpenSettings -> state.copy(snackbar = null)
+
         is TodayIntent.QuickAdd -> state
     }
 }

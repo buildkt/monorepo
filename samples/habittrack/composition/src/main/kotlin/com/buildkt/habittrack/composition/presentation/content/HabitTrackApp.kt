@@ -1,29 +1,32 @@
 package com.buildkt.habittrack.composition.presentation.content
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
-import com.buildkt.habittrack.composition.navigation.HabitTrackGraph
-import com.buildkt.habittrack.composition.navigation.habitTrackNavigation
-import com.buildkt.habittrack.composition.presentation.theme.HabitTrackTheme
+import dagger.hilt.android.EntryPointAccessors
 
-/** The whole app: the theme around the navigation graph. */
+/** The whole app: [MainPane] with its state. */
 @Composable
 fun HabitTrackApp(modifier: Modifier = Modifier) {
-    val navController = rememberNavController()
+    val viewModel = viewModel<MainViewModel>(
+        factory = MainViewModelFactory(
+            initialState = MainUiState(),
+            sideEffects = EntryPointAccessors
+                .fromApplication(context = LocalContext.current, entryPoint = MainEntryPoint::class.java)
+                .getMainSideEffectMap(),
+            middlewares = emptyList(),
+        )
+    )
+    val state by viewModel.uiState.collectAsState()
 
-    HabitTrackTheme {
-        // The background behind screen transitions
-        Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            NavHost(
-                navController = navController,
-                startDestination = HabitTrackGraph,
-                builder = { habitTrackNavigation(navController = navController) },
-            )
-        }
-    }
+    MainPane(
+        state = state,
+        onIntent = viewModel::onIntent,
+        navController = rememberNavController(),
+        modifier = modifier,
+    )
 }

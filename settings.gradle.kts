@@ -35,7 +35,7 @@ include(":library:coroutines:di")
 include(":library:design-system:compose")
 include(":library:design-system:showcase")
 
-include(":library:lint-rules")
+include(":library:detekt-rules")
 
 include(":library:mvi:android")
 include(":library:mvi:annotation")
@@ -49,6 +49,7 @@ include(":samples:habittrack:app")
 include(":samples:habittrack:composition")
 include(":samples:habittrack:data")
 include(":samples:habittrack:domain")
+include(":samples:habittrack:feature:settings")
 include(":samples:habittrack:feature:today")
 /* endregion: habittrack sample */
 
