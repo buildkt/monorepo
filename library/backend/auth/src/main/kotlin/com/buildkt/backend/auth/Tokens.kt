@@ -78,20 +78,20 @@ class TokenService(private val settings: TokenSettings, private val clock: Clock
         return AccessToken(token, expiresAt)
     }
 
-    /** A new refresh token: 32 random bytes, base64url. */
-    fun newRefreshToken(): String {
-        val bytes = ByteArray(REFRESH_TOKEN_BYTES).also(random::nextBytes)
+    /** A new refresh or email token: 32 random bytes, base64url. */
+    fun newOpaqueToken(): String {
+        val bytes = ByteArray(OPAQUE_TOKEN_BYTES).also(random::nextBytes)
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }
 
-    /** The SHA-256 of a refresh token, which is what the database stores and looks up. */
-    fun hash(refreshToken: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(refreshToken.toByteArray())
+    /** The SHA-256 of an opaque token, which is what the database stores and looks up. */
+    fun hash(token: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
         return Base64.getUrlEncoder().withoutPadding().encodeToString(digest)
     }
 
     companion object {
         const val EMAIL_CLAIM = "email"
-        private const val REFRESH_TOKEN_BYTES = 32
+        private const val OPAQUE_TOKEN_BYTES = 32
     }
 }

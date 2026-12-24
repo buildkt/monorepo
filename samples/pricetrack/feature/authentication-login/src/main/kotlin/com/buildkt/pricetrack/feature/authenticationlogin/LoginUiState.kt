@@ -16,8 +16,14 @@ data class LoginUiState(
 
     val error: AppError? = null,
     val isBiometricAvailable: Boolean = false,
+    val isGoogleAvailable: Boolean = false,
+    val isVerificationResent: Boolean = false,
     val isLoading: Boolean = false,
 ) {
+    /** The last login failed only because the account's email isn't confirmed yet. */
+    val canResendVerification: Boolean =
+        error is AppError.Auth && error.type == AppError.AuthType.EMAIL_NOT_VERIFIED
+
     val passwordVisualTransformation: VisualTransformation =
         if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()
 }

@@ -7,18 +7,22 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialInterruptedException
 import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.exceptions.NoCredentialException
+import com.buildkt.pricetrack.api.ErrorCodes
+import com.buildkt.pricetrack.api.ErrorResponseDto
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.RedirectResponseException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.ServerResponseException
+import io.ktor.client.statement.bodyAsText
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 
 /**
  * Maps various data layer exceptions to [AppError].
@@ -90,5 +94,23 @@ suspend fun <T> runDataCatching(block: suspend () -> T): T = try {
 } catch (e: Exception) {
     if (e is CancellationException) throw e
     if (e is AppErrorException) throw e
-    throw AppErrorException(e.toAppError())
+    throw AppErrorException((e as? ResponseException)?.toAuthError() ?: e.toAppError())
 }
+
+/** The auth errors the server tells apart by code, or `null` for any other response. */
+private suspend fun ResponseException.toAuthError(): AppError? {
+    val code = try {
+        ErrorJson.decodeFromString<ErrorResponseDto>(response.bodyAsText()).code
+    } catch (_: SerializationException) {
+        return null // Not from our API, such as a proxy's error page
+    }
+    val type = when (code) {
+        ErrorCodes.EMAIL_NOT_VERIFIED -> AppError.AuthType.EMAIL_NOT_VERIFIED
+        ErrorCodes.INVALID_EMAIL_TOKEN -> AppError.AuthType.LINK_EXPIRED
+        ErrorCodes.INVALID_GOOGLE_TOKEN, ErrorCodes.GOOGLE_SIGN_IN_DISABLED -> AppError.AuthType.GOOGLE_SIGN_IN_FAILED
+        else -> return null
+    }
+    return AppError.Auth(type = type)
+}
+
+private val ErrorJson = Json { ignoreUnknownKeys = true }

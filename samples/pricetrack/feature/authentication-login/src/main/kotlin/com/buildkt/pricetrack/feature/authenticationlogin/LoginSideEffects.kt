@@ -12,6 +12,7 @@ import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.exceptions.NoCredentialException
 import com.buildkt.activityprovider.ActivityProvider
 import com.buildkt.activityprovider.requireCurrentActivity
+import com.buildkt.googlesignin.GoogleSignIn
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.sideEffect
 import com.buildkt.pricetrack.domain.AppError
@@ -30,11 +31,16 @@ class LoginSideEffects @Inject constructor(
     private val credentialManager: CredentialManager,
     private val authRepository: AuthRepository,
     private val activityProvider: ActivityProvider,
+    private val googleSignIn: GoogleSignIn,
 ) : LoginSideEffectMap() {
 
     override val checkBiometricAvailability get() = checkBiometricAvailability(biometricManager, authRepository)
 
     override val biometricLogin get() = biometricLogin(credentialManager, authRepository, activityProvider)
+
+    override val googleLogin get() = googleLogin(googleSignIn, authRepository)
+
+    override val resendVerification get() = resendVerification(authRepository)
 
     override val login get() = login(credentialManager, authRepository, activityProvider)
 
@@ -85,24 +91,39 @@ private fun biometricLogin(
         }
     } catch (e: Exception) {
         if (e is CancellationException) throw e
-
-        val appError = when (e) {
-            is NoCredentialException -> AppError.Auth(type = AppError.AuthType.NO_CREDENTIALS, message = e.message)
-            is GetCredentialCancellationException -> AppError.Auth(
-                type = AppError.AuthType.CANCELLED,
-                message = e.message
-            )
-            is GetCredentialInterruptedException -> AppError.Auth(
-                type = AppError.AuthType.INTERRUPTED,
-                message = e.message
-            )
-            is GetCredentialUnknownException -> AppError.Auth(type = AppError.AuthType.UNKNOWN, message = e.message)
-            is AppErrorException -> e.error
-            else -> AppError.Unknown(e)
-        }
-
-        LoginIntent.LoginResult.Failure(error = appError)
+        LoginIntent.LoginResult.Failure(error = e.toLoginError())
     }
+}
+
+private fun googleLogin(googleSignIn: GoogleSignIn, repository: AuthRepository) =
+    sideEffect<LoginUiState, LoginIntent> { _, _ ->
+        try {
+            val token = googleSignIn.requestIdToken()
+            repository.signInWithGoogle(idToken = token.idToken, nonce = token.nonce)
+            LoginIntent.LoginResult.Success
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            LoginIntent.LoginResult.Failure(error = e.toLoginError())
+        }
+    }
+
+private fun resendVerification(repository: AuthRepository) = sideEffect<LoginUiState, LoginIntent> { state, _ ->
+    try {
+        repository.resendVerification(state.email)
+        LoginIntent.ResendVerificationResult.Success
+    } catch (e: Exception) {
+        if (e is CancellationException) throw e
+        LoginIntent.ResendVerificationResult.Failure(error = e.toLoginError())
+    }
+}
+
+private fun Exception.toLoginError(): AppError = when (this) {
+    is NoCredentialException -> AppError.Auth(type = AppError.AuthType.NO_CREDENTIALS, message = message)
+    is GetCredentialCancellationException -> AppError.Auth(type = AppError.AuthType.CANCELLED, message = message)
+    is GetCredentialInterruptedException -> AppError.Auth(type = AppError.AuthType.INTERRUPTED, message = message)
+    is GetCredentialUnknownException -> AppError.Auth(type = AppError.AuthType.UNKNOWN, message = message)
+    is AppErrorException -> error
+    else -> AppError.Unknown(this)
 }
 
 private fun checkBiometricAvailability(

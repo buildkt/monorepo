@@ -31,8 +31,10 @@ include(":library:barcode-scanner")
 
 include(":library:backend:auth")
 include(":library:backend:core")
+include(":library:backend:email")
 include(":library:backend:persistence")
 include(":library:backend:storage")
+include(":library:backend:storage-s3")
 include(":library:backend:testing")
 
 include(":library:coroutines:core")
@@ -40,6 +42,8 @@ include(":library:coroutines:di")
 
 include(":library:design-system:compose")
 include(":library:design-system:showcase")
+
+include(":library:google-sign-in")
 
 include(":library:lint-rules")
 
@@ -67,7 +71,10 @@ include(":samples:pricetrack:domain")
 include(":samples:pricetrack:feature:account-detail")
 include(":samples:pricetrack:feature:account-menu")
 include(":samples:pricetrack:feature:authentication-create")
+include(":samples:pricetrack:feature:authentication-email-verify")
 include(":samples:pricetrack:feature:authentication-login")
+include(":samples:pricetrack:feature:authentication-password-forgot")
+include(":samples:pricetrack:feature:authentication-password-reset")
 include(":samples:pricetrack:feature:price-form")
 include(":samples:pricetrack:feature:product-detail")
 include(":samples:pricetrack:feature:product-form")

@@ -1,15 +1,19 @@
 package com.buildkt.pricetrack.server
 
+import com.buildkt.backend.auth.GoogleIdentity
 import com.buildkt.backend.auth.TokenSettings
 import com.buildkt.backend.core.BackendJson
+import com.buildkt.backend.email.Email
 import com.buildkt.backend.persistence.DatabaseSettings
 import com.buildkt.backend.persistence.pooledDataSource
 import com.buildkt.backend.testing.TestClock
 import com.buildkt.backend.testing.TestPostgres
 import com.buildkt.pricetrack.api.ApiRoutes
 import com.buildkt.pricetrack.api.CredentialsDto
+import com.buildkt.pricetrack.api.EmailTokenDto
 import com.buildkt.pricetrack.api.ErrorResponseDto
 import com.buildkt.pricetrack.api.SessionDto
+import com.buildkt.pricetrack.server.sync.SyncService
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -26,6 +30,7 @@ import io.ktor.server.testing.testApplication
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 
 /**
@@ -47,9 +52,19 @@ abstract class ServerTest {
         port = 0,
         database = DatabaseSettings(database.jdbcUrl, database.username, database.password),
         tokens = TokenSettings(issuer = "test", audience = "test-app", secret = "test-secret-with-at-least-32-bytes!!"),
+        s3 = null,
         storageDirectory = Files.createTempDirectory("pricetrack-storage"),
+        trustedProxies = 0,
+        metricsToken = null,
         authRateLimitPerMinute = authRateLimitPerMinute,
+        publicUrl = "https://pricetrack.test/",
+        smtp = null,
+        googleClientId = null,
+        appLinks = AppLinks("com.buildkt.pricetrack", listOf("AA:BB"), debugScheme = "pricetrack-debug"),
     )
+
+    protected val emails = mutableListOf<Email>()
+    protected var googleIdentity: GoogleIdentity? = null
 
     protected fun api(config: ServerConfig = config(), block: suspend Api.() -> Unit) = testApplication {
         val dependencies = ServerDependencies.create(
@@ -58,10 +73,13 @@ abstract class ServerTest {
             clock = clock,
             ioDispatcher = Dispatchers.Unconfined,
             cpuDispatcher = Dispatchers.Unconfined,
+            backgroundScope = CoroutineScope(Dispatchers.Unconfined),
+            emailSender = { emails += it },
+            google = { _, _ -> googleIdentity },
         )
         application { priceTrackModule(dependencies) }
         val client = createClient { install(ContentNegotiation) { json(BackendJson) } }
-        Api(client).block()
+        Api(client, emails, dependencies.sync).block()
     }
 
     /** Runs raw SQL, for state the API can't create (shared supermarkets). */
@@ -72,12 +90,20 @@ abstract class ServerTest {
         }
     }
 
-    class Api(val client: HttpClient) {
+    class Api(val client: HttpClient, private val emails: List<Email>, val sync: SyncService) {
 
+        suspend fun signIn(email: String, password: String = "correct horse battery"): SessionDto =
+            client.post(ApiRoutes.Auth.LOG_IN) { json(CredentialsDto(email, password)) }.body()
+
+        /** The token in the last email sent to [email]. */
+        fun emailedToken(email: String): String =
+            emails.last { it.to == email }.text.substringAfter("?token=").substringBefore("\n")
+
+        /** Signs up and confirms the email, which signs in. */
         suspend fun signUp(email: String = "ada@example.com", password: String = "correct horse battery"): SessionDto {
             val response = client.post(ApiRoutes.Auth.SIGN_UP) { json(CredentialsDto(email, password)) }
             assertEquals(HttpStatusCode.Created, response.status)
-            return response.body()
+            return client.post(ApiRoutes.Auth.VERIFY_EMAIL) { json(EmailTokenDto(emailedToken(email))) }.body()
         }
     }
 }

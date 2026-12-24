@@ -3,7 +3,10 @@ package com.buildkt.pricetrack.composition.navigation
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import com.buildkt.pricetrack.composition.presentation.content.MainTab
+import com.buildkt.pricetrack.data.remote.AccountLink
 import com.buildkt.pricetrack.feature.accountmenu.AccountMenuRoute
+import com.buildkt.pricetrack.feature.authenticationemailverify.VerifyEmailRoute
+import com.buildkt.pricetrack.feature.authenticationpasswordreset.ResetPasswordRoute
 import com.buildkt.pricetrack.feature.productlist.ProductListRoute
 import kotlinx.serialization.Serializable
 
@@ -23,6 +26,13 @@ fun NavDestination?.topLevelTab(): MainTab? = when {
     hasRoute<ProductListRoute>() -> MainTab.Products
     hasRoute<AccountMenuRoute>() -> MainTab.Account
     else -> null
+}
+
+/** The route of the screen an emailed link opens, or `null` when [url] isn't one of the server's links. */
+internal fun linkRoute(url: String): Any? = when (val link = AccountLink.parse(url)) {
+    is AccountLink.VerifyEmail -> VerifyEmailRoute(token = link.token)
+    is AccountLink.ResetPassword -> ResetPasswordRoute(token = link.token)
+    null -> null
 }
 
 /** The route of the screen a bottom-bar tab opens. */

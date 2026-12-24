@@ -1,9 +1,8 @@
 package com.buildkt.pricetrack.data.local
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 
 @Dao
 interface SupermarketDao {
@@ -20,17 +19,25 @@ interface SupermarketDao {
     @Query("SELECT * FROM supermarkets WHERE pendingSyncState != 'SYNCED'")
     suspend fun getPendingSyncSupermarkets(): List<SupermarketEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(supermarket: SupermarketEntity)
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(supermarkets: List<SupermarketEntity>)
+    /** Never REPLACE: that deletes the old row first, and with a product or supermarket its prices. */
+    @Upsert
+    suspend fun upsert(supermarket: SupermarketEntity)
 
     @Query(
-        "UPDATE supermarkets SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = :updatedAtMillis WHERE id = :id"
+        "UPDATE supermarkets SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = MAX(:nowMillis, updatedAtMillis + 1) WHERE id = :id"
     )
-    suspend fun markDeleted(id: String, updatedAtMillis: Long = System.currentTimeMillis())
+    suspend fun markDeleted(id: String, nowMillis: Long = System.currentTimeMillis())
 
     @Query("DELETE FROM supermarkets WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    /** Deletes those of [ids] that have no edits waiting to sync. */
+    @Query("DELETE FROM supermarkets WHERE id IN (:ids) AND pendingSyncState = 'SYNCED'")
+    suspend fun deleteSynced(ids: List<String>)
+
+    /** Keeps those a price still refers to, as deleting them would delete the price too. */
+    @Query(
+        "DELETE FROM supermarkets WHERE pendingSyncState = 'SYNCED' AND id NOT IN (SELECT supermarketId FROM product_prices)"
+    )
+    suspend fun deleteAllSyncedWithoutPrices()
 }

@@ -30,6 +30,27 @@ environment variable instead. The app holds no secret: requests carry only the s
 may use plain HTTP to `10.0.2.2` and `localhost` (`app/src/debug/res/xml/`); release builds only HTTPS. Without a
 server the app still builds and works offline, and syncs once it can reach one.
 
+**Google sign-in** is hidden until `local.properties` has a client id (CI: `PRICETRACK_GOOGLE_WEB_CLIENT_ID`), the
+same one as the server's `GOOGLE_CLIENT_ID`. How to create it is in
+[`library/google-sign-in`](../../library/google-sign-in/README.md).
+
+```properties
+pricetrack.google.webClientId=….apps.googleusercontent.com
+```
+
+**Links in emails** (confirm an account, reset a password) open the app if the API's URL is HTTPS and the server's
+`ANDROID_CERT_SHA256` names the app's signing certificate. With `runDev`, the link is in the server's console, and
+its page has an "Open the debug app" link.
+
+## Sync
+
+Screens read only from Room. Each edit is saved there with its time and state, and `SyncManager` (in `data`) sends
+them in batches and pulls what changed since the last cursor. It runs through WorkManager when there's a network, and
+when the user refreshes the product list. If two devices change the same row, the last edit wins.
+
+`HttpClient.useSessionTokens` refreshes the access token when needed. The session, and with it the local data, only
+goes away when the server refuses that or the user signs out.
+
 ## Tests
 
 - `./gradlew :samples:pricetrack:app:testDebugUnitTest` runs `AppSmokeTest`, which starts the whole app on

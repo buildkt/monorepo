@@ -1,7 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Debug builds only: lets the app reach a PriceTrack server on the development machine over plain HTTP -->
+<!--
+    Debug builds only: lets the app reach a PriceTrack server on the development machine over plain HTTP, and open that
+    server's email links, which can't be verified App Links without HTTPS.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <application android:networkSecurityConfig="@xml/pricetrack_network_security_config" />
+    <application android:networkSecurityConfig="@xml/pricetrack_network_security_config">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pricetrack-debug" />
+                <data android:host="verify" />
+                <data android:host="reset" />
+            </intent-filter>
+        </activity>
+
+    </application>
 
 </manifest>

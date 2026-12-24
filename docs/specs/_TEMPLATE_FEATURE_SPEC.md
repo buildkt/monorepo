@@ -57,6 +57,18 @@ data class {ModelName}(
 - `refresh{Models}(): Result<Unit>`
 - `save{Model}(model: {Model}): Result<Unit>`
 
+### Backend API
+{Remove this section if the feature has no server part. How to build it: `docs/guides/backend-generation.md`.}
+
+| Method and path | Who may call it | Body → response | Errors (`ErrorCodes`) |
+|-----------------|-----------------|-----------------|-----------------------|
+| `PUT /api/v1/{things}/{id}` | {Signed-in; only the owner} | `{Thing}UpsertDto` → `{Thing}Dto` | `BAD_REQUEST`, `FORBIDDEN` |
+
+- **Who sees what:** {Private to the user | Shared, edited by its creator | Public}
+- **Synced offline:** {Yes: part of `sync/changes` and `sync/push` | No, and why}
+- **Limits:** {Text lengths, sizes, page size, rate limit}
+- **Deleting:** {What happens to what refers to it}
+
 ### Error Handling Strategy
 - Use `AppError` sealed interface in `domain`.
 - Map exceptions in `data` layer using `runDataCatching`.
@@ -67,6 +79,7 @@ data class {ModelName}(
 ## ✅ Acceptance Criteria
 - [ ] Feature complies with `docs/guides/feature-generation.md` patterns.
 - [ ] Offline-first implementation with Room.
+- [ ] Server routes have a test for each authorization rule above (if there's a server part).
 - [ ] MVI structure (UiState, Intent, Reducer, SideEffects) implemented.
 - [ ] UI uses `ScreenScaffold` and handles Loading/Error states.
 - [ ] Unit tests for Reducers and SideEffects.

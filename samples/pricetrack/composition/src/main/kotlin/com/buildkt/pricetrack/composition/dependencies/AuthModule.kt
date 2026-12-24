@@ -3,6 +3,10 @@ package com.buildkt.pricetrack.composition.dependencies
 import android.content.Context
 import androidx.biometric.BiometricManager
 import androidx.credentials.CredentialManager
+import com.buildkt.activityprovider.ActivityProvider
+import com.buildkt.googlesignin.CredentialManagerGoogleSignIn
+import com.buildkt.googlesignin.GoogleSignIn
+import com.buildkt.pricetrack.composition.BuildConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,4 +27,13 @@ internal object AuthModule {
     @Singleton
     fun provideCredentialManager(@ApplicationContext context: Context): CredentialManager =
         CredentialManager.create(context)
+
+    @Provides
+    @Singleton
+    fun provideGoogleSignIn(credentialManager: CredentialManager, activityProvider: ActivityProvider): GoogleSignIn =
+        CredentialManagerGoogleSignIn(
+            credentialManager = credentialManager,
+            activityProvider = activityProvider,
+            webClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
+        )
 }

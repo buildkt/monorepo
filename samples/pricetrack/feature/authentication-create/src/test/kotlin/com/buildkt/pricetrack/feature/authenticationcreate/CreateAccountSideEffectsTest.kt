@@ -44,6 +44,20 @@ class CreateAccountSideEffectsTest {
     }
 
     @Test
+    fun `resendVerification sends the link to the new account's email`() = runTest {
+        val fakeRepo = FakeAuthRepository()
+
+        val result = CreateAccountSideEffects(fakeRepo).resendVerification.invoke(
+            CreateAccountUiState(email = "test@example.com"),
+            CreateAccountIntent.ResendVerification,
+        )
+
+        assertTrue(result is SideEffectResult.NewIntent)
+        assertEquals(CreateAccountIntent.ResendVerificationResult.Success, result.intent)
+        assertEquals("test@example.com", fakeRepo.resentTo)
+    }
+
+    @Test
     fun `emailChanged validates blank email`() = runTest {
         val sideEffects = CreateAccountSideEffects(FakeAuthRepository())
         val result = sideEffects.emailChanged.invoke(
@@ -128,17 +142,24 @@ private class FakeAuthRepository(private val signUpError: Exception? = null) : A
 
     var signUpEmail: String? = null
     var signUpPassword: String? = null
+    var resentTo: String? = null
 
     override suspend fun login(email: String, password: String): Session = error("Not implemented")
     override suspend fun logout() {}
-    override suspend fun refreshSession() {}
-
-    override suspend fun signUp(email: String, password: String): Session {
+    override suspend fun signUp(email: String, password: String) {
         signUpError?.let { throw it }
         signUpEmail = email
         signUpPassword = password
-        return Session("access", "refresh", "user1")
     }
+
+    override suspend fun verifyEmail(token: String): Session = error("Not implemented")
+    override suspend fun resendVerification(email: String) {
+        resentTo = email
+    }
+
+    override suspend fun requestPasswordReset(email: String) = error("Not implemented")
+    override suspend fun resetPassword(token: String, newPassword: String) = error("Not implemented")
+    override suspend fun signInWithGoogle(idToken: String, nonce: String): Session = error("Not implemented")
 
     override suspend fun setBiometricEnabled(enabled: Boolean) {}
 }

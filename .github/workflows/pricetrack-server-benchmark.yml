@@ -1,0 +1,82 @@
+name: PriceTrack server benchmark
+
+# Load-tests the server on one runner, together with its database and k6, and puts the result in the run's summary.
+# Good for comparing versions of the server, not hosts (see samples/pricetrack/server/benchmark/README.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Load profile
+        type: choice
+        options: [smoke, steady, ramp, spike]
+        default: smoke
+      rate:
+        description: Actions per second
+        default: '50'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: benchmark
+          POSTGRES_DB: pricetrack
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Build the server
+        run: ./gradlew :samples:pricetrack:server:installDist
+
+      - name: Start the server
+        env:
+          DATABASE_URL: jdbc:postgresql://localhost:5432/pricetrack
+          DATABASE_USER: postgres
+          DATABASE_PASSWORD: benchmark
+          PUBLIC_URL: http://localhost:8080
+          EMAIL_DELIVERY: console
+          AUTH_RATE_LIMIT_PER_MINUTE: '1000000'
+          JAVA_OPTS: -Xmx512m
+        run: |
+          TOKEN_SECRET="$(openssl rand -base64 48)" \
+            samples/pricetrack/server/build/install/server/bin/server > server.log 2>&1 &
+          curl --fail --silent --show-error --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8080/ready
+
+      - name: Benchmark
+        working-directory: samples/pricetrack/server/benchmark
+        env:
+          PASSWORD: benchmark-password
+          PROFILE: ${{ inputs.profile }}
+          RATE: ${{ inputs.rate }}
+        run: |
+          k6 run -e PASSWORD="$PASSWORD" -e PHASE=signup benchmark.js
+          PGPASSWORD=benchmark psql -h localhost -U postgres -d pricetrack -f seed.sql
+          k6 run -e PASSWORD="$PASSWORD" -e PROFILE="$PROFILE" -e RATE="$RATE" benchmark.js
+
+      - name: Show the result
+        if: always()
+        run: |
+          cat samples/pricetrack/server/benchmark/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+          tail -n 50 server.log
