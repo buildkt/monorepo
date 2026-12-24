@@ -1,13 +1,12 @@
-package com.buildkt.lint
+package com.buildkt.detekt
 
-import com.android.tools.lint.checks.infrastructure.LintDetectorTest.kotlin
-import com.android.tools.lint.checks.infrastructure.TestFile
+import org.intellij.lang.annotations.Language
 
-/** Minimal stand-ins for the libraries the checks resolve against, so tests don't need the real artifacts. */
+/** Minimal stand-ins for the libraries the rules resolve against, so tests don't need the real artifacts. */
 internal object Stubs {
 
-    val coroutines: TestFile = kotlin(
-        """
+    @Language("kotlin")
+    const val COROUTINES = """
         package kotlinx.coroutines
 
         abstract class CoroutineDispatcher {
@@ -22,19 +21,17 @@ internal object Stubs {
         }
 
         suspend fun <T> withContext(context: CoroutineDispatcher, block: suspend () -> T): T = block()
-        """,
-    ).indented()
+    """
 
-    val compose: TestFile = kotlin(
-        """
+    @Language("kotlin")
+    const val COMPOSE = """
         package androidx.compose.runtime
 
         annotation class Composable
-        """,
-    ).indented()
+    """
 
-    val material: TestFile = kotlin(
-        """
+    @Language("kotlin")
+    const val MATERIAL = """
         package androidx.compose.material3
 
         import androidx.compose.runtime.Composable
@@ -46,59 +43,54 @@ internal object Stubs {
         @Composable fun TextField(value: String, onValueChange: (String) -> Unit, label: String? = null) {}
 
         @Composable fun Box(contentKey: String = "") {}
-        """,
-    ).indented()
+    """
 
-    val preview: TestFile = kotlin(
-        """
+    @Language("kotlin")
+    const val PREVIEW = """
         package androidx.compose.ui.tooling.preview
 
         annotation class Preview
         annotation class PreviewLightDark
-        """,
-    ).indented()
+    """
 
-    val resources: TestFile = kotlin(
-        """
+    @Language("kotlin")
+    const val RESOURCES = """
         package androidx.compose.ui.res
 
         import androidx.compose.runtime.Composable
 
         @Composable fun stringResource(id: Int): String = ""
-        """,
-    ).indented()
+    """
 
-    /** Compose Multiplatform resources: the library, and a module's generated `Res` class. */
-    val multiplatformResources: Array<TestFile> = arrayOf(
-        kotlin(
-            """
-            package org.jetbrains.compose.resources
+    /** Compose Multiplatform's resources library. */
+    @Language("kotlin")
+    const val MULTIPLATFORM_RESOURCES = """
+        package org.jetbrains.compose.resources
 
-            import androidx.compose.runtime.Composable
+        import androidx.compose.runtime.Composable
 
-            class StringResource(val key: String)
+        class StringResource(val key: String)
 
-            @Composable fun stringResource(resource: StringResource): String = resource.key
-            """,
-        ).indented(),
-        kotlin(
-            """
-            package com.example.resources
+        @Composable fun stringResource(resource: StringResource): String = resource.key
+    """
 
-            import org.jetbrains.compose.resources.StringResource
+    /** A module's `Res` class, as Compose Multiplatform generates it. */
+    @Language("kotlin")
+    const val GENERATED_RES = """
+        package com.example.resources
 
-            object Res {
-                object string
-            }
+        import org.jetbrains.compose.resources.StringResource
 
-            val Res.string.login_title: StringResource get() = StringResource("login_title")
-            val Res.string.login_error: StringResource get() = StringResource("login_error")
-            """,
-        ).indented(),
-    )
+        object Res {
+            object string
+        }
 
-    val appError: TestFile = kotlin(
-        """
+        val Res.string.login_title: StringResource get() = StringResource("login_title")
+        val Res.string.login_error: StringResource get() = StringResource("login_error")
+    """
+
+    @Language("kotlin")
+    const val APP_ERROR = """
         package com.example.domain
 
         sealed interface AppError {
@@ -106,6 +98,5 @@ internal object Stubs {
             class Unknown(val throwable: Throwable, override val message: String? = null) : AppError
             class Auth(override val message: String?) : AppError
         }
-        """,
-    ).indented()
+    """
 }

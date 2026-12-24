@@ -3,6 +3,7 @@ package com.buildkt.conventions
 import com.android.build.api.dsl.Lint
 import com.buildkt.conventions.internal.AndroidConfiguration
 import com.buildkt.conventions.internal.bundle
+import com.buildkt.conventions.internal.configureDetekt
 import com.buildkt.conventions.internal.configureLint
 import com.buildkt.conventions.internal.configureModuleGraph
 import com.buildkt.conventions.internal.libs
@@ -19,10 +20,11 @@ class KotlinLibraryPlugin : Plugin<Project> {
         project.plugins.apply("org.jetbrains.kotlin.jvm")
         project.plugins.apply("org.jetbrains.dokka")
         project.plugins.apply("org.jlleitschuh.gradle.ktlint")
-        // Android Lint for JVM modules, so the architecture checks run here too
+        // Android Lint for JVM modules: its built-in checks cover plain Kotlin too
         project.plugins.apply("com.android.lint")
 
         project.configureModuleGraph()
+        project.configureDetekt("detektMain")
 
         project.extensions.configure<Lint> {
             project.configureLint(lint = this)

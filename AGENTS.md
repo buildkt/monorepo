@@ -63,16 +63,16 @@ All code is checked automatically; run these before opening a PR (CI runs all of
 - **Module graph** (`./gradlew assertModuleGraph`, part of `check`): a feature depends only on `domain` and libraries,
   never on `data` or another feature; `domain` is a leaf; sample apps never depend on each other. See the README's
   "Module graph" section.
-- **Android Lint** (`./gradlew lint`), with the custom checks in `:library:lint-rules`:
+- **Detekt** (`./gradlew detekt`, part of `check`), running only the rules in `:library:detekt-rules`:
   - `InjectedDispatcher`: no `Dispatchers.IO` / `Main` / `Default`; inject `@IoDispatcher`, `@MainDispatcher` or
     `@DefaultDispatcher`.
   - `PaneInlineIo`: no `withContext`, `openInputStream`, `readBytes`, … inside `*Pane.kt`; do the work in SideEffects.
   - `HardcodedUiText`: no literal user-facing text in Panes (outside `@Preview`) or Reducers; use `strings.xml`.
   - `RawErrorMessage`: a Pane never shows `Throwable.message` or `AppError.message`; map the error type to a string
     resource.
-  - Every other Lint warning fails the build as well. Findings from before this rule are in the module's
-    `lint-baseline.xml`; fix them rather than adding to it.
-- Suppress a lint check only where the rule genuinely doesn't apply, with `@Suppress("IssueId")` and a comment
+- **Android Lint** (`./gradlew lint`), for its built-in checks: every warning fails the build. Findings from before this
+  rule are in the module's `lint-baseline.xml`; fix them rather than adding to it.
+- Suppress a rule or a lint check only where it genuinely doesn't apply, with `@Suppress("RuleName")` and a comment
   saying why (see `CoroutinesModule`).
 - **Release build** (`./gradlew assembleRelease`) runs R8. When you add a library that uses reflection or
   serialization, add its keep rules to the app's `proguard-rules.pro` and launch the release build once (see
