@@ -2,15 +2,11 @@ package com.buildkt.conventions.internal
 
 import com.android.build.api.dsl.Lint
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.dependencies
-
-/** The module holding the monorepo's custom lint checks (architecture rules). */
-internal const val LINT_RULES_PROJECT = ":library:lint-rules"
 
 /**
- * Runs the architecture lint checks from `:library:lint-rules` in this module, on top of Android Lint's own.
+ * Runs Android Lint's built-in checks in this module. The architecture rules are Detekt's: see [configureDetekt].
  *
- * The custom issues are errors, and so is every warning, so `./gradlew lint` fails on any new finding.
+ * Every warning is an error, so `./gradlew lint` fails on any new finding.
  *
  * Findings that predate this gate are recorded in the module's `lint-baseline.xml` and not reported again. Only
  * modules that have that file use a baseline, since Lint fails the build when it has to create one. Fix baselined
@@ -27,8 +23,12 @@ internal fun Project.configureLint(lint: Lint) {
     // These look up newer versions online, so a build would start failing whenever a library ships a release.
     // Dependabot proposes updates instead.
     lint.disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+}
 
-    if (path != LINT_RULES_PROJECT) {
-        dependencies { add("lintChecks", project(LINT_RULES_PROJECT)) }
-    }
+/**
+ * For modules without Android code (pure Kotlin and desktop), which don't run Android Lint. CI runs `lint` in every
+ * affected module by path, which fails where the task doesn't exist, so they get one that does nothing.
+ */
+internal fun Project.registerEmptyLintTask() {
+    tasks.register("lint")
 }

@@ -35,7 +35,7 @@ include(":library:coroutines:di")
 include(":library:design-system:compose")
 include(":library:design-system:showcase")
 
-include(":library:lint-rules")
+include(":library:detekt-rules")
 
 include(":library:mvi:android")
 include(":library:mvi:annotation")

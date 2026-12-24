@@ -58,8 +58,8 @@ cd monorepo
 # Run tests
 ./gradlew test
 
-# Run lint checks
-./gradlew ktlintCheck
+# Run lint checks (style, architecture rules, Android Lint)
+./gradlew ktlintCheck detekt lint
 ```
 
 ## Architecture
@@ -254,7 +254,7 @@ See [build-logic/README.md](build-logic/README.md) for what each plugin applies.
 # On a PR, the record-screenshots label re-records in CI; see docs/guides/testing.md
 
 # Lint
-./gradlew ktlintCheck
+./gradlew ktlintCheck detekt lint
 ```
 
 ## Publishing Libraries

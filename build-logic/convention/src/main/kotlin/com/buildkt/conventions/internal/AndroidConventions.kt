@@ -21,6 +21,8 @@ internal fun Project.configureAndroidCommon(android: CommonExtension) {
     }
 
     configureLint(android.lint)
+    // The variant `lint` checks too
+    configureDetekt("detektDebug")
 
     android.defaultConfig.apply {
         minSdk = AndroidConfiguration.SDK_MIN_VERSION
