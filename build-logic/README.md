@@ -45,9 +45,9 @@ The rules are listed in the root `AGENTS.md` ("Machine-Verifiable Architecture R
   version it analyses with; that must not be older than ours by more than one minor version. When upgrading Detekt, set
   `detektKotlin` in the version catalog to match.
 
-Android, multiplatform and pure Kotlin modules (the last two via `com.android.lint`) also run Android Lint for its
-built-in checks (`internal/LintConventions.kt`); reports go to `build/reports/lint-results-*.{html,sarif}`. Desktop
-applications don't: they have no Android code, and their `lint` task is an empty one for CI to call.
+Android and multiplatform modules also run Android Lint for its built-in checks (`internal/LintConventions.kt`);
+reports go to `build/reports/lint-results-*.{html,sarif}`. Pure Kotlin modules and desktop applications don't: they
+have no Android code, and their `lint` task is an empty one for CI to call.
 
 - **Warnings fail too** (`warningsAsErrors`). Findings that predate this live in the module's `lint-baseline.xml`
   (only a few modules have one) and aren't reported again. To fix one, delete its entry or refresh the baseline with
@@ -77,7 +77,7 @@ every feature).
 | `convention.android.feature` | `samples/*/feature/*` (MVI screens) | Android library, Compose, Hilt, KSP, ktlint, Detekt, Roborazzi | the app's `domain`; `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose; `debugImplementation(ui-tooling)`; unit and screenshot test bundles |
 | `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint, Detekt | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint, Detekt | unit test bundle |
-| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `detekt-rules`) | Kotlin JVM, Dokka, ktlint, Detekt, Android Lint | unit test bundle |
+| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `detekt-rules`) | Kotlin JVM, Dokka, ktlint, Detekt | unit test bundle |
 | `convention.kmp.compose.library` | Compose Multiplatform libraries under `library/` (Android + desktop), such as the design system | Kotlin Multiplatform, AGP's `com.android.kotlin.multiplatform.library`, Compose compiler, Compose Multiplatform, ktlint, Detekt, Android Lint | `commonMain`: Compose Multiplatform runtime, foundation, UI, Material 3, resources, tooling preview; `androidMain`: Compose BOM; `commonTest`: kotlin-test, coroutines-test |
 | `convention.kmp.feature` | Multiplatform `samples/*/feature/*`: the screen in `commonMain`, the `@MviSideEffects` class in `androidMain` | everything `convention.kmp.compose.library` applies, plus KSP (Android target only), Kotlin serialization, Roborazzi | `commonMain`: the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:annotation`, `mvi:core`, Material icons, Coil, `javax.inject`. `androidMain`: `activity-provider`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose. `kspAndroid`: MVI processor and Hilt compiler |
 | `convention.desktop.application` | `samples/*/desktop`: the desktop (JVM) entry point and composition root | Kotlin JVM, Compose compiler, Compose Multiplatform, ktlint, Detekt | the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:core`, Compose Desktop for the current OS, coroutines-swing (`Dispatchers.Main`); kotlin-test, coroutines-test |

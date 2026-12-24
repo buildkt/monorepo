@@ -24,3 +24,11 @@ internal fun Project.configureLint(lint: Lint) {
     // Dependabot proposes updates instead.
     lint.disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
 }
+
+/**
+ * For modules without Android code (pure Kotlin and desktop), which don't run Android Lint. CI runs `lint` in every
+ * affected module by path, which fails where the task doesn't exist, so they get one that does nothing.
+ */
+internal fun Project.registerEmptyLintTask() {
+    tasks.register("lint")
+}

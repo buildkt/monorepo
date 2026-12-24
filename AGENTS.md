@@ -70,8 +70,8 @@ All code is checked automatically; run these before opening a PR (CI runs all of
   - `HardcodedUiText`: no literal user-facing text in Panes (outside `@Preview`) or Reducers; use `strings.xml`.
   - `RawErrorMessage`: a Pane never shows `Throwable.message` or `AppError.message`; map the error type to a string
     resource.
-- **Android Lint** (`./gradlew lint`), for its built-in checks: every warning fails the build. Findings from before this
-  rule are in the module's `lint-baseline.xml`; fix them rather than adding to it.
+- **Android Lint** (`./gradlew lint`), for its built-in checks, in modules with Android code: every warning fails
+  the build. Findings from before this rule are in the module's `lint-baseline.xml`; fix them rather than adding to it.
 - Suppress a rule or a lint check only where it genuinely doesn't apply, with `@Suppress("RuleName")` and a comment
   saying why (see `CoroutinesModule`).
 - **Release build** (`./gradlew assembleRelease`) runs R8. When you add a library that uses reflection or

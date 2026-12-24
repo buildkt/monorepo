@@ -5,6 +5,7 @@ import com.buildkt.conventions.internal.configureDetekt
 import com.buildkt.conventions.internal.configureModuleGraph
 import com.buildkt.conventions.internal.libs
 import com.buildkt.conventions.internal.library
+import com.buildkt.conventions.internal.registerEmptyLintTask
 import com.buildkt.conventions.internal.sampleLayerPath
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -31,9 +32,7 @@ class DesktopApplicationPlugin : Plugin<Project> {
 
         configureModuleGraph()
         configureDetekt("detektMain")
-        // No Android Lint: this module has no Android code. CI runs `lint` in every affected module by path, which fails
-        // where the task doesn't exist, so it is here but does nothing.
-        tasks.register("lint")
+        registerEmptyLintTask()
 
         extensions.configure<KotlinJvmProjectExtension> {
             jvmToolchain(jdkVersion = AndroidConfiguration.JDK_VERSION)
