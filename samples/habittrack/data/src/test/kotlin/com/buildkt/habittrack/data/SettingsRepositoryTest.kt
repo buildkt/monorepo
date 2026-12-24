@@ -33,7 +33,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [36]) // The newest SDK Robolectric 4.16 emulates
 class SettingsRepositoryTest {
 
     @get:Rule
