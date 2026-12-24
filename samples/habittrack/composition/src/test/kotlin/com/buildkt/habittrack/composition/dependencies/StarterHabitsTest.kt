@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 
 /** The app's own database, created and reopened the way the app does it. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35]) // Robolectric needs Java 21 for 36; the toolchain is 17
+@Config(sdk = [36]) // The newest SDK Robolectric 4.16 emulates
 class StarterHabitsTest {
 
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
