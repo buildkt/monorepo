@@ -81,8 +81,7 @@ private fun formatDuration(seconds: Long): String {
 
 /** [amount], whose last [decimals] digits are decimals, in the user's locale. It's always exact. */
 @Composable
-private fun formatNumber(amount: Long, decimals: Int = 0): String {
-    return NumberFormat.getNumberInstance(LocalConfiguration.current.locales[0])
+private fun formatNumber(amount: Long, decimals: Int = 0): String =
+    NumberFormat.getNumberInstance(LocalConfiguration.current.locales[0])
         .apply { maximumFractionDigits = decimals }
         .format(BigDecimal.valueOf(amount, decimals))
-}
