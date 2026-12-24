@@ -15,10 +15,20 @@ Every Android plugin sets the values in `internal/AndroidConfiguration.kt`:
 | `compileSdk` | 37 (minor API level 2) |
 | `minSdk` | 26 |
 | `targetSdk` (applications) | 37 |
-| JDK toolchain | 17 |
+| JDK toolchain | 21 |
+
+Gradle itself also runs on Java 21 (`gradle/gradle-daemon-jvm.properties`), because it loads the lint rules and the KSP
+processor this build compiles. It finds or downloads that JDK, whatever `JAVA_HOME` is. To move to another version, change
+`JDK_VERSION`, run `./gradlew updateDaemonJvm --jvm-version=<version>` and update the workflows.
 
 Unit tests run on the JUnit Platform with Android resources available. Modules with no handwritten tests
 don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).
+
+Robolectric's Android runtime (`org.robolectric:android-all-instrumented`) is resolved by Gradle, so it comes from the
+Gradle cache and test JVMs never download it (`internal/RobolectricRuntime.kt`). This covers every Android module with
+Robolectric in `testImplementation`. The versions are listed there per SDK level: update them when you upgrade
+Robolectric, and add one before using a new level in `@Config(sdk = [...])`. If one is missing, the test fails with
+`no artifacts found for org.robolectric:android-all-instrumented:<version>`, which is the version to add.
 
 Every module, Android and pure Kotlin (via `com.android.lint`), runs Android Lint with the architecture checks from
 `:library:lint-rules` (`internal/LintConventions.kt`). The custom checks are errors, so `./gradlew lint` fails on a
@@ -52,8 +62,8 @@ every feature).
 | `convention.android.composition` | `samples/*/composition` (DI modules, nav graph) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | the app's `domain` and `data`; `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, `bundles.android.composition`; Hilt + androidx.hilt compilers; unit and screenshot test bundles |
 | `convention.android.feature` | `samples/*/feature/*` (MVI screens) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | the app's `domain`; `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose; `debugImplementation(ui-tooling)`; unit and screenshot test bundles |
 | `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
-| `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
-| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `lint-rules`) | Kotlin JVM, Dokka, ktlint, Android Lint | — |
+| `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | unit test bundle |
+| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `lint-rules`) | Kotlin JVM, Dokka, ktlint, Android Lint | unit test bundle |
 | `convention.backend.library` | `library/backend/*` (server libraries) | Kotlin JVM, Kotlin serialization, ktlint, Android Lint (architecture rules), JUnit Platform | `kotlinx.coroutines.core`; `kotlin.test.junit5` and `kotlinx.coroutines.test` for tests |
 | `convention.backend.application` | `samples/*/server` (runnable Ktor servers) | `convention.backend.library` plus `application` | the app's `api-contract`; `backend:core`, Logback at runtime; `backend:testing`, Ktor test host and client for tests |
 | `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
@@ -147,7 +157,6 @@ plugins {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
-    testImplementation(libs.bundles.test.unit)
 }
 ```
 

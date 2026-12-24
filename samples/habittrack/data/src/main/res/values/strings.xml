@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habittrack_data_starter_water_name">Water</string>
+    <string name="habittrack_data_starter_meditation_name">Meditation</string>
+    <string name="habittrack_data_starter_fruit_name">Fruit</string>
+    <string name="habittrack_data_starter_fruit_unit">pieces</string>
+</resources>

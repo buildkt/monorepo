@@ -5,7 +5,6 @@ plugins {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
-    testImplementation(libs.bundles.test.unit)
 }
 
 mavenPublishing {

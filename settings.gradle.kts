@@ -10,8 +10,10 @@ pluginManagement {
     }
 }
 
+rootProject.name = "monorepo"
+
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version("0.9.0")
+    id("org.gradle.toolchains.foojay-resolver-convention") version("1.0.0")
 }
 
 dependencyResolutionManagement {
@@ -52,6 +54,14 @@ include(":library:mvi:core")
 /* endregion: library */
 
 /* region: samples */
+/* region: habittrack sample */
+include(":samples:habittrack:app")
+include(":samples:habittrack:composition")
+include(":samples:habittrack:data")
+include(":samples:habittrack:domain")
+include(":samples:habittrack:feature:today")
+/* endregion: habittrack sample */
+
 /* region: pricetrack sample */
 include(":samples:pricetrack:api-contract")
 include(":samples:pricetrack:app")

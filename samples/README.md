@@ -13,6 +13,7 @@ These samples serve as:
 
 | Sample | Description | Screens | Data Layer |
 |-----|-------------|---------|------------|
+| habittrack | Offline habit tracker (in progress) | 1 | Room DB |
 | pricetrack | Grocery price tracker (Full app) | 12+ | Room DB + Remote |
 
 ## Structure
