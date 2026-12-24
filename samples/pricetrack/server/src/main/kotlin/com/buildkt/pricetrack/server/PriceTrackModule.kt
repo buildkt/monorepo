@@ -4,6 +4,7 @@ import com.buildkt.backend.auth.bearerJwt
 import com.buildkt.backend.core.healthRoutes
 import com.buildkt.backend.core.installBackendCore
 import com.buildkt.pricetrack.server.auth.authRoutes
+import com.buildkt.pricetrack.server.auth.linkRoutes
 import com.buildkt.pricetrack.server.image.imageDownloadRoutes
 import com.buildkt.pricetrack.server.image.imageUploadRoutes
 import com.buildkt.pricetrack.server.price.priceRoutes
@@ -41,6 +42,7 @@ fun Application.priceTrackModule(dependencies: ServerDependencies) {
         rateLimit(AUTH_RATE_LIMIT) {
             authRoutes(dependencies.auth)
         }
+        linkRoutes(dependencies.config.appLinks)
         imageDownloadRoutes(dependencies.storage)
 
         authenticate {

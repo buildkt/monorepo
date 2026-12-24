@@ -9,7 +9,11 @@ import org.jetbrains.exposed.v1.core.java.javaUUID
 internal object Users : Table("auth_users") {
     val id = javaUUID("id")
     val email = text("email")
-    val passwordHash = text("password_hash")
+
+    /** `null` for an account created with Google that never set a password. */
+    val passwordHash = text("password_hash").nullable()
+    val emailVerifiedAtMillis = long("email_verified_at_millis").nullable()
+    val googleSubject = text("google_subject").nullable()
     val createdAtMillis = long("created_at_millis")
 
     override val primaryKey = PrimaryKey(id)
@@ -26,6 +30,19 @@ internal object RefreshTokens : Table("auth_refresh_tokens") {
     val tokenHash = text("token_hash")
     val expiresAtMillis = long("expires_at_millis")
     val revokedAtMillis = long("revoked_at_millis").nullable()
+    val createdAtMillis = long("created_at_millis")
+
+    override val primaryKey = PrimaryKey(id)
+}
+
+/** Single-use tokens sent by email, to confirm an address or to reset a password. */
+internal object EmailTokens : Table("auth_email_tokens") {
+    val id = javaUUID("id")
+    val userId = javaUUID("user_id").references(Users.id)
+    val purpose = text("purpose")
+    val tokenHash = text("token_hash")
+    val expiresAtMillis = long("expires_at_millis")
+    val usedAtMillis = long("used_at_millis").nullable()
     val createdAtMillis = long("created_at_millis")
 
     override val primaryKey = PrimaryKey(id)

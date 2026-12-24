@@ -16,6 +16,7 @@ tasks.register<JavaExec>("runDev") {
 
 dependencies {
     implementation(project(":library:backend:auth"))
+    implementation(project(":library:backend:email"))
     implementation(project(":library:backend:persistence"))
     implementation(project(":library:backend:storage"))
     implementation(libs.ktor.server.netty)

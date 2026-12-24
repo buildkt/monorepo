@@ -29,6 +29,7 @@ include(":library:barcode-scanner")
 
 include(":library:backend:auth")
 include(":library:backend:core")
+include(":library:backend:email")
 include(":library:backend:persistence")
 include(":library:backend:storage")
 include(":library:backend:testing")

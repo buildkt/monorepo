@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     api(project(":library:backend:core"))
+    api(project(":library:backend:email"))
     api(project(":library:backend:persistence"))
     api(libs.ktor.server.auth)
     api(libs.ktor.server.auth.jwt)

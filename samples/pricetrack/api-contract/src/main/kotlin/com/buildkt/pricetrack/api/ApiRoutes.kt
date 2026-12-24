@@ -12,6 +12,11 @@ object ApiRoutes {
         const val LOG_IN = "$V1/auth/login"
         const val REFRESH = "$V1/auth/refresh"
         const val LOG_OUT = "$V1/auth/logout"
+        const val GOOGLE = "$V1/auth/google"
+        const val VERIFY_EMAIL = "$V1/auth/email/verify"
+        const val RESEND_VERIFICATION = "$V1/auth/email/verify/resend"
+        const val FORGOT_PASSWORD = "$V1/auth/password/forgot"
+        const val RESET_PASSWORD = "$V1/auth/password/reset"
     }
 
     object Products {
@@ -54,6 +59,13 @@ object ApiRoutes {
         fun download(path: String) = "$ALL/$path"
 
         const val MAX_BYTES = 5 * 1024 * 1024
+    }
+
+    /** The links in emails (`?token=`), which open the app. */
+    object Links {
+        const val VERIFY_EMAIL = "/verify"
+        const val RESET_PASSWORD = "/reset"
+        const val TOKEN = "token"
     }
 
     const val HEALTH = "/health"
