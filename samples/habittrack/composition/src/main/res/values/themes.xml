@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DayNight, so the window shown before the first frame is dark in dark mode -->
+    <style name="Theme.HabitTrack" parent="Theme.AppCompat.DayNight.NoActionBar" />
+</resources>

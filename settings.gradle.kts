@@ -42,6 +42,14 @@ include(":library:mvi:core")
 /* endregion: library */
 
 /* region: samples */
+/* region: habittrack sample */
+include(":samples:habittrack:app")
+include(":samples:habittrack:composition")
+include(":samples:habittrack:data")
+include(":samples:habittrack:domain")
+include(":samples:habittrack:feature:today")
+/* endregion: habittrack sample */
+
 /* region: pricetrack sample */
 include(":samples:pricetrack:app")
 include(":samples:pricetrack:composition")
