@@ -50,10 +50,8 @@ class KmpFeaturePlugin : Plugin<Project> {
                 implementation(libs.library("coil.compose"))
                 implementation(libs.library("javax.inject"))
             }
-            // The androidx artifacts in the Android bundles take their versions from the Compose BOM
             val composeBom = this@with.dependencies.platform(libs.library("androidx.compose.bom").get())
             sourceSets.getByName("androidMain").dependencies {
-                implementation(composeBom)
                 implementation(project(":library:activity-provider"))
                 implementation(project(":library:mvi:android"))
 

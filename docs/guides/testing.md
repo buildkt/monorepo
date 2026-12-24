@@ -303,6 +303,10 @@ Prefer recording in CI over committing images from your machine: baselines then 
 Avoid `recordRoborazziDebug` for updates: it rewrites every image, including ones that differ only in invisible
 pixel noise. When a preview is deleted, delete its baseline by hand.
 
+Baselines are recorded on Linux in CI. On another system, comparisons can fail on unchanged code by a few
+anti-aliasing pixels in text (on Windows, 17 of the design system's 29 did). Before blaming a change, run the same
+verification without it, or let CI decide.
+
 The generated tests are JUnit 4 (Robolectric), so the convention plugins add the JUnit vintage engine. Without it the
 JUnit Platform finds none of them, and `verifyRoborazzi` passes having checked nothing.
 

@@ -145,6 +145,12 @@ Expressive in the JetBrains build.
    Compose 1.13, newer than BOM `2026.11.01`. That needs compile SDK 37.1 or later, and it changes the `LoadingIndicator`
    rendering slightly. The full migration needs a decision: pin Compose Multiplatform to the BOM's androidx version, or
    accept the upgrade and re-record the snapshots.
+
+   **Correction (2026-12-24, PR 0.3):** the versions were the same. Compose Multiplatform 1.13.0 and BOM `2026.11.01`
+   both resolve to androidx Compose 1.13.0 and Material 3 1.5.0. The snapshot differences most likely came from the
+   machine: baselines are recorded on Linux in CI, and on Windows the *unmigrated* design system fails 17 of its 29
+   comparisons by a few anti-aliasing pixels. No re-recording is needed. The version policy is in
+   `gradle/libs.versions.toml`, at `composeMultiplatform`.
 6. **Strings move mechanically.** `strings.xml` goes to `composeResources/values/`, and each `R.string.x` becomes
    `Res.string.x` plus one import per string. Both steps can be scripted across the 12 features.
 7. **Build gotchas, all fixed on the branch:**
