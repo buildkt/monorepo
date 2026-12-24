@@ -45,9 +45,9 @@ The rules are listed in the root `AGENTS.md` ("Machine-Verifiable Architecture R
   version it analyses with; that must not be older than ours by more than one minor version. When upgrading Detekt, set
   `detektKotlin` in the version catalog to match.
 
-Every module, Android and pure Kotlin (via `com.android.lint`), also runs Android Lint for its built-in checks
-(`internal/LintConventions.kt`); reports go to `build/reports/lint-results-*.{html,sarif}`. Pure Kotlin and desktop
-modules keep it because some of those checks apply to any Kotlin or Gradle code, and nothing else covers them.
+Android, multiplatform and pure Kotlin modules (the last two via `com.android.lint`) also run Android Lint for its
+built-in checks (`internal/LintConventions.kt`); reports go to `build/reports/lint-results-*.{html,sarif}`. Desktop
+applications don't: they have no Android code, and their `lint` task is an empty one for CI to call.
 
 - **Warnings fail too** (`warningsAsErrors`). Findings that predate this live in the module's `lint-baseline.xml`
   (only a few modules have one) and aren't reported again. To fix one, delete its entry or refresh the baseline with
@@ -80,7 +80,7 @@ every feature).
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `detekt-rules`) | Kotlin JVM, Dokka, ktlint, Detekt, Android Lint | unit test bundle |
 | `convention.kmp.compose.library` | Compose Multiplatform libraries under `library/` (Android + desktop), such as the design system | Kotlin Multiplatform, AGP's `com.android.kotlin.multiplatform.library`, Compose compiler, Compose Multiplatform, ktlint, Detekt, Android Lint | `commonMain`: Compose Multiplatform runtime, foundation, UI, Material 3, resources, tooling preview; `commonTest`: kotlin-test, coroutines-test |
 | `convention.kmp.feature` | Multiplatform `samples/*/feature/*`: the screen in `commonMain`, the `@MviSideEffects` class in `androidMain` | everything `convention.kmp.compose.library` applies, plus KSP (Android target only), Kotlin serialization, Roborazzi | `commonMain`: the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:annotation`, `mvi:core`, Material icons, Coil, `javax.inject`. `androidMain`: Compose BOM, `activity-provider`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose. `kspAndroid`: MVI processor and Hilt compiler |
-| `convention.desktop.application` | `samples/*/desktop`: the desktop (JVM) entry point and composition root | Kotlin JVM, Compose compiler, Compose Multiplatform, ktlint, Detekt, Android Lint | the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:core`, Compose Desktop for the current OS, coroutines-swing (`Dispatchers.Main`); kotlin-test, coroutines-test |
+| `convention.desktop.application` | `samples/*/desktop`: the desktop (JVM) entry point and composition root | Kotlin JVM, Compose compiler, Compose Multiplatform, ktlint, Detekt | the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:core`, Compose Desktop for the current OS, coroutines-swing (`Dispatchers.Main`); kotlin-test, coroutines-test |
 | `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
 | `convention.module.graph` | The root project only | Renders the sample apps' module graph into `README.md` (`generateModuleGraph`, `checkModuleGraph`) and lists the modules a change affects (`affectedModules`); see [Module graph](#module-graph) | — |
 
