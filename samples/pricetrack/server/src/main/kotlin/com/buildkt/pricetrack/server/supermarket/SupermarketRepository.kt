@@ -1,11 +1,13 @@
 package com.buildkt.pricetrack.server.supermarket
 
+import com.buildkt.backend.persistence.ChangeFeed
 import com.buildkt.pricetrack.server.SupermarketsTable
 import java.util.UUID
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.or
@@ -23,6 +25,8 @@ data class SupermarketRecord(
     val ownerId: UUID?,
     val updatedAtMillis: Long,
     val deletedAtMillis: Long?,
+    /** Set by the database on every write. */
+    val changeSeq: Long = 0,
 )
 
 /** `supermarkets` queries. Every function runs inside the caller's transaction (see `Transactor`). */
@@ -30,16 +34,25 @@ class SupermarketRepository {
 
     /** The shared supermarkets and [userId]'s own, not deleted. */
     fun visibleTo(userId: UUID): List<SupermarketRecord> = SupermarketsTable.selectAll()
-        .where {
-            SupermarketsTable.deletedAtMillis.isNull() and
-                (SupermarketsTable.ownerId.isNull() or (SupermarketsTable.ownerId eq userId))
-        }
+        .where { SupermarketsTable.deletedAtMillis.isNull() and isVisibleTo(userId) }
         .orderBy(SupermarketsTable.name.lowerCase() to SortOrder.ASC, SupermarketsTable.id to SortOrder.ASC)
         .map { it.toRecord() }
 
     /** The supermarket, deleted or not, whoever owns it. */
     fun find(id: UUID): SupermarketRecord? =
         SupermarketsTable.selectAll().where { SupermarketsTable.id eq id }.singleOrNull()?.toRecord()
+
+    /** The supermarkets with these [ids] that aren't deleted, whoever owns them. */
+    fun findAll(ids: Collection<UUID>): List<SupermarketRecord> = SupermarketsTable.selectAll()
+        .where { (SupermarketsTable.id inList ids) and SupermarketsTable.deletedAtMillis.isNull() }
+        .map { it.toRecord() }
+
+    /** Changes [userId] may see after number [after], deletions included, oldest first. */
+    fun changes(userId: UUID, after: Long, limit: Int): List<SupermarketRecord> =
+        ChangeFeed.changes(SupermarketsTable, after, limit, isVisibleTo(userId)).map { it.toRecord() }
+
+    private fun isVisibleTo(userId: UUID) =
+        SupermarketsTable.ownerId.isNull() or (SupermarketsTable.ownerId eq userId)
 
     fun insert(record: SupermarketRecord) {
         SupermarketsTable.insert {
@@ -69,5 +82,6 @@ class SupermarketRepository {
         ownerId = this[SupermarketsTable.ownerId],
         updatedAtMillis = this[SupermarketsTable.updatedAtMillis],
         deletedAtMillis = this[SupermarketsTable.deletedAtMillis],
+        changeSeq = this[SupermarketsTable.changeSeq],
     )
 }

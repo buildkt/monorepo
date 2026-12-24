@@ -32,6 +32,7 @@ include(":library:backend:core")
 include(":library:backend:email")
 include(":library:backend:persistence")
 include(":library:backend:storage")
+include(":library:backend:storage-s3")
 include(":library:backend:testing")
 
 include(":library:coroutines:core")

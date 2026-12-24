@@ -8,6 +8,9 @@ object ApiRoutes {
     private const val V1 = "/api/v1"
 
     object Auth {
+        /** What every path here starts with; none of them needs an access token. */
+        const val ALL = "$V1/auth/"
+
         const val SIGN_UP = "$V1/auth/signup"
         const val LOG_IN = "$V1/auth/login"
         const val REFRESH = "$V1/auth/refresh"
@@ -59,6 +62,20 @@ object ApiRoutes {
         fun download(path: String) = "$ALL/$path"
 
         const val MAX_BYTES = 5 * 1024 * 1024
+    }
+
+    /** Offline sync: push the device's edits, then pull what changed. */
+    object Sync {
+        const val CHANGES = "$V1/sync/changes"
+        const val PUSH = "$V1/sync/push"
+
+        /** Query parameters of [CHANGES]: the last `nextCursor` (none the first time) and the page size. */
+        const val SINCE = "since"
+        const val LIMIT = "limit"
+        const val MAX_LIMIT = 500
+
+        /** Per push. */
+        const val MAX_OPERATIONS = 200
     }
 
     /** The links in emails (`?token=`), which open the app. */

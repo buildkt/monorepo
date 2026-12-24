@@ -13,6 +13,7 @@ import com.buildkt.pricetrack.api.CredentialsDto
 import com.buildkt.pricetrack.api.EmailTokenDto
 import com.buildkt.pricetrack.api.ErrorResponseDto
 import com.buildkt.pricetrack.api.SessionDto
+import com.buildkt.pricetrack.server.sync.SyncService
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -51,7 +52,10 @@ abstract class ServerTest {
         port = 0,
         database = DatabaseSettings(database.jdbcUrl, database.username, database.password),
         tokens = TokenSettings(issuer = "test", audience = "test-app", secret = "test-secret-with-at-least-32-bytes!!"),
+        s3 = null,
         storageDirectory = Files.createTempDirectory("pricetrack-storage"),
+        trustedProxies = 0,
+        metricsToken = null,
         authRateLimitPerMinute = authRateLimitPerMinute,
         publicUrl = "https://pricetrack.test/",
         smtp = null,
@@ -75,7 +79,7 @@ abstract class ServerTest {
         )
         application { priceTrackModule(dependencies) }
         val client = createClient { install(ContentNegotiation) { json(BackendJson) } }
-        Api(client, emails).block()
+        Api(client, emails, dependencies.sync).block()
     }
 
     /** Runs raw SQL, for state the API can't create (shared supermarkets). */
@@ -86,7 +90,10 @@ abstract class ServerTest {
         }
     }
 
-    class Api(val client: HttpClient, private val emails: List<Email>) {
+    class Api(val client: HttpClient, private val emails: List<Email>, val sync: SyncService) {
+
+        suspend fun signIn(email: String, password: String = "correct horse battery"): SessionDto =
+            client.post(ApiRoutes.Auth.LOG_IN) { json(CredentialsDto(email, password)) }.body()
 
         /** The token in the last email sent to [email]. */
         fun emailedToken(email: String): String =

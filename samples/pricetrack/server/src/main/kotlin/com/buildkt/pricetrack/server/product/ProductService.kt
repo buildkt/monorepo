@@ -7,6 +7,7 @@ import com.buildkt.pricetrack.api.ProductUpsertDto
 import com.buildkt.pricetrack.server.Limits
 import com.buildkt.pricetrack.server.Written
 import com.buildkt.pricetrack.server.optionalText
+import com.buildkt.pricetrack.server.price.PriceRepository
 import com.buildkt.pricetrack.server.requiredText
 import java.time.Clock
 import java.util.UUID
@@ -18,6 +19,7 @@ import java.util.UUID
 class ProductService(
     private val transactor: Transactor,
     private val repository: ProductRepository,
+    private val prices: PriceRepository,
     private val clock: Clock,
 ) {
 
@@ -30,8 +32,14 @@ class ProductService(
         ?: throw ApiException.notFound("No product $id")
 
     /** Creates the product [id], or replaces it (bringing it back if it was deleted). */
-    suspend fun upsert(userId: UUID, id: UUID, body: ProductUpsertDto): Written<ProductDto> {
-        val now = clock.millis()
+    suspend fun upsert(userId: UUID, id: UUID, body: ProductUpsertDto): Written<ProductDto> =
+        transactor.transaction { write(userId, id, body, clock.millis()) }
+
+    /** Deletes the product. Deleting one that doesn't exist (or no longer does) succeeds, so retries are safe. */
+    suspend fun delete(userId: UUID, id: UUID) = transactor.transaction { remove(userId, id, clock.millis()) }
+
+    /** [upsert] inside the caller's transaction, as an edit made at [atMillis]. */
+    fun write(userId: UUID, id: UUID, body: ProductUpsertDto, atMillis: Long): Written<ProductDto> {
         val fields = ProductRecord(
             id = id,
             name = requiredText("name", body.name, Limits.NAME),
@@ -40,29 +48,28 @@ class ProductService(
             brand = optionalText("brand", body.brand, Limits.NAME),
             imagePath = optionalText("imagePath", body.imagePath, Limits.PATH),
             createdBy = userId,
-            updatedAtMillis = now,
+            updatedAtMillis = atMillis,
             deletedAtMillis = null,
         )
 
-        return transactor.transaction {
-            val existing = repository.find(id)
-            if (existing == null) {
-                repository.insert(fields)
-                Written(fields.toDto(), created = true)
-            } else {
-                requireCreator(existing, userId)
-                val updated = fields.copy(createdBy = existing.createdBy)
-                repository.update(updated)
-                Written(updated.toDto(), created = existing.deletedAtMillis != null)
-            }
+        val existing = repository.find(id)
+        if (existing == null) {
+            repository.insert(fields)
+            return Written(fields.toDto(), created = true)
         }
+        requireCreator(existing, userId)
+        val updated = fields.copy(createdBy = existing.createdBy)
+        repository.update(updated)
+        val restored = existing.deletedAtMillis != null
+        if (restored) prices.touch(productId = id)
+        return Written(updated.toDto(), created = restored)
     }
 
-    /** Deletes the product. Deleting one that doesn't exist (or no longer does) succeeds, so retries are safe. */
-    suspend fun delete(userId: UUID, id: UUID) = transactor.transaction {
-        val existing = repository.find(id)?.takeIf { it.deletedAtMillis == null } ?: return@transaction
+    /** [delete] inside the caller's transaction, as an edit made at [atMillis]. */
+    fun remove(userId: UUID, id: UUID, atMillis: Long) {
+        val existing = repository.find(id)?.takeIf { it.deletedAtMillis == null } ?: return
         requireCreator(existing, userId)
-        repository.update(existing.copy(updatedAtMillis = clock.millis(), deletedAtMillis = clock.millis()))
+        repository.update(existing.copy(updatedAtMillis = atMillis, deletedAtMillis = clock.millis()))
     }
 
     /** A 403 unless [userId] created the product; for routes that change something the product owns. */

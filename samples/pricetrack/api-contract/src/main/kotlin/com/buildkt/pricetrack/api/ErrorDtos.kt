@@ -33,4 +33,8 @@ object ErrorCodes {
     // Prices
     const val UNKNOWN_PRODUCT = "UNKNOWN_PRODUCT"
     const val UNKNOWN_SUPERMARKET = "UNKNOWN_SUPERMARKET"
+
+    // Sync
+    /** The cursor is too old to say what was deleted since: start over without one. */
+    const val SYNC_CURSOR_EXPIRED = "SYNC_CURSOR_EXPIRED"
 }

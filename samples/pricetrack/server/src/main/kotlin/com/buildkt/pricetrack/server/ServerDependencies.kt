@@ -10,16 +10,19 @@ import com.buildkt.backend.auth.TokenService
 import com.buildkt.backend.email.ConsoleEmailSender
 import com.buildkt.backend.email.EmailSender
 import com.buildkt.backend.email.SmtpEmailSender
+import com.buildkt.backend.persistence.ChangeFeed
 import com.buildkt.backend.persistence.Transactor
 import com.buildkt.backend.persistence.migrate
 import com.buildkt.backend.storage.LocalDiskObjectStorage
 import com.buildkt.backend.storage.ObjectStorage
+import com.buildkt.backend.storage.s3.S3ObjectStorage
 import com.buildkt.pricetrack.server.price.PriceRepository
 import com.buildkt.pricetrack.server.price.PriceService
 import com.buildkt.pricetrack.server.product.ProductRepository
 import com.buildkt.pricetrack.server.product.ProductService
 import com.buildkt.pricetrack.server.supermarket.SupermarketRepository
 import com.buildkt.pricetrack.server.supermarket.SupermarketService
+import com.buildkt.pricetrack.server.sync.SyncService
 import java.time.Clock
 import javax.sql.DataSource
 import kotlinx.coroutines.CoroutineDispatcher
@@ -37,6 +40,7 @@ class ServerDependencies(
     val products: ProductService,
     val supermarkets: SupermarketService,
     val prices: PriceService,
+    val sync: SyncService,
     val storage: ObjectStorage,
 ) {
     companion object {
@@ -59,7 +63,11 @@ class ServerDependencies(
             val transactor = Transactor(dataSource, ioDispatcher)
             val tokens = TokenService(config.tokens, clock)
             val productRepository = ProductRepository()
-            val supermarkets = SupermarketService(transactor, SupermarketRepository(), clock)
+            val supermarketRepository = SupermarketRepository()
+            val priceRepository = PriceRepository()
+            val products = ProductService(transactor, productRepository, priceRepository, clock)
+            val supermarkets = SupermarketService(transactor, supermarketRepository, priceRepository, clock)
+            val prices = PriceService(transactor, priceRepository, productRepository, supermarkets, clock)
 
             return ServerDependencies(
                 config = config,
@@ -75,19 +83,31 @@ class ServerDependencies(
                     emailScope = backgroundScope,
                     google = google,
                 ),
-                products = ProductService(transactor, productRepository, clock),
+                products = products,
                 supermarkets = supermarkets,
-                prices = PriceService(transactor, PriceRepository(), productRepository, supermarkets, clock),
-                storage = LocalDiskObjectStorage(config.storageDirectory, ioDispatcher),
+                prices = prices,
+                sync = SyncService(
+                    transactor = transactor,
+                    products = products,
+                    supermarkets = supermarkets,
+                    prices = prices,
+                    productRepository = productRepository,
+                    supermarketRepository = supermarketRepository,
+                    priceRepository = priceRepository,
+                    clock = clock,
+                ),
+                storage = config.s3?.let { S3ObjectStorage(it, ioDispatcher) }
+                    ?: LocalDiskObjectStorage(config.storageDirectory, ioDispatcher),
             )
         }
     }
 }
 
-/** Brings the database schema up to date: the auth library's tables first, since PriceTrack's reference them. */
+/** Brings the database schema up to date: the libraries' parts first, since PriceTrack's tables use them. */
 object PriceTrackMigrations {
     fun migrate(dataSource: DataSource) {
         AuthMigrations.migrate(dataSource)
+        ChangeFeed.migrate(dataSource)
         migrate(dataSource, location = "classpath:db/migration", historyTable = "flyway_history_pricetrack")
     }
 }

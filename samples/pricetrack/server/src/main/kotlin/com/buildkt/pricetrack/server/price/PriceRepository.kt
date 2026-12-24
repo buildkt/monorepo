@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.server.price
 
+import com.buildkt.backend.persistence.ChangeFeed
 import com.buildkt.pricetrack.server.PricesTable
 import java.util.UUID
 import org.jetbrains.exposed.v1.core.Op
@@ -23,6 +24,8 @@ data class PriceRecord(
     val recordedAtMillis: Long,
     val updatedAtMillis: Long,
     val deletedAtMillis: Long?,
+    /** Set by the database on every write. */
+    val changeSeq: Long = 0,
 )
 
 /** `product_prices` queries. Every function runs inside the caller's transaction (see `Transactor`). */
@@ -40,6 +43,24 @@ class PriceRepository {
 
     /** The price, deleted or not, whoever owns it. */
     fun find(id: UUID): PriceRecord? = PricesTable.selectAll().where { PricesTable.id eq id }.singleOrNull()?.toRecord()
+
+    /** Changes to [ownerId]'s prices after number [after], deletions included, oldest first. */
+    fun changes(ownerId: UUID, after: Long, limit: Int): List<PriceRecord> =
+        ChangeFeed.changes(PricesTable, after, limit, PricesTable.ownerId eq ownerId).map { it.toRecord() }
+
+    /**
+     * Reports the prices of [productId] or [supermarketId] as changed. Devices drop them together with a deleted
+     * product or supermarket, so they need them again when it comes back.
+     */
+    fun touch(productId: UUID? = null, supermarketId: UUID? = null) {
+        val condition = if (productId != null) {
+            PricesTable.productId eq productId
+        } else {
+            PricesTable.supermarketId eq requireNotNull(supermarketId)
+        }
+        // Any update gets a new change number, even one that changes nothing
+        PricesTable.update({ condition }) { it[updatedAtMillis] = updatedAtMillis }
+    }
 
     fun insert(record: PriceRecord) {
         PricesTable.insert {
@@ -71,5 +92,6 @@ class PriceRepository {
         recordedAtMillis = this[PricesTable.recordedAtMillis],
         updatedAtMillis = this[PricesTable.updatedAtMillis],
         deletedAtMillis = this[PricesTable.deletedAtMillis],
+        changeSeq = this[PricesTable.changeSeq],
     )
 }

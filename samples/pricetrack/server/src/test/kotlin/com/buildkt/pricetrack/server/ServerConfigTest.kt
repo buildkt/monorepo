@@ -42,6 +42,16 @@ class ServerConfigTest {
     }
 
     @Test
+    fun `a bucket needs its keys and replaces the storage folder`() {
+        val bucket = required + mapOf("S3_BUCKET" to "images", "S3_ACCESS_KEY_ID" to "key-id")
+
+        assertNull(ServerConfig.fromEnvironment(required).s3)
+        assertFailsWith<IllegalStateException> { ServerConfig.fromEnvironment(bucket) }
+        val s3 = ServerConfig.fromEnvironment(bucket + ("S3_SECRET_ACCESS_KEY" to "s3-secret")).s3
+        assertEquals("images" to "auto", s3?.bucket to s3?.region)
+    }
+
+    @Test
     fun `a missing required variable names itself`() {
         val error = assertFailsWith<IllegalStateException> { ServerConfig.fromEnvironment(required - "TOKEN_SECRET") }
 
@@ -53,7 +63,14 @@ class ServerConfigTest {
         assertFailsWith<IllegalArgumentException> {
             ServerConfig.fromEnvironment(required + ("TOKEN_SECRET" to "too-short"))
         }
-        val printed = ServerConfig.fromEnvironment(required).toString()
-        assertFalse(listOf("db-password", "a-production-secret", "smtp-password").any { it in printed }, printed)
+        val optional = mapOf(
+            "S3_BUCKET" to "images",
+            "S3_ACCESS_KEY_ID" to "key-id",
+            "S3_SECRET_ACCESS_KEY" to "s3-secret",
+            "METRICS_TOKEN" to "metrics-secret",
+        )
+        val printed = ServerConfig.fromEnvironment(required + optional).toString()
+        val secrets = listOf("db-password", "a-production-secret", "smtp-password", "s3-secret", "metrics-secret")
+        assertFalse(secrets.any { it in printed }, printed)
     }
 }

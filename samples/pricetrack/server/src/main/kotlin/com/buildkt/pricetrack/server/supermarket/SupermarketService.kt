@@ -6,6 +6,7 @@ import com.buildkt.pricetrack.api.SupermarketDto
 import com.buildkt.pricetrack.api.SupermarketUpsertDto
 import com.buildkt.pricetrack.server.Limits
 import com.buildkt.pricetrack.server.Written
+import com.buildkt.pricetrack.server.price.PriceRepository
 import com.buildkt.pricetrack.server.requiredText
 import java.time.Clock
 import java.util.UUID
@@ -17,6 +18,7 @@ import java.util.UUID
 class SupermarketService(
     private val transactor: Transactor,
     private val repository: SupermarketRepository,
+    private val prices: PriceRepository,
     private val clock: Clock,
 ) {
 
@@ -28,41 +30,49 @@ class SupermarketService(
         ?.toDto()
         ?: throw ApiException.notFound("No supermarket $id")
 
-    suspend fun upsert(userId: UUID, id: UUID, body: SupermarketUpsertDto): Written<SupermarketDto> {
+    suspend fun upsert(userId: UUID, id: UUID, body: SupermarketUpsertDto): Written<SupermarketDto> =
+        transactor.transaction { write(userId, id, body, clock.millis()) }
+
+    /** Deletes the user's supermarket. Unknown ids (and other users' supermarkets) are ignored, so retries are safe. */
+    suspend fun delete(userId: UUID, id: UUID) = transactor.transaction { remove(userId, id, clock.millis()) }
+
+    /** [upsert] inside the caller's transaction, as an edit made at [atMillis]. */
+    fun write(userId: UUID, id: UUID, body: SupermarketUpsertDto, atMillis: Long): Written<SupermarketDto> {
         val fields = SupermarketRecord(
             id = id,
             name = requiredText("name", body.name, Limits.NAME),
             logoUri = requiredText("logoUri", body.logoUri, Limits.URL),
             mapsLink = requiredText("mapsLink", body.mapsLink, Limits.URL),
             ownerId = userId,
-            updatedAtMillis = clock.millis(),
+            updatedAtMillis = atMillis,
             deletedAtMillis = null,
         )
 
-        return transactor.transaction {
-            val existing = repository.find(id)
-            if (existing == null) {
-                repository.insert(fields)
-                Written(fields.toDto(), created = true)
-            } else {
-                requireOwner(existing, userId)
-                repository.update(fields)
-                Written(fields.toDto(), created = existing.deletedAtMillis != null)
-            }
+        val existing = repository.find(id)
+        if (existing == null) {
+            repository.insert(fields)
+            return Written(fields.toDto(), created = true)
         }
+        requireOwner(existing, userId)
+        repository.update(fields)
+        val restored = existing.deletedAtMillis != null
+        if (restored) prices.touch(supermarketId = id)
+        return Written(fields.toDto(), created = restored)
     }
 
-    /** Deletes the user's supermarket. Unknown ids (and other users' supermarkets) are ignored, so retries are safe. */
-    suspend fun delete(userId: UUID, id: UUID) = transactor.transaction {
-        val existing = repository.find(id)?.takeIf { it.deletedAtMillis == null && it.isVisibleTo(userId) }
-            ?: return@transaction
+    /** [delete] inside the caller's transaction, as an edit made at [atMillis]. */
+    fun remove(userId: UUID, id: UUID, atMillis: Long) {
+        val existing = findVisible(userId, id)?.takeIf { it.deletedAtMillis == null } ?: return
         requireOwner(existing, userId)
-        repository.update(existing.copy(updatedAtMillis = clock.millis(), deletedAtMillis = clock.millis()))
+        repository.update(existing.copy(updatedAtMillis = atMillis, deletedAtMillis = clock.millis()))
     }
+
+    /** The supermarket, deleted or not, unless it's another user's. */
+    fun findVisible(userId: UUID, id: UUID): SupermarketRecord? = repository.find(id)?.takeIf { it.isVisibleTo(userId) }
 
     /** The supermarket if [userId] may record prices there: visible to them and not deleted. */
     fun findUsable(userId: UUID, id: UUID): SupermarketRecord? =
-        repository.find(id)?.takeIf { it.deletedAtMillis == null && it.isVisibleTo(userId) }
+        findVisible(userId, id)?.takeIf { it.deletedAtMillis == null }
 
     private fun requireOwner(supermarket: SupermarketRecord, userId: UUID) {
         when (supermarket.ownerId) {

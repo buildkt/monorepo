@@ -1,5 +1,6 @@
 package com.buildkt.pricetrack.server.product
 
+import com.buildkt.backend.persistence.ChangeFeed
 import com.buildkt.backend.persistence.containsPattern
 import com.buildkt.pricetrack.server.ProductsTable
 import java.util.UUID
@@ -8,6 +9,7 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.lowerCase
@@ -27,6 +29,8 @@ data class ProductRecord(
     val createdBy: UUID,
     val updatedAtMillis: Long,
     val deletedAtMillis: Long?,
+    /** Set by the database on every write. */
+    val changeSeq: Long = 0,
 )
 
 /** `products` queries. Every function runs inside the caller's transaction (see `Transactor`). */
@@ -53,6 +57,15 @@ class ProductRepository {
     /** The product, deleted or not. */
     fun find(id: UUID): ProductRecord? =
         ProductsTable.selectAll().where { ProductsTable.id eq id }.singleOrNull()?.toRecord()
+
+    /** The products with these [ids] that aren't deleted. */
+    fun findAll(ids: Collection<UUID>): List<ProductRecord> = ProductsTable.selectAll()
+        .where { (ProductsTable.id inList ids) and ProductsTable.deletedAtMillis.isNull() }
+        .map { it.toRecord() }
+
+    /** Changes after number [after], deletions included, oldest first. */
+    fun changes(after: Long, limit: Int): List<ProductRecord> =
+        ChangeFeed.changes(ProductsTable, after, limit).map { it.toRecord() }
 
     fun insert(record: ProductRecord) {
         ProductsTable.insert {
@@ -87,5 +100,6 @@ class ProductRepository {
         createdBy = this[ProductsTable.createdBy],
         updatedAtMillis = this[ProductsTable.updatedAtMillis],
         deletedAtMillis = this[ProductsTable.deletedAtMillis],
+        changeSeq = this[ProductsTable.changeSeq],
     )
 }
