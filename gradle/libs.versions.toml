@@ -3,6 +3,18 @@ agp = "9.5.3"
 
 camerax = "1.7.0"
 
+# Compose Multiplatform (JetBrains): the desktop and web counterpart of the androidx Compose artifacts. On Android it
+# resolves to those artifacts, so it can change the Compose version of the whole app.
+# Version policy: androidx-compose-bom leads.
+# - Keep this on the BOM's androidx.compose.ui minor version (1.13.x with 1.13.x). The BOM may be a patch ahead.
+# - Never move it to a version that needs a newer androidx Compose or Material 3 than the BOM has: Gradle would
+#   silently upgrade Android past the BOM. What a release needs is in the .module file of its ui-android and
+#   material3-android artifacts on Maven Central.
+# - Bump both in one PR (Dependabot groups them) and let CI verify the screenshots.
+composeMultiplatform = "1.13.0"
+# JetBrains froze the multiplatform Material icons at 1.7.x
+composeMultiplatformIcons = "1.7.3"
+
 hilt = "2.60.1"
 
 javaxInject = "1"
@@ -73,6 +85,17 @@ camerax-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", vers
 camerax-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
 camerax-core = { group = "androidx.camera", name = "camera-core", version.ref = "camerax" }
 camerax-compose = { group = "androidx.camera", name = "camera-compose", version.ref = "camerax" }
+
+cmp-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
+cmp-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
+cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMultiplatform" }
+cmp-material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version.ref = "composeMultiplatformIcons" }
+cmp-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "composeMultiplatformIcons" }
+cmp-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
+cmp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
+cmp-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
+compose-multiplatform-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "composeMultiplatform" }
+kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinxCoroutines" }
 
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version = "3.6.3" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version = "3.6.3" }
@@ -161,6 +184,7 @@ room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 
 convention-android-application = { id = "convention.android.application" }
 convention-android-composition = { id = "convention.android.composition" }
@@ -170,6 +194,9 @@ convention-android-library = { id = "convention.android.library" }
 convention-backend-application = { id = "convention.backend.application" }
 convention-backend-library = { id = "convention.backend.library" }
 convention-kotlin-library = { id = "convention.kotlin.library" }
+convention-desktop-application = { id = "convention.desktop.application" }
+convention-kmp-compose-library = { id = "convention.kmp.compose.library" }
+convention-kmp-feature = { id = "convention.kmp.feature" }
 convention-module-graph = { id = "convention.module.graph" }
 convention-publishing = { id = "convention.publishing" }
 
@@ -179,6 +206,8 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

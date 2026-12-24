@@ -10,6 +10,10 @@ updates:
       androidx:
         patterns:
           - "androidx.*"
+        # A dependency joins the first group it matches. The Compose BOM belongs with Compose Multiplatform: they must
+        # stay on the same minor version (see composeMultiplatform in gradle/libs.versions.toml)
+        exclude-patterns:
+          - "androidx.compose*"
       compose:
         patterns:
           - "*compose*"

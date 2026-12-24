@@ -48,7 +48,8 @@ class HardcodedUiTextDetector :
             ISSUE,
             node,
             context.getLocation(node),
-            "$where must not hard-code user-facing text: use a string resource (`stringResource(R.string.…)`)",
+            "$where must not hard-code user-facing text: use a string resource (`stringResource(R.string.…)`, or " +
+                "`Res.string.…` in multiplatform code)",
         )
     }
 
@@ -103,7 +104,8 @@ class HardcodedUiTextDetector :
             explanation = """
                 User-facing text lives in `strings.xml` so it can be translated and reviewed in one place. \
                 Panes resolve resources with `stringResource(...)`; reducers and side effects carry typed values \
-                (enums, `@StringRes` ids, `AppError` types) that the Pane resolves.
+                (enums, `@StringRes` ids, `AppError` types) that the Pane resolves. In multiplatform modules, \
+                `strings.xml` is in `composeResources` and its strings are `Res.string.…`.
 
                 Previews (`@Preview` functions) may use literal sample data.
             """,
