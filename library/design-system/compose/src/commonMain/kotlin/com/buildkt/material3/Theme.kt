@@ -1,14 +1,10 @@
 package com.buildkt.material3
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalContext
 import com.buildkt.material3.tokens.ColorPalette
 import com.buildkt.material3.tokens.DarkColorScheme
 import com.buildkt.material3.tokens.DefaultSpacers
@@ -27,7 +23,7 @@ import com.buildkt.material3.tokens.Spacers
  *
  * @param darkTheme Whether the theme should be in dark mode. Defaults to the system setting.
  * @param dynamicColor Whether to use dynamic colors generated from the user's wallpaper.
- *                     Defaults to `true`. Has no effect on Android versions below 12.
+ *                     Defaults to `true`. Has no effect on desktop or on Android versions below 12.
  * @param spacers The set of custom spacing tokens to be used in the theme. Defaults to [DefaultSpacers].
  * @param content The Composable content to be themed.
  */
@@ -41,13 +37,8 @@ fun ExtendedMaterialTheme(
     ExtendedMaterialTheme(
         colorScheme =
         when {
-            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                val context = LocalContext.current
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
-
-            darkTheme -> DarkColorScheme
-            else -> LightColorScheme
+            dynamicColor -> dynamicColorScheme(darkTheme) ?: staticColorScheme(darkTheme)
+            else -> staticColorScheme(darkTheme)
         },
         spacers = spacers,
         content = content,
@@ -81,6 +72,15 @@ fun ExtendedMaterialTheme(
         )
     }
 }
+
+private fun staticColorScheme(darkTheme: Boolean): ColorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+
+/**
+ * The platform's dynamic color scheme (Material You, from the wallpaper), or `null` where the platform has none:
+ * desktop, and Android before 12.
+ */
+@Composable
+internal expect fun dynamicColorScheme(darkTheme: Boolean): ColorScheme?
 
 /**
  * An overload of [ExtendedMaterialTheme] for a fixed [ColorPalette], such as `ColorPalettes.Ocean`.

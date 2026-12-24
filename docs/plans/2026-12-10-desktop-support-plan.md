@@ -82,13 +82,17 @@ Bring the spike's infrastructure over in reviewable pieces. No feature changes.
 | 0.1 Build logic | `convention.kmp.compose.library`, `convention.kmp.feature`, `convention.desktop.application` from the spike. Module graph maps `:samples:<app>:desktop` to the composition layer (it is its own composition root) and counts multiplatform configurations. ktlint skips `build/generated`. README "Convention Plugins" table. | Build-logic tests pass. |
 | 0.2 Lint on shared code | Run Android Lint and `:library:lint-rules` on multiplatform modules (spike finding 9). `HardcodedUiText` and `RawErrorMessage` recognize `Res.string`. | A deliberate violation in `commonMain` fails `./gradlew lint`. |
 | 0.3 Compose versions | **Decided:** the BOM leads, and Compose Multiplatform stays on the same androidx minor version. They already match, so no version changes. Only the `LoadingIndicator` snapshots need re-recording, in 0.4 (see the correction to spike finding 5). Every multiplatform module gets the BOM on Android. The bump rule is in the version catalog, and Dependabot bumps both together. | A shared module resolves to the same androidx Compose on Android as the Android-only modules. |
-| 0.4 Design system | Design system to multiplatform as in the spike, plus a **branded static color scheme** in shared code (finding 8) and pricetrack's theme moved out of the Android-only `composition`. | Design-system screenshots pass on Android. |
+| 0.4 Design system | Design system to multiplatform as in the spike. pricetrack's colors move from the Android-only `composition` to the design system, as the `Emerald` palette with a light and a dark scheme (finding 8); the Android app stays light only. | Design-system screenshots pass on Android, with only the `LoadingIndicator` ones re-recorded. |
 | 0.5 Desktop shell and CI | `samples/pricetrack/desktop` with the theme, an app icon, window title and remembered window size and position. CI compiles and tests desktop modules through `affectedModules`. | A PR touching a multiplatform module runs Android and desktop checks. |
 | 0.6 Design-system showcase on desktop | Split `:library:design-system:showcase` into `showcase:shared` (`convention.kmp.compose.library`: the 8 showcase panes, `ShowcasePane` and the navigation, in `commonMain`), `showcase:android` (today's app, reduced to `ShowcaseActivity`) and `showcase:desktop` (`convention.desktop.application`). AGP's multiplatform plugin only builds libraries, hence the split. On desktop the home list becomes a sidebar next to the selected pane, with a light/dark toggle in the window. | `./gradlew :library:design-system:showcase:desktop:run` shows every component. The Android showcase is unchanged. |
 
-**Before PR 0.4 merges, CI must run multiplatform tests.** CI runs the `test` task, and multiplatform modules don't have
-one: their tasks are `testAndroidHostTest`, `desktopTest` and `allTests`. The design system's screenshot tests would
-stop running without any failure. The convention plugin should register a `test` task that depends on `allTests`.
+**CI runs multiplatform tests since PR 0.4.** CI runs the `test` task, which multiplatform modules don't have by
+default, so the convention plugin registers one that depends on `allTests`. The Record screenshots workflow uses
+`verifyAndRecordRoborazzi`, because multiplatform modules have no `…Debug` tasks either. Without both, the design
+system's screenshots would have stopped being checked without any failure.
+
+**Check in 0.5:** Coil 3.6.3 is built against Skiko 0.150.1 and Compose Multiplatform 1.13.0 brings 0.156.1, so the
+build warns. Load a real image in the desktop window before relying on it.
 
 **Demo:** the design-system showcase runs on desktop and Android from one set of panes, showing Material 3 Expressive
 on desktop unchanged. It needs nothing from pricetrack, so it is also the first thing the base branch can show.

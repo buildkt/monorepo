@@ -3,6 +3,9 @@ This module contains the core components and visual foundations of the BuildKT d
 It is built on top of **Material Design 3 Expressive** and provides an opinionated, consistent, and reusable set of
 UI building blocks for all feature modules.
 
+It is a Compose Multiplatform module for Android and desktop. Components live in `src/commonMain`; `src/androidMain` and
+`src/desktopMain` hold only what differs per platform, such as dynamic color and `SystemBarsEffect` (Android only).
+
 The primary goal of this module is to accelerate development and ensure visual consistency across
 the entire application by providing smart, pre-configured Composables.
 
@@ -26,6 +29,10 @@ Tokens are the primitive, named values that define the visual style of the desig
 #### Color (`tokens/Color.kt`)
 We define explicit `lightColorScheme` and `darkColorScheme` instances. This ensures that our brand
 colors are consistently applied and gives us a single place to update the look and feel of the entire application.
+
+#### Palettes (`tokens/ColorPalettes.kt`)
+An app with its own identity uses a fixed palette, with a light and a dark scheme, on every platform:
+`ExtendedMaterialTheme(palette = ColorPalettes.Emerald) { … }`. pricetrack uses `Emerald` and habittrack uses `Ocean`.
 
 #### Spacing (`tokens/Spacers.kt`)
 We use a custom `Spacers` data class to define a consistent spacing scale (e.g., `extraSmall`, `small`, `medium`, `large`).

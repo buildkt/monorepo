@@ -17,6 +17,9 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 /** Name of the desktop (JVM) target: its source sets are `desktopMain` and `desktopTest`. */
 internal const val DESKTOP_TARGET = "desktop"
 
+/** The task that runs the Android target's unit tests on this machine, Robolectric and Roborazzi included. */
+private const val ANDROID_HOST_TEST_TASK = "testAndroidHostTest"
+
 /**
  * A Compose Multiplatform module with two targets: Android (AGP's `com.android.kotlin.multiplatform.library`, the only
  * way AGP 9 builds a multiplatform Android library) and desktop (JVM).
@@ -82,11 +85,26 @@ internal fun Project.configureKmpCompose() {
     }
 
     configureResClass()
+    configureKmpTests()
+}
+
+private fun Project.configureKmpTests() {
+    val robolectricRuntime = registerRobolectricRuntime(testDependencies = "androidHostTestImplementation")
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
-        // Roborazzi on the Android host tests; the desktop tests ignore it
-        systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+        if (name == ANDROID_HOST_TEST_TASK) {
+            systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            useRobolectricRuntime(this@configureKmpTests, robolectricRuntime)
+        }
+    }
+
+    // CI runs `test` in every kind of module. The multiplatform plugin has only one task per target and `allTests`,
+    // so without this `./gradlew test` would skip the module without failing
+    tasks.register("test") {
+        group = "verification"
+        description = "Runs the tests of every target."
+        dependsOn("allTests")
     }
 }
 
@@ -115,6 +133,15 @@ private fun Project.configureResClass() {
  */
 internal fun Project.configureKmpPreviewScreenshotTests() {
     pluginManager.apply("io.github.takahirom.roborazzi")
+
+    extensions.configure<KotlinMultiplatformExtension> {
+        sourceSets.getByName("androidHostTest").dependencies {
+            implementation(libs.bundle("test.unit"))
+            implementation(libs.bundle("test.screenshot"))
+            // The generated tests are JUnit 4; without this engine the JUnit Platform finds none of them
+            runtimeOnly(libs.library("junit.vintage.engine"))
+        }
+    }
 
     val android = extensions.getByType<KotlinMultiplatformExtension>()
         .extensions.getByType<KotlinMultiplatformAndroidLibraryExtension>()

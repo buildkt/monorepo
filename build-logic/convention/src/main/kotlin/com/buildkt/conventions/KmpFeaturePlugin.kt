@@ -64,9 +64,6 @@ class KmpFeaturePlugin : Plugin<Project> {
                 sampleLayerPath("domain")?.let { implementation(project(it)) }
                 implementation(project(":library:mvi:core"))
                 implementation(composeBom)
-                implementation(libs.bundle("test.unit"))
-                implementation(libs.bundle("test.screenshot"))
-                runtimeOnly(libs.library("junit.vintage.engine"))
             }
         }
 

@@ -56,7 +56,7 @@ jobs:
       - name: Record changed screenshots
         run: |
           status=0
-          ./gradlew verifyAndRecordRoborazziDebug --continue || status=$?
+          ./gradlew verifyAndRecordRoborazzi --continue || status=$?
           if [ "$status" -ne 0 ] && ! git status --porcelain -uall | grep -q 'snapshots/.*\.png$'; then
             echo "The build failed without recording a screenshot; see the log above."
             exit "$status"
