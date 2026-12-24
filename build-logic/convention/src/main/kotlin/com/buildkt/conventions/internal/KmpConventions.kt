@@ -1,6 +1,7 @@
 package com.buildkt.conventions.internal
 
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
+import com.android.build.api.dsl.Lint
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import io.github.takahirom.roborazzi.RoborazziExtension
 import org.gradle.api.Project
@@ -30,8 +31,13 @@ internal fun Project.configureKmpCompose() {
     pluginManager.apply("com.android.kotlin.multiplatform.library")
     pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
     pluginManager.apply("org.jetbrains.compose")
+    // Without it the module has no `lint` task: AGP's multiplatform plugin only registers lint's building blocks, and
+    // `./gradlew :module:lint` would silently run lintAnalyzeAndroidHostTest instead
+    pluginManager.apply("com.android.lint")
 
     configureModuleGraph()
+    // For the desktop target; the Android target has its own lint block, below
+    extensions.configure<Lint> { configureLint(lint = this) }
 
     // ktlint lints every Kotlin source directory, including the Res accessors Compose resources generate. The tasks
     // that read the sources (runKtlintCheckOver…, runKtlintFormatOver…) aren't SourceTasks, but are PatternFilterable.
@@ -52,6 +58,7 @@ internal fun Project.configureKmpCompose() {
             // Compose resources (Res.string.…) are packaged as Android resources
             androidResources.enable = true
             withHostTest { isIncludeAndroidResources = true }
+            configureLint(lint = lint)
         }
 
         jvm(DESKTOP_TARGET)

@@ -87,6 +87,39 @@ class HardcodedUiTextDetectorTest {
     }
 
     @Test
+    fun `allows multiplatform resources in a Pane and points to them`() {
+        lint()
+            .allowMissingSdk()
+            .files(
+                *stubs,
+                *Stubs.multiplatformResources,
+                kotlin(
+                    "src/com/example/LoginPane.kt",
+                    """
+                    package com.example
+
+                    import androidx.compose.material3.Text
+                    import androidx.compose.runtime.Composable
+                    import com.example.resources.Res
+                    import com.example.resources.login_title
+                    import org.jetbrains.compose.resources.stringResource
+
+                    @Composable
+                    fun LoginPane() {
+                        Text(stringResource(Res.string.login_title))
+                        Text("Welcome back")
+                    }
+                    """,
+                ).indented(),
+            )
+            .issues(HardcodedUiTextDetector.ISSUE)
+            .run()
+            .expectErrorCount(1)
+            .expectContains("\"Welcome back\"")
+            .expectContains("Res.string.… in multiplatform code")
+    }
+
+    @Test
     fun `flags text literals in a Reducer but not developer messages`() {
         lint()
             .allowMissingSdk()

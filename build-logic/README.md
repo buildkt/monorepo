@@ -54,18 +54,19 @@ every feature).
 | `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
 | `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
 | `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `lint-rules`) | Kotlin JVM, Dokka, ktlint, Android Lint | — |
-| `convention.kmp.compose.library` | Compose Multiplatform libraries under `library/` (Android + desktop), such as the design system | Kotlin Multiplatform, AGP's `com.android.kotlin.multiplatform.library`, Compose compiler, Compose Multiplatform, ktlint | `commonMain`: Compose Multiplatform runtime, foundation, UI, Material 3, resources, tooling preview; `commonTest`: kotlin-test, coroutines-test |
+| `convention.kmp.compose.library` | Compose Multiplatform libraries under `library/` (Android + desktop), such as the design system | Kotlin Multiplatform, AGP's `com.android.kotlin.multiplatform.library`, Compose compiler, Compose Multiplatform, ktlint, Android Lint | `commonMain`: Compose Multiplatform runtime, foundation, UI, Material 3, resources, tooling preview; `commonTest`: kotlin-test, coroutines-test |
 | `convention.kmp.feature` | Multiplatform `samples/*/feature/*`: the screen in `commonMain`, the `@MviSideEffects` class in `androidMain` | everything `convention.kmp.compose.library` applies, plus KSP (Android target only), Kotlin serialization, Roborazzi | `commonMain`: the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:annotation`, `mvi:core`, Material icons, Coil, `javax.inject`. `androidMain`: Compose BOM, `activity-provider`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose. `kspAndroid`: MVI processor and Hilt compiler |
-| `convention.desktop.application` | `samples/*/desktop`: the desktop (JVM) entry point and composition root | Kotlin JVM, Compose compiler, Compose Multiplatform, ktlint | the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:core`, Compose Desktop for the current OS, coroutines-swing (`Dispatchers.Main`); kotlin-test, coroutines-test |
+| `convention.desktop.application` | `samples/*/desktop`: the desktop (JVM) entry point and composition root | Kotlin JVM, Compose compiler, Compose Multiplatform, ktlint, Android Lint | the app's `domain`; `coroutines:core`, `design-system:compose`, `mvi:core`, Compose Desktop for the current OS, coroutines-swing (`Dispatchers.Main`); kotlin-test, coroutines-test |
 | `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
 | `convention.module.graph` | The root project only | Renders the sample apps' module graph into `README.md` (`generateModuleGraph`, `checkModuleGraph`) and lists the modules a change affects (`affectedModules`); see [Module graph](#module-graph) | — |
 
 The multiplatform plugins (`convention.kmp.*`, `convention.desktop.application`) are new and no module uses them yet;
-see [the desktop support plan](../docs/plans/2026-12-10-desktop-support-plan.md). Two gaps remain before features
-move to them:
+see [the desktop support plan](../docs/plans/2026-12-10-desktop-support-plan.md).
 
-- They don't run Android Lint, so the architecture checks from `:library:lint-rules` don't cover their code yet
-  (planned in PR 0.2).
+- `./gradlew :module:lint` checks every source set, with the architecture checks, once per target: `lintAndroidMain`
+  covers `commonMain` and `androidMain`, `lintJvm` covers `commonMain` and `desktopMain`. A finding in shared code is
+  therefore reported twice. This needs `com.android.lint` next to AGP's multiplatform plugin, which has no `lint` task
+  of its own: Gradle would expand `lint` to `lintAnalyzeAndroidHostTest` and pass without checking the main sources.
 - Both targets run on a JVM, so `commonMain` may still use JVM-only libraries (`javax.inject`, the plain Kotlin
   modules). That ends when a web or iOS target is added.
 

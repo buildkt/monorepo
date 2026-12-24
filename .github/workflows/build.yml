@@ -93,7 +93,7 @@ jobs:
         if: failure()
         with:
           name: lint-reports
-          path: '**/build/reports/lint-results-*.*'
+          path: '**/build/reports/lint-results*.*'
           retention-days: 7
 
   unit-tests:
