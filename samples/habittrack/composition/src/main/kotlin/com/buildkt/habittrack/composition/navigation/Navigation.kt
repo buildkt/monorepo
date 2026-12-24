@@ -4,7 +4,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.navigation
 import com.buildkt.habittrack.feature.today.TodayRoute
-import com.buildkt.habittrack.feature.today.TodayUiState
 import com.buildkt.habittrack.feature.today.todayPane
 import kotlinx.serialization.Serializable
 
@@ -15,5 +14,5 @@ internal data object HabitTrackGraph
 /** HabitTrack's navigation graph: only how screens connect. Each feature owns its reducer and side effects. */
 internal fun NavGraphBuilder.habitTrackNavigation(navController: NavController) =
     navigation<HabitTrackGraph>(startDestination = TodayRoute) {
-        todayPane(navController = navController, initialState = TodayUiState) {}
+        todayPane(navController = navController) {}
     }

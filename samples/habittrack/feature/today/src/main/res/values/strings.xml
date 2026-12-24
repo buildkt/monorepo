@@ -4,4 +4,44 @@
 
     <string name="habittrack_today_empty_state_title">No habits yet</string>
     <string name="habittrack_today_empty_state_description">Your daily habits will appear here.</string>
+
+    <string name="habittrack_today_error_state_title">Your habits couldn\'t be loaded</string>
+    <string name="habittrack_today_disk_full_error_message">Your phone\'s storage is full. Free up some space and try again.</string>
+    <string name="habittrack_today_unknown_error_message">Something went wrong. Try again.</string>
+
+    <!-- Today's total and the daily goal: "1.25 L of 2 L" -->
+    <string name="habittrack_today_progress_text">%1$s of %2$s</string>
+    <string name="habittrack_today_goal_met_icon_content_description">Goal met</string>
+
+    <!-- An amount: "+250 ml" -->
+    <string name="habittrack_today_quick_add_button_label">+%1$s</string>
+    <!-- An amount and a habit: "Add 250 ml to Water" -->
+    <string name="habittrack_today_quick_add_button_content_description">Add %1$s to %2$s</string>
+    <string name="habittrack_today_other_amount_button_label">Other amount</string>
+    <!-- A habit: "Add another amount to Water" -->
+    <string name="habittrack_today_other_amount_button_content_description">Add another amount to %1$s</string>
+
+    <!-- A habit: "Add to Water" -->
+    <string name="habittrack_today_other_amount_sheet_title">Add to %1$s</string>
+    <string name="habittrack_today_other_amount_milliliters_label">Amount in milliliters</string>
+    <string name="habittrack_today_other_amount_minutes_label">Amount in minutes</string>
+    <!-- What the habit counts: "Amount in pieces" -->
+    <string name="habittrack_today_other_amount_unit_label">Amount in %1$s</string>
+    <string name="habittrack_today_other_amount_number_label">Amount</string>
+    <string name="habittrack_today_other_amount_save_button_label">Save</string>
+    <string name="habittrack_today_invalid_whole_amount_error_message">Enter a whole number above zero</string>
+    <string name="habittrack_today_invalid_number_amount_error_message">Enter a number above zero, with up to 2 decimals</string>
+
+    <!-- An amount and a habit: "Added 250 ml to Water" -->
+    <string name="habittrack_today_logged_message">Added %1$s to %2$s</string>
+    <string name="habittrack_today_undo_button_label">Undo</string>
+
+    <string name="habittrack_today_milliliters_amount">%1$s ml</string>
+    <string name="habittrack_today_liters_amount">%1$s L</string>
+    <string name="habittrack_today_seconds_amount">%1$s s</string>
+    <string name="habittrack_today_minutes_amount">%1$s min</string>
+    <string name="habittrack_today_hours_amount">%1$s h</string>
+    <string name="habittrack_today_hours_minutes_amount">%1$s h %2$s min</string>
+    <!-- A number and what the habit counts: "3 pieces" -->
+    <string name="habittrack_today_number_amount">%1$s %2$s</string>
 </resources>

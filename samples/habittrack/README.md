@@ -3,7 +3,7 @@
 An offline habit tracker: liters of water, minutes of meditation, pieces of fruit, and any habit the user adds. The
 plan, with its milestones, is in [`docs/specs/habittrack`](../../docs/specs/habittrack/README.md).
 
-**Status:** milestone 2. Habits, goals and entries are stored, but the app still opens on an empty Today screen.
+**Status:** milestone 3. Water, meditation and fruit can be logged on Today, with one tap or any amount, and undone.
 
 ## Run
 
