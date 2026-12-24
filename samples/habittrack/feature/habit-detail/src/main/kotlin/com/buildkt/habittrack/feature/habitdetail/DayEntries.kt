@@ -153,7 +153,10 @@ internal fun EntryEditorForm(
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    LaunchedEffect(Unit) {
+        // Focusing from here puts the cursor before an existing amount, where typing would add to it
+        if (state.entry == null) focusRequester.requestFocus()
+    }
 
     Column(
         modifier = modifier

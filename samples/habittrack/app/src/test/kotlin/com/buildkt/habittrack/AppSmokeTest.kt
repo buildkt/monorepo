@@ -1,7 +1,9 @@
 package com.buildkt.habittrack
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.core.view.WindowCompat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -93,7 +96,9 @@ class AppSmokeTest {
         composeRule.onNodeWithContentDescription("Add 5 pages to Reading").performClick()
         waitForText("5 of 20 pages")
 
-        composeRule.onNode(hasText("Reading") and hasClickAction()).performClick()
+        // At the top of the card, away from its buttons and the message at the bottom of the screen
+        composeRule.onNode(hasText("Reading") and hasClickAction())
+            .performTouchInput { click(position = topCenter + Offset(x = 0f, y = 20f)) }
         waitForText("Current streak")
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("5 pages"))
         composeRule.onNodeWithText("5 pages").performClick()
@@ -105,7 +110,7 @@ class AppSmokeTest {
         composeRule.onNodeWithContentDescription("Delete habit").performClick()
         waitForText("Delete Reading?")
         composeRule.onNodeWithText("Delete").performClick()
-        waitForText("0 ml of 2 L")
+        waitForText("0 of 3 pieces")
         composeRule.onAllNodesWithText("Reading").assertCountEquals(0)
     }
 

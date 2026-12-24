@@ -88,12 +88,14 @@ private fun DayBar(
     val colors = MaterialTheme.colorScheme
     val barColor = if (day.isGoalMet) colors.primary else colors.outline
     val goalColor = colors.onSurfaceVariant
+    // Faint, or an empty day in a month would look like a bar
+    val selectionColor = if (selected) colors.onSurface.copy(alpha = 0.12f) else Color.Transparent
 
     Box(
         modifier = modifier
             .height(height = 160.dp)
             .clip(shape = MaterialTheme.shapes.extraSmall)
-            .background(color = if (selected) colors.surface else Color.Transparent)
+            .background(color = selectionColor)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = description }
             .drawBehind {
