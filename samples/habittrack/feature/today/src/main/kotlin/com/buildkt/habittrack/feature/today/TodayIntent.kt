@@ -34,4 +34,6 @@ sealed interface TodayIntent {
 
     /** [snackbar] left the screen without its action being used. */
     data class SnackbarDismissed(val snackbar: TodaySnackbar) : TodayIntent
+
+    data object OpenSettings : TodayIntent
 }

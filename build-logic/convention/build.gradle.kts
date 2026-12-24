@@ -7,6 +7,7 @@ dependencies {
     implementation(libs.android.tools.build.gradle)
     implementation(libs.android.kotlin.gradle.plugin)
     implementation(libs.compose.multiplatform.gradle.plugin)
+    implementation(libs.detekt.gradle.plugin)
     implementation(libs.maven.publish.plugin)
     implementation(libs.roborazzi.plugin.lib)
     implementation(libs.room.gradle.plugin)

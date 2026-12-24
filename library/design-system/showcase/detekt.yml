@@ -1,0 +1,4 @@
+architecture:
+  HardcodedUiText:
+    # The showcase renders sample content to demo components, like a gallery of previews.
+    active: false

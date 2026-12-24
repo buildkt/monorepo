@@ -118,11 +118,11 @@ class ModuleGraphRulesTest {
     }
 
     @Test
-    fun `every module may run the lint rules, but not link against them`() {
-        val lintChecks = ProjectEdge("lintChecks", LINT_RULES_PROJECT)
-        assertTrue(ModuleGraphRules.violations(server, listOf(lintChecks)).isEmpty())
-        assertTrue(ModuleGraphRules.violations(backendLibrary, listOf(lintChecks)).isEmpty())
-        assertEquals(1, ModuleGraphRules.violations(server, listOf(ProjectEdge("implementation", LINT_RULES_PROJECT))).size)
+    fun `every module may run the architecture rules, but not link against them`() {
+        val detektPlugins = ProjectEdge("detektPlugins", DETEKT_RULES_PROJECT)
+        assertTrue(ModuleGraphRules.violations(server, listOf(detektPlugins)).isEmpty())
+        assertTrue(ModuleGraphRules.violations(backendLibrary, listOf(detektPlugins)).isEmpty())
+        assertEquals(1, ModuleGraphRules.violations(server, listOf(ProjectEdge("implementation", DETEKT_RULES_PROJECT))).size)
     }
 
     @Test

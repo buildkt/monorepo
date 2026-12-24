@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="habittrack_today_screen_title">Today</string>
+    <string name="habittrack_today_settings_button_content_description">Settings</string>
 
     <string name="habittrack_today_empty_state_title">No habits yet</string>
     <string name="habittrack_today_empty_state_description">Your daily habits will appear here.</string>

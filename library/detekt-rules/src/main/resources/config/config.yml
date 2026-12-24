@@ -1,0 +1,12 @@
+# Defaults for the rule set, which Detekt reads from this jar. A module turns a rule off in its own config file
+# (see library/design-system/showcase/detekt.yml).
+architecture:
+  active: true
+  HardcodedUiText:
+    active: true
+  InjectedDispatcher:
+    active: true
+  PaneInlineIo:
+    active: true
+  RawErrorMessage:
+    active: true
