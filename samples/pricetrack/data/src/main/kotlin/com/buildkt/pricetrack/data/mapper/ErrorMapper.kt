@@ -27,10 +27,8 @@ fun Throwable.toAppError(): AppError = when (this) {
     is ResponseException -> {
         val type = when (this) {
             is ClientRequestException -> when (response.status.value) {
-                400 -> when {
-                    message.contains(other = "invalid_credentials") -> AppError.Data.NetworkType.UNAUTHORIZED
-                    else -> AppError.Data.NetworkType.BAD_REQUEST
-                }
+                400 -> AppError.Data.NetworkType.BAD_REQUEST
+                // Includes a wrong email or password at login (error code INVALID_CREDENTIALS)
                 401 -> AppError.Data.NetworkType.UNAUTHORIZED
                 403 -> AppError.Data.NetworkType.FORBIDDEN
                 404 -> AppError.Data.NetworkType.NOT_FOUND
