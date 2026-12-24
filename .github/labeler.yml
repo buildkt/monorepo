@@ -20,6 +20,10 @@ design-system:
       - any-glob-to-any-file: library/design-system/**
 
 # Samples
+app:habittrack:
+  - changed-files:
+      - any-glob-to-any-file: samples/habittrack/**
+
 app:pricetrack:
   - changed-files:
       - any-glob-to-any-file: samples/pricetrack/**
