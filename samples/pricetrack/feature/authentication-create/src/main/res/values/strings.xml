@@ -19,6 +19,12 @@
     <string name="authentication_create_login_link_label">Login</string>
     <string name="authentication_create_account_button_label">Create Account</string>
 
+    <string name="authentication_create_inbox_headline">Check your inbox</string>
+    <string name="authentication_create_inbox_body">We sent a link to %1$s. Open it on this phone within 24 hours to confirm your email and log in.</string>
+    <string name="authentication_create_inbox_resent_message">We sent you a new link.</string>
+    <string name="authentication_create_inbox_login_button">Go to login</string>
+    <string name="authentication_create_inbox_resend_button">Send it again</string>
+
     <string name="authentication_create_error_unauthorized">Invalid credentials</string>
     <string name="authentication_create_error_conflict">An account with this email already exists</string>
     <string name="authentication_create_error_no_internet">No internet connection. Please check your network.</string>

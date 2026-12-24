@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_password_forgot_headline">Forgot your password?</string>
+    <string name="authentication_password_forgot_body">Enter your email and we\'ll send you a link to choose a new one.</string>
+    <string name="authentication_password_forgot_email_label">Email</string>
+    <string name="authentication_password_forgot_send_button">Send link</string>
+    <string name="authentication_password_forgot_requested_headline">Check your inbox</string>
+    <string name="authentication_password_forgot_requested_body">If %1$s has an account, we sent it a link to choose a new password. Open it on this phone within 30 minutes.</string>
+    <string name="authentication_password_forgot_back_button">Back to login</string>
+    <string name="authentication_password_forgot_error_no_internet">No internet connection. Please check your network.</string>
+    <string name="authentication_password_forgot_error_unknown">Couldn\'t send the link. Please try again.</string>
+</resources>

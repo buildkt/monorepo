@@ -45,6 +45,22 @@ class MainReducerTest {
     }
 
     @Test
+    fun `a link waits for the session, and only then`() {
+        val link = MainIntent.LinkOpened("https://api.example.com/verify?token=abc")
+        assertEquals(link.url, MainReducer.reduce(MainUiState(), link).pendingLink)
+        assertEquals(null, MainReducer.reduce(MainUiState(isAuthenticated = false), link).pendingLink)
+    }
+
+    @Test
+    fun `signed in, a waiting link stays until a tab is on screen`() {
+        val session = Session(accessToken = "access", refreshToken = "refresh", userId = "user1")
+        val signedIn = MainReducer.reduce(MainUiState(pendingLink = "link"), MainIntent.SessionUpdate(session))
+        assertEquals("link", signedIn.pendingLink)
+        assertEquals("link", MainReducer.reduce(signedIn, MainIntent.DestinationChanged(null)).pendingLink)
+        assertEquals(null, MainReducer.reduce(signedIn, MainIntent.DestinationChanged(MainTab.Products)).pendingLink)
+    }
+
+    @Test
     fun `DestinationChanged shows the bottom bar on the Products tab root`() {
         val initialState = MainUiState(showBottomBar = false)
         val newState = MainReducer.reduce(

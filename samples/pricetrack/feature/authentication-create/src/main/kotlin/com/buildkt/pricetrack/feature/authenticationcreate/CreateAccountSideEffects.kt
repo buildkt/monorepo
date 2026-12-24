@@ -15,6 +15,8 @@ class CreateAccountSideEffects @Inject constructor(private val authRepository: A
 
     override val createAccount get() = createAccount(authRepository)
 
+    override val resendVerification get() = resendVerification(authRepository)
+
     override val emailChanged get() = ValidateEmail
 
     override val passwordChanged get() = ValidatePassword
@@ -34,6 +36,19 @@ private fun createAccount(repository: AuthRepository) = sideEffect<CreateAccount
         CreateAccountIntent.CreateAccountResult.Failure(error = AppError.Unknown(e))
     }
 }
+
+private fun resendVerification(repository: AuthRepository) =
+    sideEffect<CreateAccountUiState, CreateAccountIntent> { state, _ ->
+        try {
+            repository.resendVerification(state.email)
+            CreateAccountIntent.ResendVerificationResult.Success
+        } catch (e: AppErrorException) {
+            CreateAccountIntent.ResendVerificationResult.Failure(error = e.error)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            CreateAccountIntent.ResendVerificationResult.Failure(error = AppError.Unknown(e))
+        }
+    }
 
 private val ValidateEmail =
     sideEffect<CreateAccountUiState, CreateAccountIntent.EmailChanged, CreateAccountIntent> { _, intent ->

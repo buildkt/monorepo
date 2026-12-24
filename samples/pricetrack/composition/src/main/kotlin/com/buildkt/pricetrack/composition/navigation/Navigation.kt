@@ -6,14 +6,20 @@ import androidx.navigation.navigation
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.android.navigateToEvent
 import com.buildkt.mvi.android.navigateToRoute
+import com.buildkt.pricetrack.composition.BuildConfig
 import com.buildkt.pricetrack.composition.presentation.content.MainTab
 import com.buildkt.pricetrack.feature.accountdetail.AccountDetailRoute
 import com.buildkt.pricetrack.feature.accountdetail.accountDetailPane
 import com.buildkt.pricetrack.feature.accountmenu.accountMenuPane
 import com.buildkt.pricetrack.feature.authenticationcreate.CreateAccountRoute
 import com.buildkt.pricetrack.feature.authenticationcreate.createAccountPane
+import com.buildkt.pricetrack.feature.authenticationemailverify.verifyEmailPane
 import com.buildkt.pricetrack.feature.authenticationlogin.LoginRoute
+import com.buildkt.pricetrack.feature.authenticationlogin.LoginUiState
 import com.buildkt.pricetrack.feature.authenticationlogin.loginPane
+import com.buildkt.pricetrack.feature.authenticationpasswordforgot.ForgotPasswordRoute
+import com.buildkt.pricetrack.feature.authenticationpasswordforgot.forgotPasswordPane
+import com.buildkt.pricetrack.feature.authenticationpasswordreset.resetPasswordPane
 import com.buildkt.pricetrack.feature.priceform.PriceFormRoute
 import com.buildkt.pricetrack.feature.priceform.PriceFormSavedState
 import com.buildkt.pricetrack.feature.priceform.priceFormPane
@@ -64,17 +70,50 @@ internal fun NavGraphBuilder.priceTrackNavigation(
 
     createAccountPane(navController) {
         sideEffects {
-            createAccountResultSuccess = navigateToRoute { _, _ -> ProductListRoute }
-
             navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
 
             navigateToLogin = navigateToEvent(event = NavigationEvent.PopBack)
         }
     }
 
+    // Emailed links open the next two screens without a login screen underneath, so signed out they go to a new one
+    val leaveToLogin = if (isUserAuthenticated) {
+        NavigationEvent.PopBack
+    } else {
+        NavigationEvent.To(route = LoginRoute, popUpToRoute = PriceTrackGraph, inclusive = true)
+    }
+
+    verifyEmailPane(navController) {
+        sideEffects {
+            verifyResultSuccess = navigateToEvent(
+                event = NavigationEvent.To(route = ProductListRoute, popUpToRoute = PriceTrackGraph, inclusive = true)
+            )
+
+            navigateToLogin = navigateToEvent(event = leaveToLogin)
+        }
+    }
+
+    resetPasswordPane(navController) {
+        sideEffects {
+            navigateToForgotPassword = navigateToRoute { _, _ -> ForgotPasswordRoute }
+
+            navigateToLogin = navigateToEvent(event = leaveToLogin)
+        }
+    }
+
+    forgotPasswordPane(navController) {
+        sideEffects {
+            navigateBack = navigateToEvent(event = leaveToLogin)
+        }
+    }
+
     loginPane(navController) {
+        initialState = LoginUiState(isGoogleAvailable = BuildConfig.GOOGLE_WEB_CLIENT_ID != null)
+
         sideEffects {
             navigateToCreateAccount = navigateToRoute { _, _ -> CreateAccountRoute }
+
+            navigateToForgotPassword = navigateToRoute { _, _ -> ForgotPasswordRoute }
 
             loginResultSuccess = navigateToRoute { _, _ -> ProductListRoute }
         }

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ButtonStyle
 import com.buildkt.material3.components.Icon
 import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ScreenScaffold
@@ -49,6 +50,11 @@ fun CreateAccountPane(
     onIntent: (CreateAccountIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (state.isAwaitingVerification) {
+        CheckInboxPane(state = state, onIntent = onIntent, modifier = modifier)
+        return
+    }
+
     ScreenScaffold(
         modifier = modifier,
         isLoading = state.isLoading,
@@ -178,6 +184,49 @@ fun CreateAccountPane(
     )
 }
 
+@Composable
+private fun CheckInboxPane(
+    state: CreateAccountUiState,
+    onIntent: (CreateAccountIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ScreenScaffold(
+        modifier = modifier,
+        onBackClicked = { onIntent(CreateAccountIntent.NavigateToLogin) },
+        content = {
+            Column(
+                modifier = Modifier.padding(horizontal = MaterialTheme.spacers.medium),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacers.medium)
+            ) {
+                Text(
+                    text = stringResource(R.string.authentication_create_inbox_headline),
+                    style = TextStyle.Display,
+                    maxLines = 2,
+                )
+                Text(text = stringResource(R.string.authentication_create_inbox_body, state.email), maxLines = 5)
+                if (state.isVerificationResent) {
+                    Text(text = stringResource(R.string.authentication_create_inbox_resent_message), maxLines = 2)
+                }
+                if (state.error != null) {
+                    Text(text = state.error.asString(), color = MaterialTheme.colorScheme.error, maxLines = 2)
+                }
+                Button(
+                    onClick = { onIntent(CreateAccountIntent.NavigateToLogin) },
+                    text = stringResource(R.string.authentication_create_inbox_login_button),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    onClick = { onIntent(CreateAccountIntent.ResendVerification) },
+                    text = stringResource(R.string.authentication_create_inbox_resend_button),
+                    style = ButtonStyle.Outlined,
+                    isLoading = state.isLoading,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    )
+}
+
 /**
  * Resolves [AppError] into a user-friendly string for the Create Account screen.
  */
@@ -218,6 +267,21 @@ private fun CreateAccountPanePreview_error() {
                     type = AppError.Data.NetworkType.UNAUTHORIZED,
                     message = "Invalid credentials"
                 )
+            ),
+            onIntent = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CreateAccountPanePreview_awaitingVerification() {
+    ExtendedMaterialTheme {
+        CreateAccountPane(
+            state = CreateAccountUiState(
+                email = "ada@example.com",
+                isAwaitingVerification = true,
+                isVerificationResent = true,
             ),
             onIntent = {}
         )

@@ -1,16 +1,21 @@
 package com.buildkt.pricetrack
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.buildkt.mvi.android.CollectNavigationEvents
 import com.buildkt.pricetrack.composition.presentation.content.MainEntryPoint
+import com.buildkt.pricetrack.composition.presentation.content.MainIntent
 import com.buildkt.pricetrack.composition.presentation.content.MainPane
 import com.buildkt.pricetrack.composition.presentation.content.MainUiState
 import com.buildkt.pricetrack.composition.presentation.content.MainViewModel
@@ -21,8 +26,13 @@ import dagger.hilt.android.EntryPointAccessors
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    /** The emailed link the app was opened with, until the screen takes it. */
+    private var openedLink by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A recreated activity gets its old intent again: that link was handled already
+        if (savedInstanceState == null) openedLink = intent.link()
 
         enableEdgeToEdge()
         setContent {
@@ -41,6 +51,13 @@ class MainActivity : ComponentActivity() {
             )
             val state by viewModel.uiState.collectAsState()
 
+            LaunchedEffect(openedLink) {
+                openedLink?.let { url ->
+                    viewModel.onIntent(MainIntent.LinkOpened(url))
+                    openedLink = null
+                }
+            }
+
             CollectNavigationEvents(
                 viewModel = viewModel,
                 navController = navController
@@ -52,4 +69,12 @@ class MainActivity : ComponentActivity() {
             )
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openedLink = intent.link()
+    }
 }
+
+private fun Intent.link(): String? = dataString.takeIf { action == Intent.ACTION_VIEW }
