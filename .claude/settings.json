@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "gradle-skills": {
+      "source": {
+        "source": "github",
+        "repo": "gradle/gradle-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "gradle-skills@gradle-skills": true
+  }
+}
