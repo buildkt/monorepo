@@ -2,8 +2,10 @@ package com.buildkt.conventions
 
 import com.android.build.api.dsl.Lint
 import com.buildkt.conventions.internal.AndroidConfiguration
+import com.buildkt.conventions.internal.bundle
 import com.buildkt.conventions.internal.configureLint
 import com.buildkt.conventions.internal.configureModuleGraph
+import com.buildkt.conventions.internal.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.tasks.testing.Test
@@ -33,5 +35,7 @@ class KotlinLibraryPlugin : Plugin<Project> {
         project.tasks.withType(Test::class.java).configureEach {
             useJUnitPlatform()
         }
+
+        project.dependencies.add("testImplementation", project.libs.bundle("test.unit"))
     }
 }

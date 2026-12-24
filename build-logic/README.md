@@ -58,8 +58,8 @@ every feature).
 | `convention.android.composition` | `samples/*/composition` (DI modules, nav graph) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | the app's `domain` and `data`; `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, `bundles.android.composition`; Hilt + androidx.hilt compilers; unit and screenshot test bundles |
 | `convention.android.feature` | `samples/*/feature/*` (MVI screens) | Android library, Compose, Hilt, KSP, ktlint, Roborazzi | the app's `domain`; `activity-provider`, `coroutines:core`, `design-system:compose`, `mvi:android`, `bundles.android.feature`, Hilt + Hilt Navigation Compose; `debugImplementation(ui-tooling)`; unit and screenshot test bundles |
 | `convention.android.data` | `samples/*/data` (Room, remote, sync) | Android library, KSP, Kotlin serialization, Dokka, ktlint | the app's `domain`; `coroutines:core`, `bundles.android.data`, Hilt; Room + androidx.hilt compilers; unit test bundle |
-| `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | — |
-| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `lint-rules`) | Kotlin JVM, Dokka, ktlint, Android Lint | — |
+| `convention.android.library` | Android libraries under `library/` | Android library, KSP, Dokka, ktlint | unit test bundle |
+| `convention.kotlin.library` | Pure Kotlin modules (`samples/*/domain`, `coroutines:core`, `mvi:core`, `mvi:annotation*`, `lint-rules`) | Kotlin JVM, Dokka, ktlint, Android Lint | unit test bundle |
 | `convention.publishing` | Libraries published to Maven Central (`mvi:*`), applied next to a library plugin | vanniktech Maven Publish: Maven Central, signing, shared POM; coordinates from the `GROUP` / `VERSION_NAME` Gradle properties, artifact ID = module name | — |
 | `convention.module.graph` | The root project only | Renders the sample apps' module graph into `README.md` (`generateModuleGraph`, `checkModuleGraph`) and lists the modules a change affects (`affectedModules`); see [Module graph](#module-graph) | — |
 
@@ -145,7 +145,6 @@ plugins {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
-    testImplementation(libs.bundles.test.unit)
 }
 ```
 

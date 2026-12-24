@@ -17,5 +17,4 @@ dependencies {
     implementation(projects.library.coroutines.core)
     ksp(libs.hilt.android.compiler)
     ksp(libs.hilt.compiler)
-    testImplementation(libs.bundles.test.unit)
 }

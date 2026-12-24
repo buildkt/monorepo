@@ -53,10 +53,8 @@ class AndroidFeaturePlugin : Plugin<Project> {
             add("implementation", libs.bundle("android.feature"))
             add("debugImplementation", libs.library("androidx.ui.tooling"))
 
-            // Hilt, for the generated ViewModels and SideEffects injection
-            add("implementation", libs.library("hilt.android"))
+            // Hilt, for the generated ViewModels and SideEffects injection (its libraries are in the bundle)
             add("ksp", libs.library("hilt.android.compiler"))
-            add("implementation", libs.library("hilt.navigation.compose"))
 
             add("testImplementation", libs.bundle("test.unit"))
             add("testImplementation", libs.bundle("test.screenshot"))

@@ -3,10 +3,6 @@ plugins {
     alias(libs.plugins.convention.publishing)
 }
 
-dependencies {
-    testImplementation(libs.bundles.test.unit)
-}
-
 mavenPublishing {
     pom {
         name = "MVI Annotation Library"
