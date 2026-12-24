@@ -20,6 +20,12 @@ Every Android plugin sets the values in `internal/AndroidConfiguration.kt`:
 Unit tests run on the JUnit Platform with Android resources available. Modules with no handwritten tests
 don't fail on "no tests discovered" (see `internal/UnitTestDiscovery.kt`).
 
+Robolectric's Android runtime (`org.robolectric:android-all-instrumented`) is resolved by Gradle, so it comes from the
+Gradle cache and test JVMs never download it (`internal/RobolectricRuntime.kt`). This covers every Android module with
+Robolectric in `testImplementation`. The versions are listed there per SDK level: update them when you upgrade
+Robolectric, and add one before using a new level in `@Config(sdk = [...])`. If one is missing, the test fails with
+`no artifacts found for org.robolectric:android-all-instrumented:<version>`, which is the version to add.
+
 Every module, Android and pure Kotlin (via `com.android.lint`), runs Android Lint with the architecture checks from
 `:library:lint-rules` (`internal/LintConventions.kt`). The custom checks are errors, so `./gradlew lint` fails on a
 violation; reports go to `build/reports/lint-results-*.{html,sarif}`. The checks and their rationale are listed in the
