@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,8 @@ import com.buildkt.habittrack.domain.HabitType
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ErrorState
+import com.buildkt.material3.components.Icon
+import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ModalBottomSheet
 import com.buildkt.material3.components.ScreenScaffold
 import com.buildkt.material3.tokens.ColorPalettes
@@ -57,6 +60,16 @@ fun TodayPane(
         modifier = modifier,
         title = stringResource(id = R.string.habittrack_today_screen_title),
         isLoading = state.habits == null && state.loadError == null,
+        actions = {
+            IconButton(onClick = { onIntent(TodayIntent.OpenSettings) }) {
+                Icon(
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = stringResource(
+                        id = R.string.habittrack_today_settings_button_content_description
+                    ),
+                )
+            }
+        },
         snackbarHostState = snackbarHostState,
     ) {
         when {
@@ -208,6 +221,30 @@ private val PreviewHabits = listOf(
 @Composable
 private fun TodayPanePreview_Habits() {
     ExtendedMaterialTheme(palette = ColorPalettes.Ocean) {
+        TodayPane(state = TodayUiState(habits = PreviewHabits), onIntent = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun TodayPanePreview_Forest() {
+    ExtendedMaterialTheme(palette = ColorPalettes.Forest) {
+        TodayPane(state = TodayUiState(habits = PreviewHabits), onIntent = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun TodayPanePreview_Sunset() {
+    ExtendedMaterialTheme(palette = ColorPalettes.Sunset) {
+        TodayPane(state = TodayUiState(habits = PreviewHabits), onIntent = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun TodayPanePreview_Lavender() {
+    ExtendedMaterialTheme(palette = ColorPalettes.Lavender) {
         TodayPane(state = TodayUiState(habits = PreviewHabits), onIntent = {})
     }
 }

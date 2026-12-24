@@ -254,10 +254,12 @@ updates when an entry is saved.
 - **Color schemes** go in `library/design-system/compose`, a light and a dark one for each palette. Both `composition`
   (to theme the app) and `feature/settings` (to draw the swatches) need them, and a feature can't depend on
   `composition`. This is the only library change in v1, and it only adds code.
-- **`composition`** observes `SettingsRepository` in `MainSideEffects` and passes the matching scheme to the existing
-  `ExtendedMaterialTheme(colorScheme = …)`. Wallpaper colors use its `dynamicColor` overload.
+- **`composition`** observes `SettingsRepository` in `MainSideEffects` and passes the matching palette to
+  `ExtendedMaterialTheme(palette = …)`. Wallpaper colors are a palette too, `ColorPalettes.wallpaper(context)`, so
+  choosing them keeps the open screen as it is.
 - **No flash at startup:** the settings in `MainUiState` are `null` until read, and the app shows no themed content
-  until then. This follows the repo's rule for authentication state.
+  until then. This follows the repo's rule for authentication state. Android 12 and later is also told the chosen mode,
+  for the launch screen; before that, the launch screen follows the phone's mode.
 - **System bar icons** follow the chosen mode, not the phone's. Otherwise Dark mode on a light phone gives dark icons
   on a dark background.
 - PriceTrack has one fixed color scheme, so there is no theme switching to copy from it.
@@ -289,9 +291,9 @@ One pull request each, in order. Every one leaves the app building and passing t
 **Done when** water, meditation and fruit can be logged by hand. **The app is usable daily from here.**
 
 ### 4. Settings and themes
-- [ ] The other color schemes, `SettingsRepository`, and `settings` with its swatches.
-- [ ] The app theme and system bars follow the settings, with no flash at startup.
-- [ ] Tests: saving and fallback of settings; text contrast of every scheme; Today's screenshots in each fixed theme,
+- [x] The other color schemes, `SettingsRepository`, and `settings` with its swatches.
+- [x] The app theme and system bars follow the settings, with no flash at startup.
+- [x] Tests: saving and fallback of settings; text contrast of every scheme; Today's screenshots in each fixed theme,
   light and dark.
 
 **Done when** any mode and theme can be combined, and the choice survives a restart. This comes before the remaining
