@@ -131,7 +131,7 @@ data class HabitEntry(
     val loggedAt: Instant,
 )
 
-data class HabitDay(val date: LocalDate, val total: Long, val goal: Long)
+data class HabitDay(val date: LocalDate, val total: Long, val goal: Long?)   // null before the first goal
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
@@ -191,12 +191,14 @@ interface SettingsRepository {
 }
 ```
 
-The streak calculation is a pure function in `domain`, tested without Android.
+The streak calculation is a pure function in `domain`, tested without Android. `SettingsRepository` arrives with
+milestone 4 and `TimerRepository` with milestone 6.
 
 ### Errors
 
 An `AppError` like PriceTrack's, without the network and authentication cases, plus validation errors: empty name,
-goal not above zero, amount not above zero. The Pane maps each to a string resource.
+goal not above zero, amount not above zero, type changed on a habit with entries. The models check their own rules
+(`validate()`), and the repositories enforce them all. The Pane maps each error to a string resource.
 
 ---
 
@@ -215,8 +217,10 @@ goal not above zero, amount not above zero. The Pane maps each to a string resou
 - **The running timer** lives in DataStore as its start time and accumulated time, so it survives the app being killed.
 - **Settings** live in DataStore. An unknown or missing value falls back to the default, as does *Wallpaper colors*
   restored from a backup onto a phone older than Android 12.
-- **Ready-made habits** are created once, guarded by a DataStore flag and fixed IDs. Names come from string resources.
-- **Time** comes from an injected `java.time.Clock`, so tests can set the date. Min SDK 26 supports `java.time`.
+- **Ready-made habits** are added in the transaction that creates the database (`StarterHabitsCallback`), so they're
+  there before the first read, and a deleted one never comes back. Names come from string resources.
+- **Time** comes from an injected `java.time.Clock`, so tests can set the date. It reads the phone's time zone each
+  time, so a trip doesn't log to the wrong day. Min SDK 26 supports `java.time`.
 - **Android backup** must cover the database and settings, and be tested: without an account, it's the only copy off
   the phone.
 
@@ -272,9 +276,9 @@ One pull request each, in order. Every one leaves the app building and passing t
 **Done when** the app launches to an empty Today screen.
 
 ### 2. Domain and data
-- [ ] Models, repository interfaces, `AppError`, streak calculation.
-- [ ] Room database with its exported schema, DAOs, repositories, ready-made habits.
-- [ ] Tests: streaks, goal history, daily totals, soft deletes.
+- [x] Models, repository interfaces, `AppError`, streak calculation.
+- [x] Room database with its exported schema, DAOs, repositories, ready-made habits.
+- [x] Tests: streaks, goal history, daily totals, soft deletes.
 
 **Done when** the tests cover every rule under "Rules" that belongs to these layers.
 
