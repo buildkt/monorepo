@@ -11,9 +11,9 @@ exposed = "1.6.1"
 flyway = "13.14.0"
 
 ktor = "3.6.0"
-kotlin = "2.4.20"
+kotlin = "2.5.0"
 kotlinxCoroutines = "1.11.0"
-kotlinxSerialization = "1.11.0"
+kotlinxSerialization = "1.13.0"
 ksp = "2.3.12"
 # kctfork releases track one Kotlin and KSP version each: 0.14.0 is Kotlin 2.4.20 and KSP 2.3.12.
 kctfork = "0.14.0"
@@ -91,7 +91,7 @@ junit = { module = "junit:junit", version = "4.13.2" }
 # Runs JUnit 4 tests (Robolectric) on the JUnit Platform the modules use
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version = "5.10.1" }
 
-kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version = "2.4.20" }
+kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version = "2.5.0" }
 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }

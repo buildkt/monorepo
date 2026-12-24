@@ -247,6 +247,29 @@ screen that crashes when it's composed fails CI. See `samples/pricetrack/app/src
   `performFirstLinkClick()`) opens account creation. Wait with `waitUntilExactlyOneExists(…)` rather than asserting
   right away, since screens load asynchronously.
 
+## Trying a release build
+
+The smoke test runs the debug build. Release builds run R8, and a keep rule missing at runtime only shows when the
+release app runs. So after adding a library that uses reflection or serialization, launch the release build once:
+
+```bash
+./gradlew :samples:pricetrack:app:assembleRelease
+
+# The release APK is unsigned: align it, then sign it with the debug keystore, for local testing only
+BUILD_TOOLS="$ANDROID_HOME/build-tools/<version>"
+"$BUILD_TOOLS/zipalign" -f -p 4 samples/pricetrack/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+"$BUILD_TOOLS/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android \
+  --ks-key-alias androiddebugkey --key-pass pass:android --out release.apk aligned.apk
+
+# Install on the emulator by serial, so nothing goes to a connected phone, and check for crashes
+adb -s emulator-5554 install -r release.apk
+adb -s emulator-5554 shell monkey -p com.buildkt.pricetrack -c android.intent.category.LAUNCHER 1
+adb -s emulator-5554 logcat -d -b crash
+```
+
+Then go through the screens the library touches. On Windows, the build tools are `zipalign.exe` and
+`apksigner.bat`. Uninstall the debug build first if one is installed: both use the same package name.
+
 ## Screenshot Testing
 
 Every `@Preview` is a Roborazzi screenshot test: in the design system, in feature modules and in composition modules
@@ -285,9 +308,13 @@ JUnit Platform finds none of them, and `verifyRoborazzi` passes having checked n
 
 ### Adding New Screenshot Tests
 
-Components with `@Preview` annotations are automatically tested. Give paged lists a `MutableStateFlow` of
-`PagingData.from(…)`, not `flowOf(…)`: only a `StateFlow` has the items on the first frame, which is the one a static
-preview shows.
+Components with `@Preview` annotations are automatically tested. A screenshot is a single frame, so a preview must
+look finished on the first one:
+- **Paged lists:** pass a `MutableStateFlow` of `PagingData.from(…)`, not `flowOf(…)`. Only a `StateFlow` has the
+  items on the first frame.
+- **Animations:** turn them off when `LocalInspectionMode.current` is true, which it is in previews and their
+  screenshot tests. Otherwise a run under load can capture a frame mid-animation and fail now and then. Product
+  detail's price chart does this; the app itself still animates.
 
 ```kotlin
 @Preview(name = "Default")

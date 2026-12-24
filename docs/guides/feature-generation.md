@@ -158,3 +158,6 @@ intent. Instead, the paged list is a `StateStream` that the ViewModel opens once
 4. **Test the stream** with `androidx.paging:paging-testing`: open it on a `MutableStateFlow` of the state with the
    test's `backgroundScope`, and read pages with `asSnapshot()`. See `ProductListPagingStreamTest` and
    `ProductSearchPagingStreamTest` (debounce, empty query, failed search) in `samples/pricetrack`.
+   Don't call `asSnapshot()` on the opened flow itself: `cachedIn` shares it, it never completes, and the test hangs.
+   Take one emission and snapshot that:
+   `flowOf(stream.open(state, backgroundScope).first()).asSnapshot()`.
