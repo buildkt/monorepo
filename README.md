@@ -115,7 +115,10 @@ graph TD
         samples_pricetrack_feature_account_detail["feature:account-detail"]
         samples_pricetrack_feature_account_menu["feature:account-menu"]
         samples_pricetrack_feature_authentication_create["feature:authentication-create"]
+        samples_pricetrack_feature_authentication_email_verify["feature:authentication-email-verify"]
         samples_pricetrack_feature_authentication_login["feature:authentication-login"]
+        samples_pricetrack_feature_authentication_password_forgot["feature:authentication-password-forgot"]
+        samples_pricetrack_feature_authentication_password_reset["feature:authentication-password-reset"]
         samples_pricetrack_feature_price_form["feature:price-form"]
         samples_pricetrack_feature_product_detail["feature:product-detail"]
         samples_pricetrack_feature_product_form["feature:product-form"]
@@ -135,7 +138,10 @@ graph TD
     samples_pricetrack_composition --> samples_pricetrack_feature_account_detail
     samples_pricetrack_composition --> samples_pricetrack_feature_account_menu
     samples_pricetrack_composition --> samples_pricetrack_feature_authentication_create
+    samples_pricetrack_composition --> samples_pricetrack_feature_authentication_email_verify
     samples_pricetrack_composition --> samples_pricetrack_feature_authentication_login
+    samples_pricetrack_composition --> samples_pricetrack_feature_authentication_password_forgot
+    samples_pricetrack_composition --> samples_pricetrack_feature_authentication_password_reset
     samples_pricetrack_composition --> samples_pricetrack_feature_price_form
     samples_pricetrack_composition --> samples_pricetrack_feature_product_detail
     samples_pricetrack_composition --> samples_pricetrack_feature_product_form
@@ -149,7 +155,10 @@ graph TD
     samples_pricetrack_feature_account_detail --> samples_pricetrack_domain
     samples_pricetrack_feature_account_menu --> samples_pricetrack_domain
     samples_pricetrack_feature_authentication_create --> samples_pricetrack_domain
+    samples_pricetrack_feature_authentication_email_verify --> samples_pricetrack_domain
     samples_pricetrack_feature_authentication_login --> samples_pricetrack_domain
+    samples_pricetrack_feature_authentication_password_forgot --> samples_pricetrack_domain
+    samples_pricetrack_feature_authentication_password_reset --> samples_pricetrack_domain
     samples_pricetrack_feature_price_form --> samples_pricetrack_domain
     samples_pricetrack_feature_product_detail --> samples_pricetrack_domain
     samples_pricetrack_feature_product_form --> samples_pricetrack_domain
