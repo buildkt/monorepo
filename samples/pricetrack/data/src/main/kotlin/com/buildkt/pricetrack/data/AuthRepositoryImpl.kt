@@ -14,9 +14,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class AuthRepositoryImpl @Inject constructor(
@@ -26,16 +23,7 @@ class AuthRepositoryImpl @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : AuthRepository {
 
-    private val refreshMutex = Mutex()
-
-    override val session: Flow<Session?> = sessionManager
-        .session
-        .onEach { session ->
-            if (session != null && session.isExpired()) {
-                refreshSession()
-            }
-        }
-        .distinctUntilChanged()
+    override val session: Flow<Session?> = sessionManager.session.distinctUntilChanged()
 
     override val isBiometricEnabled: Flow<Boolean> = sessionManager.isBiometricEnabled
 
@@ -54,19 +42,6 @@ class AuthRepositoryImpl @Inject constructor(
             // screen that asked, which must not cancel the call.
             if (session != null) {
                 withContext(NonCancellable) { runCatching { authRemoteDataSource.logOut(session.refreshToken) } }
-            }
-        }
-    }
-
-    override suspend fun refreshSession(): Unit = withContext(ioDispatcher) {
-        runDataCatching {
-            refreshMutex.withLock {
-                val session = sessionManager.getSession() ?: return@runDataCatching
-                if (!session.isExpired()) return@runDataCatching
-
-                runCatching { authRemoteDataSource.refreshToken(refreshToken = session.refreshToken).toSession() }
-                    .onSuccess { sessionManager.saveSession(it) }
-                    .onFailure { sessionManager.clearSession() }
             }
         }
     }
@@ -104,6 +79,8 @@ class AuthRepositoryImpl @Inject constructor(
         val session = response.toSession()
         database.clearAllTables()
         sessionManager.saveSession(session)
+        // Again, for what a sync of the previous user stored in between
+        database.clearAllTables()
         return session
     }
 

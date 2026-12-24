@@ -72,7 +72,6 @@ private class FakeAuthRepository(override val session: Flow<Session?> = flowOf(n
     override val isBiometricEnabled: Flow<Boolean> = flowOf(false)
     override suspend fun login(email: String, password: String): Session = error("Not implemented")
     override suspend fun logout() {}
-    override suspend fun refreshSession() {}
     override suspend fun signUp(email: String, password: String) = error("Not implemented")
     override suspend fun verifyEmail(token: String): Session = error("Not implemented")
     override suspend fun resendVerification(email: String) = error("Not implemented")

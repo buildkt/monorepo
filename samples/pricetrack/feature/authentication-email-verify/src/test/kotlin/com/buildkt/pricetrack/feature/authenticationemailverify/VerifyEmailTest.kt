@@ -60,7 +60,6 @@ private class FakeAuthRepository(private val error: AppError? = null) : AuthRepo
 
     override suspend fun login(email: String, password: String): Session = error("Not implemented")
     override suspend fun logout() {}
-    override suspend fun refreshSession() {}
     override suspend fun signUp(email: String, password: String) = error("Not implemented")
     override suspend fun verifyEmail(token: String): Session {
         record(token)

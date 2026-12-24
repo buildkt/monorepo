@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.data.local
 
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * The [PriceTrackDatabase] versions and the migrations between them.
@@ -15,7 +16,7 @@ import androidx.room.migration.Migration
 object PriceTrackMigrations {
 
     /** The current schema version, used by [PriceTrackDatabase]'s `@Database`. */
-    const val VERSION = 6
+    const val VERSION = 7
 
     /** The first version whose schema is exported, so the first one a migration can start from. */
     const val FIRST_EXPORTED_VERSION = 6
@@ -23,6 +24,17 @@ object PriceTrackMigrations {
     /** Versions from before schemas were exported: there's no migration path, so they're rebuilt. */
     val DESTRUCTIVE_FROM: IntArray = (1 until FIRST_EXPORTED_VERSION).toList().toIntArray()
 
+    /** Delta sync: the server's change cursor replaces the product list's paging keys. */
+    private val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `sync_state` " +
+                    "(`id` INTEGER NOT NULL, `cursor` TEXT NOT NULL, PRIMARY KEY(`id`))"
+            )
+            db.execSQL("DROP TABLE IF EXISTS `product_remote_keys`")
+        }
+    }
+
     /** Every migration from [FIRST_EXPORTED_VERSION] to [VERSION], in order. */
-    val ALL: Array<Migration> = emptyArray()
+    val ALL: Array<Migration> = arrayOf(MIGRATION_6_7)
 }

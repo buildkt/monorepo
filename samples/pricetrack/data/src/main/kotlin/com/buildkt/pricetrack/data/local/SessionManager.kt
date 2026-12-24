@@ -55,7 +55,7 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
             }
         }
 
-    suspend fun saveSession(session: Session) {
+    open suspend fun saveSession(session: Session) {
         context.sessionDataStore.edit { prefs ->
             prefs[accessTokenKey] = session.accessToken
             prefs[refreshTokenKey] = session.refreshToken

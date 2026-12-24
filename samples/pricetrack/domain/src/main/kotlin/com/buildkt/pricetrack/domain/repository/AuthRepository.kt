@@ -13,8 +13,6 @@ interface AuthRepository {
 
     suspend fun logout()
 
-    suspend fun refreshSession()
-
     /** Creates the account. Logging in works once the user opens the link emailed to them ([verifyEmail]). */
     suspend fun signUp(email: String, password: String)
 

@@ -10,9 +10,9 @@ import com.buildkt.pricetrack.composition.navigation.PriceTrackGraph
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductDao
-import com.buildkt.pricetrack.data.local.ProductRemoteKeysDao
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SupermarketDao
+import com.buildkt.pricetrack.data.local.SyncStateDao
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.feature.accountmenu.AccountMenuRoute
 import com.buildkt.pricetrack.feature.authenticationlogin.LoginRoute
@@ -176,6 +176,6 @@ private class FakePriceTrackDatabase : PriceTrackDatabase() {
     override fun createInvalidationTracker(): InvalidationTracker = error("Not needed")
     override fun priceDao(): PriceDao = error("Not needed")
     override fun productDao(): ProductDao = error("Not needed")
-    override fun productRemoteKeysDao(): ProductRemoteKeysDao = error("Not needed")
+    override fun syncStateDao(): SyncStateDao = error("Not needed")
     override fun supermarketDao(): SupermarketDao = error("Not needed")
 }

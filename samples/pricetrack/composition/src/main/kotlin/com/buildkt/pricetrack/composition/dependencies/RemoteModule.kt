@@ -7,13 +7,12 @@ import com.buildkt.pricetrack.data.remote.ApiEndpoint
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorAuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorOpenFoodFactsRemoteDataSource
-import com.buildkt.pricetrack.data.remote.KtorPriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.KtorProductRemoteDataSource
-import com.buildkt.pricetrack.data.remote.KtorSupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.KtorSyncRemoteDataSource
 import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
-import com.buildkt.pricetrack.data.remote.PriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
-import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
+import com.buildkt.pricetrack.data.remote.SyncRemoteDataSource
+import com.buildkt.pricetrack.data.remote.useSessionTokens
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,23 +21,18 @@ import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.HttpResponseValidator
-import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
-import io.ktor.client.request.HttpRequestPipeline
 import io.ktor.client.request.header
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import javax.inject.Qualifier
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.serialization.json.Json
 
 @Qualifier
@@ -94,7 +88,7 @@ internal object RemoteModule {
     fun provideApiEndpoint(): ApiEndpoint = ApiEndpoint(baseUrl = BuildConfig.API_BASE_URL)
 
     /**
-     * The PriceTrack API client: a signed-in request carries the session's bearer token, and a 401 clears the session.
+     * The PriceTrack API client: a signed-in request carries the session's access token, refreshed when needed.
      * Takes the [engine] so tests can run it on a `MockEngine`; [debugLogging] is off in release builds.
      */
     fun priceTrackApiClient(
@@ -119,28 +113,8 @@ internal object RemoteModule {
             )
         }
 
-        HttpResponseValidator {
-            handleResponseExceptionWithRequest { exception, _ ->
-                val clientException = exception as? ResponseException ?: return@handleResponseExceptionWithRequest
-                if (clientException.response.status == HttpStatusCode.Unauthorized) {
-                    sessionManager.clearSession() // The validator already runs in a coroutine
-                }
-            }
-        }
-
         if (debugLogging) installDebugLogging()
-
-        install("AuthInterceptor") {
-            requestPipeline.intercept(HttpRequestPipeline.State) {
-                // Interceptors are suspend functions: read the session without blocking the request thread
-                val session = sessionManager.session.firstOrNull()
-                if (session != null) {
-                    context.header(HttpHeaders.Authorization, "Bearer ${session.accessToken}")
-                }
-                proceed()
-            }
-        }
-    }
+    }.apply { useSessionTokens(sessionManager) }
 
     /**
      * Logs requests and responses, with the bearer token masked. Only installed in debug builds, so a release build
@@ -177,11 +151,6 @@ internal object RemoteModule {
 
     @Provides
     @Singleton
-    fun provideSupermarketRemoteDataSource(@PriceTrackApiClient httpClient: HttpClient): SupermarketRemoteDataSource =
-        KtorSupermarketRemoteDataSource(httpClient = httpClient)
-
-    @Provides
-    @Singleton
-    fun providePriceRemoteDataSource(@PriceTrackApiClient httpClient: HttpClient): PriceRemoteDataSource =
-        KtorPriceRemoteDataSource(httpClient = httpClient)
+    fun provideSyncRemoteDataSource(@PriceTrackApiClient httpClient: HttpClient): SyncRemoteDataSource =
+        KtorSyncRemoteDataSource(httpClient = httpClient)
 }
