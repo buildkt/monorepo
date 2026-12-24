@@ -61,8 +61,8 @@ cd monorepo
 # Run tests
 ./gradlew test
 
-# Run lint checks
-./gradlew ktlintCheck
+# Run lint checks (style, architecture rules, Android Lint)
+./gradlew ktlintCheck detekt lint
 ```
 
 ## Architecture
@@ -116,6 +116,7 @@ graph TD
     subgraph habittrack
         samples_habittrack_app["app"]
         samples_habittrack_composition["composition"]
+        samples_habittrack_feature_settings["feature:settings"]
         samples_habittrack_feature_today["feature:today"]
         samples_habittrack_data["data"]
         samples_habittrack_domain["domain"]
@@ -142,8 +143,10 @@ graph TD
     samples_habittrack_app --> samples_habittrack_composition
     samples_habittrack_composition --> samples_habittrack_data
     samples_habittrack_composition --> samples_habittrack_domain
+    samples_habittrack_composition --> samples_habittrack_feature_settings
     samples_habittrack_composition --> samples_habittrack_feature_today
     samples_habittrack_data --> samples_habittrack_domain
+    samples_habittrack_feature_settings --> samples_habittrack_domain
     samples_habittrack_feature_today --> samples_habittrack_domain
     samples_pricetrack_app --> samples_pricetrack_composition
     samples_pricetrack_composition --> samples_pricetrack_data
@@ -259,7 +262,7 @@ See [build-logic/README.md](build-logic/README.md) for what each plugin applies.
 # On a PR, the record-screenshots label re-records in CI; see docs/guides/testing.md
 
 # Lint
-./gradlew ktlintCheck
+./gradlew ktlintCheck detekt lint
 ```
 
 ## Publishing Libraries

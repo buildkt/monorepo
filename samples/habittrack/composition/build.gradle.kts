@@ -7,5 +7,8 @@ android {
 }
 
 dependencies {
+    implementation(projects.samples.habittrack.feature.settings)
     implementation(projects.samples.habittrack.feature.today)
+
+    implementation(libs.androidx.datastore.preferences)
 }

@@ -5,9 +5,6 @@ plugins {
 kotlin {
     android {
         namespace = "com.buildkt.material3.showcase"
-
-        // The showcase renders sample content to demo components, like a gallery of previews.
-        lint { disable += "HardcodedUiText" }
     }
 
     sourceSets {
@@ -17,5 +14,6 @@ kotlin {
     }
 }
 
-// The same for the desktop target
-lint { disable += "HardcodedUiText" }
+detekt {
+    config.from("detekt.yml")
+}
