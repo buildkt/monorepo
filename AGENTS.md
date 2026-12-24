@@ -10,7 +10,8 @@ This file is the **primary map** for coding agents and humans using AI in this r
 | `library/coroutines/` | Standard dispatchers and scopes (`core`, `di`) |
 | `library/mvi/` | Custom MVI framework (reducers, side effects, `@MviScreen`, KSP) |
 | `library/design-system/` | Compose Material 3 Expressive components and tokens |
-| `library/backend/` | Reusable Ktor server libraries (`core`, `persistence`, `auth`, `storage`, `testing`) |
+| `library/backend/` | Reusable Ktor server libraries (`core`, `persistence`, `auth`, `email`, `storage`, `storage-s3`, `testing`); see its README |
+| `library/google-sign-in/` | Google sign-in for apps whose own server verifies the token |
 | `docs/guides/` | Blueprints and **feature generation** docs for new work |
 | `docs/specs/` | **Drop-in place** for use-case write-ups, acceptance criteria, and UI screenshots |
 
@@ -43,8 +44,9 @@ Nested `AGENTS.md` files under `samples/`, `docs/guides/`, etc. summarize that s
 ## Essential reading order for new UI features
 
 1. `docs/guides/feature-generation.md` — structure, templates, validation checklist.
-2. `docs/guides/app-specification-template.md` — if the work is app-sized (tabs, many screens).
-3. Area `AGENTS.md` for the layer you touch (`samples/`, `library/mvi/`, etc.).
+2. `docs/guides/backend-generation.md` — if the feature has a server part.
+3. `docs/guides/app-specification-template.md` — if the work is app-sized (tabs, many screens).
+4. Area `AGENTS.md` for the layer you touch (`samples/`, `library/mvi/`, etc.).
 
 ## Conventions
 
@@ -86,8 +88,8 @@ All code is checked automatically; run these before opening a PR (CI runs all of
 - **Local-First Mutations**: Repositories write creates, updates, and deletes immediately to Room DB with a timestamp (`updatedAtMillis`) and sync tracking (`pendingSyncState = SYNCED, PENDING_CREATE, PENDING_UPDATE, PENDING_DELETE`). Soft deletes (`isDeleted = true`) allow offline deletions to be queued. Mutations return immediately to the UI without blocking on network calls or failing offline.
 - **Schema & Migrations**: Room schemas are exported to `data/schemas/` and checked in. Every version bump needs a migration (pricetrack keeps them in `PriceTrackMigrations`) and passes the Robolectric migration test; the database is never rebuilt destructively after the first exported version, as that would lose unsynced changes. See `docs/guides/testing.md`.
 - **Conflict Resolution**: Implement Last-Write-Wins (LWW) conflict resolution using `ConflictResolver` comparing local `updatedAtMillis` vs remote `updatedAtMillis`.
-- **Background Sync Engine**: Use `SyncManager` and AndroidX WorkManager `SyncWorker` (with `NetworkType.CONNECTED` constraint) to drain pending local operation queues, pull remote updates, and execute conflict resolution in the background. See `samples/pricetrack/data` for the reference implementation.
-- **Configuration**: Use `RemoteModule` in `composition` to configure `HttpClient`. Centralize the base URL and use an `AuthInterceptor` to inject the `Authorization: Bearer <token>` header automatically.
+- **Background Sync Engine**: Use `SyncManager` and AndroidX WorkManager `SyncWorker` (with `NetworkType.CONNECTED` constraint) to push pending rows in batches, then pull what changed after the stored cursor (`sync_state`), each page in one transaction with its cursor. Repositories never call the server for synced data. Save synced rows with `@Upsert`, never `OnConflictStrategy.REPLACE`: that deletes the old row and cascades to its children. See `samples/pricetrack/data` for the reference implementation.
+- **Configuration**: Use `RemoteModule` in `composition` to configure `HttpClient`. Centralize the base URL and use `HttpClient.useSessionTokens` (in `data`) to sign requests and refresh the access token. End the session only when the server refuses the refresh, as that deletes the user's local data.
     - **API contract**: when an app has its own server, routes, DTOs and error codes live in `samples/<app>/api-contract`, used by both `data` and `server`; don't redeclare them in the client.
     - **Keys and endpoints**: never a literal in source. Read them from the git-ignored `local.properties` (with an environment variable for CI) into a `BuildConfig` field; see `samples/pricetrack/composition/build.gradle.kts` and `samples/pricetrack/README.md`.
     - **No `runBlocking`**: Ktor interceptors and response validators already run in coroutines, so call suspend functions (such as `SessionManager`) directly.
