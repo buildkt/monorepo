@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habittrack_settings_screen_title">Settings</string>
+
+    <string name="habittrack_settings_mode_section_title">Mode</string>
+    <!-- Follows the phone's light or dark mode -->
+    <string name="habittrack_settings_mode_system_label">Same as phone</string>
+    <string name="habittrack_settings_mode_light_label">Light</string>
+    <string name="habittrack_settings_mode_dark_label">Dark</string>
+
+    <string name="habittrack_settings_palette_section_title">Color theme</string>
+    <!-- Names of color themes: blue, green, orange and purple -->
+    <string name="habittrack_settings_palette_ocean_label">Ocean</string>
+    <string name="habittrack_settings_palette_forest_label">Forest</string>
+    <string name="habittrack_settings_palette_sunset_label">Sunset</string>
+    <string name="habittrack_settings_palette_lavender_label">Lavender</string>
+    <string name="habittrack_settings_palette_wallpaper_label">Wallpaper colors</string>
+
+    <string name="habittrack_settings_disk_full_error_message">Your phone\'s storage is full. Free up some space and try again.</string>
+    <string name="habittrack_settings_unknown_error_message">Your choice couldn\'t be saved. Try again.</string>
+</resources>

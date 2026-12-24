@@ -1,17 +1,22 @@
 package com.buildkt.habittrack
 
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.core.view.WindowCompat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,5 +70,30 @@ class AppSmokeTest {
         composeRule.onNodeWithText("Save").performClick()
 
         waitForText("12 min of 10 min")
+    }
+
+    @Test
+    fun `the mode and the color theme chosen in Settings apply to the open app`() {
+        waitForText("0 ml of 2 L")
+        assertEquals(true, hasDarkSystemBarIcons())
+
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+        waitForText("Same as phone")
+        composeRule.onNodeWithText("Dark").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) { !hasDarkSystemBarIcons() }
+
+        // Wallpaper colors come from elsewhere than the other themes, but the open screen stays
+        composeRule.onNodeWithText("Wallpaper colors").performScrollTo().performClick()
+        composeRule.waitUntilExactlyOneExists(hasText("Wallpaper colors") and isSelected(), timeoutMillis = 10_000)
+        composeRule.onNodeWithText("Dark").assertIsSelected()
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        waitForText("0 ml of 2 L")
+    }
+
+    /** Dark icons are for light backgrounds. */
+    private fun hasDarkSystemBarIcons(): Boolean = composeRule.runOnIdle {
+        val window = composeRule.activity.window
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars
     }
 }

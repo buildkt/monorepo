@@ -49,6 +49,7 @@ include(":samples:habittrack:app")
 include(":samples:habittrack:composition")
 include(":samples:habittrack:data")
 include(":samples:habittrack:domain")
+include(":samples:habittrack:feature:settings")
 include(":samples:habittrack:feature:today")
 /* endregion: habittrack sample */
 
