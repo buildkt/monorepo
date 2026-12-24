@@ -252,8 +252,8 @@ See [build-logic/README.md](build-logic/README.md) for what each plugin applies.
 ./gradlew test
 
 # Screenshot tests (Roborazzi)
-./gradlew :library:design-system:compose:verifyRoborazziDebug           # Verify against baselines
-./gradlew :library:design-system:compose:verifyAndRecordRoborazziDebug  # Re-record the ones that changed
+./gradlew :library:design-system:compose:verifyRoborazzi           # Verify against baselines
+./gradlew :library:design-system:compose:verifyAndRecordRoborazzi  # Re-record the ones that changed
 # On a PR, the record-screenshots label re-records in CI; see docs/guides/testing.md
 
 # Lint

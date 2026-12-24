@@ -1,11 +1,7 @@
 package com.buildkt.material3.tokens
 
-import android.content.Context
-import android.os.Build
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
@@ -97,6 +93,23 @@ object ColorPalettes {
             surfaceContainer = Color(0xFF1D2024),
             surfaceContainerHigh = Color(0xFF272A2F),
             surfaceContainerHighest = Color(0xFF32353A),
+        ),
+    )
+
+    /** Green, with teal and blue accents, on the Material baseline's neutral colors. */
+    val Emerald = ColorPalette(
+        light = lightColorScheme().copy(
+            primary = Color(0xFF00C853),
+            secondary = Color(0xFF26A69A),
+            tertiary = Color(0xFF2979FF),
+        ),
+        dark = darkColorScheme().copy(
+            primary = Color(0xFF00E676),
+            onPrimary = Color(0xFF00391A),
+            secondary = Color(0xFF4DB6AC),
+            onSecondary = Color(0xFF003732),
+            tertiary = Color(0xFF82B1FF),
+            onTertiary = Color(0xFF002E69),
         ),
     )
 
@@ -333,11 +346,4 @@ object ColorPalettes {
             surfaceContainerHighest = Color(0xFF36343A),
         ),
     )
-
-    /** The colors of the user's wallpaper, or `null` before Android 12, which doesn't have them. */
-    fun wallpaper(context: Context): ColorPalette? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        ColorPalette(light = dynamicLightColorScheme(context), dark = dynamicDarkColorScheme(context))
-    } else {
-        null
-    }
 }

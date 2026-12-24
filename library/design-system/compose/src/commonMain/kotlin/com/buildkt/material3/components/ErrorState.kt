@@ -17,13 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.buildkt.material3.ExtendedMaterialTheme
-import com.buildkt.material3.R
+import com.buildkt.material3.resources.Res
+import com.buildkt.material3.resources.design_system_retry
 import com.buildkt.material3.tokens.spacers
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A composable for displaying a generic error state, typically after a failed network call.
@@ -73,7 +74,7 @@ fun ErrorState(
         )
         Spacer(modifier = Modifier.height(spacers.extraLarge))
         Button(onClick = onRetryClick) {
-            Text(text = stringResource(id = R.string.design_system_retry))
+            Text(text = stringResource(Res.string.design_system_retry))
         }
     }
 }

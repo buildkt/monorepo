@@ -20,6 +20,7 @@ import com.buildkt.habittrack.domain.ThemePalette
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.ColorPalette
 import com.buildkt.material3.tokens.ColorPalettes
+import com.buildkt.material3.tokens.wallpaper
 
 // Behind the navigation buttons on Android 8 to 9, as enableEdgeToEdge has them by default
 private val LightScrim = Color.argb(0xe6, 0xff, 0xff, 0xff)
