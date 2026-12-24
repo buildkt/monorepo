@@ -45,18 +45,19 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
-          java-version: '17'
+          java-version: '21'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
       # verifyAndRecord fails when it finds a changed screenshot, even though it records it. So it's an error only
       # when the build failed and recorded nothing.
+      # -uall lists the files in a new snapshots/ folder; by default git shows only the folder's name.
       - name: Record changed screenshots
         run: |
           status=0
           ./gradlew verifyAndRecordRoborazziDebug --continue || status=$?
-          if [ "$status" -ne 0 ] && ! git status --porcelain | grep -q 'snapshots/.*\.png$'; then
+          if [ "$status" -ne 0 ] && ! git status --porcelain -uall | grep -q 'snapshots/.*\.png$'; then
             echo "The build failed without recording a screenshot; see the log above."
             exit "$status"
           fi

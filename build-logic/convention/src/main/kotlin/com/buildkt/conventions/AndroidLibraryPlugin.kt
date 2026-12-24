@@ -2,11 +2,14 @@ package com.buildkt.conventions
 
 import com.android.build.api.dsl.LibraryExtension
 import com.buildkt.conventions.internal.alignKotlinMetadataJvm
+import com.buildkt.conventions.internal.bundle
 import com.buildkt.conventions.internal.configureAndroidLibrary
 import com.buildkt.conventions.internal.configureModuleGraph
+import com.buildkt.conventions.internal.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
 
 /** Plain Android library under `library/`. */
 class AndroidLibraryPlugin : Plugin<Project> {
@@ -22,6 +25,10 @@ class AndroidLibraryPlugin : Plugin<Project> {
 
         extensions.configure<LibraryExtension> {
             configureAndroidLibrary(android = this)
+        }
+
+        dependencies {
+            add("testImplementation", libs.bundle("test.unit"))
         }
     }
 }

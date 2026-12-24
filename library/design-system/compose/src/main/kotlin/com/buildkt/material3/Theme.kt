@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import com.buildkt.material3.tokens.ColorPalette
 import com.buildkt.material3.tokens.DarkColorScheme
 import com.buildkt.material3.tokens.DefaultSpacers
 import com.buildkt.material3.tokens.ExpressiveShapes
@@ -79,4 +80,26 @@ fun ExtendedMaterialTheme(
             content = content,
         )
     }
+}
+
+/**
+ * An overload of [ExtendedMaterialTheme] for a fixed [ColorPalette], such as `ColorPalettes.Ocean`.
+ *
+ * @param palette The colors to use, in light and dark mode.
+ * @param darkTheme Whether the theme should be in dark mode. Defaults to the system setting.
+ * @param spacers The set of custom spacing tokens to be used in the theme. Defaults to [DefaultSpacers].
+ * @param content The Composable content to be themed.
+ */
+@Composable
+fun ExtendedMaterialTheme(
+    palette: ColorPalette,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    spacers: Spacers = DefaultSpacers,
+    content: @Composable () -> Unit,
+) {
+    ExtendedMaterialTheme(
+        colorScheme = if (darkTheme) palette.dark else palette.light,
+        spacers = spacers,
+        content = content,
+    )
 }

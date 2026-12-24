@@ -10,5 +10,4 @@ dependencies {
 
     testImplementation(libs.lint.api)
     testImplementation(libs.lint.tests)
-    testImplementation(libs.bundles.test.unit)
 }
