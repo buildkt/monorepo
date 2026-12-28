@@ -20,6 +20,13 @@
     <string name="authentication_login_dont_have_account_label">"Don\'t have an account? "</string>
     <string name="authentication_login_create_account_link_label">Create one</string>
 
+    <string name="authentication_login_forgot_password_button_label">Forgot password?</string>
+    <string name="authentication_login_google_button_label">Continue with Google</string>
+    <string name="authentication_login_resend_verification_button_label">Resend confirmation email</string>
+    <string name="authentication_login_verification_resent_message">We sent you a new link. Open it on this phone.</string>
+
+    <string name="authentication_login_error_not_verified">Confirm your email first: open the link we sent you</string>
+    <string name="authentication_login_error_google">Couldn\'t sign in with Google. Please try again.</string>
     <string name="authentication_login_error_unauthorized">Invalid email or password</string>
     <string name="authentication_login_error_no_internet">No internet connection. Please check your network.</string>
     <string name="authentication_login_error_server">Server error. Please try again later.</string>

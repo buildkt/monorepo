@@ -60,14 +60,16 @@ class CreateAccountReducerTest {
     }
 
     @Test
-    fun `CreateAccountResult Success clears loading`() {
-        val initialState = CreateAccountUiState(isLoading = true)
+    fun `CreateAccountResult Success waits for the email to be confirmed and forgets the password`() {
+        val initialState = CreateAccountUiState(isLoading = true, password = "password123")
         val newState = CreateAccountReducer.reduce(
             initialState,
             CreateAccountIntent.CreateAccountResult.Success
         )
 
         assertFalse(newState.isLoading)
+        assertTrue(newState.isAwaitingVerification)
+        assertEquals("", newState.password)
     }
 
     @Test

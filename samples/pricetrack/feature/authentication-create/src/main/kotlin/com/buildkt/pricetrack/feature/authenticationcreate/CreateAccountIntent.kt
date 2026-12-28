@@ -25,5 +25,15 @@ sealed interface CreateAccountIntent {
 
     data class PasswordValidationError(val error: PasswordValidationErrorType?) : CreateAccountIntent
 
+    /** Emails the confirmation link again. */
+    data object ResendVerification : CreateAccountIntent
+
+    sealed interface ResendVerificationResult : CreateAccountIntent {
+
+        data object Success : ResendVerificationResult
+
+        data class Failure(val error: AppError) : ResendVerificationResult
+    }
+
     data object TogglePasswordVisibility : CreateAccountIntent
 }

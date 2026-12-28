@@ -25,8 +25,16 @@ object ErrorCodes {
     const val EMAIL_TAKEN = "EMAIL_TAKEN"
     const val INVALID_CREDENTIALS = "INVALID_CREDENTIALS"
     const val INVALID_REFRESH_TOKEN = "INVALID_REFRESH_TOKEN"
+    const val EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED"
+    const val INVALID_EMAIL_TOKEN = "INVALID_EMAIL_TOKEN"
+    const val INVALID_GOOGLE_TOKEN = "INVALID_GOOGLE_TOKEN"
+    const val GOOGLE_SIGN_IN_DISABLED = "GOOGLE_SIGN_IN_DISABLED"
 
     // Prices
     const val UNKNOWN_PRODUCT = "UNKNOWN_PRODUCT"
     const val UNKNOWN_SUPERMARKET = "UNKNOWN_SUPERMARKET"
+
+    // Sync
+    /** The cursor is too old to say what was deleted since: start over without one. */
+    const val SYNC_CURSOR_EXPIRED = "SYNC_CURSOR_EXPIRED"
 }

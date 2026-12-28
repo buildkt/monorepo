@@ -1,5 +1,17 @@
+import java.net.URI
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.convention.android.application)
+}
+
+/** The host of the links in the server's emails: the API's (see `composition`), when it has HTTPS. */
+val linksHost: String = run {
+    val localProperties = Properties()
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { localProperties.load(it) }
+    val apiBaseUrl = localProperties.getProperty("pricetrack.api.baseUrl")
+        ?: providers.environmentVariable("PRICETRACK_API_BASE_URL").orNull
+    apiBaseUrl?.let(::URI)?.takeIf { it.scheme == "https" }?.host ?: "pricetrack.invalid"
 }
 
 android {
@@ -9,6 +21,7 @@ android {
         applicationId = "com.buildkt.pricetrack"
         versionCode = 1
         versionName = "1.0"
+        manifestPlaceholders["linksHost"] = linksHost
     }
 }
 

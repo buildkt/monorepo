@@ -32,7 +32,14 @@ class PriceService(
         ?.toDto()
         ?: throw ApiException.notFound("No price $id")
 
-    suspend fun upsert(userId: UUID, id: UUID, body: PriceUpsertDto): Written<PriceDto> {
+    suspend fun upsert(userId: UUID, id: UUID, body: PriceUpsertDto): Written<PriceDto> =
+        transactor.transaction { write(userId, id, body, clock.millis()) }
+
+    /** Deletes the user's price. Unknown ids (and other users' prices) are ignored, so retries are safe. */
+    suspend fun delete(userId: UUID, id: UUID) = transactor.transaction { remove(userId, id, clock.millis()) }
+
+    /** [upsert] inside the caller's transaction, as an edit made at [atMillis]. */
+    fun write(userId: UUID, id: UUID, body: PriceUpsertDto, atMillis: Long): Written<PriceDto> {
         if (body.amountCents !in 0..Limits.MAX_AMOUNT_CENTS) {
             throw ApiException.badRequest("'amountCents' must be between 0 and ${Limits.MAX_AMOUNT_CENTS}")
         }
@@ -45,40 +52,34 @@ class PriceService(
             supermarketId = supermarketId,
             amountCents = body.amountCents,
             recordedAtMillis = body.recordedAtMillis,
-            updatedAtMillis = clock.millis(),
+            updatedAtMillis = atMillis,
             deletedAtMillis = null,
         )
 
-        return transactor.transaction {
-            val product = products.find(productId)
-            if (product == null || product.deletedAtMillis != null) {
-                throw ApiException.badRequest("No product $productId", ErrorCodes.UNKNOWN_PRODUCT)
-            }
-            if (supermarkets.findUsable(userId, supermarketId) == null) {
-                throw ApiException.badRequest("No supermarket $supermarketId", ErrorCodes.UNKNOWN_SUPERMARKET)
-            }
-
-            val existing = repository.find(id)
-            when {
-                existing == null -> {
-                    repository.insert(fields)
-                    Written(fields.toDto(), created = true)
-                }
-                existing.ownerId != userId -> throw ApiException.notFound("No price $id")
-                else -> {
-                    repository.update(fields)
-                    Written(fields.toDto(), created = existing.deletedAtMillis != null)
-                }
-            }
+        val product = products.find(productId)
+        if (product == null || product.deletedAtMillis != null) {
+            throw ApiException.badRequest("No product $productId", ErrorCodes.UNKNOWN_PRODUCT)
         }
+        if (supermarkets.findUsable(userId, supermarketId) == null) {
+            throw ApiException.badRequest("No supermarket $supermarketId", ErrorCodes.UNKNOWN_SUPERMARKET)
+        }
+
+        val existing = repository.find(id)
+        if (existing == null) {
+            repository.insert(fields)
+            return Written(fields.toDto(), created = true)
+        }
+        if (existing.ownerId != userId) throw ApiException.notFound("No price $id")
+        repository.update(fields)
+        return Written(fields.toDto(), created = existing.deletedAtMillis != null)
     }
 
-    /** Deletes the user's price. Unknown ids (and other users' prices) are ignored, so retries are safe. */
-    suspend fun delete(userId: UUID, id: UUID) = transactor.transaction {
+    /** [delete] inside the caller's transaction, as an edit made at [atMillis]. */
+    fun remove(userId: UUID, id: UUID, atMillis: Long) {
         val existing = repository.find(id)
             ?.takeIf { it.ownerId == userId && it.deletedAtMillis == null }
-            ?: return@transaction
-        repository.update(existing.copy(updatedAtMillis = clock.millis(), deletedAtMillis = clock.millis()))
+            ?: return
+        repository.update(existing.copy(updatedAtMillis = atMillis, deletedAtMillis = clock.millis()))
     }
 
     private fun String.toUuid(field: String): UUID = runCatching { UUID.fromString(this) }.getOrNull()

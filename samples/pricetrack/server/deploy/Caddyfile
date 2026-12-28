@@ -1,0 +1,7 @@
+# Caddy gets and renews the certificate for DOMAIN by itself
+{$DOMAIN} {
+	encode zstd gzip
+	# Metrics are for whoever runs the server, over its private network
+	respond /metrics 404
+	reverse_proxy server:8080
+}

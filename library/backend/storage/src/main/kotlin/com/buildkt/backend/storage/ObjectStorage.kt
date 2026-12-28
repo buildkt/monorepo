@@ -8,8 +8,8 @@ class StoredObject(val bytes: ByteArray, val contentType: ContentType)
 /**
  * Where uploaded files (images, attachments) live, addressed by a key such as `products/42.jpg`.
  *
- * Implementations: [LocalDiskObjectStorage] for development and single-server deployments. An S3-compatible adapter
- * (AWS S3, Cloudflare R2, MinIO, …) follows once a host is chosen; routes only depend on this interface.
+ * Implementations: [LocalDiskObjectStorage] for development and single-server deployments, and `S3ObjectStorage` in
+ * `:library:backend:storage-s3` for any S3-compatible service (AWS S3, Cloudflare R2, MinIO, …).
  */
 interface ObjectStorage {
 

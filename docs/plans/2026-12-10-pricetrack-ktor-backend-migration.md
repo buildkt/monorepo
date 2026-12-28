@@ -3,6 +3,19 @@
 Scope: move `samples/pricetrack` from Supabase to a backend we own, written in Kotlin with Ktor, as part of the
 showcase. Includes a deliverable to document hosting options, their prices and a benchmark.
 
+## Status (2026-12-24)
+
+| Milestone | State |
+|---|---|
+| M1 Own server | Done |
+| M2 Full auth | Built and tested. Not tried with a real email provider or a real Google client id |
+| M3 Sync | Built and tested, including two simulated devices. Not tried on real devices |
+| M4 Production | Image, compose setup, S3, metrics, benchmark scripts and the [hosting comparison](../strategy/pricetrack-backend-hosting.md) are written. **Open, and needs accounts:** choosing a host, the domain, deploying, benchmark numbers, a restore drill, and switching Supabase off |
+| M5 Template-ready | Done: [backend generation guide](../guides/backend-generation.md), library READMEs, spec template, agent guides |
+
+What differs from the plan: tests use an embedded PostgreSQL instead of Testcontainers and emails go to the console
+instead of Mailpit, so neither needs Docker. The sync cursor is an opaque text rather than a number.
+
 ## Decisions (2026-12-10)
 
 | # | Question | Decision | Consequence for the plan |

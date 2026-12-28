@@ -6,6 +6,7 @@ This directory holds **specifications and generation guides** for new apps and f
 |------|-----|
 | `feature-generation.md` | **Main** reference: module layout, MVI file templates, Room, navigation, Hilt, checklist |
 | `app-specification-template.md` | Product-level spec for a whole app (tabs, screens, models) before code generation |
+| `backend-generation.md` | Building a Ktor server for an app, or adding a resource to one, with `library/backend` |
 | `testing.md` | Guide for writing unit, integration, and screenshot tests |
 | `accessibility.md` | Best practices for accessible Compose UI |
 

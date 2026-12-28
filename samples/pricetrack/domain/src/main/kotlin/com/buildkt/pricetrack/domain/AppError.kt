@@ -14,6 +14,9 @@ sealed interface AppError {
         NO_CREDENTIALS,
         CANCELLED,
         INTERRUPTED,
+        EMAIL_NOT_VERIFIED, // The password is right, but the emailed link wasn't opened yet
+        LINK_EXPIRED, // The link from an email expired or was already used
+        GOOGLE_SIGN_IN_FAILED,
         UNKNOWN
     }
 

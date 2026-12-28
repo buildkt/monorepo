@@ -10,12 +10,13 @@ import com.buildkt.pricetrack.composition.navigation.PriceTrackGraph
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductDao
-import com.buildkt.pricetrack.data.local.ProductRemoteKeysDao
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SupermarketDao
+import com.buildkt.pricetrack.data.local.SyncStateDao
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.feature.accountmenu.AccountMenuRoute
 import com.buildkt.pricetrack.feature.authenticationlogin.LoginRoute
+import com.buildkt.pricetrack.feature.authenticationpasswordreset.ResetPasswordRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -82,6 +83,40 @@ class MainSideEffectsTest {
     }
 
     @Test
+    fun `an emailed link opens its screen once the app can navigate`() = runTest {
+        val url = "https://api.example.com/reset?token=abc"
+        val route = ResetPasswordRoute(token = "abc")
+        val sideEffects =
+            MainSideEffects(createFakeSessionManager(flowOf(null)), FakePriceTrackDatabase(), testDispatcher)
+        val waiting = MainUiState(pendingLink = url)
+
+        // Session unknown: wait
+        assertTrue(sideEffects.linkOpened(MainUiState(), MainIntent.LinkOpened(url)) is SideEffectResult.NoOp)
+        // Signed out: instead of login
+        assertEquals(route, sideEffects.sessionUpdate(waiting, MainIntent.SessionUpdate(null)).route())
+        // Signed in: over the start screen
+        val onProducts = MainIntent.DestinationChanged(MainTab.Products)
+        assertEquals(route, sideEffects.destinationChanged(waiting, onProducts).route())
+        // Already running
+        val running = MainUiState(isAuthenticated = true)
+        assertEquals(route, sideEffects.linkOpened(running, MainIntent.LinkOpened(url)).route())
+    }
+
+    @Test
+    fun `an unknown link opens nothing`() = runTest {
+        val sideEffects =
+            MainSideEffects(createFakeSessionManager(flowOf(null)), FakePriceTrackDatabase(), testDispatcher)
+        val waiting = MainUiState(pendingLink = "https://example.com/")
+
+        assertEquals(LoginRoute, sideEffects.sessionUpdate(waiting, MainIntent.SessionUpdate(null)).route())
+        val onProducts = MainIntent.DestinationChanged(MainTab.Products)
+        assertTrue(sideEffects.destinationChanged(waiting, onProducts) is SideEffectResult.NoOp)
+    }
+
+    private fun SideEffectResult<MainIntent, NavigationEvent>.route(): Any? =
+        ((this as SideEffectResult.Navigation).event as NavigationEvent.To).route
+
+    @Test
     fun `tabSelected returns Navigation when tab changes`() = runTest {
         val fakeDb = FakePriceTrackDatabase()
         val sideEffects = MainSideEffects(createFakeSessionManager(flowOf(null)), fakeDb, testDispatcher)
@@ -141,6 +176,6 @@ private class FakePriceTrackDatabase : PriceTrackDatabase() {
     override fun createInvalidationTracker(): InvalidationTracker = error("Not needed")
     override fun priceDao(): PriceDao = error("Not needed")
     override fun productDao(): ProductDao = error("Not needed")
-    override fun productRemoteKeysDao(): ProductRemoteKeysDao = error("Not needed")
+    override fun syncStateDao(): SyncStateDao = error("Not needed")
     override fun supermarketDao(): SupermarketDao = error("Not needed")
 }

@@ -3,7 +3,10 @@ package com.buildkt.pricetrack.feature.authenticationlogin
 import android.app.Activity
 import androidx.biometric.BiometricManager
 import androidx.credentials.CredentialManager
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.buildkt.activityprovider.ActivityProvider
+import com.buildkt.googlesignin.GoogleIdToken
+import com.buildkt.googlesignin.GoogleSignIn
 import com.buildkt.mvi.SideEffectResult
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
@@ -22,13 +25,47 @@ class LoginSideEffectsTest {
     private val fakeActivityProvider = FakeActivityProvider()
     private val fakeCredentialManager = createFakeCredentialManager()
     private val biometricManager = createFakeBiometricManager()
+    private val fakeGoogleSignIn = FakeGoogleSignIn()
 
     private val sideEffects = LoginSideEffects(
         biometricManager = biometricManager,
         credentialManager = fakeCredentialManager,
         authRepository = fakeRepo,
         activityProvider = fakeActivityProvider,
+        googleSignIn = fakeGoogleSignIn,
     )
+
+    @Test
+    fun `googleLogin sends Google's token and its nonce to the repository`() = runTest {
+        val result = sideEffects.googleLogin.invoke(LoginUiState(), LoginIntent.GoogleLogin)
+
+        assertTrue(result is SideEffectResult.NewIntent)
+        assertEquals(LoginIntent.LoginResult.Success, result.intent)
+        assertEquals("nonce", fakeRepo.googleNonce)
+    }
+
+    @Test
+    fun `cancelling Google's chooser is a cancelled login`() = runTest {
+        fakeGoogleSignIn.error = GetCredentialCancellationException()
+
+        val result = sideEffects.googleLogin.invoke(LoginUiState(), LoginIntent.GoogleLogin)
+
+        assertTrue(result is SideEffectResult.NewIntent)
+        val error = (result.intent as LoginIntent.LoginResult.Failure).error
+        assertEquals(AppError.AuthType.CANCELLED, (error as AppError.Auth).type)
+    }
+
+    @Test
+    fun `resendVerification uses the typed email`() = runTest {
+        val result = sideEffects.resendVerification.invoke(
+            LoginUiState(email = "user@example.com"),
+            LoginIntent.ResendVerification,
+        )
+
+        assertTrue(result is SideEffectResult.NewIntent)
+        assertEquals(LoginIntent.ResendVerificationResult.Success, result.intent)
+        assertEquals("user@example.com", fakeRepo.resentTo)
+    }
 
     @Test
     fun `emailChanged validates blank email`() = runTest {
@@ -139,6 +176,16 @@ private fun <T> allocateInstance(clazz: Class<T>): T {
     return allocateMethod.invoke(unsafe, clazz) as T
 }
 
+private class FakeGoogleSignIn : GoogleSignIn {
+    var error: Exception? = null
+    override val isAvailable = true
+
+    override suspend fun requestIdToken(): GoogleIdToken {
+        error?.let { throw it }
+        return GoogleIdToken(idToken = "id-token", nonce = "nonce")
+    }
+}
+
 private class FakeActivityProvider : ActivityProvider() {
     override val currentActivity: Activity = allocateInstance(Activity::class.java)
 }
@@ -157,6 +204,8 @@ private class FakeAuthRepository : AuthRepository {
     var loginEmail: String? = null
     var loginPassword: String? = null
     var loginError: Exception? = null
+    var resentTo: String? = null
+    var googleNonce: String? = null
 
     override suspend fun login(email: String, password: String): Session {
         loginError?.let { throw it }
@@ -166,7 +215,18 @@ private class FakeAuthRepository : AuthRepository {
     }
 
     override suspend fun logout() {}
-    override suspend fun refreshSession() {}
-    override suspend fun signUp(email: String, password: String): Session = error("Not implemented")
+    override suspend fun signUp(email: String, password: String) = error("Not implemented")
+    override suspend fun verifyEmail(token: String): Session = error("Not implemented")
+    override suspend fun resendVerification(email: String) {
+        resentTo = email
+    }
+
+    override suspend fun requestPasswordReset(email: String) = error("Not implemented")
+    override suspend fun resetPassword(token: String, newPassword: String) = error("Not implemented")
+    override suspend fun signInWithGoogle(idToken: String, nonce: String): Session {
+        googleNonce = nonce
+        return Session("access", "refresh", "user1")
+    }
+
     override suspend fun setBiometricEnabled(enabled: Boolean) {}
 }
