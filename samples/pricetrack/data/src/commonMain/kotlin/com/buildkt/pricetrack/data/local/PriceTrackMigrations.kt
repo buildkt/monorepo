@@ -11,6 +11,9 @@ import androidx.room.migration.Migration
  *
  * To change the schema: bump [VERSION], add a `Migration(VERSION - 1, VERSION)` (or an `@AutoMigration`) to [ALL],
  * build to export the new schema, and check in its JSON with the change.
+ *
+ * Migrations run on Android and on desktop, so override `migrate(connection: SQLiteConnection)` and use
+ * `connection.execSQL(…)`. The overload with a `SupportSQLiteDatabase` exists on Android only.
  */
 object PriceTrackMigrations {
 

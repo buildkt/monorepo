@@ -55,6 +55,10 @@ gradlePlugin {
             id = libs.plugins.convention.kmp.feature.get().pluginId
             implementationClass = "com.buildkt.conventions.KmpFeaturePlugin"
         }
+        register("kmpData") {
+            id = libs.plugins.convention.kmp.data.get().pluginId
+            implementationClass = "com.buildkt.conventions.KmpDataPlugin"
+        }
         register("kotlinLibrary") {
             id = "convention.kotlin.library"
             implementationClass = "com.buildkt.conventions.KotlinLibraryPlugin"

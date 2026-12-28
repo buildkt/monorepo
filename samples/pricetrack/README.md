@@ -34,9 +34,9 @@ position, in `PriceTrack` under `%APPDATA%` (Windows), `~/Library/Application Su
 
 - `./gradlew :samples:pricetrack:app:testDebugUnitTest` runs `AppSmokeTest`, which starts the whole app on
   Robolectric and goes from login to creating an account.
-- `./gradlew :samples:pricetrack:data:testDebugUnitTest` includes `PriceTrackMigrationTest`, which migrates every
-  exported schema in `data/schemas/` to the current version. To change the database, follow
-  `PriceTrackMigrations`' KDoc.
+- `./gradlew :samples:pricetrack:data:test` runs the data layer's tests on Android (Robolectric) and desktop. They
+  include `PriceTrackMigrationTest` and `DesktopDatabaseTest`, which migrate every exported schema in `data/schemas/`
+  to the current version. To change the database, follow `PriceTrackMigrations`' KDoc.
 
 ## Logging
 

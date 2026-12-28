@@ -21,7 +21,38 @@ internal const val DESKTOP_TARGET = "desktop"
 private const val ANDROID_HOST_TEST_TASK = "testAndroidHostTest"
 
 /**
- * A Compose Multiplatform module with two targets: Android (AGP's `com.android.kotlin.multiplatform.library`, the only
+ * A Compose Multiplatform module: [configureKmpLibrary] plus Compose, on the versions the Android-only modules use.
+ */
+internal fun Project.configureKmpCompose() {
+    configureKmpLibrary()
+    pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+    pluginManager.apply("org.jetbrains.compose")
+
+    extensions.configure<KotlinMultiplatformExtension> {
+        extensions.configure<KotlinMultiplatformAndroidLibraryExtension> {
+            // Compose resources (Res.string.…) are packaged as Android resources
+            androidResources.enable = true
+        }
+
+        sourceSets.getByName("commonMain").dependencies {
+            implementation(libs.library("cmp.runtime"))
+            implementation(libs.library("cmp.foundation"))
+            implementation(libs.library("cmp.ui"))
+            implementation(libs.library("cmp.material3"))
+            implementation(libs.library("cmp.components.resources"))
+            implementation(libs.library("cmp.ui.tooling.preview"))
+        }
+        // On Android, the JetBrains artifacts are the androidx ones. The BOM keeps them on the version the Android-only
+        // modules use; see the version policy at composeMultiplatform in libs.versions.toml
+        val composeBom = this@configureKmpCompose.dependencies.platform(libs.library("androidx.compose.bom").get())
+        sourceSets.getByName("androidMain").dependencies { implementation(composeBom) }
+    }
+
+    configureResClass()
+}
+
+/**
+ * A multiplatform module with two targets: Android (AGP's `com.android.kotlin.multiplatform.library`, the only
  * way AGP 9 builds a multiplatform Android library) and desktop (JVM).
  *
  * Both targets run on a JVM, so `commonMain` may still use JVM-only libraries such as `javax.inject` or the plain
@@ -29,11 +60,9 @@ private const val ANDROID_HOST_TEST_TASK = "testAndroidHostTest"
  *
  * The module sets its own namespace in `kotlin { android { namespace = "…" } }`.
  */
-internal fun Project.configureKmpCompose() {
+internal fun Project.configureKmpLibrary() {
     pluginManager.apply("org.jetbrains.kotlin.multiplatform")
     pluginManager.apply("com.android.kotlin.multiplatform.library")
-    pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
-    pluginManager.apply("org.jetbrains.compose")
     // Without it the module has no `lint` task: AGP's multiplatform plugin only registers lint's building blocks, and
     // `./gradlew :module:lint` would silently run lintAnalyzeAndroidHostTest instead
     pluginManager.apply("com.android.lint")
@@ -56,33 +85,18 @@ internal fun Project.configureKmpCompose() {
                 }
             }
             minSdk = AndroidConfiguration.SDK_MIN_VERSION
-            // Compose resources (Res.string.…) are packaged as Android resources
-            androidResources.enable = true
             withHostTest { isIncludeAndroidResources = true }
             configureLint(lint = lint)
         }
 
         jvm(DESKTOP_TARGET)
 
-        sourceSets.getByName("commonMain").dependencies {
-            implementation(libs.library("cmp.runtime"))
-            implementation(libs.library("cmp.foundation"))
-            implementation(libs.library("cmp.ui"))
-            implementation(libs.library("cmp.material3"))
-            implementation(libs.library("cmp.components.resources"))
-            implementation(libs.library("cmp.ui.tooling.preview"))
-        }
-        // On Android, the JetBrains artifacts are the androidx ones. The BOM keeps them on the version the Android-only
-        // modules use; see the version policy at composeMultiplatform in libs.versions.toml
-        val composeBom = this@configureKmpCompose.dependencies.platform(libs.library("androidx.compose.bom").get())
-        sourceSets.getByName("androidMain").dependencies { implementation(composeBom) }
         sourceSets.getByName("commonTest").dependencies {
             implementation(libs.library("kotlin.test.junit5"))
             implementation(libs.library("kotlinx.coroutines.test"))
         }
     }
 
-    configureResClass()
     configureKmpTests()
 }
 

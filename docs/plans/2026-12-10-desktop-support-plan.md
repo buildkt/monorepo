@@ -108,9 +108,14 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
 1. **Room multiplatform spike (3–5 days).** `SupermarketRepository` on Room multiplatform with the bundled SQLite driver
    on desktop, keeping the exported schemas and `PriceTrackMigrations`. Migration tests run on both targets. If this
    fails, stop and take the SQLDelight decision gate before going further.
+
+   **Done, it works.** Both targets generate the checked-in schema, and the same checks pass on Android's SQLite and the
+   bundled one: offline changes, full-text search, foreign keys, and opening a database created from the exported
+   schema. Version 6 is the only one exported, so no real migration has run on either platform yet. `SupermarketRepository`
+   itself follows in 2.2 and 2.4, as it also needs the remote data source and `SyncManager`.
 2. **`data` to multiplatform**, one PR each:
-   1. Entities, DAOs, mappers to `commonMain`; Room KSP per target. Database file in the OS app-data directory on
-      desktop.
+   1. Entities, DAOs, mappers to `commonMain`; Room KSP per target. **Done with step 1**, as `convention.kmp.data`.
+      `openPriceTrackDatabase` takes the file; step 3 passes the OS app-data directory.
    2. Ktor with the OkHttp engine on both JVM targets. `RemoteModule`'s auth interceptor and debug-only, masked logging
       stay as they are.
    3. `SessionManager` on multiplatform DataStore. Tokens on desktop go to the OS credential store, not a plain file
@@ -231,7 +236,7 @@ library itself a multiplatform showcase.
 | Compose version policy | M0, PR 0.3 | **Decided:** the BOM leads; Compose Multiplatform stays on the same androidx minor version |
 | Lint on shared code | M0, PR 0.2 | **Decided:** Android Lint on both targets, through the `com.android.lint` plugin. The architecture rules have since moved to Detekt, so they no longer depend on Android tooling ([buildkt/monorepo#193](https://github.com/buildkt/monorepo/issues/193)). |
 | First merge of the base branch into `main` | End of M0 | Merge (recommended: no feature changed yet) or keep everything on the base branch |
-| Desktop database | M1, step 1 | Room multiplatform (matches `AGENTS.md`); SQLDelight only if the spike fails |
+| Desktop database | M1, step 1 | **Decided:** Room multiplatform, with the bundled SQLite driver on desktop |
 | Desktop token storage | M1, step 2.3 | OS credential store (Windows Credential Manager, macOS Keychain, Secret Service), or an encrypted file |
 | Injection framework | M5, step 3 | Hilt plus a provider, Metro, or Koin |
 | Code signing | M6 | Unsigned releases, or signing certificates and macOS notarization |
