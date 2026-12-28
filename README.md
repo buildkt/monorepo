@@ -21,6 +21,7 @@ monorepo/
 │   └── pricetrack/          # Grocery price tracker (Golden Example)
 │       ├── app/             # Launcher module
 │       ├── composition/     # Composition root (DI, Navigation)
+│       ├── desktop/         # Desktop (JVM) app
 │       ├── domain/          # Business logic & Repository interfaces
 │       ├── data/            # Repository implementations & Data sources
 │       └── feature/         # UI features (MVI screens)
@@ -33,7 +34,9 @@ monorepo/
 │   │   ├── android/       # Android extensions
 │   │   ├── annotation/    # KSP annotations
 │   │   └── annotation-processor/
-│   ├── design-system/      # Material 3 Expressive components
+│   ├── design-system/      # Material 3 Expressive components (Android + desktop)
+│   │   ├── compose/       # Components, tokens and themes
+│   │   └── showcase/      # Every component on screen: shared panes, Android and desktop apps
 │   ├── activity-provider/  # Activity context provider for DI
 │   └── barcode-scanner/    # ML Kit based barcode scanning
 ├── docs/                    # Documentation and guides
