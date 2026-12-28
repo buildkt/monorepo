@@ -43,15 +43,19 @@ val TodayReducer: Reducer<TodayUiState, TodayIntent> = Reducer { state, intent -
 
         is TodayIntent.UndoFailed -> state.copy(snackbar = TodaySnackbar.Failed(intent.error))
 
+        is TodayIntent.StartTimerFailed -> state.copy(snackbar = TodaySnackbar.Failed(intent.error))
+
         // A newer message may already have replaced the dismissed one
         is TodayIntent.SnackbarDismissed -> state.copy(snackbar = state.snackbar.takeUnless { it == intent.snackbar })
 
         // Or the message would show again on the way back
         is TodayIntent.AddHabit,
         is TodayIntent.HabitSelected,
+        is TodayIntent.OpenTimer,
         is TodayIntent.OpenSettings -> state.copy(snackbar = null)
 
-        is TodayIntent.QuickAdd -> state
+        is TodayIntent.QuickAdd,
+        is TodayIntent.StartTimer -> state
     }
 }
 

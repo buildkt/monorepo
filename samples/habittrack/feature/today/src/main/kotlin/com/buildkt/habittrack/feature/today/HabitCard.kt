@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material.icons.outlined.TaskAlt
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.buildkt.habittrack.domain.Habit
 import com.buildkt.habittrack.domain.HabitIcon
 import com.buildkt.material3.accessibility.accessibilityHeading
 import com.buildkt.material3.accessibility.accessibilityLivePolite
@@ -39,6 +41,8 @@ internal fun HabitCard(
     onClick: () -> Unit,
     onQuickAdd: (amount: Long) -> Unit,
     onOtherAmountClicked: () -> Unit,
+    onStartTimer: () -> Unit,
+    onOpenTimer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val habit = state.habit
@@ -114,8 +118,41 @@ internal fun HabitCard(
                     style = ButtonStyle.Text,
                 )
             }
+
+            if (state.timer != null) {
+                TimerButton(
+                    habit = habit,
+                    status = state.timer,
+                    onClick = if (state.timer == TimerStatus.READY) onStartTimer else onOpenTimer,
+                )
+            }
         }
     }
+}
+
+/** Starts a session, or shows that there's one and opens it. */
+@Composable
+private fun TimerButton(habit: Habit, status: TimerStatus, onClick: () -> Unit) {
+    val (label, description) = when (status) {
+        TimerStatus.READY ->
+            R.string.habittrack_today_start_timer_button_label to
+                R.string.habittrack_today_start_timer_button_content_description
+        TimerStatus.RUNNING ->
+            R.string.habittrack_today_timer_running_button_label to
+                R.string.habittrack_today_timer_running_button_content_description
+        TimerStatus.PAUSED ->
+            R.string.habittrack_today_timer_paused_button_label to
+                R.string.habittrack_today_timer_paused_button_content_description
+    }
+    val descriptionText = stringResource(id = description, habit.name)
+
+    Button(
+        onClick = onClick,
+        text = stringResource(id = label),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = descriptionText },
+        style = if (status == TimerStatus.READY) ButtonStyle.Outlined else ButtonStyle.Primary,
+        leadingIcon = Icons.Outlined.Timer,
+    )
 }
 
 private val HabitIcon.imageVector: ImageVector

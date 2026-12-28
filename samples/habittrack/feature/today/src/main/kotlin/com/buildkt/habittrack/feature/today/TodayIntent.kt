@@ -35,6 +35,13 @@ sealed interface TodayIntent {
     /** [snackbar] left the screen without its action being used. */
     data class SnackbarDismissed(val snackbar: TodaySnackbar) : TodayIntent
 
+    /** Starts a new session, and then opens it. */
+    data class StartTimer(val habitId: String) : TodayIntent
+
+    data class StartTimerFailed(val error: AppError) : TodayIntent
+
+    data class OpenTimer(val habitId: String) : TodayIntent
+
     data object AddHabit : TodayIntent
 
     data class HabitSelected(val habitId: String) : TodayIntent

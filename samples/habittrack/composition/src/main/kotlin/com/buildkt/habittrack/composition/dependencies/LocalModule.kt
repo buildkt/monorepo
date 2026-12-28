@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.buildkt.coroutines.IoDispatcher
+import com.buildkt.habittrack.data.TimerDataStore
 import com.buildkt.habittrack.data.local.HabitTrackDatabase
 import com.buildkt.habittrack.data.local.HabitTrackMigrations
 import com.buildkt.habittrack.data.local.StarterHabitsCallback
@@ -31,6 +32,9 @@ internal object LocalModule {
 
     private const val SETTINGS_NAME = "settings"
 
+    /** Backups leave it out by its file name: see `habittrack_data_extraction_rules.xml`. */
+    internal const val TIMER_NAME = "timer"
+
     @Provides
     @Singleton
     fun provideHabitTrackDatabase(@ApplicationContext context: Context, clock: Clock): HabitTrackDatabase = Room
@@ -45,10 +49,21 @@ internal object LocalModule {
     fun provideSettingsDataStore(
         @ApplicationContext context: Context,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): DataStore<Preferences> = PreferenceDataStoreFactory.create(
-        // A damaged file costs the user their theme, not the app
-        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-        scope = CoroutineScope(ioDispatcher + SupervisorJob()),
-        produceFile = { context.preferencesDataStoreFile(SETTINGS_NAME) },
-    )
+    ): DataStore<Preferences> = createDataStore(context, ioDispatcher, SETTINGS_NAME)
+
+    @Provides
+    @Singleton
+    @TimerDataStore
+    fun provideTimerDataStore(
+        @ApplicationContext context: Context,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): DataStore<Preferences> = createDataStore(context, ioDispatcher, TIMER_NAME)
+
+    private fun createDataStore(context: Context, ioDispatcher: CoroutineDispatcher, name: String) =
+        PreferenceDataStoreFactory.create(
+            // A damaged file costs the user their theme or the running session, not the app
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            scope = CoroutineScope(ioDispatcher + SupervisorJob()),
+            produceFile = { context.preferencesDataStoreFile(name) },
+        )
 }

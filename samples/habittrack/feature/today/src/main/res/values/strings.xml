@@ -23,6 +23,16 @@
     <!-- A habit: "Add another amount to Water" -->
     <string name="habittrack_today_other_amount_button_content_description">Add another amount to %1$s</string>
 
+    <string name="habittrack_today_start_timer_button_label">Start timer</string>
+    <!-- A habit: "Start timer for Meditation" -->
+    <string name="habittrack_today_start_timer_button_content_description">Start timer for %1$s</string>
+    <string name="habittrack_today_timer_running_button_label">Timer running</string>
+    <!-- A habit: "Open the running timer for Meditation" -->
+    <string name="habittrack_today_timer_running_button_content_description">Open the running timer for %1$s</string>
+    <string name="habittrack_today_timer_paused_button_label">Timer paused</string>
+    <!-- A habit: "Open the paused timer for Meditation" -->
+    <string name="habittrack_today_timer_paused_button_content_description">Open the paused timer for %1$s</string>
+
     <!-- A habit: "Add to Water" -->
     <string name="habittrack_today_other_amount_sheet_title">Add to %1$s</string>
     <string name="habittrack_today_other_amount_milliliters_label">Amount in milliliters</string>

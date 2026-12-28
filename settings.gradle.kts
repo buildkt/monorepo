@@ -64,6 +64,7 @@ include(":samples:habittrack:domain")
 include(":samples:habittrack:feature:habit-detail")
 include(":samples:habittrack:feature:habit-form")
 include(":samples:habittrack:feature:settings")
+include(":samples:habittrack:feature:timer")
 include(":samples:habittrack:feature:today")
 /* endregion: habittrack sample */
 
