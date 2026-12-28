@@ -116,7 +116,9 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
    1. Entities, DAOs, mappers to `commonMain`; Room KSP per target. **Done with step 1**, as `convention.kmp.data`.
       `openPriceTrackDatabase` takes the file; step 3 passes the OS app-data directory.
    2. Ktor with the OkHttp engine on both JVM targets. `RemoteModule`'s auth interceptor and debug-only, masked logging
-      stay as they are.
+      stay as they are. **Done:** `priceTrackApiClient` and the data sources are in `commonMain`, with the engine. The
+      client reads the session through `SessionStore`, which 2.3 implements for desktop. The Open Food Facts client is
+      still built in `RemoteModule`; it moves with the product screens (M3).
    3. `SessionManager` on multiplatform DataStore. Tokens on desktop go to the OS credential store, not a plain file
       (decision gate).
    4. Sync: a `SyncScheduler` interface. WorkManager `SyncWorker` on Android; on desktop a coroutine loop on

@@ -58,6 +58,4 @@ dependencies {
     implementation(projects.samples.pricetrack.feature.supermarketDetail)
     implementation(projects.samples.pricetrack.feature.supermarketForm)
     implementation(projects.samples.pricetrack.feature.supermarketList)
-
-    testImplementation(libs.ktor.client.mock)
 }

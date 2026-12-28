@@ -1,7 +1,6 @@
-package com.buildkt.pricetrack.composition.dependencies
+package com.buildkt.pricetrack.data.remote
 
-import android.content.ContextWrapper
-import com.buildkt.pricetrack.data.local.SessionManager
+import com.buildkt.pricetrack.data.local.SessionStore
 import com.buildkt.pricetrack.domain.Session
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -16,12 +15,13 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import java.io.IOException
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 
 class PriceTrackApiClientTest {
@@ -38,7 +38,7 @@ class PriceTrackApiClientTest {
 
     @Test
     fun `a signed-in request goes to the base URL with the session's bearer token`() = runTest {
-        val client = client(FakeSessionManager(session)) { ok() }
+        val client = client(FakeSessionStore(session)) { ok() }
 
         client.get("api/v1/products")
 
@@ -48,7 +48,7 @@ class PriceTrackApiClientTest {
 
     @Test
     fun `a signed-out request carries no authorization`() = runTest {
-        val client = client(FakeSessionManager(null)) { ok() }
+        val client = client(FakeSessionStore(null)) { ok() }
 
         client.get("api/v1/products")
 
@@ -57,7 +57,7 @@ class PriceTrackApiClientTest {
 
     @Test
     fun `an auth request carries no authorization and never refreshes`() = runTest {
-        val client = client(FakeSessionManager(expired)) { ok() }
+        val client = client(FakeSessionStore(expired)) { ok() }
 
         client.get("/api/v1/auth/login")
 
@@ -66,8 +66,8 @@ class PriceTrackApiClientTest {
 
     @Test
     fun `an expired token is refreshed first, once for all requests`() = runTest {
-        val sessionManager = FakeSessionManager(expired)
-        val client = client(sessionManager) { request -> if (request.isRefresh) refreshed() else ok() }
+        val sessionStore = FakeSessionStore(expired)
+        val client = client(sessionStore) { request -> if (request.isRefresh) refreshed() else ok() }
 
         List(3) { async { client.get("api/v1/products") } }.awaitAll()
 
@@ -76,12 +76,12 @@ class PriceTrackApiClientTest {
             List(3) { "Bearer new-access" },
             requests.filterNot { it.isRefresh }.map { it.headers[HttpHeaders.Authorization] },
         )
-        assertEquals("new-refresh", sessionManager.session.value?.refreshToken)
+        assertEquals("new-refresh", sessionStore.current?.refreshToken)
     }
 
     @Test
     fun `a rejected token is refreshed and the request repeated`() = runTest {
-        val client = client(FakeSessionManager(session)) { request ->
+        val client = client(FakeSessionStore(session)) { request ->
             when {
                 request.isRefresh -> refreshed()
                 request.headers[HttpHeaders.Authorization] == "Bearer new-access" -> ok("answer")
@@ -95,33 +95,44 @@ class PriceTrackApiClientTest {
 
     @Test
     fun `the session ends when the server refuses to refresh it`() = runTest {
-        val sessionManager = FakeSessionManager(session)
-        val client = client(sessionManager) { respond("", HttpStatusCode.Unauthorized) }
+        val sessionStore = FakeSessionStore(session)
+        val client = client(sessionStore) { respond("", HttpStatusCode.Unauthorized) }
 
         assertFailsWith<ClientRequestException> { client.get("api/v1/products") }
 
-        assertNull(sessionManager.session.value)
+        assertNull(sessionStore.current)
     }
 
     @Test
     fun `failing to refresh while offline keeps the session`() = runTest {
-        val sessionManager = FakeSessionManager(expired)
-        val client = client(sessionManager) { throw IOException("offline") }
+        val sessionStore = FakeSessionStore(expired)
+        val client = client(sessionStore) { throw IOException("offline") }
 
         assertFailsWith<IOException> { client.get("api/v1/products") }
 
-        assertEquals(expired, sessionManager.session.value)
+        assertEquals(expired, sessionStore.current)
     }
 
     @Test
     fun `another error keeps the session`() = runTest {
-        val sessionManager = FakeSessionManager(session)
-        val client = client(sessionManager) { respond("", HttpStatusCode.Forbidden) }
+        val sessionStore = FakeSessionStore(session)
+        val client = client(sessionStore) { respond("", HttpStatusCode.Forbidden) }
 
         assertFailsWith<ClientRequestException> { client.get("api/v1/products") }
 
-        assertEquals(session, sessionManager.session.value)
+        assertEquals(session, sessionStore.current)
         assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun `debug logging masks the bearer token`() = runTest {
+        val log = StringBuffer()
+        val client = client(FakeSessionStore(session), debugLog = { log.append(it) }) { ok() }
+
+        client.get("api/v1/products").bodyAsText()
+
+        assertContains(log.toString(), "api/v1/products")
+        assertFalse("access-token" in log.toString(), log.toString())
     }
 
     private val HttpRequestData.isRefresh get() = url.encodedPath == "/api/v1/auth/refresh"
@@ -137,35 +148,29 @@ class PriceTrackApiClientTest {
     )
 
     private fun client(
-        sessionManager: SessionManager,
+        sessionStore: SessionStore,
+        debugLog: ((String) -> Unit)? = null,
         answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
-    ) = RemoteModule.priceTrackApiClient(
+    ) = priceTrackApiClient(
+        baseUrl = "http://api.test/",
+        sessionStore = sessionStore,
+        debugLog = debugLog,
         engine = MockEngine { request ->
             synchronized(requests) { requests += request }
             answer(request)
         },
-        baseUrl = "http://api.test/",
-        sessionManager = sessionManager,
-        debugLogging = false, // android.util.Log isn't available in unit tests
     )
 }
 
-private class FakeSessionManager(initial: Session?) : SessionManager(allocateContext()) {
-    override val session = MutableStateFlow(initial)
+internal class FakeSessionStore(var current: Session?) : SessionStore {
+
+    override suspend fun getSession(): Session? = current
 
     override suspend fun saveSession(session: Session) {
-        this.session.value = session
+        current = session
     }
 
     override suspend fun clearSession() {
-        session.value = null
+        current = null
     }
-}
-
-/** A `Context` that's never used: the fake overrides everything that would touch the session's DataStore. */
-private fun allocateContext(): ContextWrapper {
-    val unsafeClass = Class.forName("sun.misc.Unsafe")
-    val unsafe = unsafeClass.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
-    return unsafeClass.getMethod("allocateInstance", Class::class.java).invoke(unsafe, ContextWrapper::class.java)
-        as ContextWrapper
 }

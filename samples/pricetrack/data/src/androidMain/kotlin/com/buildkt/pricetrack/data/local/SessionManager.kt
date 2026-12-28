@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.map
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session_prefs")
 
 @Singleton
-open class SessionManager @Inject constructor(@ApplicationContext private val context: Context) {
+open class SessionManager @Inject constructor(@ApplicationContext private val context: Context) : SessionStore {
     private val accessTokenKey = stringPreferencesKey("access_token")
 
     private val expiresAtKey = longPreferencesKey("expires_at")
@@ -55,7 +55,7 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
             }
         }
 
-    open suspend fun saveSession(session: Session) {
+    override suspend fun saveSession(session: Session) {
         context.sessionDataStore.edit { prefs ->
             prefs[accessTokenKey] = session.accessToken
             prefs[refreshTokenKey] = session.refreshToken
@@ -66,7 +66,7 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
         }
     }
 
-    open suspend fun clearSession() {
+    override suspend fun clearSession() {
         context.sessionDataStore.edit { prefs ->
             prefs.remove(accessTokenKey)
             prefs.remove(refreshTokenKey)
@@ -76,7 +76,7 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
         }
     }
 
-    suspend fun getSession() = session.first()
+    override suspend fun getSession() = session.first()
 
     suspend fun setBiometricEnabled(enabled: Boolean) {
         context.sessionDataStore.edit { prefs ->

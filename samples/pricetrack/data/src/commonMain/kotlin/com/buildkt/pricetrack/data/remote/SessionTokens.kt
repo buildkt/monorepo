@@ -2,7 +2,7 @@ package com.buildkt.pricetrack.data.remote
 
 import com.buildkt.pricetrack.api.ApiRoutes
 import com.buildkt.pricetrack.api.SessionDto
-import com.buildkt.pricetrack.data.local.SessionManager
+import com.buildkt.pricetrack.data.local.SessionStore
 import com.buildkt.pricetrack.domain.Session
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.ClientRequestException
@@ -22,9 +22,9 @@ import kotlinx.coroutines.withContext
  * server rejects it. The session only ends when the server refuses to refresh it: ending it deletes the user's local
  * data, including edits that haven't synced, so being offline or an expired access token must not.
  */
-fun HttpClient.useSessionTokens(sessionManager: SessionManager) {
+fun HttpClient.useSessionTokens(sessionStore: SessionStore) {
     val authRemoteDataSource = KtorAuthRemoteDataSource(this)
-    val tokens = SessionTokens(sessionManager, authRemoteDataSource::refreshToken)
+    val tokens = SessionTokens(sessionStore, authRemoteDataSource::refreshToken)
 
     plugin(HttpSend).intercept { request ->
         // These need no token, and refreshing it is one of them
@@ -46,20 +46,20 @@ private fun HttpRequestBuilder.signWith(session: Session) {
 }
 
 private class SessionTokens(
-    private val sessionManager: SessionManager,
+    private val sessionStore: SessionStore,
     private val requestRefresh: suspend (refreshToken: String) -> SessionDto,
 ) {
     private val mutex = Mutex()
 
     /** The session to sign a request with, or `null` if nobody is signed in. */
     suspend fun current(): Session? {
-        val session = sessionManager.getSession() ?: return null
+        val session = sessionStore.getSession() ?: return null
         return if (session.isExpired()) refresh(rejectedAccessToken = session.accessToken) else session
     }
 
     /** The session with a new access token, or `null` if it's over. Fails, keeping the session, if it can't tell. */
     suspend fun refresh(rejectedAccessToken: String): Session? = mutex.withLock {
-        val session = sessionManager.getSession() ?: return@withLock null
+        val session = sessionStore.getSession() ?: return@withLock null
         // Another request already refreshed it; a refresh token works only once
         if (session.accessToken != rejectedAccessToken) return@withLock session
 
@@ -67,16 +67,16 @@ private class SessionTokens(
         withContext(NonCancellable) {
             try {
                 val refreshed = requestRefresh(session.refreshToken).toSession()
-                if (isCurrent(session)) sessionManager.saveSession(refreshed)
+                if (isCurrent(session)) sessionStore.saveSession(refreshed)
                 refreshed
             } catch (e: ClientRequestException) {
                 if (e.response.status != HttpStatusCode.Unauthorized) throw e
-                if (isCurrent(session)) sessionManager.clearSession()
+                if (isCurrent(session)) sessionStore.clearSession()
                 null
             }
         }
     }
 
     /** False if the user signed out, or in again, in the meantime. */
-    private suspend fun isCurrent(session: Session) = sessionManager.getSession()?.refreshToken == session.refreshToken
+    private suspend fun isCurrent(session: Session) = sessionStore.getSession()?.refreshToken == session.refreshToken
 }
