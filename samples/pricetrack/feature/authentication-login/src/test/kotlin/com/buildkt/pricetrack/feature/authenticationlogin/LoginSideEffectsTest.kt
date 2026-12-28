@@ -16,6 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 
@@ -53,6 +54,17 @@ class LoginSideEffectsTest {
         assertTrue(result is SideEffectResult.NewIntent)
         val error = (result.intent as LoginIntent.LoginResult.Failure).error
         assertEquals(AppError.AuthType.CANCELLED, (error as AppError.Auth).type)
+    }
+
+    @Test
+    fun `checkSessionExpired tells only a user whose session the server ended`() = runTest {
+        val signedOut = sideEffects.checkSessionExpired.invoke(LoginUiState(), LoginIntent.CheckSessionExpired)
+        assertTrue(signedOut is SideEffectResult.NoOp)
+
+        fakeRepo.isSessionExpired.value = true
+        val expired = sideEffects.checkSessionExpired.invoke(LoginUiState(), LoginIntent.CheckSessionExpired)
+        assertTrue(expired is SideEffectResult.NewIntent)
+        assertEquals(LoginIntent.SessionExpired, expired.intent)
     }
 
     @Test
@@ -199,6 +211,7 @@ private fun createFakeBiometricManager(): BiometricManager = allocateInstance(Bi
 
 private class FakeAuthRepository : AuthRepository {
     override val session: Flow<Session?> = flowOf(null)
+    override val isSessionExpired = MutableStateFlow(false)
     override val isBiometricEnabled: Flow<Boolean> = flowOf(false)
 
     var loginEmail: String? = null

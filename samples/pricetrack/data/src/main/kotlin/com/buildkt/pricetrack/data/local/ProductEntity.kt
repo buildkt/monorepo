@@ -16,6 +16,8 @@ data class ProductEntity(
     val updatedAtMillis: Long = System.currentTimeMillis(),
     val pendingSyncState: PendingSyncState = PendingSyncState.SYNCED,
     val isDeleted: Boolean = false,
+    /** Picked here and not uploaded yet: its name in [PendingImages]. Replaces [imagePath] once it is. */
+    val pendingImage: String? = null,
 ) {
     fun toDomain(sincePrice: BigDecimal? = null, imageUrl: String? = null): Product = Product(
         id = id,
@@ -51,6 +53,7 @@ data class ProductWithMinPrice(
     val helperText: String?,
     val minPriceCents: Long?,
     val imagePath: String? = null,
+    val pendingImage: String? = null,
 ) {
     fun toDomain(imageUrl: String? = null): Product = Product(
         id = id,

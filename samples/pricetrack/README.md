@@ -48,8 +48,12 @@ Screens read only from Room. Each edit is saved there with its time and state, a
 them in batches and pulls what changed since the last cursor. It runs through WorkManager when there's a network, and
 when the user refreshes the product list. If two devices change the same row, the last edit wins.
 
-`HttpClient.useSessionTokens` refreshes the access token when needed. The session, and with it the local data, only
-goes away when the server refuses that or the user signs out.
+`HttpClient.useSessionTokens` refreshes the access token when needed. The session only ends when the server
+refuses that or the user signs out. Signing out deletes the local data. When the server ended the session, the data
+stays, with the edits that haven't synced: signing in again sends them, unless it's another user, who starts empty.
+
+An image picked for a product is saved on the device (`PendingImages`) and uploaded by the next sync, before its
+product. If the server refuses it (over 5 MB, or not JPEG, PNG or WebP), the product keeps the image it had.
 
 ## Desktop
 

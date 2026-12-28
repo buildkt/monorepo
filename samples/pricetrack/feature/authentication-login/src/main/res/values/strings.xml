@@ -25,6 +25,7 @@
     <string name="authentication_login_resend_verification_button_label">Resend confirmation email</string>
     <string name="authentication_login_verification_resent_message">We sent you a new link. Open it on this phone.</string>
 
+    <string name="authentication_login_session_expired_message">You were signed out. Log in with the same account to keep the changes that haven\'t synced yet.</string>
     <string name="authentication_login_error_not_verified">Confirm your email first: open the link we sent you</string>
     <string name="authentication_login_error_google">Couldn\'t sign in with Google. Please try again.</string>
     <string name="authentication_login_error_unauthorized">Invalid email or password</string>

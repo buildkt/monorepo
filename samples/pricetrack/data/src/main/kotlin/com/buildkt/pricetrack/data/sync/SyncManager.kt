@@ -15,16 +15,21 @@ import com.buildkt.pricetrack.api.SyncEntity
 import com.buildkt.pricetrack.api.SyncOperationDto
 import com.buildkt.pricetrack.api.SyncOutcome
 import com.buildkt.pricetrack.api.SyncResultDto
+import com.buildkt.pricetrack.data.local.PendingImages
 import com.buildkt.pricetrack.data.local.PendingSyncState
 import com.buildkt.pricetrack.data.local.PriceEntity
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
+import com.buildkt.pricetrack.data.local.ProductEntity
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SyncStateEntity
+import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.SyncCursorExpiredException
 import com.buildkt.pricetrack.data.remote.SyncRemoteDataSource
 import com.buildkt.pricetrack.data.remote.toEntity
 import com.buildkt.pricetrack.data.remote.toSyncOperation
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.http.HttpStatusCode
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -34,15 +39,17 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Keeps Room and the server the same: sends the edits made on this device, then pulls what changed elsewhere since the
- * last time. The last edit wins ([ConflictResolver] here, the same rule on the server). Every step can be repeated, so
- * a sync that was interrupted just runs again.
+ * Keeps Room and the server the same: sends the images and edits made on this device, then pulls what changed elsewhere
+ * since the last time. The last edit wins ([ConflictResolver] here, the same rule on the server). Every step can be
+ * repeated, so a sync that was interrupted just runs again.
  */
 @Singleton
 class SyncManager @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val database: PriceTrackDatabase,
     private val remoteDataSource: SyncRemoteDataSource,
+    private val productRemoteDataSource: ProductRemoteDataSource,
+    private val pendingImages: PendingImages,
     private val sessionManager: SessionManager,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
@@ -89,11 +96,45 @@ class SyncManager @Inject constructor(
         mutex.withLock {
             val userId = sessionManager.getSession()?.userId ?: return@withLock
             try {
+                val failedUpload = uploadImages(userId)
                 push(userId)
                 pull(userId)
+                pendingImages.deleteUnused(used = products.getPendingImages().toSet())
+                // Only now, so an image that doesn't get through holds up nothing but its product
+                failedUpload?.let { throw it }
             } catch (_: SessionChangedException) {
                 // The answer was for a user who's no longer signed in
             }
+        }
+    }
+
+    /** Uploads the images picked on this device. Returns why one failed, if trying again later can help. */
+    private suspend fun uploadImages(userId: String): Exception? {
+        var failure: Exception? = null
+        products.getWithPendingImage().forEach { product ->
+            val image = product.pendingImage ?: return@forEach
+            try {
+                val imagePath = upload(product, image)
+                writeFor(userId) { products.setUploadedImage(product.id, image, imagePath) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: SessionChangedException) {
+                throw e
+            } catch (e: Exception) {
+                failure = e
+            }
+        }
+        return failure
+    }
+
+    /** The path of [product]'s image on the server: the new one's or, if the server refuses that, the old one's. */
+    private suspend fun upload(product: ProductEntity, image: String): String? {
+        val bytes = pendingImages.read(image) ?: return product.imagePath
+        return try {
+            productRemoteDataSource.uploadProductImage(product.id, bytes, pendingImages.contentType(image))
+        } catch (e: ClientRequestException) {
+            if (e.response.status !in REFUSED_IMAGE) throw e
+            product.imagePath
         }
     }
 
@@ -106,10 +147,14 @@ class SyncManager @Inject constructor(
         }
     }
 
-    /** Parents before the prices that refer to them; for deletes, the other way around. */
+    /**
+     * Parents before the prices that refer to them; for deletes, the other way around. A product whose image still has
+     * to be uploaded waits for it.
+     */
     private suspend fun pendingOperations(): List<SyncOperationDto> {
         val operations = supermarkets.getPendingSyncSupermarkets().map { it.toSyncOperation() } +
-            products.getPendingSyncProducts().map { it.toSyncOperation() } +
+            products.getPendingSyncProducts().filter { it.isDeleted || it.pendingImage == null }
+                .map { it.toSyncOperation() } +
             prices.getPendingSyncPrices().map { it.toSyncOperation() }
         val (deletes, writes) = operations.partition { it.isDelete }
         return writes + deletes.asReversed()
@@ -214,6 +259,14 @@ class SyncManager @Inject constructor(
 
     companion object {
         const val SYNC_WORK_NAME = "pricetrack_sync_work"
+
+        /** Trying again can't help: too large, not an image the server takes, or a product that isn't this user's. */
+        private val REFUSED_IMAGE = setOf(
+            HttpStatusCode.BadRequest,
+            HttpStatusCode.Forbidden,
+            HttpStatusCode.PayloadTooLarge,
+            HttpStatusCode.UnsupportedMediaType,
+        )
 
         /** Trying again can't help: the row isn't this user's to change, or what it refers to is gone. */
         private val FINAL_REJECTIONS = setOf(

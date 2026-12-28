@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "com.buildkt.pricetrack.data"
 }
+
+dependencies {
+    testImplementation(libs.ktor.client.mock)
+}

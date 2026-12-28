@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 object PriceTrackMigrations {
 
     /** The current schema version, used by [PriceTrackDatabase]'s `@Database`. */
-    const val VERSION = 7
+    const val VERSION = 8
 
     /** The first version whose schema is exported, so the first one a migration can start from. */
     const val FIRST_EXPORTED_VERSION = 6
@@ -35,6 +35,13 @@ object PriceTrackMigrations {
         }
     }
 
+    /** Images picked offline: which file still has to be uploaded. */
+    private val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `products` ADD COLUMN `pendingImage` TEXT")
+        }
+    }
+
     /** Every migration from [FIRST_EXPORTED_VERSION] to [VERSION], in order. */
-    val ALL: Array<Migration> = arrayOf(MIGRATION_6_7)
+    val ALL: Array<Migration> = arrayOf(MIGRATION_6_7, MIGRATION_7_8)
 }

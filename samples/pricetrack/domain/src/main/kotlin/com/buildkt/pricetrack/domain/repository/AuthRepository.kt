@@ -7,6 +7,9 @@ interface AuthRepository {
 
     val session: Flow<Session?>
 
+    /** The server ended the last session, so the user has to log in again. What they edited is still on the device. */
+    val isSessionExpired: Flow<Boolean>
+
     val isBiometricEnabled: Flow<Boolean>
 
     suspend fun login(email: String, password: String): Session

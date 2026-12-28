@@ -29,6 +29,15 @@ class LoginReducerTest {
     }
 
     @Test
+    fun `SessionExpired shows why the user is here, also after a failed login`() {
+        val expired = LoginReducer.reduce(LoginUiState(), LoginIntent.SessionExpired)
+        val failed = LoginReducer.reduce(expired, LoginIntent.LoginResult.Failure(AppError.Unknown(Exception())))
+
+        assertTrue(expired.isSessionExpired)
+        assertTrue(failed.isSessionExpired)
+    }
+
+    @Test
     fun `CheckBiometricAvailability sets loading state`() {
         val initialState = LoginUiState(isLoading = false)
         val newState = LoginReducer.reduce(initialState, LoginIntent.CheckBiometricAvailability)

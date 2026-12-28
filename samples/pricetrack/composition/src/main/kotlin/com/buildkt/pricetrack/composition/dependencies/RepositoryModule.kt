@@ -5,6 +5,7 @@ import com.buildkt.pricetrack.data.AuthRepositoryImpl
 import com.buildkt.pricetrack.data.PriceRepositoryImpl
 import com.buildkt.pricetrack.data.ProductRepositoryImpl
 import com.buildkt.pricetrack.data.SupermarketRepositoryImpl
+import com.buildkt.pricetrack.data.local.PendingImages
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductDao
@@ -13,7 +14,6 @@ import com.buildkt.pricetrack.data.local.SupermarketDao
 import com.buildkt.pricetrack.data.remote.ApiEndpoint
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
-import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.sync.SyncManager
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import com.buildkt.pricetrack.domain.repository.PriceRepository
@@ -36,11 +36,15 @@ internal object RepositoryModule {
         authRemoteDataSource: AuthRemoteDataSource,
         sessionManager: SessionManager,
         database: PriceTrackDatabase,
+        pendingImages: PendingImages,
+        syncManager: SyncManager,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): AuthRepository = AuthRepositoryImpl(
         authRemoteDataSource = authRemoteDataSource,
         sessionManager = sessionManager,
         database = database,
+        pendingImages = pendingImages,
+        syncManager = syncManager,
         ioDispatcher = ioDispatcher,
     )
 
@@ -63,7 +67,7 @@ internal object RepositoryModule {
     fun provideProductRepository(
         priceDao: PriceDao,
         productDao: ProductDao,
-        productRemoteDataSource: ProductRemoteDataSource,
+        pendingImages: PendingImages,
         openFoodFactsRemoteDataSource: OpenFoodFactsRemoteDataSource,
         syncManager: SyncManager,
         apiEndpoint: ApiEndpoint,
@@ -71,7 +75,7 @@ internal object RepositoryModule {
     ): ProductRepository = ProductRepositoryImpl(
         productDao = productDao,
         priceDao = priceDao,
-        remoteDataSource = productRemoteDataSource,
+        pendingImages = pendingImages,
         openFoodFactsRemoteDataSource = openFoodFactsRemoteDataSource,
         apiEndpoint = apiEndpoint,
         syncManager = syncManager,

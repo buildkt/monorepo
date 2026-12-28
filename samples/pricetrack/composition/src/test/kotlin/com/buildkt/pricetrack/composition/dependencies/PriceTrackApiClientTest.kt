@@ -19,6 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -101,6 +102,7 @@ class PriceTrackApiClientTest {
         assertFailsWith<ClientRequestException> { client.get("api/v1/products") }
 
         assertNull(sessionManager.session.value)
+        assertTrue(sessionManager.isSessionExpired.value, "so the login screen can say why")
     }
 
     @Test
@@ -152,13 +154,15 @@ class PriceTrackApiClientTest {
 
 private class FakeSessionManager(initial: Session?) : SessionManager(allocateContext()) {
     override val session = MutableStateFlow(initial)
+    override val isSessionExpired = MutableStateFlow(false)
 
     override suspend fun saveSession(session: Session) {
         this.session.value = session
     }
 
-    override suspend fun clearSession() {
+    override suspend fun expireSession() {
         session.value = null
+        isSessionExpired.value = true
     }
 }
 

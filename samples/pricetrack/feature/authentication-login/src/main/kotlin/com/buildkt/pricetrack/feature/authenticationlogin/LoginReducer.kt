@@ -21,6 +21,8 @@ val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent -
             isLoading = true,
         )
 
+        is LoginIntent.CheckSessionExpired -> state
+
         is LoginIntent.EmailChanged -> state.copy(
             email = intent.email,
             emailError = null,
@@ -71,6 +73,8 @@ val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent -
             error = null,
             isVerificationResent = true,
         )
+
+        is LoginIntent.SessionExpired -> state.copy(isSessionExpired = true)
 
         is LoginIntent.TogglePasswordVisibility -> state.copy(
             isPasswordVisible = !state.isPasswordVisible
