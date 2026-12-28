@@ -3,6 +3,7 @@ package com.buildkt.conventions
 import com.buildkt.conventions.internal.AndroidConfiguration
 import com.buildkt.conventions.internal.configureDetekt
 import com.buildkt.conventions.internal.configureModuleGraph
+import com.buildkt.conventions.internal.excludeGeneratedSourcesFromKtlint
 import com.buildkt.conventions.internal.libs
 import com.buildkt.conventions.internal.library
 import com.buildkt.conventions.internal.registerEmptyLintTask
@@ -18,7 +19,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 /**
  * Desktop app (`samples/<app>/desktop`): a Compose Desktop (JVM) entry point and composition root for the app's
- * multiplatform features. The module sets `compose.desktop.application.mainClass` itself.
+ * multiplatform features. The module sets `compose.desktop.application.mainClass` and
+ * `compose.resources.packageOfResClass` itself.
  *
  * Part of the desktop work: see `docs/plans/2026-12-10-desktop-support-plan.md`.
  */
@@ -31,6 +33,7 @@ class DesktopApplicationPlugin : Plugin<Project> {
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
 
         configureModuleGraph()
+        excludeGeneratedSourcesFromKtlint()
         configureDetekt("detektMain")
         registerEmptyLintTask()
 
@@ -47,6 +50,8 @@ class DesktopApplicationPlugin : Plugin<Project> {
             add("implementation", project(":library:mvi:core"))
 
             add("implementation", ComposePlugin.DesktopDependencies.currentOs)
+            add("implementation", libs.library("cmp.components.resources"))
+            add("implementation", libs.library("coil.compose"))
             // Dispatchers.Main on desktop is the Swing event thread
             add("implementation", libs.library("kotlinx.coroutines.swing"))
             add("implementation", libs.library("kotlinx.coroutines.core"))

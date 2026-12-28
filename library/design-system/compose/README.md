@@ -179,6 +179,21 @@ A container for icons with consistent sizing and styling.
 | `ListItemPlaceholder` | Shimmer placeholder for list items |
 | `SystemBars` | System bar color management |
 
+## Showcase
+
+Every component on one screen each, from the same code on Android and desktop:
+
+```bash
+./gradlew :library:design-system:showcase:desktop:run
+./gradlew :library:design-system:showcase:android:installDebug
+```
+
+| Module | Role |
+|--------|------|
+| `showcase:shared` | The panes and their strings, in `commonMain`. A new component's pane goes here, into `ShowcasePane` and `ShowcaseContent`. |
+| `showcase:android` | The app: a home list, then one pane at a time |
+| `showcase:desktop` | The window: the list as a sidebar next to the pane, and a light/dark toggle |
+
 ## Contribution
 When adding a new component to the design system, follow these principles:
 1.  **Wrap, Don't Reinvent:** Create a wrapper around an existing Material 3 component.

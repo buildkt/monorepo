@@ -28,6 +28,10 @@ kotlin {
             api(libs.androidx.core.ktx)
             api(libs.androidx.lifecycle.runtime.ktx)
         }
+        getByName("desktopTest").dependencies {
+            // Skiko's native library for this machine, to decode and draw images
+            implementation(compose.desktop.currentOs)
+        }
     }
 }
 

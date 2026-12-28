@@ -58,8 +58,8 @@ Each screen is one feature module.
 | Screen | Module | Purpose | Main intents | Version |
 |--------|--------|---------|--------------|---------|
 | `TodayPane` | `today` | A card per habit: total, goal, progress, quick-add buttons. The *Other amount* sheet lives here | `QuickAdd`, `OtherAmountSaved`, `UndoLastEntry`, `HabitSelected`, `StartTimer`, `AddHabit`, `OpenSettings` | v1 |
-| `HabitFormPane` | `habit-form` | Add or edit a habit (one destination, `habitId: String? = null`) | `NameChanged`, `TypeSelected`, `GoalChanged`, `Save` | v1 |
-| `HabitDetailPane` | `habit-detail` | Chart of the last 7 or 30 days, current and best streak, a day's entries | `RangeSelected`, `DaySelected`, `EntryEdited`, `EntryDeleted`, `EditHabit` | v1 |
+| `HabitFormPane` | `habit-form` | Add or edit a habit (one destination, `habitId: String? = null`) | `NameChanged`, `TypeSelected`, `GoalChanged`, `QuickAddAmountChanged`, `Save` | v1 |
+| `HabitDetailPane` | `habit-detail` | Chart of the last 7 or 30 days, current and best streak, a day's entries | `RangeSelected`, `DaySelected`, `AddEntry`, `EntryClicked`, `EntryDeleted`, `EditHabit`, `DeleteHabitClicked` | v1 |
 | `TimerPane` | `timer` | Start, pause and finish a timed session | `Start`, `Pause`, `Finish`, `Discard` | v1 |
 | `SettingsPane` | `settings` | Choose the mode and the color theme | `ModeSelected`, `PaletteSelected`, `NavigateBack` | v1 |
 | `ProgressPane` | `progress` | This week, all habits by day | `WeekChanged`, `HabitSelected` | v1.1 |
@@ -171,8 +171,9 @@ interface HabitRepository {
 
 interface HabitEntryRepository {
     fun observeEntries(habitId: String, date: LocalDate): Flow<List<HabitEntry>>
-    fun observeDays(habitId: String, from: LocalDate, to: LocalDate): Flow<List<HabitDay>>
+    fun observeDays(habitId: String, from: LocalDate?, to: LocalDate): Flow<List<HabitDay>>   // null: its first day
     fun observeTotals(date: LocalDate): Flow<Map<String, Long>>   // by habit ID
+    suspend fun hasEntries(habitId: String): Boolean
     suspend fun add(entry: HabitEntry): HabitEntry
     suspend fun update(entry: HabitEntry)
     suspend fun delete(id: String)
@@ -300,8 +301,8 @@ One pull request each, in order. Every one leaves the app building and passing t
 screens so that they are built and checked against every theme.
 
 ### 5. Your own habits, and history
-- [ ] `habit-form`: add, edit, validation.
-- [ ] `habit-detail`: chart, streaks, editing entries, deleting the habit.
+- [x] `habit-form`: add, edit, validation.
+- [x] `habit-detail`: chart, streaks, editing entries, deleting the habit.
 
 **Done when** a user-made habit ("Reading, 20 pages") works exactly like Water.
 

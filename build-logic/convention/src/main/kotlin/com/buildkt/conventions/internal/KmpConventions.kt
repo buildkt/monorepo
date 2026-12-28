@@ -44,11 +44,7 @@ internal fun Project.configureKmpCompose() {
     // For the desktop target; the Android target has its own lint block, below
     extensions.configure<Lint> { configureLint(lint = this) }
 
-    // ktlint lints every Kotlin source directory, including the Res accessors Compose resources generate. The tasks
-    // that read the sources (runKtlintCheckOver…, runKtlintFormatOver…) aren't SourceTasks, but are PatternFilterable.
-    tasks.matching { it is PatternFilterable && it.name.contains("ktlint", ignoreCase = true) }.configureEach {
-        (this as PatternFilterable).exclude { it.file.invariantSeparatorsPath.contains("/build/generated/") }
-    }
+    excludeGeneratedSourcesFromKtlint()
 
     extensions.configure<KotlinMultiplatformExtension> {
         jvmToolchain(jdkVersion = AndroidConfiguration.JDK_VERSION)
@@ -88,6 +84,16 @@ internal fun Project.configureKmpCompose() {
 
     configureResClass()
     configureKmpTests()
+}
+
+/**
+ * ktlint lints every Kotlin source directory, including the Res accessors Compose resources generate. The tasks that
+ * read the sources (runKtlintCheckOver…, runKtlintFormatOver…) aren't SourceTasks, but are [PatternFilterable].
+ */
+internal fun Project.excludeGeneratedSourcesFromKtlint() {
+    tasks.matching { it is PatternFilterable && it.name.contains("ktlint", ignoreCase = true) }.configureEach {
+        (this as PatternFilterable).exclude { it.file.invariantSeparatorsPath.contains("/build/generated/") }
+    }
 }
 
 private fun Project.configureKmpTests() {
