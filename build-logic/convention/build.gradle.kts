@@ -43,6 +43,14 @@ gradlePlugin {
             id = libs.plugins.convention.android.library.get().pluginId
             implementationClass = "com.buildkt.conventions.AndroidLibraryPlugin"
         }
+        register("backendApplication") {
+            id = libs.plugins.convention.backend.application.get().pluginId
+            implementationClass = "com.buildkt.conventions.BackendApplicationPlugin"
+        }
+        register("backendLibrary") {
+            id = libs.plugins.convention.backend.library.get().pluginId
+            implementationClass = "com.buildkt.conventions.BackendLibraryPlugin"
+        }
         register("desktopApplication") {
             id = libs.plugins.convention.desktop.application.get().pluginId
             implementationClass = "com.buildkt.conventions.DesktopApplicationPlugin"

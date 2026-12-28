@@ -5,7 +5,7 @@ import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
-import com.buildkt.pricetrack.data.remote.AuthResponseDto.Companion.toSession
+import com.buildkt.pricetrack.data.remote.toSession
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import javax.inject.Inject

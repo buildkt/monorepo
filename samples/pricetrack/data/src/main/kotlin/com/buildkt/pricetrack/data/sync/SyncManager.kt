@@ -71,23 +71,14 @@ open class SyncManager @Inject constructor(
         for (item in pending) {
             try {
                 when (item.pendingSyncState) {
-                    PendingSyncState.PENDING_CREATE -> {
-                        val dto = supermarketRemoteDataSource.createSupermarket(
+                    PendingSyncState.PENDING_CREATE, PendingSyncState.PENDING_UPDATE -> {
+                        val dto = supermarketRemoteDataSource.upsertSupermarket(
                             id = item.id,
                             name = item.name,
                             logoUri = item.logoUri,
                             mapsLink = item.mapsLink,
                         )
-                        supermarketDao.insert(dto.toEntity().copy(pendingSyncState = PendingSyncState.SYNCED))
-                    }
-                    PendingSyncState.PENDING_UPDATE -> {
-                        supermarketRemoteDataSource.updateSupermarket(
-                            id = item.id,
-                            name = item.name,
-                            logoUri = item.logoUri,
-                            mapsLink = item.mapsLink,
-                        )
-                        supermarketDao.insert(item.copy(pendingSyncState = PendingSyncState.SYNCED))
+                        supermarketDao.insert(dto.toEntity())
                     }
                     PendingSyncState.PENDING_DELETE -> {
                         supermarketRemoteDataSource.deleteSupermarket(item.id)
@@ -106,8 +97,8 @@ open class SyncManager @Inject constructor(
         for (item in pending) {
             try {
                 when (item.pendingSyncState) {
-                    PendingSyncState.PENDING_CREATE -> {
-                        val dto = productRemoteDataSource.createProduct(
+                    PendingSyncState.PENDING_CREATE, PendingSyncState.PENDING_UPDATE -> {
+                        val dto = productRemoteDataSource.upsertProduct(
                             id = item.id,
                             name = item.name,
                             helperText = item.helperText,
@@ -115,18 +106,7 @@ open class SyncManager @Inject constructor(
                             brand = item.brand,
                             imagePath = item.imagePath,
                         )
-                        productDao.insert(dto.toEntity().copy(pendingSyncState = PendingSyncState.SYNCED))
-                    }
-                    PendingSyncState.PENDING_UPDATE -> {
-                        productRemoteDataSource.updateProduct(
-                            id = item.id,
-                            name = item.name,
-                            helperText = item.helperText,
-                            barcode = item.barcode,
-                            brand = item.brand,
-                            imagePath = item.imagePath,
-                        )
-                        productDao.insert(item.copy(pendingSyncState = PendingSyncState.SYNCED))
+                        productDao.insert(dto.toEntity())
                     }
                     PendingSyncState.PENDING_DELETE -> {
                         productRemoteDataSource.deleteProduct(item.id)
@@ -145,23 +125,15 @@ open class SyncManager @Inject constructor(
         for (item in pending) {
             try {
                 when (item.pendingSyncState) {
-                    PendingSyncState.PENDING_CREATE -> {
-                        val dto = priceRemoteDataSource.createPrice(
+                    PendingSyncState.PENDING_CREATE, PendingSyncState.PENDING_UPDATE -> {
+                        val dto = priceRemoteDataSource.upsertPrice(
                             id = item.id,
                             productId = item.productId,
                             supermarketId = item.supermarketId,
                             amountCents = item.amountCents,
                             recordedAtMillis = item.recordedAtMillis,
                         )
-                        priceDao.insert(dto.toEntity().copy(pendingSyncState = PendingSyncState.SYNCED))
-                    }
-                    PendingSyncState.PENDING_UPDATE -> {
-                        priceRemoteDataSource.updatePrice(
-                            id = item.id,
-                            amountCents = item.amountCents,
-                            recordedAtMillis = item.recordedAtMillis,
-                        )
-                        priceDao.insert(item.copy(pendingSyncState = PendingSyncState.SYNCED))
+                        priceDao.insert(dto.toEntity())
                     }
                     PendingSyncState.PENDING_DELETE -> {
                         priceRemoteDataSource.deletePrice(item.id)
