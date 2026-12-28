@@ -89,6 +89,23 @@ class LoginReducerTest {
     }
 
     @Test
+    fun `an unconfirmed email offers the link again, until it was sent`() {
+        val failed = LoginReducer.reduce(
+            LoginUiState(isLoading = true),
+            LoginIntent.LoginResult.Failure(AppError.Auth(AppError.AuthType.EMAIL_NOT_VERIFIED)),
+        )
+        assertTrue(failed.canResendVerification)
+
+        val resent = LoginReducer.reduce(
+            LoginReducer.reduce(failed, LoginIntent.ResendVerification),
+            LoginIntent.ResendVerificationResult.Success,
+        )
+        assertFalse(resent.canResendVerification)
+        assertFalse(resent.isLoading)
+        assertTrue(resent.isVerificationResent)
+    }
+
+    @Test
     fun `NavigateToCreateAccount keeps state unchanged`() {
         val initialState = LoginUiState()
         val newState = LoginReducer.reduce(initialState, LoginIntent.NavigateToCreateAccount)

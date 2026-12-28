@@ -46,6 +46,8 @@ class AndroidDataPlugin : Plugin<Project> {
 
         dependencies {
             sampleLayerPath("domain")?.let { add("implementation", project(it)) }
+            // The app's API contract (routes, DTOs, error codes), shared with its server, when it has one
+            sampleLayerPath("api-contract")?.let { add("implementation", project(it)) }
 
             add("implementation", project(":library:coroutines:core"))
             add("implementation", libs.bundle("android.data"))

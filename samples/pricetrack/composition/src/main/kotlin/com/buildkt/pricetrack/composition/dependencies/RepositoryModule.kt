@@ -10,11 +10,10 @@ import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.ProductDao
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SupermarketDao
+import com.buildkt.pricetrack.data.remote.ApiEndpoint
 import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
-import com.buildkt.pricetrack.data.remote.PriceRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
-import com.buildkt.pricetrack.data.remote.SupermarketRemoteDataSource
 import com.buildkt.pricetrack.data.sync.SyncManager
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import com.buildkt.pricetrack.domain.repository.PriceRepository
@@ -50,13 +49,11 @@ internal object RepositoryModule {
     fun providePriceRepository(
         priceDao: PriceDao,
         supermarketDao: SupermarketDao,
-        priceRemoteDataSource: PriceRemoteDataSource,
         syncManager: SyncManager,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): PriceRepository = PriceRepositoryImpl(
         priceDao = priceDao,
         supermarketDao = supermarketDao,
-        remoteDataSource = priceRemoteDataSource,
         syncManager = syncManager,
         ioDispatcher = ioDispatcher,
     )
@@ -64,19 +61,19 @@ internal object RepositoryModule {
     @Provides
     @Singleton
     fun provideProductRepository(
-        database: PriceTrackDatabase,
         priceDao: PriceDao,
         productDao: ProductDao,
         productRemoteDataSource: ProductRemoteDataSource,
         openFoodFactsRemoteDataSource: OpenFoodFactsRemoteDataSource,
         syncManager: SyncManager,
+        apiEndpoint: ApiEndpoint,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): ProductRepository = ProductRepositoryImpl(
-        database = database,
         productDao = productDao,
         priceDao = priceDao,
         remoteDataSource = productRemoteDataSource,
         openFoodFactsRemoteDataSource = openFoodFactsRemoteDataSource,
+        apiEndpoint = apiEndpoint,
         syncManager = syncManager,
         ioDispatcher = ioDispatcher,
     )
@@ -85,12 +82,12 @@ internal object RepositoryModule {
     @Singleton
     fun provideSupermarketRepository(
         supermarketDao: SupermarketDao,
-        supermarketRemoteDataSource: SupermarketRemoteDataSource,
+        sessionManager: SessionManager,
         syncManager: SyncManager,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): SupermarketRepository = SupermarketRepositoryImpl(
         supermarketDao = supermarketDao,
-        supermarketRemoteDataSource = supermarketRemoteDataSource,
+        sessionManager = sessionManager,
         syncManager = syncManager,
         ioDispatcher = ioDispatcher,
     )

@@ -15,12 +15,12 @@ import kotlin.test.assertNull
 /** Changes made offline are readable at once and stay queued for the sync, deletions included. */
 internal suspend fun PriceTrackDatabase.checkOfflineSupermarketChanges() {
     val dao = supermarketDao()
-    dao.insert(supermarket(id = "1", name = "Jumbo"))
-    dao.insert(supermarket(id = "2", name = "Albert Heijn", state = PendingSyncState.PENDING_CREATE))
+    dao.upsert(supermarket(id = "1", name = "Jumbo"))
+    dao.upsert(supermarket(id = "2", name = "Albert Heijn", state = PendingSyncState.PENDING_CREATE))
     assertEquals(listOf("Albert Heijn", "Jumbo"), dao.getAll().map { it.name })
 
-    dao.insert(supermarket(id = "2", name = "AH", state = PendingSyncState.PENDING_UPDATE))
-    dao.markDeleted(id = "1", updatedAtMillis = 5)
+    dao.upsert(supermarket(id = "2", name = "AH", state = PendingSyncState.PENDING_UPDATE))
+    dao.markDeleted(id = "1", nowMillis = 5)
 
     assertEquals(listOf("AH"), dao.getAll().map { it.name })
     assertNull(dao.getById("1"))
@@ -32,16 +32,12 @@ internal suspend fun PriceTrackDatabase.checkOfflineSupermarketChanges() {
 
 /** Full-text search (FTS4), which SQLite has only when it's built with it, and the lowest price of each product. */
 internal suspend fun PriceTrackDatabase.checkProductSearch() {
-    supermarketDao().insert(supermarket(id = "s", name = "Jumbo"))
-    productDao().insertAll(
-        listOf(
-            product(id = "1", name = "Whole milk", brand = "Campina"),
-            product(id = "2", name = "Oat milk", brand = "Oatly"),
-            product(id = "3", name = "Bread", brand = "Oatly"),
-        ),
-    )
-    priceDao().insert(price(id = "a", productId = "1", cents = 199))
-    priceDao().insert(price(id = "b", productId = "1", cents = 149))
+    supermarketDao().upsert(supermarket(id = "s", name = "Jumbo"))
+    productDao().upsert(product(id = "1", name = "Whole milk", brand = "Campina"))
+    productDao().upsert(product(id = "2", name = "Oat milk", brand = "Oatly"))
+    productDao().upsert(product(id = "3", name = "Bread", brand = "Oatly"))
+    priceDao().upsert(price(id = "a", productId = "1", cents = 199))
+    priceDao().upsert(price(id = "b", productId = "1", cents = 149))
 
     val milk = productDao().searchPagedAllWithMinPrice(query = "mil*").firstPage()
     assertEquals(listOf("Oat milk" to null, "Whole milk" to 149L), milk.map { it.name to it.minPriceCents })
@@ -52,9 +48,9 @@ internal suspend fun PriceTrackDatabase.checkProductSearch() {
 
 /** SQLite ignores foreign keys unless they are turned on for the connection. */
 internal suspend fun PriceTrackDatabase.checkPricesGoWithTheirProduct() {
-    supermarketDao().insert(supermarket(id = "s", name = "Jumbo"))
-    productDao().insert(product(id = "1", name = "Milk"))
-    priceDao().insert(price(id = "a", productId = "1", cents = 199))
+    supermarketDao().upsert(supermarket(id = "s", name = "Jumbo"))
+    productDao().upsert(product(id = "1", name = "Milk"))
+    priceDao().upsert(price(id = "a", productId = "1", cents = 199))
 
     productDao().deleteById("1")
 

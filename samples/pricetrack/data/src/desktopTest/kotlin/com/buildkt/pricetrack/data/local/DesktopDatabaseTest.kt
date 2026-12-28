@@ -1,8 +1,8 @@
 package com.buildkt.pricetrack.data.local
 
 import androidx.room.testing.MigrationTestHelper
-import androidx.room.useReaderConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +30,7 @@ class DesktopDatabaseTest {
         val file = folder.resolve("PriceTrack").resolve("price_track.db")
         val supermarket = SupermarketEntity(id = "1", name = "Jumbo", logoUri = "", mapsLink = "", userId = null)
 
-        open(file).use { it.supermarketDao().insert(supermarket) }
+        open(file).use { it.supermarketDao().upsert(supermarket) }
 
         assertEquals(listOf(supermarket), open(file).use { it.supermarketDao().getAll() })
     }
@@ -45,10 +45,17 @@ class DesktopDatabaseTest {
                 databasePath = file,
                 driver = BundledSQLiteDriver(),
                 databaseClass = PriceTrackDatabase::class,
-            ).createDatabase(version).close()
+            ).createDatabase(version).use { connection ->
+                connection.execSQL(
+                    "INSERT INTO supermarkets " +
+                        "(id, name, logoUri, mapsLink, updatedAtMillis, pendingSyncState, isDeleted) " +
+                        "VALUES ('1', 'Jumbo', '', '', 1, 'PENDING_CREATE', 0)",
+                )
+            }
 
-            // Room opens the file on first use
-            open(file).use { database -> database.useReaderConnection { } }
+            // Changes still waiting to sync must survive
+            val pending = open(file).use { it.supermarketDao().getPendingSyncSupermarkets() }
+            assertEquals(listOf("Jumbo"), pending.map { it.name }, "from version $version")
         }
     }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_email_verify_failed_headline">Email not confirmed</string>
+    <string name="authentication_email_verify_error_link_expired">This link expired or was already used. If you already confirmed your email, log in. If not, log in to get a new link.</string>
+    <string name="authentication_email_verify_error_unknown">We couldn\'t confirm your email. Check your connection and try again.</string>
+    <string name="authentication_email_verify_login_button">Go to login</string>
+    <string name="authentication_email_verify_retry_button">Try again</string>
+</resources>

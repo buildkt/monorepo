@@ -14,6 +14,10 @@ data class CreateAccountUiState(
     val passwordError: PasswordValidationErrorType? = null,
     val isPasswordVisible: Boolean = false,
 
+    /** The account exists; the user still has to open the link emailed to them. */
+    val isAwaitingVerification: Boolean = false,
+    val isVerificationResent: Boolean = false,
+
     val isLoading: Boolean = false,
     val error: AppError? = null,
 ) {

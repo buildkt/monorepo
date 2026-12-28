@@ -70,8 +70,12 @@ private class FakeAuthRepository(
         logoutCalled = true
     }
 
-    override suspend fun refreshSession() {}
-    override suspend fun signUp(email: String, password: String): Session = error("Not implemented")
+    override suspend fun signUp(email: String, password: String) = error("Not implemented")
+    override suspend fun verifyEmail(token: String): Session = error("Not implemented")
+    override suspend fun resendVerification(email: String) = error("Not implemented")
+    override suspend fun requestPasswordReset(email: String) = error("Not implemented")
+    override suspend fun resetPassword(token: String, newPassword: String) = error("Not implemented")
+    override suspend fun signInWithGoogle(idToken: String, nonce: String): Session = error("Not implemented")
     override suspend fun setBiometricEnabled(enabled: Boolean) {
         lastBiometricEnabledSet = enabled
     }

@@ -10,6 +10,9 @@ sealed interface LoginIntent {
 
     data object CheckBiometricAvailability : LoginIntent
 
+    /** Signs in, or creates the account, with Google. */
+    data object GoogleLogin : LoginIntent
+
     data object Login : LoginIntent
 
     sealed interface LoginResult : LoginIntent {
@@ -25,9 +28,21 @@ sealed interface LoginIntent {
 
     data object NavigateToCreateAccount : LoginIntent
 
+    data object NavigateToForgotPassword : LoginIntent
+
     data class PasswordChanged(val password: String) : LoginIntent
 
     data class PasswordValidationError(val error: PasswordValidationErrorType?) : LoginIntent
+
+    /** Emails the confirmation link again, after a login that failed for lack of it. */
+    data object ResendVerification : LoginIntent
+
+    sealed interface ResendVerificationResult : LoginIntent {
+
+        data object Success : ResendVerificationResult
+
+        data class Failure(val error: AppError) : ResendVerificationResult
+    }
 
     data object TogglePasswordVisibility : LoginIntent
 }

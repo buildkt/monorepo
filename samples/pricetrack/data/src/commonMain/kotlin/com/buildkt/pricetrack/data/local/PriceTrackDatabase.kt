@@ -9,9 +9,9 @@ import androidx.room.RoomDatabaseConstructor
     entities = [
         ProductEntity::class,
         ProductFtsEntity::class,
-        ProductRemoteKeysEntity::class,
         SupermarketEntity::class,
         PriceEntity::class,
+        SyncStateEntity::class,
     ],
     version = PriceTrackMigrations.VERSION,
     exportSchema = true,
@@ -23,9 +23,9 @@ abstract class PriceTrackDatabase : RoomDatabase() {
 
     abstract fun productDao(): ProductDao
 
-    abstract fun productRemoteKeysDao(): ProductRemoteKeysDao
-
     abstract fun supermarketDao(): SupermarketDao
+
+    abstract fun syncStateDao(): SyncStateDao
 }
 
 /** Room's compiler generates the `actual` for each target. */

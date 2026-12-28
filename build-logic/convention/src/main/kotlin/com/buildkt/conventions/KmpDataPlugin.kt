@@ -60,6 +60,8 @@ class KmpDataPlugin : Plugin<Project> {
 
             sourceSets.getByName("commonMain").dependencies {
                 sampleLayerPath("domain")?.let { implementation(project(it)) }
+                // The app's API contract (routes, DTOs, error codes), shared with its server, when it has one
+                sampleLayerPath("api-contract")?.let { implementation(project(it)) }
 
                 implementation(project(":library:coroutines:core"))
                 implementation(libs.library("kotlinx.coroutines.core"))
@@ -77,6 +79,7 @@ class KmpDataPlugin : Plugin<Project> {
             sourceSets.getByName("androidHostTest").dependencies {
                 // The Android host test doesn't inherit commonMain's plain-JVM project dependencies (desktopTest does)
                 sampleLayerPath("domain")?.let { implementation(project(it)) }
+                sampleLayerPath("api-contract")?.let { implementation(project(it)) }
                 implementation(libs.bundle("test.unit"))
                 implementation(libs.library("room.testing"))
                 runtimeOnly(libs.library("junit.vintage.engine"))

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="authentication_password_reset_headline">Choose a new password</string>
+    <string name="authentication_password_reset_password_label">New password</string>
+    <string name="authentication_password_reset_password_supporting_text">At least 8 characters</string>
+    <string name="authentication_password_reset_hide_password_content_description">Hide password</string>
+    <string name="authentication_password_reset_show_password_content_description">Show password</string>
+    <string name="authentication_password_reset_save_button">Save password</string>
+    <string name="authentication_password_reset_new_link_button">Get a new link</string>
+    <string name="authentication_password_reset_saved_headline">Password changed</string>
+    <string name="authentication_password_reset_saved_body">You were signed out on all your devices. Log in with your new password.</string>
+    <string name="authentication_password_reset_login_button">Go to login</string>
+    <string name="authentication_password_reset_error_link_expired">This link expired or was already used</string>
+    <string name="authentication_password_reset_error_no_internet">No internet connection. Please check your network.</string>
+    <string name="authentication_password_reset_error_unknown">Couldn\'t save the password. Please try again.</string>
+</resources>

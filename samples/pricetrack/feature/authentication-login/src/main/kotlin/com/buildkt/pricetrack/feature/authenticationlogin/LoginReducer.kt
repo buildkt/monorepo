@@ -25,15 +25,17 @@ val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent -
             email = intent.email,
             emailError = null,
             error = null,
+            isVerificationResent = false,
         )
 
         is LoginIntent.EmailValidationError -> state.copy(
             emailError = intent.error
         )
 
-        is LoginIntent.Login -> state.copy(
+        is LoginIntent.GoogleLogin, is LoginIntent.Login -> state.copy(
             isLoading = true,
-            error = null
+            error = null,
+            isVerificationResent = false,
         )
 
         is LoginIntent.LoginResult.Failure -> state.copy(
@@ -45,6 +47,8 @@ val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent -
 
         is LoginIntent.NavigateToCreateAccount -> state
 
+        is LoginIntent.NavigateToForgotPassword -> state
+
         is LoginIntent.PasswordChanged -> state.copy(
             password = intent.password,
             passwordError = null,
@@ -53,6 +57,19 @@ val LoginReducer: Reducer<LoginUiState, LoginIntent> = Reducer { state, intent -
 
         is LoginIntent.PasswordValidationError -> state.copy(
             passwordError = intent.error
+        )
+
+        is LoginIntent.ResendVerification -> state.copy(isLoading = true)
+
+        is LoginIntent.ResendVerificationResult.Failure -> state.copy(
+            isLoading = false,
+            error = intent.error
+        )
+
+        is LoginIntent.ResendVerificationResult.Success -> state.copy(
+            isLoading = false,
+            error = null,
+            isVerificationResent = true,
         )
 
         is LoginIntent.TogglePasswordVisibility -> state.copy(

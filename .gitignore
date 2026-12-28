@@ -88,3 +88,6 @@ gradle.deps
 /.idea/assetWizardSettings.xml
 /build
 /captures
+
+# Kotlin compiler sessions and error logs
+.kotlin/

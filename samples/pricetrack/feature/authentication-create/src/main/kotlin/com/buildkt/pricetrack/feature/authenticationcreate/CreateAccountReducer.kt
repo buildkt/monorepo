@@ -26,7 +26,11 @@ val CreateAccountReducer: Reducer<CreateAccountUiState, CreateAccountIntent> = R
             error = intent.error
         )
 
-        is CreateAccountIntent.CreateAccountResult.Success -> state.copy(isLoading = false)
+        is CreateAccountIntent.CreateAccountResult.Success -> state.copy(
+            isLoading = false,
+            isAwaitingVerification = true,
+            password = "", // Not needed any more
+        )
 
         is CreateAccountIntent.NavigateBack -> state.copy(isLoading = true)
 
@@ -40,6 +44,22 @@ val CreateAccountReducer: Reducer<CreateAccountUiState, CreateAccountIntent> = R
 
         is CreateAccountIntent.PasswordValidationError -> state.copy(
             passwordError = intent.error
+        )
+
+        is CreateAccountIntent.ResendVerification -> state.copy(
+            isLoading = true,
+            isVerificationResent = false,
+            error = null,
+        )
+
+        is CreateAccountIntent.ResendVerificationResult.Failure -> state.copy(
+            isLoading = false,
+            error = intent.error,
+        )
+
+        is CreateAccountIntent.ResendVerificationResult.Success -> state.copy(
+            isLoading = false,
+            isVerificationResent = true,
         )
 
         is CreateAccountIntent.TogglePasswordVisibility -> state.copy(

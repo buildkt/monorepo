@@ -8,6 +8,7 @@ import com.buildkt.mvi.SideEffectResult
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.mvi.observableSideEffect
 import com.buildkt.pricetrack.composition.navigation.PriceTrackGraph
+import com.buildkt.pricetrack.composition.navigation.linkRoute
 import com.buildkt.pricetrack.composition.navigation.route
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
@@ -28,14 +29,14 @@ class MainSideEffects @Inject constructor(
         listenSessionUpdates(sessionManager)
 
     override val sessionUpdate =
-        IntentSideEffect<MainUiState, MainIntent.SessionUpdate, MainIntent, NavigationEvent> { _, intent ->
+        IntentSideEffect<MainUiState, MainIntent.SessionUpdate, MainIntent, NavigationEvent> { state, intent ->
             if (intent.session == null) {
                 withContext(ioDispatcher) {
                     database.clearAllTables()
                 }
                 SideEffectResult.Navigation(
                     event = NavigationEvent.To(
-                        route = LoginRoute,
+                        route = state.pendingLink?.let(::linkRoute) ?: LoginRoute,
                         popUpToRoute = PriceTrackGraph,
                         inclusive = true
                     )
@@ -43,6 +44,17 @@ class MainSideEffects @Inject constructor(
             } else {
                 SideEffectResult.NoOp
             }
+        }
+
+    override val linkOpened =
+        IntentSideEffect<MainUiState, MainIntent.LinkOpened, MainIntent, NavigationEvent> { state, intent ->
+            // Before the session is known, the link waits for sessionUpdate or destinationChanged to open it
+            openLink(intent.url.takeIf { state.isAuthenticated != null })
+        }
+
+    override val destinationChanged =
+        IntentSideEffect<MainUiState, MainIntent.DestinationChanged, MainIntent, NavigationEvent> { state, intent ->
+            openLink(state.pendingLink.takeIf { intent.tab != null })
         }
 
     override val tabSelected =
@@ -54,6 +66,12 @@ class MainSideEffects @Inject constructor(
             }
         }
 }
+
+private fun openLink(url: String?): SideEffectResult<MainIntent, NavigationEvent> =
+    when (val route = url?.let(::linkRoute)) {
+        null -> SideEffectResult.NoOp
+        else -> SideEffectResult.Navigation(event = NavigationEvent.To(route = route))
+    }
 
 private fun listenSessionUpdates(sessionManager: SessionManager) = observableSideEffect<MainUiState, MainIntent> { _ ->
     sessionManager.session.map { session -> MainIntent.SessionUpdate(session) }

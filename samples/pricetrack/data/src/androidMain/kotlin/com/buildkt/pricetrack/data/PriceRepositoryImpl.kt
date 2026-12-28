@@ -4,10 +4,9 @@ import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.pricetrack.data.local.PendingSyncState
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.SupermarketDao
+import com.buildkt.pricetrack.data.local.editTime
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
-import com.buildkt.pricetrack.data.remote.PriceRemoteDataSource
-import com.buildkt.pricetrack.data.remote.toEntity
 import com.buildkt.pricetrack.data.sync.SyncManager
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.ProductPrice
@@ -20,7 +19,6 @@ import kotlinx.coroutines.withContext
 class PriceRepositoryImpl @Inject constructor(
     private val priceDao: PriceDao,
     private val supermarketDao: SupermarketDao,
-    private val remoteDataSource: PriceRemoteDataSource,
     private val syncManager: SyncManager,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : PriceRepository {
@@ -29,13 +27,6 @@ class PriceRepositoryImpl @Inject constructor(
         ioDispatcher
     ) {
         runDataCatching {
-            try {
-                val remotePrices = remoteDataSource.getPrices(productId)
-                priceDao.insertAll(remotePrices.map { it.toEntity() })
-            } catch (_: Exception) {
-                // Ignore remote errors
-            }
-
             val supermarkets = supermarketDao.getAll().associateBy { it.id }
             priceDao.getByProductId(productId).mapNotNull { priceEntity ->
                 val supermarketEntity = supermarkets[priceEntity.supermarketId] ?: return@mapNotNull null
@@ -49,13 +40,6 @@ class PriceRepositoryImpl @Inject constructor(
 
     override suspend fun getById(id: String): ProductPrice? = withContext(ioDispatcher) {
         runDataCatching {
-            try {
-                remoteDataSource.getPrice(id)?.let {
-                    priceDao.insert(it.toEntity())
-                }
-            } catch (_: Exception) {
-                // Ignore remote errors
-            }
             priceDao.getById(id)?.toDomain()
         }
     }
@@ -66,11 +50,11 @@ class PriceRepositoryImpl @Inject constructor(
             val withId = price.copy(id = id)
 
             val entity = withId.toEntity(
-                updatedAtMillis = System.currentTimeMillis(),
+                updatedAtMillis = editTime(previous = null),
                 pendingSyncState = PendingSyncState.PENDING_CREATE,
                 isDeleted = false,
             )
-            priceDao.insert(entity)
+            priceDao.upsert(entity)
 
             syncManager.requestSync()
 
@@ -81,11 +65,11 @@ class PriceRepositoryImpl @Inject constructor(
     override suspend fun update(price: ProductPrice): Unit = withContext(ioDispatcher) {
         runDataCatching {
             val entity = price.toEntity(
-                updatedAtMillis = System.currentTimeMillis(),
+                updatedAtMillis = editTime(previous = priceDao.getByIdRaw(price.id)?.updatedAtMillis),
                 pendingSyncState = PendingSyncState.PENDING_UPDATE,
                 isDeleted = false,
             )
-            priceDao.insert(entity)
+            priceDao.upsert(entity)
 
             syncManager.requestSync()
         }
@@ -93,7 +77,7 @@ class PriceRepositoryImpl @Inject constructor(
 
     override suspend fun delete(id: String): Unit = withContext(ioDispatcher) {
         runDataCatching {
-            priceDao.markDeleted(id, updatedAtMillis = System.currentTimeMillis())
+            priceDao.markDeleted(id)
 
             syncManager.requestSync()
         }

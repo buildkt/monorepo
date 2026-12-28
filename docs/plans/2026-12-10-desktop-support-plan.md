@@ -110,9 +110,8 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
    fails, stop and take the SQLDelight decision gate before going further.
 
    **Done, it works.** Both targets generate the checked-in schema, and the same checks pass on Android's SQLite and the
-   bundled one: offline changes, full-text search, foreign keys, and opening a database created from the exported
-   schema. Version 6 is the only one exported, so no real migration has run on either platform yet. `SupermarketRepository`
-   itself follows in 2.2 and 2.4, as it also needs the remote data source and `SyncManager`.
+   bundled one: offline changes, full-text search, foreign keys, and the migration from version 6 to 7.
+   `SupermarketRepository` itself follows in 2.4, as it also needs `SyncManager`.
 2. **`data` to multiplatform**, one PR each:
    1. Entities, DAOs, mappers to `commonMain`; Room KSP per target. **Done with step 1**, as `convention.kmp.data`.
       `openPriceTrackDatabase` takes the file; step 3 passes the OS app-data directory.

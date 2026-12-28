@@ -32,6 +32,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.Button
+import com.buildkt.material3.components.ButtonStyle
 import com.buildkt.material3.components.Icon
 import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ScreenScaffold
@@ -146,9 +147,36 @@ fun LoginPane(
                         text = state.error.asString(),
                         style = TextStyle.Body,
                         color = MaterialTheme.colorScheme.error,
+                        maxLines = 2,
                         modifier = Modifier.align(alignment = Alignment.Start)
                     )
                 }
+
+                if (state.canResendVerification) {
+                    Button(
+                        onClick = { onIntent(LoginIntent.ResendVerification) },
+                        text = stringResource(id = R.string.authentication_login_resend_verification_button_label),
+                        style = ButtonStyle.Outlined,
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !state.isLoading,
+                    )
+                }
+
+                if (state.isVerificationResent) {
+                    Text(
+                        text = stringResource(id = R.string.authentication_login_verification_resent_message),
+                        maxLines = 2,
+                        modifier = Modifier.align(alignment = Alignment.Start)
+                    )
+                }
+
+                Button(
+                    onClick = { onIntent(LoginIntent.NavigateToForgotPassword) },
+                    text = stringResource(id = R.string.authentication_login_forgot_password_button_label),
+                    style = ButtonStyle.Text,
+                    enabled = !state.isLoading,
+                    modifier = Modifier.align(alignment = Alignment.End),
+                )
 
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
 
@@ -179,6 +207,16 @@ fun LoginPane(
                             )
                         }
                     }
+                }
+
+                if (state.isGoogleAvailable) {
+                    Button(
+                        onClick = { onIntent(LoginIntent.GoogleLogin) },
+                        text = stringResource(id = R.string.authentication_login_google_button_label),
+                        style = ButtonStyle.Outlined,
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !state.isLoading,
+                    )
                 }
 
                 val annotatedString = buildAnnotatedString {
@@ -225,6 +263,9 @@ private fun AppError.asString(): String = when (this) {
         AppError.AuthType.NO_CREDENTIALS -> stringResource(R.string.authentication_login_error_no_credentials)
         AppError.AuthType.CANCELLED -> stringResource(R.string.authentication_login_error_auth_cancelled)
         AppError.AuthType.INTERRUPTED -> stringResource(R.string.authentication_login_error_interrupted)
+        AppError.AuthType.EMAIL_NOT_VERIFIED -> stringResource(R.string.authentication_login_error_not_verified)
+        AppError.AuthType.GOOGLE_SIGN_IN_FAILED -> stringResource(R.string.authentication_login_error_google)
+        AppError.AuthType.LINK_EXPIRED,
         AppError.AuthType.UNKNOWN -> stringResource(R.string.authentication_login_error_unknown)
     }
     is AppError.Unknown -> stringResource(R.string.authentication_login_error_unknown)
@@ -252,6 +293,7 @@ private fun LoginPanePreview_Success() {
         LoginPane(
             state = LoginUiState(
                 isBiometricAvailable = true,
+                isGoogleAvailable = true,
             ),
             onIntent = {}
         )
@@ -268,6 +310,20 @@ private fun LoginPanePreview_error() {
                     type = AppError.Data.NetworkType.UNAUTHORIZED,
                     message = "Invalid login credentials"
                 )
+            ),
+            onIntent = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LoginPanePreview_notVerified() {
+    ExtendedMaterialTheme {
+        LoginPane(
+            state = LoginUiState(
+                email = "ada@example.com",
+                error = AppError.Auth(AppError.AuthType.EMAIL_NOT_VERIFIED)
             ),
             onIntent = {}
         )
