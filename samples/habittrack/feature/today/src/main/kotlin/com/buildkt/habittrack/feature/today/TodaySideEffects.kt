@@ -1,11 +1,13 @@
 package com.buildkt.habittrack.feature.today
 
 import com.buildkt.habittrack.domain.AppError
-import com.buildkt.habittrack.domain.AppErrorException
 import com.buildkt.habittrack.domain.Habit
 import com.buildkt.habittrack.domain.HabitEntry
+import com.buildkt.habittrack.domain.parseAmount
 import com.buildkt.habittrack.domain.repository.HabitEntryRepository
 import com.buildkt.habittrack.domain.repository.HabitRepository
+import com.buildkt.habittrack.domain.toAppError
+import com.buildkt.habittrack.domain.today
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.dropWhileRunning
 import com.buildkt.mvi.latest
@@ -13,17 +15,11 @@ import com.buildkt.mvi.observableSideEffect
 import com.buildkt.mvi.runCatchingCancellable
 import com.buildkt.mvi.sideEffect
 import java.time.Clock
-import java.time.Duration
-import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 
 @MviSideEffects(uiState = TodayUiState::class)
 class TodaySideEffects @Inject constructor(
@@ -99,20 +95,3 @@ private suspend fun HabitEntryRepository.log(habit: Habit, amount: Long, clock: 
         onFailure = { TodayIntent.LogResult.Failure(it.toAppError()) },
     )
 }
-
-/**
- * The current date, and each new one at midnight. The wait doesn't advance while the phone sleeps, which is one reason
- * the screen loads again when the user returns to it.
- */
-private fun Clock.today(): Flow<LocalDate> = flow {
-    while (true) {
-        val now = instant().atZone(zone)
-        val today = now.toLocalDate()
-        emit(today)
-
-        val untilMidnight = Duration.between(now, today.plusDays(1).atStartOfDay(zone))
-        delay(untilMidnight.toMillis().coerceAtLeast(1))
-    }
-}.distinctUntilChanged()
-
-private fun Throwable.toAppError(): AppError = (this as? AppErrorException)?.error ?: AppError.Unknown(this)

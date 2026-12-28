@@ -1,8 +1,7 @@
 package com.buildkt.habittrack.feature.settings
 
-import com.buildkt.habittrack.domain.AppError
-import com.buildkt.habittrack.domain.AppErrorException
 import com.buildkt.habittrack.domain.repository.SettingsRepository
+import com.buildkt.habittrack.domain.toAppError
 import com.buildkt.mvi.MviSideEffects
 import com.buildkt.mvi.latest
 import com.buildkt.mvi.observableSideEffect
@@ -42,5 +41,3 @@ private suspend fun save(block: suspend () -> Unit): SettingsIntent? = runCatchi
     onSuccess = { null },
     onFailure = { SettingsIntent.SaveFailed(it.toAppError()) },
 )
-
-private fun Throwable.toAppError(): AppError = (this as? AppErrorException)?.error ?: AppError.Unknown(this)

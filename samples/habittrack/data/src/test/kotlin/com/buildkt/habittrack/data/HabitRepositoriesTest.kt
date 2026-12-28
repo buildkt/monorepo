@@ -14,6 +14,7 @@ import com.buildkt.habittrack.domain.HabitType
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -200,6 +201,30 @@ class HabitRepositoriesTest {
         log(coffee, amount = 50)
 
         assertEquals(mapOf(reading.id to 350L, coffee.id to 50L), entries.observeTotals(monday).first())
+    }
+
+    @Test
+    fun `the whole history starts at the habit's first goal or entry`() = runTest(dispatcher) {
+        val reading = habits.create(habit())
+        suspend fun firstDay() = entries.observeDays(reading.id, from = null, to = monday).first().first()
+        assertEquals(HabitDay(date = monday, total = 0, goal = 1_000), firstDay())
+
+        log(reading, amount = 100, date = monday.minusDays(3))
+        assertEquals(HabitDay(date = monday.minusDays(3), total = 100, goal = null), firstDay())
+        assertEquals(4, entries.observeDays(reading.id, from = null, to = monday).first().size)
+    }
+
+    @Test
+    fun `a deleted entry can be added again, and only then does the habit have entries`() = runTest(dispatcher) {
+        val reading = habits.create(habit())
+        val entry = log(reading, amount = 100)
+        assertTrue(entries.hasEntries(reading.id))
+
+        entries.delete(entry.id)
+        assertFalse(entries.hasEntries(reading.id))
+
+        entries.add(entry)
+        assertEquals(listOf(entry), entries.observeEntries(reading.id, monday).first())
     }
 
     @Test
