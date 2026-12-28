@@ -14,8 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
-import com.buildkt.material3.R
+import com.buildkt.material3.resources.Res
+import com.buildkt.material3.resources.design_system_back
+import com.buildkt.material3.resources.design_system_clear
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A themed, opinionated wrapper around Material 3's `TopAppBar`, designed to be the
@@ -78,7 +80,7 @@ fun SurfaceTopAppBar(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = backArrowIcon,
-                        contentDescription = stringResource(id = R.string.design_system_back),
+                        contentDescription = stringResource(Res.string.design_system_back),
                     )
                 }
             }
@@ -117,7 +119,7 @@ fun SurfaceTopAppBar(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = backArrowIcon,
-                        contentDescription = stringResource(id = R.string.design_system_back),
+                        contentDescription = stringResource(Res.string.design_system_back),
                     )
                 }
             }
@@ -169,7 +171,7 @@ fun SurfaceTopAppBarSearch(
                 IconButton(onClick = onBackClicked) {
                     Icon(
                         imageVector = backArrowIcon,
-                        contentDescription = stringResource(id = R.string.design_system_back),
+                        contentDescription = stringResource(Res.string.design_system_back),
                     )
                 }
             }
@@ -181,7 +183,7 @@ fun SurfaceTopAppBarSearch(
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(id = R.string.design_system_clear)
+                        contentDescription = stringResource(Res.string.design_system_clear)
                     )
                 }
             }

@@ -30,6 +30,7 @@ import com.buildkt.material3.components.TextStyle
 import com.buildkt.material3.tokens.ColorPalette
 import com.buildkt.material3.tokens.ColorPalettes
 import com.buildkt.material3.tokens.spacers
+import com.buildkt.material3.tokens.wallpaper
 import com.buildkt.mvi.MviScreen
 
 @MviScreen(

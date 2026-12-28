@@ -1,10 +1,11 @@
 package com.buildkt.material3.tokens
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** The contrast WCAG AA asks of text. */
 private const val MIN_TEXT_CONTRAST = 4.5f
@@ -28,6 +29,31 @@ class ColorPalettesTest {
         }
 
         assertEquals(emptyList<String>(), unreadable)
+    }
+
+    @Test
+    fun `Emerald light is the Material baseline with its own accents`() {
+        val baseline = lightColorScheme().copy(
+            primary = Color(0xFF00C853),
+            secondary = Color(0xFF26A69A),
+            tertiary = Color(0xFF2979FF),
+        )
+
+        // ColorScheme has no equals; its toString lists every color
+        assertEquals(baseline.toString(), ColorPalettes.Emerald.light.toString())
+    }
+
+    /** Emerald's light accents are pricetrack's brand colors, which are too bright for text. */
+    @Test
+    fun `text on Emerald's dark accents is readable`() {
+        val colors = ColorPalettes.Emerald.dark
+        val contrasts = listOf(
+            contrast(colors.onPrimary, colors.primary),
+            contrast(colors.onSecondary, colors.secondary),
+            contrast(colors.onTertiary, colors.tertiary),
+        )
+
+        assertEquals(emptyList(), contrasts.filter { it < MIN_TEXT_CONTRAST })
     }
 
     /** Each text color with the backgrounds the design system and the apps can draw it on. */

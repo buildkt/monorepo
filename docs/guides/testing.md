@@ -300,6 +300,9 @@ Prefer recording in CI over committing images from your machine: baselines then 
 ./gradlew :samples:pricetrack:feature:product-list:verifyAndRecordRoborazziDebug
 ```
 
+Multiplatform modules (such as the design system) have no `Debug` tasks: use `verifyRoborazzi` and
+`verifyAndRecordRoborazzi`, which exist in every module with screenshots.
+
 Avoid `recordRoborazziDebug` for updates: it rewrites every image, including ones that differ only in invisible
 pixel noise. When a preview is deleted, delete its baseline by hand.
 
@@ -389,5 +392,5 @@ android {
 ./gradlew testDebugUnitTestCoverage
 
 # Screenshot tests (one module; drop the path for every module)
-./gradlew :library:design-system:compose:verifyRoborazziDebug
+./gradlew :library:design-system:compose:verifyRoborazzi
 ```
