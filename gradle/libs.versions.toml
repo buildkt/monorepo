@@ -24,7 +24,7 @@ hilt = "2.60.1"
 
 javaxInject = "1"
 
-exposed = "1.6.1"
+exposed = "1.6.2"
 flyway = "13.14.0"
 aws = "2.61.7"
 
