@@ -7,6 +7,8 @@ android {
 }
 
 dependencies {
+    implementation(projects.samples.habittrack.feature.habitDetail)
+    implementation(projects.samples.habittrack.feature.habitForm)
     implementation(projects.samples.habittrack.feature.settings)
     implementation(projects.samples.habittrack.feature.today)
 

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habittrack_habit_detail_edit_habit_button_content_description">Edit habit</string>
+    <string name="habittrack_habit_detail_delete_habit_button_content_description">Delete habit</string>
+
+    <string name="habittrack_habit_detail_current_streak_label">Current streak</string>
+    <string name="habittrack_habit_detail_best_streak_label">Best streak</string>
+    <plurals name="habittrack_habit_detail_streak_days_text">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+
+    <plurals name="habittrack_habit_detail_range_button_label">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="habittrack_habit_detail_chart_caption">The line is your daily goal. Tap a day to see its entries.</string>
+    <!-- A day and its total: "Monday, March 2: 1.25 L of 2 L" -->
+    <string name="habittrack_habit_detail_day_content_description">%1$s: %2$s</string>
+    <string name="habittrack_habit_detail_day_goal_met_content_description">%1$s: %2$s, goal met</string>
+
+    <string name="habittrack_habit_detail_today_label">Today</string>
+    <string name="habittrack_habit_detail_previous_day_button_content_description">Previous day</string>
+    <string name="habittrack_habit_detail_next_day_button_content_description">Next day</string>
+    <!-- A day's total and its goal: "1.25 L of 2 L" -->
+    <string name="habittrack_habit_detail_progress_text">%1$s of %2$s</string>
+    <string name="habittrack_habit_detail_goal_met_icon_content_description">Goal met</string>
+
+    <string name="habittrack_habit_detail_no_entries_message">Nothing logged on this day.</string>
+    <string name="habittrack_habit_detail_add_entry_button_label">Add entry</string>
+    <!-- An amount: "Delete 250 ml" -->
+    <string name="habittrack_habit_detail_delete_entry_button_content_description">Delete %1$s</string>
+    <!-- The date an entry was added for an earlier day: "Logged on Mar 2" -->
+    <string name="habittrack_habit_detail_logged_on_text">Logged on %1$s</string>
+    <!-- An amount: "Deleted 250 ml" -->
+    <string name="habittrack_habit_detail_entry_deleted_message">Deleted %1$s</string>
+    <string name="habittrack_habit_detail_undo_button_label">Undo</string>
+
+    <string name="habittrack_habit_detail_add_entry_sheet_title">Add entry</string>
+    <string name="habittrack_habit_detail_edit_entry_sheet_title">Edit entry</string>
+    <string name="habittrack_habit_detail_amount_milliliters_label">Amount in milliliters</string>
+    <string name="habittrack_habit_detail_amount_minutes_label">Amount in minutes</string>
+    <!-- What the habit counts: "Amount in pieces" -->
+    <string name="habittrack_habit_detail_amount_unit_label">Amount in %1$s</string>
+    <string name="habittrack_habit_detail_amount_number_label">Amount</string>
+    <string name="habittrack_habit_detail_save_entry_button_label">Save</string>
+    <string name="habittrack_habit_detail_invalid_whole_amount_error_message">Enter a whole number above zero</string>
+    <string name="habittrack_habit_detail_invalid_number_amount_error_message">Enter a number above zero, with up to 2 decimals</string>
+
+    <!-- A habit: "Delete Water?" -->
+    <string name="habittrack_habit_detail_delete_habit_dialog_title">Delete %1$s?</string>
+    <string name="habittrack_habit_detail_delete_habit_dialog_message">Everything you logged for it is deleted too. This can\'t be undone.</string>
+    <string name="habittrack_habit_detail_delete_habit_confirm_button_label">Delete</string>
+    <string name="habittrack_habit_detail_delete_habit_cancel_button_label">Cancel</string>
+
+    <string name="habittrack_habit_detail_error_state_title">Your habit couldn\'t be loaded</string>
+    <string name="habittrack_habit_detail_not_found_error_message">It may have been deleted.</string>
+    <string name="habittrack_habit_detail_disk_full_error_message">Your phone\'s storage is full. Free up some space and try again.</string>
+    <string name="habittrack_habit_detail_unknown_error_message">Something went wrong. Try again.</string>
+
+    <string name="habittrack_habit_detail_milliliters_amount">%1$s ml</string>
+    <string name="habittrack_habit_detail_liters_amount">%1$s L</string>
+    <string name="habittrack_habit_detail_seconds_amount">%1$s s</string>
+    <string name="habittrack_habit_detail_minutes_amount">%1$s min</string>
+    <string name="habittrack_habit_detail_hours_amount">%1$s h</string>
+    <string name="habittrack_habit_detail_hours_minutes_amount">%1$s h %2$s min</string>
+    <!-- A number and what the habit counts: "3 pieces" -->
+    <string name="habittrack_habit_detail_number_amount">%1$s %2$s</string>
+</resources>

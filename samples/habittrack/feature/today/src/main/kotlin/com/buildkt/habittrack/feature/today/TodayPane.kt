@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -23,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.buildkt.habittrack.domain.AppError
@@ -32,6 +34,7 @@ import com.buildkt.habittrack.domain.HabitType
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.components.EmptyState
 import com.buildkt.material3.components.ErrorState
+import com.buildkt.material3.components.FloatingActionButton
 import com.buildkt.material3.components.Icon
 import com.buildkt.material3.components.IconButton
 import com.buildkt.material3.components.ModalBottomSheet
@@ -70,6 +73,18 @@ fun TodayPane(
                 )
             }
         },
+        floatingActionButton = {
+            if (state.habits != null && state.loadError == null) {
+                FloatingActionButton(onClick = { onIntent(TodayIntent.AddHabit) }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = stringResource(
+                            id = R.string.habittrack_today_add_habit_button_content_description
+                        ),
+                    )
+                }
+            }
+        },
         snackbarHostState = snackbarHostState,
     ) {
         when {
@@ -99,12 +114,18 @@ fun TodayPane(
 private fun HabitList(habits: List<HabitUiState>, onIntent: (TodayIntent) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(all = MaterialTheme.spacers.medium),
+        contentPadding = PaddingValues(
+            start = MaterialTheme.spacers.medium,
+            top = MaterialTheme.spacers.medium,
+            end = MaterialTheme.spacers.medium,
+            bottom = 88.dp, // So the last card can scroll clear of the add button
+        ),
         verticalArrangement = Arrangement.spacedBy(space = MaterialTheme.spacers.medium),
     ) {
         items(items = habits, key = { it.habit.id }) { habit ->
             HabitCard(
                 state = habit,
+                onClick = { onIntent(TodayIntent.HabitSelected(habitId = habit.habit.id)) },
                 onQuickAdd = { amount -> onIntent(TodayIntent.QuickAdd(habitId = habit.habit.id, amount = amount)) },
                 onOtherAmountClicked = { onIntent(TodayIntent.OtherAmountClicked(habitId = habit.habit.id)) },
             )

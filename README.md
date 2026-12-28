@@ -21,6 +21,7 @@ monorepo/
 │   └── pricetrack/          # Grocery price tracker (Golden Example)
 │       ├── app/             # Launcher module
 │       ├── composition/     # Composition root (DI, Navigation)
+│       ├── desktop/         # Desktop (JVM) app
 │       ├── domain/          # Business logic & Repository interfaces
 │       ├── data/            # Repository implementations & Data sources
 │       └── feature/         # UI features (MVI screens)
@@ -33,7 +34,9 @@ monorepo/
 │   │   ├── android/       # Android extensions
 │   │   ├── annotation/    # KSP annotations
 │   │   └── annotation-processor/
-│   ├── design-system/      # Material 3 Expressive components
+│   ├── design-system/      # Material 3 Expressive components (Android + desktop)
+│   │   ├── compose/       # Components, tokens and themes
+│   │   └── showcase/      # Every component on screen: shared panes, Android and desktop apps
 │   ├── activity-provider/  # Activity context provider for DI
 │   └── barcode-scanner/    # ML Kit based barcode scanning
 ├── docs/                    # Documentation and guides
@@ -113,6 +116,8 @@ graph TD
     subgraph habittrack
         samples_habittrack_app["app"]
         samples_habittrack_composition["composition"]
+        samples_habittrack_feature_habit_detail["feature:habit-detail"]
+        samples_habittrack_feature_habit_form["feature:habit-form"]
         samples_habittrack_feature_settings["feature:settings"]
         samples_habittrack_feature_today["feature:today"]
         samples_habittrack_data["data"]
@@ -121,6 +126,7 @@ graph TD
     subgraph pricetrack
         samples_pricetrack_app["app"]
         samples_pricetrack_composition["composition"]
+        samples_pricetrack_desktop["desktop"]
         samples_pricetrack_feature_account_detail["feature:account-detail"]
         samples_pricetrack_feature_account_menu["feature:account-menu"]
         samples_pricetrack_feature_authentication_create["feature:authentication-create"]
@@ -141,9 +147,13 @@ graph TD
     samples_habittrack_app --> samples_habittrack_composition
     samples_habittrack_composition --> samples_habittrack_data
     samples_habittrack_composition --> samples_habittrack_domain
+    samples_habittrack_composition --> samples_habittrack_feature_habit_detail
+    samples_habittrack_composition --> samples_habittrack_feature_habit_form
     samples_habittrack_composition --> samples_habittrack_feature_settings
     samples_habittrack_composition --> samples_habittrack_feature_today
     samples_habittrack_data --> samples_habittrack_domain
+    samples_habittrack_feature_habit_detail --> samples_habittrack_domain
+    samples_habittrack_feature_habit_form --> samples_habittrack_domain
     samples_habittrack_feature_settings --> samples_habittrack_domain
     samples_habittrack_feature_today --> samples_habittrack_domain
     samples_pricetrack_app --> samples_pricetrack_composition
@@ -163,6 +173,7 @@ graph TD
     samples_pricetrack_composition --> samples_pricetrack_feature_supermarket_list
     samples_pricetrack_data --> samples_pricetrack_api_contract
     samples_pricetrack_data --> samples_pricetrack_domain
+    samples_pricetrack_desktop --> samples_pricetrack_domain
     samples_pricetrack_feature_account_detail --> samples_pricetrack_domain
     samples_pricetrack_feature_account_menu --> samples_pricetrack_domain
     samples_pricetrack_feature_authentication_create --> samples_pricetrack_domain

@@ -206,13 +206,15 @@ private class FakeHabitEntryRepository : HabitEntryRepository {
 
     override fun observeEntries(habitId: String, date: LocalDate): Flow<List<HabitEntry>> = error("Not used")
 
-    override fun observeDays(habitId: String, from: LocalDate, to: LocalDate): Flow<List<HabitDay>> = error("Not used")
+    override fun observeDays(habitId: String, from: LocalDate?, to: LocalDate): Flow<List<HabitDay>> = error("Not used")
 
     override fun observeTotals(date: LocalDate): Flow<Map<String, Long>> = saved.map { entries ->
         failIfAsked()
         val byHabit = entries.filter { it.date == date }.groupBy { it.habitId }
         byHabit.mapValues { (_, logged) -> logged.sumOf { it.amount } }
     }
+
+    override suspend fun hasEntries(habitId: String): Boolean = error("Not used")
 
     override suspend fun add(entry: HabitEntry): HabitEntry {
         failIfAsked()

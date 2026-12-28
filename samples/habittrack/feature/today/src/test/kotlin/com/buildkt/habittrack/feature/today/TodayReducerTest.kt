@@ -92,7 +92,9 @@ class TodayReducerTest {
     }
 
     @Test
-    fun `opening Settings hides the message, so it does not show again on the way back`() {
-        assertNull(reduce(loaded.copy(snackbar = logged), TodayIntent.OpenSettings).snackbar)
+    fun `opening another screen hides the message, so it does not show again on the way back`() {
+        listOf(TodayIntent.OpenSettings, TodayIntent.AddHabit, TodayIntent.HabitSelected(water.id)).forEach { intent ->
+            assertNull(reduce(loaded.copy(snackbar = logged), intent).snackbar)
+        }
     }
 }
