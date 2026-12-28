@@ -88,6 +88,50 @@ class HabitRepositoriesTest {
     }
 
     @Test
+    fun `a moved habit takes its new place, and only the rows that changed are to sync`() = runTest(dispatcher) {
+        val created = listOf("A", "B", "C", "D").map { habits.create(habit(name = it)) }
+        database.openHelper.writableDatabase.execSQL("UPDATE habits SET pendingSyncState = 'SYNCED'")
+
+        habits.move(created[2].id, toIndex = 0)
+        assertEquals(listOf("C", "A", "B", "D"), activeNames())
+        assertEquals(
+            listOf(PendingSyncState.PENDING_UPDATE, PendingSyncState.SYNCED),
+            listOf(created[0], created[3]).map { database.habitDao().getById(it.id)?.pendingSyncState },
+        )
+
+        habits.move(created[2].id, toIndex = 2)
+        assertEquals(listOf("A", "B", "C", "D"), activeNames())
+
+        // The list may have become shorter while the user was dragging
+        habits.move(created[0].id, toIndex = 9)
+        assertEquals(listOf("B", "C", "D", "A"), activeNames())
+
+        val error = assertFailsWith<AppErrorException> { habits.move("unknown", toIndex = 0) }.error
+        assertEquals(AppError.Local(AppError.LocalType.NOT_FOUND), error)
+    }
+
+    @Test
+    fun `an archived habit keeps its history and goal, and comes back at the end of the list`() = runTest(dispatcher) {
+        val created = listOf("b", "A", "C").map { habits.create(habit(name = it)) }
+        log(created[0], amount = 100)
+
+        habits.setArchived(created[0].id, isArchived = true)
+        habits.setArchived(created[1].id, isArchived = true)
+        assertEquals(listOf("C"), activeNames())
+        assertEquals(listOf("A", "b"), habits.observeArchived().first().map { it.name })
+
+        habits.setArchived(created[0].id, isArchived = false)
+        assertEquals(listOf("C", "b"), activeNames())
+        assertEquals(listOf("A"), habits.observeArchived().first().map { it.name })
+        assertEquals(
+            listOf(HabitDay(monday, total = 100, goal = 1_000)),
+            entries.observeDays(created[0].id, from = monday, to = monday).first(),
+        )
+    }
+
+    private suspend fun activeNames(): List<String> = habits.observeActive().first().map { it.name }
+
+    @Test
     fun `an invalid habit is rejected and nothing is saved`() = runTest(dispatcher) {
         val error = assertFailsWith<AppErrorException> { habits.create(habit(goal = 0)) }.error
 

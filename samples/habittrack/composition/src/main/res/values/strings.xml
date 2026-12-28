@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="habittrack_app_name">HabitTrack</string>
+
+    <string name="habittrack_app_navigation_tab_today_label">Today</string>
+    <string name="habittrack_app_navigation_tab_progress_label">Progress</string>
+    <string name="habittrack_app_navigation_tab_habits_label">Habits</string>
 </resources>

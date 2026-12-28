@@ -3,10 +3,11 @@
 An offline habit tracker: liters of water, minutes of meditation, pieces of fruit, and any habit the user adds. The
 plan, with its milestones, is in [`docs/specs/habittrack`](../../docs/specs/habittrack/README.md).
 
-**Status:** milestone 6, which completes v1. Water, meditation, fruit and the user's own habits can be logged on Today,
+**Status:** milestone 7, which completes v1.1. Water, meditation, fruit and the user's own habits can be logged on Today,
 with one tap or any amount, and undone. Habits measured in time have a timer, which goes on while the app is closed.
 Tapping a habit opens its history: a chart, streaks, and each day's entries to add, edit or delete. Settings has a
-light/dark mode and a choice of color themes.
+light/dark mode and a choice of color themes. Two more tabs show every habit's week at a glance, and reorder, archive
+and restore habits.
 
 ## Run
 

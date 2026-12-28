@@ -203,6 +203,9 @@ private class FakeHabitRepository : HabitRepository {
     val updated = mutableListOf<Habit>()
 
     override fun observeActive(): Flow<List<Habit>> = error("Not used")
+    override fun observeArchived(): Flow<List<Habit>> = error("Not used")
+    override suspend fun move(id: String, toIndex: Int) = error("Not used")
+    override suspend fun setArchived(id: String, isArchived: Boolean) = error("Not used")
 
     override fun observeById(id: String): Flow<Habit?> = flow { emit(saved?.takeIf { it.id == id }) }
 

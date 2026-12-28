@@ -7,6 +7,8 @@ import com.buildkt.habittrack.feature.habitdetail.HabitDetailRoute
 import com.buildkt.habittrack.feature.habitdetail.habitDetailPane
 import com.buildkt.habittrack.feature.habitform.HabitFormRoute
 import com.buildkt.habittrack.feature.habitform.habitFormPane
+import com.buildkt.habittrack.feature.habitlist.habitListPane
+import com.buildkt.habittrack.feature.progress.progressPane
 import com.buildkt.habittrack.feature.settings.SettingsRoute
 import com.buildkt.habittrack.feature.settings.settingsPane
 import com.buildkt.habittrack.feature.timer.TimerRoute
@@ -34,6 +36,18 @@ internal fun NavGraphBuilder.habitTrackNavigation(navController: NavController) 
                 openTimer = navigateToRoute { _, intent -> TimerRoute(habitId = intent.habitId) }
 
                 openSettings = navigateToRoute { _, _ -> SettingsRoute }
+            }
+        }
+
+        progressPane(navController = navController) {
+            sideEffects {
+                habitSelected = navigateToRoute { _, intent -> HabitDetailRoute(habitId = intent.habitId) }
+            }
+        }
+
+        habitListPane(navController = navController) {
+            sideEffects {
+                habitSelected = navigateToRoute { _, intent -> HabitDetailRoute(habitId = intent.habitId) }
             }
         }
 

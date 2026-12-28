@@ -239,6 +239,9 @@ private class VirtualClock(private val start: Instant, private val elapsedMillis
 
 private class FakeHabitRepository(private val habits: List<Habit>) : HabitRepository {
     override fun observeActive(): Flow<List<Habit>> = flowOf(habits)
+    override fun observeArchived(): Flow<List<Habit>> = error("Not used")
+    override suspend fun move(id: String, toIndex: Int) = error("Not used")
+    override suspend fun setArchived(id: String, isArchived: Boolean) = error("Not used")
     override fun observeById(id: String): Flow<Habit?> = error("Not used")
     override suspend fun create(habit: Habit): Habit = error("Not used")
     override suspend fun update(habit: Habit) = error("Not used")
