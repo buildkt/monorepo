@@ -1,6 +1,8 @@
 package com.buildkt.conventions
 
 import androidx.room.gradle.RoomExtension
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
+import com.android.build.api.dsl.Lint
 import com.android.build.api.variant.HasHostTests
 import com.android.build.api.variant.KotlinMultiplatformAndroidComponentsExtension
 import com.buildkt.conventions.internal.DESKTOP_TARGET
@@ -52,6 +54,10 @@ class KmpDataPlugin : Plugin<Project> {
         }
 
         extensions.configure<KotlinMultiplatformExtension> {
+            // Hilt's compilers generate Java, which isn't compiled otherwise: without its Hilt module, WorkManager
+            // couldn't create the sync worker
+            extensions.configure<KotlinMultiplatformAndroidLibraryTarget> { withJava() }
+
             sourceSets.getByName("commonMain").dependencies {
                 sampleLayerPath("domain")?.let { implementation(project(it)) }
 
@@ -82,7 +88,14 @@ class KmpDataPlugin : Plugin<Project> {
             }
         }
 
+        // Room's generated code uses Room's internal API. On Android, lint skips generated code by itself. commonMain is
+        // still checked there; the only code that loses this check is desktopMain
+        extensions.configure<Lint> { disable += "RestrictedApi" }
+
         dependencies {
+            // The version the apps run with. The data libraries ask for an older one, whose lint checks no longer load
+            constraints.add("androidMainImplementation", libs.library("androidx.lifecycle.runtime.ktx"))
+
             add("kspAndroid", libs.library("room.compiler"))
             add("kspDesktop", libs.library("room.compiler"))
             // For the WorkManager workers; AndroidDataPlugin explains why both are needed
