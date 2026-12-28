@@ -34,12 +34,15 @@ private val androidAllVersions = mapOf(
 
 /**
  * Resolves Robolectric's Android runtime jars through Gradle, for modules with Robolectric among their
- * `testImplementation` dependencies. Pass the result to [useRobolectricRuntime] for each test task.
+ * [testDependencies] (`androidHostTestImplementation` in a multiplatform module). Pass the result to
+ * [useRobolectricRuntime] for each test task.
  *
  * By default, each test JVM downloads the jars from Maven Central itself, outside Gradle's cache and retries, which
  * fails now and then when many modules' tests start at once.
  */
-internal fun Project.registerRobolectricRuntime(): TaskProvider<RobolectricRuntimeTask> {
+internal fun Project.registerRobolectricRuntime(
+    testDependencies: String = "testImplementation",
+): TaskProvider<RobolectricRuntimeTask> {
     // One configuration per SDK level: in a single one, Gradle would keep only the newest version of the module
     val androidAll = androidAllVersions.map { (sdk, version) ->
         configurations.create("robolectricAndroidAll$sdk") {
@@ -49,7 +52,7 @@ internal fun Project.registerRobolectricRuntime(): TaskProvider<RobolectricRunti
             isTransitive = false
             dependencies.addAllLater(
                 provider {
-                    val usesRobolectric = configurations.getByName("testImplementation").allDependencies
+                    val usesRobolectric = configurations.getByName(testDependencies).allDependencies
                         .any { it.group == ROBOLECTRIC_GROUP }
                     if (usesRobolectric) {
                         listOf(project.dependencies.create("$ROBOLECTRIC_GROUP:android-all-instrumented:$version"))
