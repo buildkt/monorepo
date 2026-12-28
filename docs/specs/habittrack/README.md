@@ -329,16 +329,16 @@ screens so that they are built and checked against every theme.
 
 ## Acceptance criteria (v1)
 
-- [ ] A quick add takes one tap from Today, and can be undone.
-- [ ] Everything works in airplane mode.
-- [ ] Adding a habit needs no code change, and no screen checks for "water", "meditation" or "fruit".
-- [ ] Changing a goal leaves past days' results as they were.
-- [ ] Progress is announced by TalkBack and never shown by color alone.
-- [ ] Changing the mode or color theme updates the whole app at once and survives a restart.
-- [ ] Text meets WCAG AA contrast in every fixed color theme, light and dark.
-- [ ] All text is in `strings.xml`.
-- [ ] Reducers and SideEffects have unit tests; each Pane has previews covered by screenshot tests.
-- [ ] `ktlintCheck`, `lint`, `assertModuleGraph`, tests and `assembleRelease` pass, and the release build launches.
+- [x] A quick add takes one tap from Today, and can be undone.
+- [x] Everything works in airplane mode.
+- [x] Adding a habit needs no code change, and no screen checks for "water", "meditation" or "fruit".
+- [x] Changing a goal leaves past days' results as they were.
+- [x] Progress is announced by TalkBack and never shown by color alone.
+- [x] Changing the mode or color theme updates the whole app at once and survives a restart.
+- [x] Text meets WCAG AA contrast in every fixed color theme, light and dark.
+- [x] All text is in `strings.xml`.
+- [x] Reducers and SideEffects have unit tests; each Pane has previews covered by screenshot tests.
+- [x] `ktlintCheck`, `lint`, `assertModuleGraph`, tests and `assembleRelease` pass, and the release build launches.
 
 ---
 
