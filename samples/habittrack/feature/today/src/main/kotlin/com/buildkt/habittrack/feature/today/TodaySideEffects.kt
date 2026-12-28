@@ -1,11 +1,14 @@
 package com.buildkt.habittrack.feature.today
 
+import com.buildkt.habittrack.domain.ActiveTimer
 import com.buildkt.habittrack.domain.AppError
 import com.buildkt.habittrack.domain.Habit
 import com.buildkt.habittrack.domain.HabitEntry
+import com.buildkt.habittrack.domain.HabitType
 import com.buildkt.habittrack.domain.parseAmount
 import com.buildkt.habittrack.domain.repository.HabitEntryRepository
 import com.buildkt.habittrack.domain.repository.HabitRepository
+import com.buildkt.habittrack.domain.repository.TimerRepository
 import com.buildkt.habittrack.domain.toAppError
 import com.buildkt.habittrack.domain.today
 import com.buildkt.mvi.MviSideEffects
@@ -25,35 +28,57 @@ import kotlinx.coroutines.flow.flatMapLatest
 class TodaySideEffects @Inject constructor(
     private val habitRepository: HabitRepository,
     private val entryRepository: HabitEntryRepository,
+    private val timerRepository: TimerRepository,
     private val clock: Clock,
 ) : TodaySideEffectMap() {
 
     // The latest one only: every return to the app loads again
-    override val load get() = load(habitRepository, entryRepository, clock).latest()
+    override val load get() = load(habitRepository, entryRepository, timerRepository, clock).latest()
 
     override val quickAdd get() = quickAdd(entryRepository, clock)
 
     override val otherAmountSaved get() = saveOtherAmount(entryRepository, clock).dropWhileRunning()
 
     override val undoLastEntry get() = undoLastEntry(entryRepository)
+
+    override val startTimer get() = startTimer(timerRepository, clock).dropWhileRunning()
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-private fun load(habitRepository: HabitRepository, entryRepository: HabitEntryRepository, clock: Clock) =
-    observableSideEffect<TodayUiState, TodayIntent> {
-        clock.today()
-            .flatMapLatest { today ->
-                combine<_, _, TodayIntent>(
-                    habitRepository.observeActive(),
-                    entryRepository.observeTotals(today),
-                ) { habits, totals ->
-                    TodayIntent.LoadResult.Success(
-                        habits = habits.map { HabitUiState(habit = it, total = totals[it.id] ?: 0) },
-                    )
-                }
+private fun load(
+    habitRepository: HabitRepository,
+    entryRepository: HabitEntryRepository,
+    timerRepository: TimerRepository,
+    clock: Clock,
+) = observableSideEffect<TodayUiState, TodayIntent> {
+    clock.today()
+        .flatMapLatest { today ->
+            combine<_, _, _, TodayIntent>(
+                habitRepository.observeActive(),
+                entryRepository.observeTotals(today),
+                timerRepository.observeActive(),
+            ) { habits, totals, timer ->
+                // The habit may have been deleted since, or no longer be measured in time
+                val activeTimer = timer?.takeIf { habits.any { it.id == timer.habitId && it.isTimed } }
+                TodayIntent.LoadResult.Success(
+                    habits = habits.map {
+                        HabitUiState(habit = it, total = totals[it.id] ?: 0, timer = it.timerStatus(activeTimer))
+                    },
+                )
             }
-            .catch { e -> emit(TodayIntent.LoadResult.Failure(e.toAppError())) }
-    }
+        }
+        .catch { e -> emit(TodayIntent.LoadResult.Failure(e.toAppError())) }
+}
+
+private val Habit.isTimed: Boolean get() = type == HabitType.DURATION
+
+private fun Habit.timerStatus(activeTimer: ActiveTimer?): TimerStatus? = when {
+    !isTimed -> null
+    activeTimer == null -> TimerStatus.READY
+    activeTimer.habitId != id -> null
+    activeTimer.isRunning -> TimerStatus.RUNNING
+    else -> TimerStatus.PAUSED
+}
 
 private fun quickAdd(repository: HabitEntryRepository, clock: Clock) =
     sideEffect<TodayUiState, TodayIntent.QuickAdd, TodayIntent> { state, intent ->
@@ -75,6 +100,14 @@ private fun undoLastEntry(repository: HabitEntryRepository) =
     sideEffect<TodayUiState, TodayIntent.UndoLastEntry, TodayIntent> { _, intent ->
         runCatchingCancellable { repository.delete(intent.entryId) }
             .fold(onSuccess = { null }, onFailure = { TodayIntent.UndoFailed(it.toAppError()) })
+    }
+
+private fun startTimer(repository: TimerRepository, clock: Clock) =
+    sideEffect<TodayUiState, TodayIntent.StartTimer, TodayIntent> { _, intent ->
+        runCatchingCancellable { repository.save(ActiveTimer.start(habitId = intent.habitId, clock = clock)) }.fold(
+            onSuccess = { TodayIntent.OpenTimer(intent.habitId) },
+            onFailure = { TodayIntent.StartTimerFailed(it.toAppError()) },
+        )
     }
 
 /** Logs [amount] on the day it is now, even if the screen still shows yesterday. */

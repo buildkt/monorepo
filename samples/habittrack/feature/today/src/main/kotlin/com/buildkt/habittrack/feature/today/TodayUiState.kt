@@ -16,14 +16,21 @@ data class TodayUiState(
     val snackbar: TodaySnackbar? = null,
 )
 
-/** A habit with what was logged today, in its base unit. */
-data class HabitUiState(val habit: Habit, val total: Long) {
+/**
+ * A habit with what was logged today, in its base unit.
+ *
+ * @property timer Its timer, or `null` when it can't be timed: it isn't measured in time, or another habit is being
+ * timed.
+ */
+data class HabitUiState(val habit: Habit, val total: Long, val timer: TimerStatus? = null) {
 
     /** From 0 to 1, however far past the goal the total is. */
     val progress: Float get() = (total.toFloat() / habit.dailyGoal).coerceIn(0f, 1f)
 
     val isGoalMet: Boolean get() = total >= habit.dailyGoal
 }
+
+enum class TimerStatus { READY, RUNNING, PAUSED }
 
 /**
  * @property text What the user typed, in the unit the sheet asks for: see

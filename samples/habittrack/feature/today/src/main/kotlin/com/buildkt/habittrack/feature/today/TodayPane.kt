@@ -128,6 +128,8 @@ private fun HabitList(habits: List<HabitUiState>, onIntent: (TodayIntent) -> Uni
                 onClick = { onIntent(TodayIntent.HabitSelected(habitId = habit.habit.id)) },
                 onQuickAdd = { amount -> onIntent(TodayIntent.QuickAdd(habitId = habit.habit.id, amount = amount)) },
                 onOtherAmountClicked = { onIntent(TodayIntent.OtherAmountClicked(habitId = habit.habit.id)) },
+                onStartTimer = { onIntent(TodayIntent.StartTimer(habitId = habit.habit.id)) },
+                onOpenTimer = { onIntent(TodayIntent.OpenTimer(habitId = habit.habit.id)) },
             )
         }
     }
@@ -223,6 +225,7 @@ private val PreviewHabits = listOf(
             quickAddAmounts = listOf(300, 600),
         ),
         total = 0,
+        timer = TimerStatus.READY,
     ),
     HabitUiState(
         habit = Habit(
@@ -243,6 +246,15 @@ private val PreviewHabits = listOf(
 private fun TodayPanePreview_Habits() {
     ExtendedMaterialTheme(palette = ColorPalettes.Ocean) {
         TodayPane(state = TodayUiState(habits = PreviewHabits), onIntent = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun TodayPanePreview_TimerRunning() {
+    val habits = PreviewHabits.map { habit -> habit.copy(timer = TimerStatus.RUNNING.takeIf { habit.timer != null }) }
+    ExtendedMaterialTheme(palette = ColorPalettes.Ocean) {
+        TodayPane(state = TodayUiState(habits = habits), onIntent = {})
     }
 }
 

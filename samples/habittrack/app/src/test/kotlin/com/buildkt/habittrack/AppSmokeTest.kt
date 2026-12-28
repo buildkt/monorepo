@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -116,6 +117,22 @@ class AppSmokeTest {
 
     private fun type(field: String, text: String) =
         composeRule.onNode(hasText(field) and hasSetTextAction()).performScrollTo().performTextInput(text)
+
+    @Test
+    fun `a timed session goes on after leaving its screen, and is logged when it finishes`() {
+        waitForText("0 min of 10 min")
+        composeRule.onNodeWithContentDescription("Start timer for Meditation").performScrollTo().performClick()
+        composeRule.waitUntilExactlyOneExists(hasText("Finish") and isEnabled(), timeoutMillis = 10_000)
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        waitForText("Timer running")
+        composeRule.onNodeWithContentDescription("Open the running timer for Meditation").performClick()
+
+        composeRule.waitUntilExactlyOneExists(hasText("Finish") and isEnabled(), timeoutMillis = 10_000)
+        composeRule.onNodeWithText("Finish").performClick()
+        waitForText("Start timer")
+        composeRule.onAllNodesWithText("0 min of 10 min").assertCountEquals(0)
+    }
 
     @Test
     fun `the mode and the color theme chosen in Settings apply to the open app`() {
