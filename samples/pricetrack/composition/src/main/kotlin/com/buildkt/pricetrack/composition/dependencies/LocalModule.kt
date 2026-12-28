@@ -6,7 +6,9 @@ import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.PriceTrackMigrations
 import com.buildkt.pricetrack.data.local.ProductDao
+import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SupermarketDao
+import com.buildkt.pricetrack.data.local.openSessionManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -28,6 +30,10 @@ internal object LocalModule {
         // Only installs from before schemas were exported; later versions must migrate, keeping unsynced changes
         .fallbackToDestructiveMigrationFrom(dropAllTables = true, *PriceTrackMigrations.DESTRUCTIVE_FROM)
         .build()
+
+    @Provides
+    @Singleton
+    fun provideSessionManager(@ApplicationContext context: Context): SessionManager = openSessionManager(context)
 
     @Provides
     @Singleton

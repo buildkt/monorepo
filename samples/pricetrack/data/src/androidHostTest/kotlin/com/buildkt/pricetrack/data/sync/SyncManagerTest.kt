@@ -1,6 +1,8 @@
 package com.buildkt.pricetrack.data.sync
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.buildkt.pricetrack.api.ErrorCodes
@@ -19,6 +21,7 @@ import com.buildkt.pricetrack.data.local.ProductEntity
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SupermarketEntity
 import com.buildkt.pricetrack.data.local.SyncStateEntity
+import com.buildkt.pricetrack.data.local.UnencryptedTokens
 import com.buildkt.pricetrack.data.remote.SyncCursorExpiredException
 import com.buildkt.pricetrack.data.remote.SyncRemoteDataSource
 import com.buildkt.pricetrack.domain.Session
@@ -31,6 +34,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
@@ -49,7 +53,7 @@ class SyncManagerTest {
     private val products = database.productDao()
     private val supermarkets = database.supermarketDao()
     private val prices = database.priceDao()
-    private val session = FakeSession(context)
+    private val session = FakeSession()
     private val remote = FakeRemote()
     private val sync = SyncManager(context, database, remote, session, Dispatchers.Unconfined)
 
@@ -295,9 +299,15 @@ private fun priceDto(id: String, productId: String, supermarketId: String) = Pri
     updatedAtMillis = 100,
 )
 
-private class FakeSession(context: Context) : SessionManager(context) {
+private class FakeSession : SessionManager(UnusedDataStore, UnencryptedTokens) {
     val current = MutableStateFlow<Session?>(Session("access", "refresh", userId = "user-1"))
     override val session: Flow<Session?> = current
+}
+
+private object UnusedDataStore : DataStore<Preferences> {
+    override val data: Flow<Preferences> = emptyFlow()
+
+    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = error("Not needed")
 }
 
 /** Applies every operation and has no changes to pull, unless a test says otherwise. */
