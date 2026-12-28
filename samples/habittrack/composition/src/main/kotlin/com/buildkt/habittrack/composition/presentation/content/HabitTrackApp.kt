@@ -6,10 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.buildkt.habittrack.composition.navigation.HabitTrackGraph
+import com.buildkt.habittrack.composition.navigation.habitTrackNavigation
 import dagger.hilt.android.EntryPointAccessors
 
-/** The whole app: [MainPane] with its state. */
+/** The whole app: [MainPane] with its state, around the navigation graph. */
 @Composable
 fun HabitTrackApp(modifier: Modifier = Modifier) {
     val viewModel = viewModel<MainViewModel>(
@@ -23,10 +26,13 @@ fun HabitTrackApp(modifier: Modifier = Modifier) {
     )
     val state by viewModel.uiState.collectAsState()
 
-    MainPane(
-        state = state,
-        onIntent = viewModel::onIntent,
-        navController = rememberNavController(),
-        modifier = modifier,
-    )
+    val navController = rememberNavController()
+
+    MainPane(state = state, onIntent = viewModel::onIntent, modifier = modifier) {
+        NavHost(
+            navController = navController,
+            startDestination = HabitTrackGraph,
+            builder = { habitTrackNavigation(navController = navController) },
+        )
+    }
 }
