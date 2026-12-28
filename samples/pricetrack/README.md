@@ -19,6 +19,17 @@ its Supabase requests fail authentication.
 Only the publishable key belongs here: it's meant for clients and is limited by Supabase's row-level security. Never
 put a service-role key in an app.
 
+## Desktop
+
+```bash
+./gradlew :samples:pricetrack:desktop:run
+```
+
+`desktop/` is the desktop (JVM) app: a window with pricetrack's theme and a placeholder, until the shared screens move
+there ([plan](../../docs/plans/2026-12-10-desktop-support-plan.md)). It keeps its files, such as the window's size and
+position, in `PriceTrack` under `%APPDATA%` (Windows), `~/Library/Application Support` (macOS) or `~/.local/share`
+(Linux).
+
 ## Tests
 
 - `./gradlew :samples:pricetrack:app:testDebugUnitTest` runs `AppSmokeTest`, which starts the whole app on
