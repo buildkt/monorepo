@@ -69,6 +69,9 @@ class AppSmokeTest {
 
         // Below the fold on the small test screen
         composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("0 of 3 pieces"))
+        composeRule.onNodeWithContentDescription("Add 1 to Fruit").performScrollTo().performClick()
+        waitForText("1 of 3 pieces")
+        waitForText("Added 1 to Fruit")
     }
 
     @Test
