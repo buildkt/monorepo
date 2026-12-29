@@ -1,6 +1,11 @@
 package com.buildkt.habittrack.composition.presentation.content
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -16,7 +21,7 @@ import com.buildkt.habittrack.feature.today.TodayPane
 import com.buildkt.habittrack.feature.today.TodayUiState
 import com.buildkt.mvi.MviScreen
 
-/** The theme the user chose, around the [content]: in the app, the navigation graph. */
+/** The theme the user chose and the bottom bar, around the [content]: in the app, the navigation graph. */
 @MviScreen(
     uiState = MainUiState::class,
     intent = MainIntent::class,
@@ -34,11 +39,22 @@ fun MainPane(
     if (state.settings != null) {
         HabitTrackTheme(settings = state.settings) {
             // The background behind screen transitions
-            Surface(
-                modifier = modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background,
-                content = content,
-            )
+            Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column {
+                    // The bar is already above the system's, so the screens over it leave no room for that one
+                    val coveredInsets =
+                        if (state.selectedTab != null) WindowInsets.navigationBars else WindowInsets(bottom = 0)
+
+                    Box(modifier = Modifier.weight(weight = 1f).consumeWindowInsets(coveredInsets)) { content() }
+
+                    if (state.selectedTab != null) {
+                        MainBottomBar(
+                            selectedTab = state.selectedTab,
+                            onTabSelected = { onIntent(MainIntent.TabSelected(it)) },
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -58,7 +74,7 @@ private fun MainPanePreview_Chosen() {
 
 @Composable
 private fun PreviewPane(settings: AppSettings) {
-    MainPane(state = MainUiState(settings = settings), onIntent = {}) {
+    MainPane(state = MainUiState(settings = settings, selectedTab = MainTab.TODAY), onIntent = {}) {
         TodayPane(state = TodayUiState(habits = emptyList()), onIntent = {})
     }
 }

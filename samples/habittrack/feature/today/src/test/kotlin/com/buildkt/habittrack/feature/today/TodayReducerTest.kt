@@ -31,6 +31,7 @@ class TodayReducerTest {
     @Test
     fun `loading again keeps the habits on screen and clears the error`() {
         assertEquals(loaded, reduce(loaded.copy(loadError = error), TodayIntent.Load))
+        assertEquals(loaded, reduce(loaded.copy(snackbar = TodaySnackbar.Failed(error)), TodayIntent.Load))
         assertEquals(loaded, reduce(TodayUiState(), TodayIntent.LoadResult.Success(habits)))
         assertEquals(error, reduce(TodayUiState(), TodayIntent.LoadResult.Failure(error)).loadError)
     }

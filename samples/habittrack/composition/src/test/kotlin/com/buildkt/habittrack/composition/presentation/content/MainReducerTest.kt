@@ -21,4 +21,12 @@ class MainReducerTest {
 
         assertEquals(MainUiState(settings = changed), MainReducer.reduce(saved, MainIntent.SettingsChanged(changed)))
     }
+
+    @Test
+    fun `the selected tab is the one on screen, not the one tapped`() {
+        val today = MainReducer.reduce(saved, MainIntent.DestinationChanged(MainTab.TODAY))
+
+        assertEquals(MainTab.TODAY, MainReducer.reduce(today, MainIntent.TabSelected(MainTab.HABITS)).selectedTab)
+        assertEquals(saved, MainReducer.reduce(today, MainIntent.DestinationChanged(tab = null)))
+    }
 }

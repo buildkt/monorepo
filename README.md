@@ -118,6 +118,8 @@ graph TD
         samples_habittrack_composition["composition"]
         samples_habittrack_feature_habit_detail["feature:habit-detail"]
         samples_habittrack_feature_habit_form["feature:habit-form"]
+        samples_habittrack_feature_habit_list["feature:habit-list"]
+        samples_habittrack_feature_progress["feature:progress"]
         samples_habittrack_feature_settings["feature:settings"]
         samples_habittrack_feature_timer["feature:timer"]
         samples_habittrack_feature_today["feature:today"]
@@ -153,12 +155,16 @@ graph TD
     samples_habittrack_composition --> samples_habittrack_domain
     samples_habittrack_composition --> samples_habittrack_feature_habit_detail
     samples_habittrack_composition --> samples_habittrack_feature_habit_form
+    samples_habittrack_composition --> samples_habittrack_feature_habit_list
+    samples_habittrack_composition --> samples_habittrack_feature_progress
     samples_habittrack_composition --> samples_habittrack_feature_settings
     samples_habittrack_composition --> samples_habittrack_feature_timer
     samples_habittrack_composition --> samples_habittrack_feature_today
     samples_habittrack_data --> samples_habittrack_domain
     samples_habittrack_feature_habit_detail --> samples_habittrack_domain
     samples_habittrack_feature_habit_form --> samples_habittrack_domain
+    samples_habittrack_feature_habit_list --> samples_habittrack_domain
+    samples_habittrack_feature_progress --> samples_habittrack_domain
     samples_habittrack_feature_settings --> samples_habittrack_domain
     samples_habittrack_feature_timer --> samples_habittrack_domain
     samples_habittrack_feature_today --> samples_habittrack_domain

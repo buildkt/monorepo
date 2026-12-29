@@ -4,7 +4,10 @@ import com.buildkt.habittrack.domain.AppSettings
 import com.buildkt.habittrack.domain.ThemeMode
 import com.buildkt.habittrack.domain.ThemePalette
 import com.buildkt.habittrack.domain.repository.SettingsRepository
+import com.buildkt.habittrack.feature.habitlist.HabitListRoute
+import com.buildkt.habittrack.feature.today.TodayRoute
 import com.buildkt.mvi.DefaultStateHolder
+import com.buildkt.mvi.SideEffectResult
 import com.buildkt.mvi.android.NavigationEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,6 +57,21 @@ class MainSideEffectsTest {
 
         assertEquals(saved, holder.uiState.value.settings)
         assertEquals(1, repository.settings.subscriptionCount.value)
+    }
+
+    @Test
+    fun `a tab opens above Today, and the open one does nothing`() = runTest {
+        val state = MainUiState(selectedTab = MainTab.PROGRESS)
+        val tabSelected = MainSideEffects(repository).tabSelected
+
+        assertEquals(
+            listOf(
+                SideEffectResult.Navigation(NavigationEvent.PopUpTo(route = TodayRoute)),
+                SideEffectResult.NoOp,
+                SideEffectResult.Navigation(NavigationEvent.To(route = HabitListRoute, popUpToRoute = TodayRoute)),
+            ),
+            MainTab.entries.map { tabSelected(state, MainIntent.TabSelected(it)) },
+        )
     }
 
     private fun TestScope.stateHolder() = DefaultStateHolder<MainUiState, MainIntent, NavigationEvent>(

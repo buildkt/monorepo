@@ -9,6 +9,9 @@ interface HabitRepository {
     /** The habits that aren't archived, in the user's order. */
     fun observeActive(): Flow<List<Habit>>
 
+    /** The archived habits, by name. */
+    fun observeArchived(): Flow<List<Habit>>
+
     /** The habit, archived or not, or `null` when it doesn't exist. */
     fun observeById(id: String): Flow<Habit?>
 
@@ -17,6 +20,12 @@ interface HabitRepository {
 
     /** Saves [habit]. A changed goal takes effect today and leaves past days as they were. */
     suspend fun update(habit: Habit)
+
+    /** Moves an active habit to [toIndex] in the user's order: its index in [observeActive] afterwards. */
+    suspend fun move(id: String, toIndex: Int)
+
+    /** Archives the habit, which keeps its history, or restores it to the end of the user's order. */
+    suspend fun setArchived(id: String, isArchived: Boolean)
 
     /** Deletes the habit with its goals and entries. */
     suspend fun delete(id: String)

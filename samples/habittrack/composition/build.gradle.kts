@@ -9,6 +9,8 @@ android {
 dependencies {
     implementation(projects.samples.habittrack.feature.habitDetail)
     implementation(projects.samples.habittrack.feature.habitForm)
+    implementation(projects.samples.habittrack.feature.habitList)
+    implementation(projects.samples.habittrack.feature.progress)
     implementation(projects.samples.habittrack.feature.settings)
     implementation(projects.samples.habittrack.feature.timer)
     implementation(projects.samples.habittrack.feature.today)
