@@ -7,7 +7,7 @@ import com.buildkt.pricetrack.data.local.SupermarketDao
 import com.buildkt.pricetrack.data.local.editTime
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
-import com.buildkt.pricetrack.data.sync.SyncManager
+import com.buildkt.pricetrack.data.sync.SyncScheduler
 import com.buildkt.pricetrack.domain.PriceWithSupermarket
 import com.buildkt.pricetrack.domain.ProductPrice
 import com.buildkt.pricetrack.domain.repository.PriceRepository
@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 class PriceRepositoryImpl @Inject constructor(
     private val priceDao: PriceDao,
     private val supermarketDao: SupermarketDao,
-    private val syncManager: SyncManager,
+    private val syncScheduler: SyncScheduler,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : PriceRepository {
 
@@ -56,7 +56,7 @@ class PriceRepositoryImpl @Inject constructor(
             )
             priceDao.upsert(entity)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
 
             entity.toDomain()
         }
@@ -71,7 +71,7 @@ class PriceRepositoryImpl @Inject constructor(
             )
             priceDao.upsert(entity)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
         }
     }
 
@@ -79,7 +79,7 @@ class PriceRepositoryImpl @Inject constructor(
         runDataCatching {
             priceDao.markDeleted(id)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
         }
     }
 }

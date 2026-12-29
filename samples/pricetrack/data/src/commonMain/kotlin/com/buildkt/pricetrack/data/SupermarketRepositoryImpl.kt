@@ -8,6 +8,7 @@ import com.buildkt.pricetrack.data.local.editTime
 import com.buildkt.pricetrack.data.local.toEntity
 import com.buildkt.pricetrack.data.mapper.runDataCatching
 import com.buildkt.pricetrack.data.sync.SyncManager
+import com.buildkt.pricetrack.data.sync.SyncScheduler
 import com.buildkt.pricetrack.domain.Supermarket
 import com.buildkt.pricetrack.domain.repository.SupermarketRepository
 import java.util.UUID
@@ -19,6 +20,7 @@ class SupermarketRepositoryImpl @Inject constructor(
     private val supermarketDao: SupermarketDao,
     private val sessionManager: SessionManager,
     private val syncManager: SyncManager,
+    private val syncScheduler: SyncScheduler,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : SupermarketRepository {
 
@@ -53,7 +55,7 @@ class SupermarketRepositoryImpl @Inject constructor(
             )
             supermarketDao.upsert(entity)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
 
             entity.toDomain()
         }
@@ -70,7 +72,7 @@ class SupermarketRepositoryImpl @Inject constructor(
             )
             supermarketDao.upsert(entity)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
         }
     }
 
@@ -78,7 +80,7 @@ class SupermarketRepositoryImpl @Inject constructor(
         runDataCatching {
             supermarketDao.markDeleted(id)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
         }
     }
 }

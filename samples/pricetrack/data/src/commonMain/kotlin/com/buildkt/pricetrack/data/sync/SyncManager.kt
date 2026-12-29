@@ -1,12 +1,5 @@
 package com.buildkt.pricetrack.data.sync
 
-import android.content.Context
-import androidx.room.withTransaction
-import androidx.work.Constraints
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import com.buildkt.coroutines.IoDispatcher
 import com.buildkt.pricetrack.api.ApiRoutes.Sync
 import com.buildkt.pricetrack.api.ErrorCodes
@@ -20,11 +13,11 @@ import com.buildkt.pricetrack.data.local.PriceEntity
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.SessionManager
 import com.buildkt.pricetrack.data.local.SyncStateEntity
+import com.buildkt.pricetrack.data.local.inTransaction
 import com.buildkt.pricetrack.data.remote.SyncCursorExpiredException
 import com.buildkt.pricetrack.data.remote.SyncRemoteDataSource
 import com.buildkt.pricetrack.data.remote.toEntity
 import com.buildkt.pricetrack.data.remote.toSyncOperation
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -37,10 +30,11 @@ import kotlinx.coroutines.withContext
  * Keeps Room and the server the same: sends the edits made on this device, then pulls what changed elsewhere since the
  * last time. The last edit wins ([ConflictResolver] here, the same rule on the server). Every step can be repeated, so
  * a sync that was interrupted just runs again.
+ *
+ * After an edit, ask [SyncScheduler] for a sync instead of running one here.
  */
 @Singleton
 class SyncManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
     private val database: PriceTrackDatabase,
     private val remoteDataSource: SyncRemoteDataSource,
     private val sessionManager: SessionManager,
@@ -51,28 +45,6 @@ class SyncManager @Inject constructor(
     private val supermarkets = database.supermarketDao()
     private val prices = database.priceDao()
     private val syncState = database.syncStateDao()
-
-    /** Syncs in the background as soon as there's a network. */
-    fun requestSync() {
-        try {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-
-            val syncRequest = OneTimeWorkRequestBuilder<SyncWorker>()
-                .setConstraints(constraints)
-                .build()
-
-            // REPLACE, not KEEP: a running sync that already sent its edits wouldn't send the one just made
-            WorkManager.getInstance(context).enqueueUniqueWork(
-                SYNC_WORK_NAME,
-                ExistingWorkPolicy.REPLACE,
-                syncRequest,
-            )
-        } catch (_: IllegalStateException) {
-            // WorkManager isn't initialized in unit tests
-        }
-    }
 
     /** [syncNow] for background work: whether it succeeded, so it can be retried later. */
     suspend fun sync(): Boolean = try {
@@ -204,7 +176,7 @@ class SyncManager @Inject constructor(
     }
 
     /** Runs [block] in a transaction, unless [userId] signed out while the request ran. */
-    private suspend fun writeFor(userId: String, block: suspend () -> Unit) = database.withTransaction {
+    private suspend fun writeFor(userId: String, block: suspend () -> Unit) = database.inTransaction {
         // Inside the transaction: signing out ends the session first and then clears the tables, which waits for this
         if (sessionManager.getSession()?.userId != userId) throw SessionChangedException()
         block()
@@ -212,11 +184,9 @@ class SyncManager @Inject constructor(
 
     private class SessionChangedException : Exception()
 
-    companion object {
-        const val SYNC_WORK_NAME = "pricetrack_sync_work"
-
+    private companion object {
         /** Trying again can't help: the row isn't this user's to change, or what it refers to is gone. */
-        private val FINAL_REJECTIONS = setOf(
+        val FINAL_REJECTIONS = setOf(
             ErrorCodes.FORBIDDEN,
             ErrorCodes.NOT_FOUND,
             ErrorCodes.UNKNOWN_PRODUCT,

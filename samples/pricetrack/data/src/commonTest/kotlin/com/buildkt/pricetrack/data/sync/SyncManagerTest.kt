@@ -1,10 +1,7 @@
 package com.buildkt.pricetrack.data.sync
 
-import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.room.Room
-import androidx.test.platform.app.InstrumentationRegistry
 import com.buildkt.pricetrack.api.ErrorCodes
 import com.buildkt.pricetrack.api.PriceDto
 import com.buildkt.pricetrack.api.ProductDto
@@ -38,24 +35,19 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36]) // The newest SDK Robolectric 4.16 emulates
-class SyncManagerTest {
+/**
+ * Runs on each platform's SQLite, in a subclass. JUnit 4, as Robolectric runs nothing else; on desktop the vintage engine
+ * runs it.
+ */
+abstract class SyncManagerTest(private val database: PriceTrackDatabase) {
 
-    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val database = Room.inMemoryDatabaseBuilder(context, PriceTrackDatabase::class.java)
-        .allowMainThreadQueries()
-        .build()
     private val products = database.productDao()
     private val supermarkets = database.supermarketDao()
     private val prices = database.priceDao()
     private val session = FakeSession()
     private val remote = FakeRemote()
-    private val sync = SyncManager(context, database, remote, session, Dispatchers.Unconfined)
+    private val sync = SyncManager(database, remote, session, Dispatchers.Unconfined)
 
     @After
     fun tearDown() = database.close()

@@ -1,7 +1,5 @@
 package com.buildkt.pricetrack.data.mapper
 
-import android.database.sqlite.SQLiteConstraintException
-import android.database.sqlite.SQLiteFullException
 import com.buildkt.pricetrack.domain.AppError
 import com.buildkt.pricetrack.domain.AppErrorException
 import java.io.IOException
@@ -39,20 +37,6 @@ class ErrorMapperTest {
         val error = SerializationException("Bad json").toAppError()
         assertTrue(error is AppError.Data.Network)
         assertEquals(AppError.Data.NetworkType.SERIALIZATION, error.type)
-    }
-
-    @Test
-    fun `maps SQLiteFullException to Local DISK_FULL`() {
-        val error = SQLiteFullException("Disk full").toAppError()
-        assertTrue(error is AppError.Data.Local)
-        assertEquals(AppError.Data.LocalType.DISK_FULL, error.type)
-    }
-
-    @Test
-    fun `maps SQLiteConstraintException to Local CONSTRAINT_VIOLATION`() {
-        val error = SQLiteConstraintException("Unique constraint").toAppError()
-        assertTrue(error is AppError.Data.Local)
-        assertEquals(AppError.Data.LocalType.CONSTRAINT_VIOLATION, error.type)
     }
 
     @Test

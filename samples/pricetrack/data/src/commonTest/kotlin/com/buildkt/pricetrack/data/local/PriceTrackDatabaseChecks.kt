@@ -4,8 +4,14 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingSource.LoadParams
 import androidx.paging.PagingSource.LoadResult
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 
 /*
  * What the app relies on from its database, checked on each platform's SQLite: Android's own and the one bundled with
@@ -55,6 +61,28 @@ internal suspend fun PriceTrackDatabase.checkPricesGoWithTheirProduct() {
     productDao().deleteById("1")
 
     assertNull(priceDao().getByIdRaw("a"))
+}
+
+/** A sync writes in a transaction: a failed one leaves nothing behind, and a list on screen shows a successful one. */
+internal suspend fun PriceTrackDatabase.checkTransactions() {
+    assertFailsWith<IllegalStateException> {
+        inTransaction {
+            productDao().upsert(product(id = "1", name = "Milk"))
+            error("The sync failed")
+        }
+    }
+    assertNull(productDao().getById("1"))
+
+    val list = productDao().getPagedAllWithMinPrice()
+    assertEquals(emptyList(), list.firstPage())
+    val refreshed = CompletableDeferred<Unit>()
+    list.registerInvalidatedCallback { refreshed.complete(Unit) }
+
+    inTransaction { productDao().upsert(product(id = "1", name = "Milk")) }
+
+    // In real time, as Room tells the list from a thread of its own
+    withContext(Dispatchers.Default) { withTimeout(10.seconds) { refreshed.await() } }
+    assertEquals(listOf("Milk"), productDao().getPagedAllWithMinPrice().firstPage().map { it.name })
 }
 
 private fun supermarket(id: String, name: String, state: PendingSyncState = PendingSyncState.SYNCED) =

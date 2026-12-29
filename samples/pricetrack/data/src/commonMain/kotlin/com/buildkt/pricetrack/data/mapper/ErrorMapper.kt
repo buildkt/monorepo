@@ -1,12 +1,5 @@
 package com.buildkt.pricetrack.data.mapper
 
-import android.database.sqlite.SQLiteConstraintException
-import android.database.sqlite.SQLiteException
-import android.database.sqlite.SQLiteFullException
-import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.credentials.exceptions.GetCredentialInterruptedException
-import androidx.credentials.exceptions.GetCredentialUnknownException
-import androidx.credentials.exceptions.NoCredentialException
 import com.buildkt.pricetrack.api.ErrorCodes
 import com.buildkt.pricetrack.api.ErrorResponseDto
 import com.buildkt.pricetrack.domain.AppError
@@ -62,29 +55,11 @@ fun Throwable.toAppError(): AppError = when (this) {
     is IOException, is UnknownHostException, is ConnectException -> {
         AppError.Data.Network(type = AppError.Data.NetworkType.NO_INTERNET, message = message)
     }
-    is SQLiteFullException -> {
-        AppError.Data.Local(type = AppError.Data.LocalType.DISK_FULL, message = message)
-    }
-    is SQLiteConstraintException -> {
-        AppError.Data.Local(type = AppError.Data.LocalType.CONSTRAINT_VIOLATION, message = message)
-    }
-    is SQLiteException -> {
-        AppError.Data.Local(type = AppError.Data.LocalType.IO_ERROR, message = message)
-    }
-    is NoCredentialException -> {
-        AppError.Auth(type = AppError.AuthType.NO_CREDENTIALS, message = message)
-    }
-    is GetCredentialCancellationException -> {
-        AppError.Auth(type = AppError.AuthType.CANCELLED, message = message)
-    }
-    is GetCredentialInterruptedException -> {
-        AppError.Auth(type = AppError.AuthType.INTERRUPTED, message = message)
-    }
-    is GetCredentialUnknownException -> {
-        AppError.Auth(type = AppError.AuthType.UNKNOWN, message = message)
-    }
-    else -> AppError.Unknown(this)
+    else -> toPlatformAppError() ?: AppError.Unknown(this)
 }
+
+/** The errors each platform has classes of its own for, such as its SQLite's, or `null` for any other. */
+internal expect fun Throwable.toPlatformAppError(): AppError?
 
 /**
  * Executes a block and wraps any [Exception] into an [AppErrorException] with a mapped [AppError].

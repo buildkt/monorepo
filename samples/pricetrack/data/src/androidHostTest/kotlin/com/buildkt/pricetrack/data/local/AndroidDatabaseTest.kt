@@ -32,4 +32,7 @@ class AndroidDatabaseTest {
 
     @Test
     fun `deleting a product deletes its prices`() = runTest { database.checkPricesGoWithTheirProduct() }
+
+    @Test
+    fun `transactions roll back on failure and refresh lists on success`() = runTest { database.checkTransactions() }
 }

@@ -111,7 +111,7 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
 
    **Done, it works.** Both targets generate the checked-in schema, and the same checks pass on Android's SQLite and the
    bundled one: offline changes, full-text search, foreign keys, and the migration from version 6 to 7.
-   `SupermarketRepository` itself follows in 2.4, as it also needs `SyncManager`.
+   `SupermarketRepository` itself followed in 2.4, as it also needs `SyncManager`.
 2. **`data` to multiplatform**, one PR each:
    1. Entities, DAOs, mappers to `commonMain`; Room KSP per target. **Done with step 1**, as `convention.kmp.data`.
       `openPriceTrackDatabase` takes the file; step 3 passes the OS app-data directory.
@@ -126,8 +126,12 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
       signed out, which deletes the local database. `AuthRepositoryImpl` also clears it before saving a new session.
    4. Sync: a `SyncScheduler` interface. WorkManager `SyncWorker` on Android; on desktop a coroutine loop on
       `@ApplicationScope`, triggered at start, on an interval and when the network comes back. `SyncManager` and
-      `ConflictResolver` move unchanged.
-   5. `ErrorMapper` maps Android's `SQLiteException` and the bundled driver's equivalent in one place.
+      `ConflictResolver` move unchanged. **Done:** a JVM can't tell when the network comes back, so
+      `DesktopSyncScheduler` tries again after a failure, at most a minute apart. Repositories ask `SyncScheduler` for a
+      sync; `SyncManager` only runs it. The sync tests run on both databases. Step 3 must launch
+      `DesktopSyncScheduler.run()` once.
+   5. `ErrorMapper` maps Android's `SQLiteException` and the bundled driver's equivalent in one place. **Done with 2.4**,
+      as `SupermarketRepository` needs it. The bundled driver gives SQLite's result code only in the message.
    6. API key on desktop from the same `local.properties` / environment variable, into a generated constant.
 3. **Desktop composition root.** Manual wiring in `samples/pricetrack/desktop`: database, repositories, dispatchers.
    Hilt stays on Android (spike finding 3).
