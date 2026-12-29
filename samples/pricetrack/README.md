@@ -46,7 +46,7 @@ its page has an "Open the debug app" link.
 
 Screens read only from Room. Each edit is saved there with its time and state, and `SyncManager` (in `data`) sends
 them in batches and pulls what changed since the last cursor. It runs through WorkManager when there's a network, and
-when the user refreshes the product list. If two devices change the same row, the last edit wins.
+when the user refreshes the product list. The desktop app has no WorkManager; `DesktopSyncScheduler` is its loop. If two devices change the same row, the last edit wins.
 
 `HttpClient.useSessionTokens` refreshes the access token when needed. The session, and with it the local data, only
 goes away when the server refuses that or the user signs out.

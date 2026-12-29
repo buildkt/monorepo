@@ -88,6 +88,8 @@ class KmpDataPlugin : Plugin<Project> {
             }
             sourceSets.getByName("commonTest").dependencies {
                 implementation(libs.library("ktor.client.mock"))
+                // For tests that also run on Robolectric, which only runs JUnit 4
+                implementation(libs.library("junit"))
             }
             sourceSets.getByName("androidHostTest").dependencies {
                 // The Android host test doesn't inherit commonMain's plain-JVM project dependencies (desktopTest does)

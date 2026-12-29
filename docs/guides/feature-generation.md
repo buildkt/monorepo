@@ -57,7 +57,7 @@ BuildKT mandates a **production-ready, local-first offline** strategy. The local
 2. **Local-First Repository Mutations**:
    - All repository mutations (`create`, `update`, `delete`) write immediately to Room DB first with the appropriate `pendingSyncState` and `updatedAtMillis`. Soft deletes set `isDeleted = true` and `PENDING_DELETE`.
    - Operations return immediately to the UI without blocking on network response or failing on network disconnection.
-   - After writing to Room, call `syncManager.requestSync()` to trigger background synchronization.
+   - After writing to Room, call `syncScheduler.requestSync()` to trigger background synchronization.
 
 3. **Conflict Resolution (Last-Write-Wins - LWW)**:
    - Implement `ConflictResolver` to compare local `updatedAtMillis` vs remote `updatedAtMillis`.

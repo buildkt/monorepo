@@ -15,6 +15,8 @@ import com.buildkt.pricetrack.data.remote.AuthRemoteDataSource
 import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.sync.SyncManager
+import com.buildkt.pricetrack.data.sync.SyncScheduler
+import com.buildkt.pricetrack.data.sync.WorkManagerSyncScheduler
 import com.buildkt.pricetrack.domain.repository.AuthRepository
 import com.buildkt.pricetrack.domain.repository.PriceRepository
 import com.buildkt.pricetrack.domain.repository.ProductRepository
@@ -29,6 +31,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 @Module
 @InstallIn(SingletonComponent::class)
 internal object RepositoryModule {
+
+    @Provides
+    fun provideSyncScheduler(scheduler: WorkManagerSyncScheduler): SyncScheduler = scheduler
 
     @Provides
     @Singleton
@@ -49,12 +54,12 @@ internal object RepositoryModule {
     fun providePriceRepository(
         priceDao: PriceDao,
         supermarketDao: SupermarketDao,
-        syncManager: SyncManager,
+        syncScheduler: SyncScheduler,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): PriceRepository = PriceRepositoryImpl(
         priceDao = priceDao,
         supermarketDao = supermarketDao,
-        syncManager = syncManager,
+        syncScheduler = syncScheduler,
         ioDispatcher = ioDispatcher,
     )
 
@@ -66,6 +71,7 @@ internal object RepositoryModule {
         productRemoteDataSource: ProductRemoteDataSource,
         openFoodFactsRemoteDataSource: OpenFoodFactsRemoteDataSource,
         syncManager: SyncManager,
+        syncScheduler: SyncScheduler,
         apiEndpoint: ApiEndpoint,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): ProductRepository = ProductRepositoryImpl(
@@ -75,6 +81,7 @@ internal object RepositoryModule {
         openFoodFactsRemoteDataSource = openFoodFactsRemoteDataSource,
         apiEndpoint = apiEndpoint,
         syncManager = syncManager,
+        syncScheduler = syncScheduler,
         ioDispatcher = ioDispatcher,
     )
 
@@ -84,11 +91,13 @@ internal object RepositoryModule {
         supermarketDao: SupermarketDao,
         sessionManager: SessionManager,
         syncManager: SyncManager,
+        syncScheduler: SyncScheduler,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): SupermarketRepository = SupermarketRepositoryImpl(
         supermarketDao = supermarketDao,
         sessionManager = sessionManager,
         syncManager = syncManager,
+        syncScheduler = syncScheduler,
         ioDispatcher = ioDispatcher,
     )
 }

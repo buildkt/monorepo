@@ -26,6 +26,9 @@ class DesktopDatabaseTest {
     fun `deleting a product deletes its prices`() = withDatabase { checkPricesGoWithTheirProduct() }
 
     @Test
+    fun `transactions roll back on failure and refresh lists on success`() = withDatabase { checkTransactions() }
+
+    @Test
     fun `data survives a restart, in a folder created on first use`() = runTest {
         val file = folder.resolve("PriceTrack").resolve("price_track.db")
         val supermarket = SupermarketEntity(id = "1", name = "Jumbo", logoUri = "", mapsLink = "", userId = null)

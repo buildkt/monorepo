@@ -47,8 +47,8 @@ server/
 4. **Sync**: add it to `SyncEntity`, `SyncOperationDto`, `SyncResultDto`, `SyncChangesDto` and `SyncService`; parents
    before children.
 5. **App**: the Room entity with `updatedAtMillis`, `pendingSyncState` and `isDeleted`, a migration, the mapper to
-   `SyncOperationDto`, and its part in `SyncManager`. Repositories write to Room and call `requestSync()`; they never
-   call the API for synced data.
+   `SyncOperationDto`, and its part in `SyncManager`. Repositories write to Room and call
+   `SyncScheduler.requestSync()`; they never call the API for synced data.
 6. **Tests**: see below.
 
 ## Tests

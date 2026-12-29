@@ -18,6 +18,7 @@ import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.sync.ProductSyncMediator
 import com.buildkt.pricetrack.data.sync.SyncManager
+import com.buildkt.pricetrack.data.sync.SyncScheduler
 import com.buildkt.pricetrack.domain.Product
 import com.buildkt.pricetrack.domain.ProductInfo
 import com.buildkt.pricetrack.domain.repository.ProductRepository
@@ -38,6 +39,7 @@ class ProductRepositoryImpl @Inject constructor(
     private val remoteDataSource: ProductRemoteDataSource,
     private val openFoodFactsRemoteDataSource: OpenFoodFactsRemoteDataSource,
     private val syncManager: SyncManager,
+    private val syncScheduler: SyncScheduler,
     private val apiEndpoint: ApiEndpoint,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ProductRepository {
@@ -138,7 +140,7 @@ class ProductRepositoryImpl @Inject constructor(
             )
             productDao.upsert(entity)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
 
             entity.toDomain(imageUrl = buildImageUrl(imagePath))
         }
@@ -168,7 +170,7 @@ class ProductRepositoryImpl @Inject constructor(
             )
             productDao.upsert(entity)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
         }
     }
 
@@ -180,7 +182,7 @@ class ProductRepositoryImpl @Inject constructor(
             }
             productDao.markDeleted(id)
 
-            syncManager.requestSync()
+            syncScheduler.requestSync()
         }
     }
 
@@ -196,7 +198,7 @@ class ProductRepositoryImpl @Inject constructor(
                 productDao.upsert(entity)
                 deletedProductCache.remove(productId)
 
-                syncManager.requestSync()
+                syncScheduler.requestSync()
                 entity.toDomain(imageUrl = buildImageUrl(entity.imagePath))
             } else {
                 null
