@@ -1,7 +1,8 @@
 package com.buildkt.pricetrack.data.local
 
 import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 /**
  * The [PriceTrackDatabase] versions and the migrations between them.
@@ -12,6 +13,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  *
  * To change the schema: bump [VERSION], add a `Migration(VERSION - 1, VERSION)` (or an `@AutoMigration`) to [ALL],
  * build to export the new schema, and check in its JSON with the change.
+ *
+ * Migrations run on Android and on desktop, so override `migrate(connection: SQLiteConnection)` and use
+ * `connection.execSQL(…)`. The overload with a `SupportSQLiteDatabase` exists on Android only.
  */
 object PriceTrackMigrations {
 
@@ -26,12 +30,12 @@ object PriceTrackMigrations {
 
     /** Delta sync: the server's change cursor replaces the product list's paging keys. */
     private val MIGRATION_6_7 = object : Migration(6, 7) {
-        override fun migrate(db: SupportSQLiteDatabase) {
-            db.execSQL(
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
                 "CREATE TABLE IF NOT EXISTS `sync_state` " +
                     "(`id` INTEGER NOT NULL, `cursor` TEXT NOT NULL, PRIMARY KEY(`id`))"
             )
-            db.execSQL("DROP TABLE IF EXISTS `product_remote_keys`")
+            connection.execSQL("DROP TABLE IF EXISTS `product_remote_keys`")
         }
     }
 

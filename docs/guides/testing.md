@@ -214,14 +214,15 @@ class MyRepositoryImplTest {
 
 ### Room schemas and migration tests
 
-The data convention plugin (`convention.android.data`) applies Room's Gradle plugin, so every build exports the
+The data convention plugins (`convention.android.data`, `convention.kmp.data`) apply Room's Gradle plugin, so every build exports the
 database schema to the module's `schemas/` folder. **Check the JSON in**: a schema change then shows up in review.
 
 Room needs a migration for every version bump, or it would rebuild the database and lose changes still waiting to
 sync. Keep the versions and migrations in one place, as pricetrack's `PriceTrackMigrations` does:
 
 1. **Bump the version** (`PriceTrackMigrations.VERSION`, used by `@Database(version = …)`).
-2. **Add the migration**: a `Migration(n, n + 1)` (or an `@AutoMigration`) to `PriceTrackMigrations.ALL`.
+2. **Add the migration**: a `Migration(n, n + 1)` (or an `@AutoMigration`) to `PriceTrackMigrations.ALL`. In a
+   multiplatform data module, override `migrate(connection: SQLiteConnection)`, which both platforms call.
 3. **Export the schema:** build, and check in the new `schemas/…/<n + 1>.json`.
 
 `PriceTrackMigrationTest` (Robolectric, `MigrationTestHelper`) then fails on any of these:
@@ -229,11 +230,14 @@ sync. Keep the versions and migrations in one place, as pricetrack's `PriceTrack
 - a broken chain of migrations;
 - a migration whose result differs from the entities.
 
+pricetrack's database also runs on desktop, on the SQLite bundled with the app. `DesktopDatabaseTest` migrates the same
+schemas there, and `PriceTrackDatabaseChecks` (in `commonTest`) holds the checks that both platforms' tests run.
+
 Changing an entity without bumping the version can't be caught by a test: the build silently rewrites the current
 version's JSON. Look out for a modified (not added) schema file in a diff.
 
 Robolectric tests are JUnit 4. The modules run on the JUnit Platform, so a module with Robolectric tests also needs
-`testRuntimeOnly(libs.junit.vintage.engine)` (the data plugin adds it). Use `@Config(sdk = [36])`: it's the
+`testRuntimeOnly(libs.junit.vintage.engine)` (the data plugins add it). Use `@Config(sdk = [36])`: it's the
 newest SDK Robolectric 4.16 emulates, and without it a test would ask for the apps' `targetSdk`, 37.
 
 ## App Smoke Test

@@ -125,7 +125,7 @@ All code is checked automatically; run these before opening a PR (CI runs all of
     - **Network**: Map Ktor's `ResponseException` to `AppError.Data.Network`.
     - **Local**: Map Room's `SQLiteException` to `AppError.Data.Local`.
     - **Auth**: Map Credential Manager's `NoCredentialException` or `GetCredentialCancellationException` to `AppError.Auth`.
-    - Use a `runDataCatching` utility to wrap repository calls and consistently propagate these errors (see `samples/pricetrack/data/src/main/kotlin/com/buildkt/pricetrack/data/mapper/ErrorMapper.kt`).
+    - Use a `runDataCatching` utility to wrap repository calls and consistently propagate these errors (see `samples/pricetrack/data/src/androidMain/kotlin/com/buildkt/pricetrack/data/mapper/ErrorMapper.kt`).
 - **Presentation**: Resolve `AppError` into user-friendly localized strings in the UI layer. Use `@Composable` extension functions to map errors to `stringResource` calls, ensuring consistent error messaging across the app (see `samples/pricetrack/feature/authentication-create/src/main/kotlin/com/buildkt/pricetrack/feature/authenticationcreate/CreateAccountPane.kt`).
 
 ## Pull requests and stacking
