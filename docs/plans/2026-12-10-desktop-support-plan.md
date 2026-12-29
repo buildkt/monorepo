@@ -120,7 +120,10 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
       client reads the session through `SessionStore`, which 2.3 implements for desktop. The Open Food Facts client is
       still built in `RemoteModule`; it moves with the product screens (M3).
    3. `SessionManager` on multiplatform DataStore. Tokens on desktop go to the OS credential store, not a plain file
-      (decision gate).
+      (decision gate). **Done:** the credential store holds a random key, and the tokens are encrypted with it in the
+      DataStore file, as Windows limits an entry to 2,560 bytes. Tried on Windows only; macOS and Linux still need a run.
+      Step 3 must handle `TokensUnavailableException` (the key can't be read): ask to sign in, but don't treat it as
+      signed out, which deletes the local database. `AuthRepositoryImpl` also clears it before saving a new session.
    4. Sync: a `SyncScheduler` interface. WorkManager `SyncWorker` on Android; on desktop a coroutine loop on
       `@ApplicationScope`, triggered at start, on an interval and when the network comes back. `SyncManager` and
       `ConflictResolver` move unchanged.
@@ -238,7 +241,7 @@ library itself a multiplatform showcase.
 | Lint on shared code | M0, PR 0.2 | **Decided:** Android Lint on both targets, through the `com.android.lint` plugin. The architecture rules have since moved to Detekt, so they no longer depend on Android tooling ([buildkt/monorepo#193](https://github.com/buildkt/monorepo/issues/193)). |
 | First merge of the base branch into `main` | End of M0 | Merge (recommended: no feature changed yet) or keep everything on the base branch |
 | Desktop database | M1, step 1 | **Decided:** Room multiplatform, with the bundled SQLite driver on desktop |
-| Desktop token storage | M1, step 2.3 | OS credential store (Windows Credential Manager, macOS Keychain, Secret Service), or an encrypted file |
+| Desktop token storage | M1, step 2.3 | **Decided:** an encrypted file, with its key in the OS credential store (Windows Credential Manager, macOS Keychain, Secret Service) through `java-keyring` |
 | Injection framework | M5, step 3 | Hilt plus a provider, Metro, or Koin |
 | Code signing | M6 | Unsigned releases, or signing certificates and macOS notarization |
 | Web | After M6 | A separate plan: `BigDecimal`, `javax.inject`, OkHttp and browser storage stop working, and Detekt can't resolve types in web-only source sets, so most architecture rules skip them |

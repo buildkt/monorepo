@@ -94,7 +94,7 @@ All code is checked automatically; run these before opening a PR (CI runs all of
     - **Keys and endpoints**: never a literal in source. Read them from the git-ignored `local.properties` (with an environment variable for CI) into a `BuildConfig` field; see `samples/pricetrack/composition/build.gradle.kts` and `samples/pricetrack/README.md`.
     - **No `runBlocking`**: Ktor interceptors and response validators already run in coroutines, so call suspend functions (such as `SessionManager`) directly.
     - **Logging**: install Ktor `Logging` in debug builds only (`BuildConfig.DEBUG`) and mask the `Authorization` header (and any key header) with `sanitizeHeader`.
-- **Session Management**: Use `SessionManager` (via `DataStore`) in the `data` layer to persist `accessToken`, `refreshToken`, and `userId`.
+- **Session Management**: Use `SessionManager` (via `DataStore`) in the `data` layer to persist `accessToken`, `refreshToken`, and `userId`. On desktop its `TokenCipher` encrypts the tokens with a key in the OS credential store. A `TokensUnavailableException` is not a sign-out: never clear local data on it.
 
 ### Presentation layer
 - **MVI Screens**:

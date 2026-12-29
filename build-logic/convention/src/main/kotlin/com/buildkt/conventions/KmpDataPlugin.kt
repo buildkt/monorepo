@@ -68,6 +68,7 @@ class KmpDataPlugin : Plugin<Project> {
                 implementation(libs.library("kotlinx.coroutines.core"))
                 implementation(libs.library("room.runtime"))
                 implementation(libs.library("room.paging"))
+                implementation(libs.library("androidx.datastore.preferences"))
                 implementation(libs.library("androidx.paging.common"))
                 implementation(libs.library("javax.inject"))
                 implementation(libs.library("kotlinx.serialization.json"))
@@ -105,7 +106,8 @@ class KmpDataPlugin : Plugin<Project> {
 
         // Room's generated code uses Room's internal API. On Android, lint skips generated code by itself. commonMain is
         // still checked there; the only code that loses this check is desktopMain
-        extensions.configure<Lint> { disable += "RestrictedApi" }
+        // TrulyRandom is about Android 4.3 and older
+        extensions.configure<Lint> { disable += setOf("RestrictedApi", "TrulyRandom") }
 
         dependencies {
             // The version the apps run with. The data libraries ask for an older one, whose lint checks no longer load

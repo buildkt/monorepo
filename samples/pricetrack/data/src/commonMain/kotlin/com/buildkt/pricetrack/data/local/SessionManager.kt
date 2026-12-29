@@ -1,26 +1,21 @@
 package com.buildkt.pricetrack.data.local
 
-import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.buildkt.pricetrack.domain.Session
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session_prefs")
+/** Each platform has an `openSessionManager` that says where the session is kept and how its tokens are protected. */
+open class SessionManager(private val dataStore: DataStore<Preferences>, private val tokenCipher: TokenCipher) :
+    SessionStore {
 
-@Singleton
-open class SessionManager @Inject constructor(@ApplicationContext private val context: Context) : SessionStore {
     private val accessTokenKey = stringPreferencesKey("access_token")
 
     private val expiresAtKey = longPreferencesKey("expires_at")
@@ -34,14 +29,14 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
     private val isBiometricEnabledKey = booleanPreferencesKey("is_biometric_enabled")
 
     open val isBiometricEnabled: Flow<Boolean>
-        get() = context
-            .sessionDataStore
+        get() = dataStore
             .data
             .map { prefs -> prefs[isBiometricEnabledKey] ?: false }
             .distinctUntilChanged()
 
+    /** The session, or `null` if nobody is signed in. Fails with [TokensUnavailableException] if it can't tell. */
     open val session: Flow<Session?>
-        get() = context.sessionDataStore.data.map { prefs ->
+        get() = dataStore.data.map { prefs ->
             val accessToken = prefs[accessTokenKey]
             val refreshToken = prefs[refreshTokenKey]
             val userId = prefs[userIdKey]
@@ -49,16 +44,24 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
             val userEmail = prefs[userEmailKey]
 
             if (accessToken != null && refreshToken != null && userId != null) {
-                Session(accessToken, refreshToken, userId, userEmail, expiresAt)
+                Session(
+                    accessToken = tokenCipher.decrypt(accessToken),
+                    refreshToken = tokenCipher.decrypt(refreshToken),
+                    userId = userId,
+                    email = userEmail,
+                    expiresAt = expiresAt,
+                )
             } else {
                 null
             }
         }
 
     override suspend fun saveSession(session: Session) {
-        context.sessionDataStore.edit { prefs ->
-            prefs[accessTokenKey] = session.accessToken
-            prefs[refreshTokenKey] = session.refreshToken
+        val accessToken = tokenCipher.encrypt(session.accessToken)
+        val refreshToken = tokenCipher.encrypt(session.refreshToken)
+        dataStore.edit { prefs ->
+            prefs[accessTokenKey] = accessToken
+            prefs[refreshTokenKey] = refreshToken
             prefs[userIdKey] = session.userId
 
             session.expiresAt?.let { prefs[expiresAtKey] = it }
@@ -67,7 +70,7 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
     }
 
     override suspend fun clearSession() {
-        context.sessionDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs.remove(accessTokenKey)
             prefs.remove(refreshTokenKey)
             prefs.remove(userIdKey)
@@ -79,7 +82,7 @@ open class SessionManager @Inject constructor(@ApplicationContext private val co
     override suspend fun getSession() = session.first()
 
     suspend fun setBiometricEnabled(enabled: Boolean) {
-        context.sessionDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[isBiometricEnabledKey] = enabled
         }
     }

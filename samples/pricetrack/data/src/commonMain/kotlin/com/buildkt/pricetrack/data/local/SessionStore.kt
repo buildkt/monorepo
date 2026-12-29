@@ -2,7 +2,7 @@ package com.buildkt.pricetrack.data.local
 
 import com.buildkt.pricetrack.domain.Session
 
-/** Where the signed-in user's session is kept: on Android, `SessionManager`. */
+/** Where the signed-in user's session is kept: see [SessionManager]. */
 interface SessionStore {
 
     /** The current session, or `null` if nobody is signed in. */
