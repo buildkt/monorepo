@@ -13,3 +13,13 @@ internal val water = Habit(
     dailyGoal = 2_000,
     quickAddAmounts = listOf(250, 500),
 )
+
+internal val meditation = Habit(
+    id = "meditation",
+    name = "Meditation",
+    icon = HabitIcon.MEDITATION,
+    type = HabitType.DURATION,
+    unitLabel = null,
+    dailyGoal = 600,
+    quickAddAmounts = listOf(300, 600),
+)

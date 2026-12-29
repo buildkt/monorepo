@@ -1,12 +1,15 @@
 package com.buildkt.habittrack.feature.today
 
+import com.buildkt.habittrack.domain.ActiveTimer
 import com.buildkt.habittrack.domain.AppError
 import com.buildkt.habittrack.domain.AppErrorException
 import com.buildkt.habittrack.domain.Habit
 import com.buildkt.habittrack.domain.HabitDay
 import com.buildkt.habittrack.domain.HabitEntry
+import com.buildkt.habittrack.domain.HabitType
 import com.buildkt.habittrack.domain.repository.HabitEntryRepository
 import com.buildkt.habittrack.domain.repository.HabitRepository
+import com.buildkt.habittrack.domain.repository.TimerRepository
 import com.buildkt.mvi.DefaultStateHolder
 import com.buildkt.mvi.android.NavigationEvent
 import java.time.Clock
@@ -36,15 +39,22 @@ class TodaySideEffectsTest {
 
     private val entries = FakeHabitEntryRepository()
 
+    private val timers = FakeTimerRepository()
+
     private fun TestScope.clockAt(start: LocalDateTime) = VirtualClock(
         start = start.atZone(ZoneId.of("Europe/Amsterdam")).toInstant(),
         elapsedMillis = { testScheduler.currentTime },
     )
 
-    private fun TestScope.screen(clock: Clock = clockAt(monday.atTime(12, 0))) = Screen(
+    private fun TestScope.screen(
+        clock: Clock = clockAt(monday.atTime(12, 0)),
+        habits: List<Habit> = listOf(water),
+    ) = Screen(
         scope = this,
-        sideEffects = TodaySideEffects(FakeHabitRepository(listOf(water)), entries, clock),
+        sideEffects = TodaySideEffects(FakeHabitRepository(habits), entries, timers, clock),
     )
+
+    private fun Screen.timers() = state.habits?.map { it.timer }
 
     @Test
     fun `a quick add updates the total, and undo takes it back`() = runTest {
@@ -126,6 +136,44 @@ class TodaySideEffectsTest {
     }
 
     @Test
+    fun `starting the timer opens it, and only one habit can be timed at a time`() = runTest {
+        val reading = meditation.copy(id = "reading")
+        val screen = screen(habits = listOf(water, meditation, reading))
+        assertEquals(listOf(null, TimerStatus.READY, TimerStatus.READY), screen.timers())
+
+        screen.send(TodayIntent.StartTimer(meditation.id))
+        assertEquals(TodayIntent.OpenTimer(meditation.id), screen.intents.last { it !is TodayIntent.LoadResult })
+        assertEquals(listOf(null, TimerStatus.RUNNING, null), screen.timers())
+
+        timers.active.value = timers.active.value?.pause(Instant.now())
+        runCurrent()
+        assertEquals(listOf(null, TimerStatus.PAUSED, null), screen.timers())
+    }
+
+    @Test
+    fun `a session of a habit that was deleted, or isn't measured in time anymore, is ignored`() = runTest {
+        val screen = screen(habits = listOf(meditation, meditation.copy(id = "changed", type = HabitType.NUMBER)))
+
+        listOf("deleted", "changed").forEach { habitId ->
+            timers.active.value = ActiveTimer.start(habitId, clockAt(monday.atTime(12, 0)))
+            runCurrent()
+            assertEquals(listOf(TimerStatus.READY, null), screen.timers())
+        }
+    }
+
+    @Test
+    fun `a timer that can't be started shows an error`() = runTest {
+        val screen = screen(habits = listOf(meditation))
+        val error = AppError.Local(AppError.LocalType.DISK_FULL)
+        timers.error = error
+
+        screen.send(TodayIntent.StartTimer(meditation.id))
+
+        assertEquals(TodaySnackbar.Failed(error), screen.state.snackbar)
+        assertEquals(listOf<TimerStatus?>(TimerStatus.READY), screen.timers())
+    }
+
+    @Test
     fun `failures are shown, and loading can be retried`() = runTest {
         val error = AppError.Local(AppError.LocalType.DISK_FULL)
         entries.error = error
@@ -151,9 +199,15 @@ class TodaySideEffectsTest {
 @OptIn(ExperimentalCoroutinesApi::class)
 private class Screen(private val scope: TestScope, sideEffects: TodaySideEffects) {
 
+    /** Everything the screen received, including what its side effects sent. */
+    val intents = mutableListOf<TodayIntent>()
+
     private val holder = DefaultStateHolder<TodayUiState, TodayIntent, NavigationEvent>(
         initialState = TodayUiState(),
-        reducer = TodayReducer,
+        reducer = { state, intent ->
+            intents += intent
+            TodayReducer.reduce(state, intent)
+        },
         sideEffects = sideEffects,
         coroutineScope = scope.backgroundScope,
     )
@@ -189,6 +243,23 @@ private class FakeHabitRepository(private val habits: List<Habit>) : HabitReposi
     override suspend fun create(habit: Habit): Habit = error("Not used")
     override suspend fun update(habit: Habit) = error("Not used")
     override suspend fun delete(id: String) = error("Not used")
+}
+
+private class FakeTimerRepository : TimerRepository {
+
+    /** Thrown when saving while it's set. */
+    var error: AppError? = null
+
+    val active = MutableStateFlow<ActiveTimer?>(null)
+
+    override fun observeActive(): Flow<ActiveTimer?> = active
+
+    override suspend fun save(timer: ActiveTimer) {
+        error?.let { throw AppErrorException(it) }
+        active.value = timer
+    }
+
+    override suspend fun clear() = error("Not used")
 }
 
 private class FakeHabitEntryRepository : HabitEntryRepository {

@@ -9,6 +9,8 @@ import com.buildkt.habittrack.feature.habitform.HabitFormRoute
 import com.buildkt.habittrack.feature.habitform.habitFormPane
 import com.buildkt.habittrack.feature.settings.SettingsRoute
 import com.buildkt.habittrack.feature.settings.settingsPane
+import com.buildkt.habittrack.feature.timer.TimerRoute
+import com.buildkt.habittrack.feature.timer.timerPane
 import com.buildkt.habittrack.feature.today.TodayRoute
 import com.buildkt.habittrack.feature.today.todayPane
 import com.buildkt.mvi.android.NavigationEvent
@@ -28,6 +30,8 @@ internal fun NavGraphBuilder.habitTrackNavigation(navController: NavController) 
                 addHabit = navigateToRoute { _, _ -> HabitFormRoute(habitId = null) }
 
                 habitSelected = navigateToRoute { _, intent -> HabitDetailRoute(habitId = intent.habitId) }
+
+                openTimer = navigateToRoute { _, intent -> TimerRoute(habitId = intent.habitId) }
 
                 openSettings = navigateToRoute { _, _ -> SettingsRoute }
             }
@@ -53,6 +57,14 @@ internal fun NavGraphBuilder.habitTrackNavigation(navController: NavController) 
 
         settingsPane(navController = navController) {
             sideEffects {
+                navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
+            }
+        }
+
+        timerPane(navController = navController) {
+            sideEffects {
+                sessionEnded = navigateToEvent(event = NavigationEvent.PopBack)
+
                 navigateBack = navigateToEvent(event = NavigationEvent.PopBack)
             }
         }

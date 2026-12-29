@@ -45,7 +45,7 @@ using the same model as the ones the user creates. A new habit is new data, neve
 
 1. **Log water:** open the app → tap `+250 ml` on the Water card → the total updates → *Undo* is offered.
 2. **Log another amount:** tap a card's *Other amount* → enter it in a bottom sheet → save.
-3. **Meditate:** tap *Start* on the Meditation card → the timer runs → *Finish* saves the elapsed time.
+3. **Meditate:** tap *Start timer* on the Meditation card → the timer runs → *Finish* saves the elapsed time.
    A session done without the app is logged by hand, as in flow 2.
 4. **Add a habit:** tap *Add habit* → name, type, unit, daily goal, quick-add amounts → it appears on Today.
 5. **Fix a mistake:** open a habit → pick a day → edit or delete an entry, or add a missed one.
@@ -57,10 +57,10 @@ Each screen is one feature module.
 
 | Screen | Module | Purpose | Main intents | Version |
 |--------|--------|---------|--------------|---------|
-| `TodayPane` | `today` | A card per habit: total, goal, progress, quick-add buttons. The *Other amount* sheet lives here | `QuickAdd`, `OtherAmountSaved`, `UndoLastEntry`, `HabitSelected`, `StartTimer`, `AddHabit`, `OpenSettings` | v1 |
+| `TodayPane` | `today` | A card per habit: total, goal, progress, quick-add buttons. The *Other amount* sheet lives here | `QuickAdd`, `OtherAmountSaved`, `UndoLastEntry`, `HabitSelected`, `StartTimer`, `OpenTimer`, `AddHabit`, `OpenSettings` | v1 |
 | `HabitFormPane` | `habit-form` | Add or edit a habit (one destination, `habitId: String? = null`) | `NameChanged`, `TypeSelected`, `GoalChanged`, `QuickAddAmountChanged`, `Save` | v1 |
 | `HabitDetailPane` | `habit-detail` | Chart of the last 7 or 30 days, current and best streak, a day's entries | `RangeSelected`, `DaySelected`, `AddEntry`, `EntryClicked`, `EntryDeleted`, `EditHabit`, `DeleteHabitClicked` | v1 |
-| `TimerPane` | `timer` | Start, pause and finish a timed session | `Start`, `Pause`, `Finish`, `Discard` | v1 |
+| `TimerPane` | `timer` | Start, pause and finish a timed session | `Start`, `Pause`, `Finish`, `Discard`, `DiscardConfirmed` | v1 |
 | `SettingsPane` | `settings` | Choose the mode and the color theme | `ModeSelected`, `PaletteSelected`, `NavigateBack` | v1 |
 | `ProgressPane` | `progress` | This week, all habits by day | `WeekChanged`, `HabitSelected` | v1.1 |
 | `HabitListPane` | `habit-list` | Reorder, archive and restore habits | `HabitMoved`, `Archive`, `Restore` | v1.1 |
@@ -150,6 +150,7 @@ data class AppSettings(
 - **Each log is its own entry**; a day's total is the sum. This gives undo, editing and a per-day log.
 - **An entry stores its local date** when logged. Changing time zone later doesn't move it to another day. A timer
   session that crosses midnight counts towards the day it started.
+- **One session is timed at a time.** While one runs or is paused, other habits don't offer the timer.
 - **Goals have a history.** A new goal applies from today on, so raising it doesn't turn past successes into failures.
   This is hard to add later, as the old goals would already be lost.
 - **Streak:** consecutive days that met their goal. Today counts once met, but doesn't break the streak while
@@ -215,7 +216,8 @@ goal not above zero, amount not above zero, type changed on a habit with entries
   repo's data rules require. v1 has no `SyncManager`, `SyncWorker` or Ktor client, because there's nothing to sync with.
   Rows stay pending, so a later backend can upload everything.
 - **Dates** are stored as ISO text (`2026-12-24`), which sorts and filters correctly in SQL.
-- **The running timer** lives in DataStore as its start time and accumulated time, so it survives the app being killed.
+- **The running timer** lives in DataStore as when it was last resumed and the time from before that, so it survives the
+  app being killed. It has the ID of the entry it becomes, so an interrupted *Finish* can't log it twice.
 - **Settings** live in DataStore. An unknown or missing value falls back to the default, as does *Wallpaper colors*
   restored from a backup onto a phone older than Android 12.
 - **Ready-made habits** are added in the transaction that creates the database (`StarterHabitsCallback`), so they're
@@ -223,7 +225,8 @@ goal not above zero, amount not above zero, type changed on a habit with entries
 - **Time** comes from an injected `java.time.Clock`, so tests can set the date. It reads the phone's time zone each
   time, so a trip doesn't log to the wrong day. Min SDK 26 supports `java.time`.
 - **Android backup** must cover the database and settings, and be tested: without an account, it's the only copy off
-  the phone.
+  the phone. The running timer has its own DataStore file, which backups leave out: on a restored phone, it would have
+  been running since the backup.
 
 ---
 
@@ -307,9 +310,9 @@ screens so that they are built and checked against every theme.
 **Done when** a user-made habit ("Reading, 20 pages") works exactly like Water.
 
 ### 6. Meditation timer
-- [ ] `timer`: start, pause, finish, discard. Available to any `DURATION` habit.
-- [ ] Today shows a session in progress.
-- [ ] Test that Android backup restores the database and settings.
+- [x] `timer`: start, pause, finish, discard. Available to any `DURATION` habit.
+- [x] Today shows a session in progress.
+- [x] Test that Android backup restores the database and settings.
 
 **Done when** a running session survives killing the app. **This completes v1.**
 
@@ -326,16 +329,16 @@ screens so that they are built and checked against every theme.
 
 ## Acceptance criteria (v1)
 
-- [ ] A quick add takes one tap from Today, and can be undone.
-- [ ] Everything works in airplane mode.
-- [ ] Adding a habit needs no code change, and no screen checks for "water", "meditation" or "fruit".
-- [ ] Changing a goal leaves past days' results as they were.
-- [ ] Progress is announced by TalkBack and never shown by color alone.
-- [ ] Changing the mode or color theme updates the whole app at once and survives a restart.
-- [ ] Text meets WCAG AA contrast in every fixed color theme, light and dark.
-- [ ] All text is in `strings.xml`.
-- [ ] Reducers and SideEffects have unit tests; each Pane has previews covered by screenshot tests.
-- [ ] `ktlintCheck`, `lint`, `assertModuleGraph`, tests and `assembleRelease` pass, and the release build launches.
+- [x] A quick add takes one tap from Today, and can be undone.
+- [x] Everything works in airplane mode.
+- [x] Adding a habit needs no code change, and no screen checks for "water", "meditation" or "fruit".
+- [x] Changing a goal leaves past days' results as they were.
+- [x] Progress is announced by TalkBack and never shown by color alone.
+- [x] Changing the mode or color theme updates the whole app at once and survives a restart.
+- [x] Text meets WCAG AA contrast in every fixed color theme, light and dark.
+- [x] All text is in `strings.xml`.
+- [x] Reducers and SideEffects have unit tests; each Pane has previews covered by screenshot tests.
+- [x] `ktlintCheck`, `lint`, `assertModuleGraph`, tests and `assembleRelease` pass, and the release build launches.
 
 ---
 

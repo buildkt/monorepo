@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A time: "Elapsed time: 07:32" -->
+    <string name="habittrack_timer_elapsed_content_description">Elapsed time: %1$s</string>
+    <string name="habittrack_timer_paused_text">Paused</string>
+
+    <!-- The day's total and the daily goal: "12 min of 20 min" -->
+    <string name="habittrack_timer_progress_text">%1$s of %2$s</string>
+    <string name="habittrack_timer_goal_met_icon_content_description">Goal met</string>
+
+    <string name="habittrack_timer_start_button_label">Start</string>
+    <string name="habittrack_timer_finish_button_label">Finish</string>
+    <string name="habittrack_timer_pause_button_label">Pause</string>
+    <string name="habittrack_timer_resume_button_label">Resume</string>
+    <string name="habittrack_timer_discard_button_label">Discard</string>
+    <string name="habittrack_timer_background_message">The timer keeps running if you leave this screen or close the app.</string>
+
+    <string name="habittrack_timer_discard_dialog_title">Discard this session?</string>
+    <string name="habittrack_timer_discard_dialog_message">Its time won\'t be logged.</string>
+    <string name="habittrack_timer_discard_cancel_button_label">Cancel</string>
+
+    <string name="habittrack_timer_error_state_title">The timer couldn\'t be loaded</string>
+    <string name="habittrack_timer_disk_full_error_message">Your phone\'s storage is full. Free up some space and try again.</string>
+    <string name="habittrack_timer_not_found_error_message">This habit doesn\'t exist anymore.</string>
+    <string name="habittrack_timer_unknown_error_message">Something went wrong. Try again.</string>
+
+    <string name="habittrack_timer_seconds_amount">%1$s s</string>
+    <string name="habittrack_timer_minutes_amount">%1$s min</string>
+    <string name="habittrack_timer_hours_amount">%1$s h</string>
+    <string name="habittrack_timer_hours_minutes_amount">%1$s h %2$s min</string>
+</resources>
