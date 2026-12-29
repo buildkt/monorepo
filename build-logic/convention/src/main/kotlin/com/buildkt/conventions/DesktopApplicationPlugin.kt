@@ -13,6 +13,7 @@ import org.gradle.api.Project
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.compose.ComposePlugin
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
@@ -20,7 +21,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 /**
  * Desktop app (`samples/<app>/desktop`): a Compose Desktop (JVM) entry point and composition root for the app's
  * multiplatform features. The module sets `compose.desktop.application.mainClass` and
- * `compose.resources.packageOfResClass` itself.
+ * `compose.resources.packageOfResClass` itself. For settings that aren't in source, it gives `generateBuildConfig` the
+ * constants of its `BuildConfig` ([GenerateBuildConfigTask]).
  *
  * Part of the desktop work: see `docs/plans/2026-12-10-desktop-support-plan.md`.
  */
@@ -37,8 +39,12 @@ class DesktopApplicationPlugin : Plugin<Project> {
         configureDetekt("detektMain")
         registerEmptyLintTask()
 
+        val generateBuildConfig = tasks.register<GenerateBuildConfigTask>("generateBuildConfig") {
+            outputDirectory.set(layout.buildDirectory.dir("generated/buildConfig"))
+        }
         extensions.configure<KotlinJvmProjectExtension> {
             jvmToolchain(jdkVersion = AndroidConfiguration.JDK_VERSION)
+            sourceSets.getByName("main").kotlin.srcDir(generateBuildConfig)
         }
         tasks.withType<Test>().configureEach { useJUnitPlatform() }
 

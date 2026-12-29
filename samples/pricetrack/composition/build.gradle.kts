@@ -1,4 +1,4 @@
-import java.util.Properties
+import com.buildkt.conventions.localSetting
 
 plugins {
     alias(libs.plugins.convention.android.composition)
@@ -9,13 +9,8 @@ plugins {
  * `PRICETRACK_API_BASE_URL` environment variable (for CI), else the server on the development machine as an emulator
  * sees it (`./gradlew :samples:pricetrack:server:runDev`). Must end with `/`.
  */
-val localProperties = Properties().apply {
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-}
 val apiBaseUrl: String = run {
-    val url = localProperties.getProperty("pricetrack.api.baseUrl")
-        ?: providers.environmentVariable("PRICETRACK_API_BASE_URL").orNull
-        ?: "http://10.0.2.2:8080/"
+    val url = localSetting("pricetrack.api.baseUrl", "PRICETRACK_API_BASE_URL") ?: "http://10.0.2.2:8080/"
     require(url.endsWith("/")) { "pricetrack.api.baseUrl must end with '/': $url" }
     url
 }
@@ -24,8 +19,8 @@ val apiBaseUrl: String = run {
  * The OAuth client id of type "web application" the server checks Google sign-ins against: `pricetrack.google.webClientId`
  * in `local.properties`, else `PRICETRACK_GOOGLE_WEB_CLIENT_ID`. Without one, the app hides "Continue with Google".
  */
-val googleWebClientId: String? = localProperties.getProperty("pricetrack.google.webClientId")
-    ?: providers.environmentVariable("PRICETRACK_GOOGLE_WEB_CLIENT_ID").orNull
+val googleWebClientId: String? =
+    localSetting("pricetrack.google.webClientId", "PRICETRACK_GOOGLE_WEB_CLIENT_ID")
 
 android {
     namespace = "com.buildkt.pricetrack.composition"

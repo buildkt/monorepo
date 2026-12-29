@@ -132,7 +132,9 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
       `DesktopSyncScheduler.run()` once.
    5. `ErrorMapper` maps Android's `SQLiteException` and the bundled driver's equivalent in one place. **Done with 2.4**,
       as `SupermarketRepository` needs it. The bundled driver gives SQLite's result code only in the message.
-   6. API key on desktop from the same `local.properties` / environment variable, into a generated constant.
+   6. API key on desktop from the same `local.properties` / environment variable, into a generated constant. **Done** for
+      the API's address, the only setting left: pricetrack's own server needs no key. By default it's
+      `http://localhost:8080/`. Step 3 passes it to `priceTrackApiClient` and must log requests only when not packaged.
 3. **Desktop composition root.** Manual wiring in `samples/pricetrack/desktop`: database, repositories, dispatchers.
    Hilt stays on Android (spike finding 3).
 4. **Migrate `supermarket-list`, `supermarket-detail`, `supermarket-form`** (track A wave 1 below). `supermarket-detail`
