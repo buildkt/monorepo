@@ -152,6 +152,7 @@ private fun TimerButton(habit: Habit, status: TimerStatus, onClick: () -> Unit) 
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = descriptionText },
         style = if (status == TimerStatus.READY) ButtonStyle.Outlined else ButtonStyle.Primary,
         leadingIcon = Icons.Outlined.Timer,
+        outlineColor = MaterialTheme.colorScheme.outline, // The default is the card's own color
     )
 }
 

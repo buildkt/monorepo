@@ -54,6 +54,13 @@ sealed interface DisplayAmount {
 }
 
 /**
+ * What to write after [count] of this habit, or `null` for only the number. The user gives the unit in the plural
+ * ("pieces"), and there's no telling its singular, so a count of one goes without: "1", not "1 pieces".
+ */
+fun Habit.unitLabelFor(count: BigDecimal): String? =
+    unitLabel?.takeIf { it.isNotBlank() && count.compareTo(BigDecimal.ONE) != 0 }
+
+/**
  * The units to show [amount] in. Leftover seconds are only shown under a minute, so a goal is never shown as reached
  * too early.
  */

@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,8 +26,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import com.buildkt.material3.ExtendedMaterialTheme
 import com.buildkt.material3.tokens.spacers
 
@@ -62,6 +65,8 @@ sealed interface ButtonStyle {
  *                  progress indicator and is disabled. Defaults to `false`.
  * @param enabled Controls the enabled state of the button. When `false`, this button will not
  *                be clickable. This is overridden by `isLoading`.
+ * @param outlineColor The outline of an enabled [ButtonStyle.Outlined] button. The default can't be seen on a [Card],
+ *                     whose color is the same or nearly so: use `outline` there.
  * @param content The composable content to be displayed inside the button when not loading.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -72,6 +77,7 @@ fun Button(
     style: ButtonStyle = ButtonStyle.Primary,
     isLoading: Boolean = false,
     enabled: Boolean = true,
+    outlineColor: Color = MaterialTheme.colorScheme.outlineVariant,
     content: @Composable RowScope.() -> Unit,
 ) {
     // The button is effectively disabled if it's in the loading state or explicitly disabled.
@@ -126,6 +132,11 @@ fun Button(
                 ButtonDefaults.outlinedButtonColors(
                     contentColor = MaterialTheme.colorScheme.primary,
                 ),
+                border = if (isEffectivelyEnabled) {
+                    BorderStroke(width = 1.dp, color = outlineColor)
+                } else {
+                    ButtonDefaults.outlinedButtonBorder(enabled = false)
+                },
                 content = buttonContent,
             )
         }
@@ -157,6 +168,8 @@ fun Button(
  * @param isLoading Whether the button is in a loading state. When `true`, it displays a
  *                  progress indicator and is disabled. Defaults to `false`.
  * @param enabled Controls the enabled state of the button. When `false`, this button will not be clickable.
+ * @param outlineColor The outline of an enabled [ButtonStyle.Outlined] button. The default can't be seen on a [Card],
+ *                     whose color is the same or nearly so: use `outline` there.
  */
 @Composable
 fun Button(
@@ -167,6 +180,7 @@ fun Button(
     leadingIcon: ImageVector? = null,
     isLoading: Boolean = false,
     enabled: Boolean = true,
+    outlineColor: Color = MaterialTheme.colorScheme.outlineVariant,
 ) {
     Button(
         onClick = onClick,
@@ -174,6 +188,7 @@ fun Button(
         style = style,
         isLoading = isLoading,
         enabled = enabled,
+        outlineColor = outlineColor,
     ) {
         Row(
             modifier = Modifier.defaultMinSize(minHeight = ButtonDefaults.MinHeight),

@@ -51,6 +51,25 @@ class AmountsTest {
     }
 
     @Test
+    fun `one goes without its unit, whose singular isn't known`() {
+        val fruit = Habit(
+            id = "fruit",
+            name = "Fruit",
+            icon = HabitIcon.FRUIT,
+            type = HabitType.NUMBER,
+            unitLabel = "pieces",
+            dailyGoal = 300,
+            quickAddAmounts = emptyList(),
+        )
+        val shown = listOf(0L, 50L, 100L, 150L, 300L).associateWith { amount ->
+            fruit.unitLabelFor((displayAmount(amount, fruit.type) as DisplayAmount.Count).value)
+        }
+
+        assertEquals(mapOf(0L to "pieces", 50L to "pieces", 100L to null, 150L to "pieces", 300L to "pieces"), shown)
+        assertNull(fruit.copy(unitLabel = " ").unitLabelFor(BigDecimal.TEN))
+    }
+
+    @Test
     fun `durations are never rounded up`() {
         assertEquals(DisplayAmount.Minutes(0), displayAmount(0, HabitType.DURATION))
         assertEquals(DisplayAmount.Seconds(59), displayAmount(59, HabitType.DURATION))

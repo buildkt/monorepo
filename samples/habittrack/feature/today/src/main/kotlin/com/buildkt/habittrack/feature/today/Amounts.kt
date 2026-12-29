@@ -7,9 +7,10 @@ import com.buildkt.habittrack.domain.DisplayAmount
 import com.buildkt.habittrack.domain.Habit
 import com.buildkt.habittrack.domain.HabitType
 import com.buildkt.habittrack.domain.displayAmount
+import com.buildkt.habittrack.domain.unitLabelFor
 import java.text.NumberFormat
 
-/** An amount of this habit as shown to the user: "250 ml", "1.25 L", "1 h 30 min", "3 pieces". */
+/** An amount of this habit as shown to the user: "250 ml", "1.25 L", "1 h 30 min", "3 pieces", "1". */
 @Composable
 internal fun Habit.format(amount: Long): String = when (val shown = displayAmount(amount, type)) {
     is DisplayAmount.Milliliters ->
@@ -27,7 +28,7 @@ internal fun Habit.format(amount: Long): String = when (val shown = displayAmoun
         formatNumber(shown.hours),
         formatNumber(shown.minutes),
     )
-    is DisplayAmount.Count -> unitLabel?.takeIf { it.isNotBlank() }
+    is DisplayAmount.Count -> unitLabelFor(shown.value)
         ?.let { stringResource(id = R.string.habittrack_today_number_amount, formatNumber(shown.value), it) }
         ?: formatNumber(shown.value)
 }
