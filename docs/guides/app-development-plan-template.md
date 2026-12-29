@@ -27,7 +27,7 @@ This document outlines the milestones and tasks for building `{APP_NAME}` using 
 - [ ] Implement `ConflictResolver` (Last-Write-Wins based on timestamps).
 - [ ] Implement `SyncManager` and WorkManager `SyncWorker` for background sync.
 - [ ] Implement local-first Repositories in `data/src/main/kotlin/.../`.
-  - [ ] Writes execute locally immediately with `pendingSyncState` and trigger `syncManager.requestSync()`.
+  - [ ] Writes execute locally immediately with `pendingSyncState` and trigger `syncScheduler.requestSync()`.
 - [ ] Provide Hilt modules for Database, WorkManager, and Repositories in `data/src/main/kotlin/.../di/`.
 - [ ] Implement API service and Remote Data Source for sync.
 

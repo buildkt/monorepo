@@ -7,8 +7,9 @@ import com.buildkt.mvi.Reducer
 @MviReducer
 val TodayReducer: Reducer<TodayUiState, TodayIntent> = Reducer { state, intent ->
     when (intent) {
-        // The habits stay on screen while they're read again
-        is TodayIntent.Load -> state.copy(loadError = null)
+        // The habits stay on screen while they're read again. A message from before the user left, perhaps to another
+        // tab, is old news.
+        is TodayIntent.Load -> state.copy(loadError = null, snackbar = null)
 
         is TodayIntent.LoadResult.Success -> state.copy(habits = intent.habits, loadError = null)
 

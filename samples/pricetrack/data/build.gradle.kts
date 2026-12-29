@@ -1,11 +1,16 @@
 plugins {
-    alias(libs.plugins.convention.android.data)
+    alias(libs.plugins.convention.kmp.data)
 }
 
-android {
-    namespace = "com.buildkt.pricetrack.data"
-}
+kotlin {
+    android {
+        namespace = "com.buildkt.pricetrack.data"
+    }
 
-dependencies {
-    testImplementation(libs.ktor.client.mock)
+    sourceSets.named("desktopMain") {
+        dependencies {
+            // Keeps the key that encrypts the session's tokens
+            implementation(libs.java.keyring)
+        }
+    }
 }

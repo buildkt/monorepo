@@ -12,11 +12,18 @@ interface HabitDao {
     @Query("$SELECT_WITH_GOAL AND h.isArchived = 0 ORDER BY h.position ASC, h.name ASC")
     fun observeActive(): Flow<List<HabitWithGoal>>
 
+    @Query("$SELECT_WITH_GOAL AND h.isArchived = 1 ORDER BY h.name COLLATE NOCASE ASC")
+    fun observeArchived(): Flow<List<HabitWithGoal>>
+
     @Query("$SELECT_WITH_GOAL AND h.id = :id")
     fun observeById(id: String): Flow<HabitWithGoal?>
 
     @Query("SELECT * FROM habits WHERE id = :id AND isDeleted = 0")
     suspend fun getById(id: String): HabitEntity?
+
+    /** The active habits, in the same order as [observeActive]. */
+    @Query("SELECT * FROM habits WHERE isDeleted = 0 AND isArchived = 0 ORDER BY position ASC, name ASC")
+    suspend fun getActive(): List<HabitEntity>
 
     @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM habits WHERE isDeleted = 0")
     suspend fun nextPosition(): Int

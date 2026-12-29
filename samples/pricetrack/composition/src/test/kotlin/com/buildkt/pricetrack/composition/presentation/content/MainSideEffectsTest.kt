@@ -1,10 +1,12 @@
 package com.buildkt.pricetrack.composition.presentation.content
 
-import android.content.ContextWrapper
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.buildkt.mvi.SideEffectResult
 import com.buildkt.mvi.android.NavigationEvent
 import com.buildkt.pricetrack.composition.navigation.PriceTrackGraph
 import com.buildkt.pricetrack.data.local.SessionManager
+import com.buildkt.pricetrack.data.local.UnencryptedTokens
 import com.buildkt.pricetrack.domain.Session
 import com.buildkt.pricetrack.feature.accountmenu.AccountMenuRoute
 import com.buildkt.pricetrack.feature.authenticationlogin.LoginRoute
@@ -13,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -127,18 +130,13 @@ class MainSideEffectsTest {
     }
 }
 
-private fun <T> allocateInstance(clazz: Class<T>): T {
-    val unsafeClass = Class.forName("sun.misc.Unsafe")
-    val field = unsafeClass.getDeclaredField("theUnsafe")
-    field.isAccessible = true
-    val unsafe = field.get(null)
-    val allocateMethod = unsafeClass.getMethod("allocateInstance", Class::class.java)
-    @Suppress("UNCHECKED_CAST")
-    return allocateMethod.invoke(unsafe, clazz) as T
-}
+private fun createFakeSessionManager(sessionFlow: Flow<Session?>): SessionManager =
+    object : SessionManager(UnusedDataStore, UnencryptedTokens) {
+        override val session: Flow<Session?> = sessionFlow
+    }
 
-private fun createFakeSessionManager(sessionFlow: Flow<Session?>): SessionManager = object : SessionManager(
-    allocateInstance(ContextWrapper::class.java)
-) {
-    override val session: Flow<Session?> = sessionFlow
+private object UnusedDataStore : DataStore<Preferences> {
+    override val data: Flow<Preferences> = emptyFlow()
+
+    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = error("Not needed")
 }

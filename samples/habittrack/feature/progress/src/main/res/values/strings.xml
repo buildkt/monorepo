@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habittrack_progress_screen_title">Progress</string>
+
+    <string name="habittrack_progress_this_week_label">This week</string>
+    <string name="habittrack_progress_previous_week_button_content_description">Previous week</string>
+    <string name="habittrack_progress_next_week_button_content_description">Next week</string>
+
+    <!-- How many days of the week a habit's goal was met -->
+    <plurals name="habittrack_progress_days_met_text">
+        <item quantity="one">Goal met on %1$d day</item>
+        <item quantity="other">Goal met on %1$d days</item>
+    </plurals>
+    <!-- A weekday: "Monday, goal met" -->
+    <string name="habittrack_progress_day_goal_met_content_description">%1$s, goal met</string>
+    <!-- A weekday and how much of the goal was reached: "Tuesday, 62%" -->
+    <string name="habittrack_progress_day_partial_content_description">%1$s, %2$s</string>
+
+    <string name="habittrack_progress_empty_state_title">No habits yet</string>
+    <string name="habittrack_progress_empty_state_description">Add one on Today, and its week shows here.</string>
+
+    <string name="habittrack_progress_error_state_title">Your progress couldn\'t be loaded</string>
+    <string name="habittrack_progress_disk_full_error_message">Your phone\'s storage is full. Free up some space and try again.</string>
+    <string name="habittrack_progress_unknown_error_message">Something went wrong. Try again.</string>
+</resources>

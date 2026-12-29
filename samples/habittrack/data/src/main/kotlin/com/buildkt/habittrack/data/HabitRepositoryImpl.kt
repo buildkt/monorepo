@@ -2,8 +2,10 @@ package com.buildkt.habittrack.data
 
 import androidx.room.withTransaction
 import com.buildkt.coroutines.IoDispatcher
+import com.buildkt.habittrack.data.local.HabitEntity
 import com.buildkt.habittrack.data.local.HabitGoalEntity
 import com.buildkt.habittrack.data.local.HabitTrackDatabase
+import com.buildkt.habittrack.data.local.HabitWithGoal
 import com.buildkt.habittrack.data.local.PendingSyncState
 import com.buildkt.habittrack.data.local.toEntity
 import com.buildkt.habittrack.data.mapper.catchingDataErrors
@@ -33,11 +35,9 @@ class HabitRepositoryImpl @Inject constructor(
 
     private val entryDao = database.habitEntryDao()
 
-    override fun observeActive(): Flow<List<Habit>> = habitDao.observeActive()
-        .map { habits -> habits.map { it.toDomain() } }
-        .distinctUntilChanged()
-        .catchingDataErrors()
-        .flowOn(ioDispatcher)
+    override fun observeActive(): Flow<List<Habit>> = habitDao.observeActive().toDomain()
+
+    override fun observeArchived(): Flow<List<Habit>> = habitDao.observeArchived().toDomain()
 
     override fun observeById(id: String): Flow<Habit?> = habitDao.observeById(id)
         .map { it?.toDomain() }
@@ -60,13 +60,35 @@ class HabitRepositoryImpl @Inject constructor(
     override suspend fun update(habit: Habit): Unit = write {
         habit.validate()?.let { throw AppErrorException(it) }
 
-        val saved = habitDao.getById(habit.id) ?: throw AppErrorException(AppError.Local(AppError.LocalType.NOT_FOUND))
+        val saved = habitDao.getById(habit.id) ?: throw notFound()
         if (habit.type != saved.type && entryDao.hasEntries(habit.id)) {
             throw AppErrorException(AppError.ValidationError.TypeLocked)
         }
 
         habitDao.upsert(habit.toEntity(clock.millis(), saved.pendingSyncState.afterUpdate()))
         setGoal(habitId = habit.id, amount = habit.dailyGoal)
+    }
+
+    override suspend fun move(id: String, toIndex: Int): Unit = write {
+        val habits = habitDao.getActive().toMutableList()
+        val fromIndex = habits.indexOfFirst { it.id == id }
+        if (fromIndex < 0) throw notFound()
+
+        val moved = habits.removeAt(fromIndex)
+        habits.add(index = toIndex.coerceIn(0, habits.size), element = moved)
+
+        habits.forEachIndexed { index, habit ->
+            if (habit.position != index) habitDao.upsert(habit.copy(position = index).updated())
+        }
+    }
+
+    override suspend fun setArchived(id: String, isArchived: Boolean): Unit = write {
+        val habit = habitDao.getById(id) ?: throw notFound()
+        if (habit.isArchived == isArchived) return@write
+
+        // The others may have been reordered since it was archived, so its old position means nothing anymore
+        val position = if (isArchived) habit.position else habitDao.nextPosition()
+        habitDao.upsert(habit.copy(isArchived = isArchived, position = position).updated())
     }
 
     override suspend fun delete(id: String): Unit = write {
@@ -105,6 +127,18 @@ class HabitRepositoryImpl @Inject constructor(
         }
         habitDao.upsertGoal(goal)
     }
+
+    private fun Flow<List<HabitWithGoal>>.toDomain(): Flow<List<Habit>> = this
+        .map { habits -> habits.map { it.toDomain() } }
+        .distinctUntilChanged()
+        .catchingDataErrors()
+        .flowOn(ioDispatcher)
+
+    /** Marks a changed row as changed now, and still to sync. */
+    private fun HabitEntity.updated(): HabitEntity =
+        copy(updatedAtMillis = clock.millis(), pendingSyncState = pendingSyncState.afterUpdate())
+
+    private fun notFound() = AppErrorException(AppError.Local(AppError.LocalType.NOT_FOUND))
 
     /** Runs [block] in one transaction, so a habit is never saved without its goal. */
     private suspend fun <T> write(block: suspend () -> T): T = withContext(ioDispatcher) {

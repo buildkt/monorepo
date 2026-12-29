@@ -8,7 +8,7 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.buildkt.activityprovider.ActivityProvider
 import com.buildkt.material3.components.CoilImageLoader
-import com.buildkt.pricetrack.data.sync.SyncManager
+import com.buildkt.pricetrack.data.sync.SyncScheduler
 import javax.inject.Inject
 
 open class Application :
@@ -23,11 +23,11 @@ open class Application :
     lateinit var workerFactory: HiltWorkerFactory
 
     @Inject
-    lateinit var syncManager: SyncManager
+    lateinit var syncScheduler: SyncScheduler
 
     override fun onCreate() {
         super.onCreate()
-        syncManager.requestSync()
+        syncScheduler.requestSync()
     }
 
     override val workManagerConfiguration: Configuration

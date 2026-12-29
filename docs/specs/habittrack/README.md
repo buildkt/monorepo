@@ -62,7 +62,7 @@ Each screen is one feature module.
 | `HabitDetailPane` | `habit-detail` | Chart of the last 7 or 30 days, current and best streak, a day's entries | `RangeSelected`, `DaySelected`, `AddEntry`, `EntryClicked`, `EntryDeleted`, `EditHabit`, `DeleteHabitClicked` | v1 |
 | `TimerPane` | `timer` | Start, pause and finish a timed session | `Start`, `Pause`, `Finish`, `Discard`, `DiscardConfirmed` | v1 |
 | `SettingsPane` | `settings` | Choose the mode and the color theme | `ModeSelected`, `PaletteSelected`, `NavigateBack` | v1 |
-| `ProgressPane` | `progress` | This week, all habits by day | `WeekChanged`, `HabitSelected` | v1.1 |
+| `ProgressPane` | `progress` | This week or an earlier one, all habits by day | `WeekChanged`, `HabitSelected` | v1.1 |
 | `HabitListPane` | `habit-list` | Reorder, archive and restore habits | `HabitMoved`, `Archive`, `Restore` | v1.1 |
 
 **Navigation:** v1 has a single root, Today, and no bottom bar. v1.1 adds one with three tabs (Today, Progress,
@@ -157,16 +157,21 @@ data class AppSettings(
   unfinished. Days before the first goal are ignored.
 - **A habit's type can't change once it has entries**, as its past amounts would become meaningless.
 - **Deleting a habit** removes its history too, after a confirmation. **Archiving** (v1.1, once there's a screen to
-  restore from) hides it and keeps the history.
+  restore from) hides it and keeps the history. A restored habit goes to the end of the list. A habit with a timed
+  session in progress can't be archived, as the session would be out of reach.
+- **A week** starts on the day it does where the user lives.
 
 ### Repositories
 
 ```kotlin
 interface HabitRepository {
     fun observeActive(): Flow<List<Habit>>
+    fun observeArchived(): Flow<List<Habit>>
     fun observeById(id: String): Flow<Habit?>
     suspend fun create(habit: Habit): Habit
     suspend fun update(habit: Habit)        // a changed goal takes effect today
+    suspend fun move(id: String, toIndex: Int)
+    suspend fun setArchived(id: String, isArchived: Boolean)
     suspend fun delete(id: String)
 }
 
@@ -317,7 +322,7 @@ screens so that they are built and checked against every theme.
 **Done when** a running session survives killing the app. **This completes v1.**
 
 ### 7. Progress and habit management (v1.1)
-- [ ] `progress`, `habit-list`, and the bottom bar.
+- [x] `progress`, `habit-list`, and the bottom bar.
 
 ### Later, each with its own spec
 1. **Reminders:** the most useful next step. Needs the notification permission on Android 13+.
@@ -329,16 +334,16 @@ screens so that they are built and checked against every theme.
 
 ## Acceptance criteria (v1)
 
-- [ ] A quick add takes one tap from Today, and can be undone.
-- [ ] Everything works in airplane mode.
-- [ ] Adding a habit needs no code change, and no screen checks for "water", "meditation" or "fruit".
-- [ ] Changing a goal leaves past days' results as they were.
-- [ ] Progress is announced by TalkBack and never shown by color alone.
-- [ ] Changing the mode or color theme updates the whole app at once and survives a restart.
-- [ ] Text meets WCAG AA contrast in every fixed color theme, light and dark.
-- [ ] All text is in `strings.xml`.
-- [ ] Reducers and SideEffects have unit tests; each Pane has previews covered by screenshot tests.
-- [ ] `ktlintCheck`, `lint`, `assertModuleGraph`, tests and `assembleRelease` pass, and the release build launches.
+- [x] A quick add takes one tap from Today, and can be undone.
+- [x] Everything works in airplane mode.
+- [x] Adding a habit needs no code change, and no screen checks for "water", "meditation" or "fruit".
+- [x] Changing a goal leaves past days' results as they were.
+- [x] Progress is announced by TalkBack and never shown by color alone.
+- [x] Changing the mode or color theme updates the whole app at once and survives a restart.
+- [x] Text meets WCAG AA contrast in every fixed color theme, light and dark.
+- [x] All text is in `strings.xml`.
+- [x] Reducers and SideEffects have unit tests; each Pane has previews covered by screenshot tests.
+- [x] `ktlintCheck`, `lint`, `assertModuleGraph`, tests and `assembleRelease` pass, and the release build launches.
 
 ---
 

@@ -46,7 +46,7 @@ its page has an "Open the debug app" link.
 
 Screens read only from Room. Each edit is saved there with its time and state, and `SyncManager` (in `data`) sends
 them in batches and pulls what changed since the last cursor. It runs through WorkManager when there's a network, and
-when the user refreshes the product list. If two devices change the same row, the last edit wins.
+when the user refreshes the product list. The desktop app has no WorkManager; `DesktopSyncScheduler` is its loop. If two devices change the same row, the last edit wins.
 
 `HttpClient.useSessionTokens` refreshes the access token when needed. The session only ends when the server
 refuses that or the user signs out. Signing out deletes the local data. When the server ended the session, the data
@@ -70,9 +70,9 @@ position, in `PriceTrack` under `%APPDATA%` (Windows), `~/Library/Application Su
 
 - `./gradlew :samples:pricetrack:app:testDebugUnitTest` runs `AppSmokeTest`, which starts the whole app on
   Robolectric and goes from login to creating an account.
-- `./gradlew :samples:pricetrack:data:testDebugUnitTest` includes `PriceTrackMigrationTest`, which migrates every
-  exported schema in `data/schemas/` to the current version. To change the database, follow
-  `PriceTrackMigrations`' KDoc.
+- `./gradlew :samples:pricetrack:data:test` runs the data layer's tests on Android (Robolectric) and desktop. They
+  include `PriceTrackMigrationTest` and `DesktopDatabaseTest`, which migrate every exported schema in `data/schemas/`
+  to the current version. To change the database, follow `PriceTrackMigrations`' KDoc.
 
 ## Logging
 

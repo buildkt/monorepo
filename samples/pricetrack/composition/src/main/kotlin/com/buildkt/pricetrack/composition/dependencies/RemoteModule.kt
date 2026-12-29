@@ -12,28 +12,20 @@ import com.buildkt.pricetrack.data.remote.KtorSyncRemoteDataSource
 import com.buildkt.pricetrack.data.remote.OpenFoodFactsRemoteDataSource
 import com.buildkt.pricetrack.data.remote.ProductRemoteDataSource
 import com.buildkt.pricetrack.data.remote.SyncRemoteDataSource
-import com.buildkt.pricetrack.data.remote.useSessionTokens
+import com.buildkt.pricetrack.data.remote.installDebugLogging
+import com.buildkt.pricetrack.data.remote.installLenientJson
+import com.buildkt.pricetrack.data.remote.priceTrackApiClient
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
-import io.ktor.client.HttpClientConfig
-import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
-import io.ktor.client.plugins.logging.LogLevel
-import io.ktor.client.plugins.logging.Logger
-import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.header
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.contentType
-import io.ktor.serialization.kotlinx.json.json
 import javax.inject.Qualifier
 import javax.inject.Singleton
-import kotlinx.serialization.json.Json
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -46,6 +38,13 @@ annotation class PriceTrackApiClient
 @Module
 @InstallIn(SingletonComponent::class)
 internal object RemoteModule {
+
+    /** Only in debug builds, so a release build never logs and a session's tokens can't reach logcat. */
+    private val debugLog: ((String) -> Unit)? = ::logToLogcat.takeIf { BuildConfig.DEBUG }
+
+    private fun logToLogcat(message: String) {
+        Log.d("Ktor", message)
+    }
 
     @Provides
     @Singleton
@@ -60,77 +59,20 @@ internal object RemoteModule {
             header(HttpHeaders.Accept, "application/json")
         }
 
-        install(ContentNegotiation) {
-            json(
-                Json {
-                    ignoreUnknownKeys = true
-                    coerceInputValues = true
-                }
-            )
-        }
-
-        if (BuildConfig.DEBUG) installDebugLogging()
+        installLenientJson()
+        debugLog?.let { installDebugLogging(it) }
     }
 
     @Provides
     @Singleton
     @PriceTrackApiClient
     fun providePriceTrackApiClient(sessionManager: SessionManager, apiEndpoint: ApiEndpoint): HttpClient =
-        priceTrackApiClient(
-            engine = OkHttp.create(),
-            baseUrl = apiEndpoint.baseUrl,
-            sessionManager = sessionManager,
-        )
+        priceTrackApiClient(baseUrl = apiEndpoint.baseUrl, sessionStore = sessionManager, debugLog = debugLog)
 
     /** Where the PriceTrack API runs: `BuildConfig.API_BASE_URL`, set from `local.properties` (see the README). */
     @Provides
     @Singleton
     fun provideApiEndpoint(): ApiEndpoint = ApiEndpoint(baseUrl = BuildConfig.API_BASE_URL)
-
-    /**
-     * The PriceTrack API client: a signed-in request carries the session's access token, refreshed when needed.
-     * Takes the [engine] so tests can run it on a `MockEngine`; [debugLogging] is off in release builds.
-     */
-    fun priceTrackApiClient(
-        engine: HttpClientEngine,
-        baseUrl: String,
-        sessionManager: SessionManager,
-        debugLogging: Boolean = BuildConfig.DEBUG,
-    ): HttpClient = HttpClient(engine) {
-        expectSuccess = true
-
-        defaultRequest {
-            url(urlString = baseUrl)
-            contentType(ContentType.Application.Json)
-        }
-
-        install(ContentNegotiation) {
-            json(
-                Json {
-                    ignoreUnknownKeys = true
-                    coerceInputValues = true
-                }
-            )
-        }
-
-        if (debugLogging) installDebugLogging()
-    }.apply { useSessionTokens(sessionManager) }
-
-    /**
-     * Logs requests and responses, with the bearer token masked. Only installed in debug builds, so a release build
-     * never logs and a session's tokens can't reach logcat.
-     */
-    private fun HttpClientConfig<*>.installDebugLogging() {
-        install(Logging) {
-            level = LogLevel.ALL
-            logger = object : Logger {
-                override fun log(message: String) {
-                    Log.d("Ktor", message)
-                }
-            }
-            sanitizeHeader { header -> header == HttpHeaders.Authorization }
-        }
-    }
 
     @Provides
     @Singleton

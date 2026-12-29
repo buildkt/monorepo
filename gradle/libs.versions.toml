@@ -24,7 +24,7 @@ hilt = "2.60.1"
 
 javaxInject = "1"
 
-exposed = "1.6.1"
+exposed = "1.6.2"
 flyway = "13.14.0"
 aws = "2.61.7"
 
@@ -74,6 +74,8 @@ androidx-paging-compose = { module = "androidx.paging:paging-compose", version.r
 androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "paging" }
 androidx-paging-testing = { module = "androidx.paging:paging-testing", version.ref = "paging" }
 
+# The version Room is built against: see the androidx.sqlite dependencies in its POM
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version = "2.6.2" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version = "2.12.0" }
 hilt-work = { module = "androidx.hilt:hilt-work", version = "1.4.0" }
 androidx-work-testing = { module = "androidx.work:work-testing", version = "2.12.0" }
@@ -120,6 +122,8 @@ hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", vers
 hilt-compiler = { module = "androidx.hilt:hilt-compiler", version = "1.4.0" }
 hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version = "1.4.0" }
 
+# The OS credential stores on desktop (Windows Credential Manager, macOS Keychain, Linux Secret Service)
+java-keyring = { module = "com.github.javakeyring:java-keyring", version = "1.0.4" }
 javax-inject = { module = "javax.inject:javax.inject", version.ref = "javaxInject" }
 junit = { module = "junit:junit", version = "4.13.2" }
 # Runs JUnit 4 tests (Robolectric) on the JUnit Platform the modules use
@@ -172,7 +176,7 @@ slf4j-api = { module = "org.slf4j:slf4j-api", version = "2.0.17" }
 password4j = { module = "com.password4j:password4j", version = "1.8.4" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version = "1.6.8" }
 
-ksp-poet ={ module = "com.squareup:kotlinpoet-ksp", version = "2.4.0" }
+ksp-poet ={ module = "com.squareup:kotlinpoet-ksp", version = "2.5.0" }
 ksp-symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 kotlin-compile-testing-ksp = { module = "dev.zacsweers.kctfork:ksp", version.ref = "kctfork" }
 
@@ -214,6 +218,7 @@ convention-backend-library = { id = "convention.backend.library" }
 convention-kotlin-library = { id = "convention.kotlin.library" }
 convention-desktop-application = { id = "convention.desktop.application" }
 convention-kmp-compose-library = { id = "convention.kmp.compose.library" }
+convention-kmp-data = { id = "convention.kmp.data" }
 convention-kmp-feature = { id = "convention.kmp.feature" }
 convention-module-graph = { id = "convention.module.graph" }
 convention-publishing = { id = "convention.publishing" }

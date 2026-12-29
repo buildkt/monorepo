@@ -108,17 +108,31 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
 1. **Room multiplatform spike (3–5 days).** `SupermarketRepository` on Room multiplatform with the bundled SQLite driver
    on desktop, keeping the exported schemas and `PriceTrackMigrations`. Migration tests run on both targets. If this
    fails, stop and take the SQLDelight decision gate before going further.
+
+   **Done, it works.** Both targets generate the checked-in schema, and the same checks pass on Android's SQLite and the
+   bundled one: offline changes, full-text search, foreign keys, and the migration from version 6 to 7.
+   `SupermarketRepository` itself followed in 2.4, as it also needs `SyncManager`.
 2. **`data` to multiplatform**, one PR each:
-   1. Entities, DAOs, mappers to `commonMain`; Room KSP per target. Database file in the OS app-data directory on
-      desktop.
+   1. Entities, DAOs, mappers to `commonMain`; Room KSP per target. **Done with step 1**, as `convention.kmp.data`.
+      `openPriceTrackDatabase` takes the file; step 3 passes the OS app-data directory.
    2. Ktor with the OkHttp engine on both JVM targets. `RemoteModule`'s auth interceptor and debug-only, masked logging
-      stay as they are.
+      stay as they are. **Done:** `priceTrackApiClient` and the data sources are in `commonMain`, with the engine. The
+      client reads the session through `SessionStore`, which 2.3 implements for desktop. The Open Food Facts client is
+      still built in `RemoteModule`; it moves with the product screens (M3).
    3. `SessionManager` on multiplatform DataStore. Tokens on desktop go to the OS credential store, not a plain file
-      (decision gate).
+      (decision gate). **Done:** the credential store holds a random key, and the tokens are encrypted with it in the
+      DataStore file, as Windows limits an entry to 2,560 bytes. Tried on Windows only; macOS and Linux still need a run.
+      Step 3 must handle `TokensUnavailableException` (the key can't be read): ask to sign in, but don't end the
+      session. The next sign-in keeps the local data for the same user, whom `SessionManager` knows without the key, and
+      deletes it for another. Step 3 must also give `PendingImages` a folder of its own.
    4. Sync: a `SyncScheduler` interface. WorkManager `SyncWorker` on Android; on desktop a coroutine loop on
       `@ApplicationScope`, triggered at start, on an interval and when the network comes back. `SyncManager` and
-      `ConflictResolver` move unchanged.
-   5. `ErrorMapper` maps Android's `SQLiteException` and the bundled driver's equivalent in one place.
+      `ConflictResolver` move unchanged. **Done:** a JVM can't tell when the network comes back, so
+      `DesktopSyncScheduler` tries again after a failure, at most a minute apart. Repositories ask `SyncScheduler` for a
+      sync; `SyncManager` only runs it. The sync tests run on both databases. Step 3 must launch
+      `DesktopSyncScheduler.run()` once.
+   5. `ErrorMapper` maps Android's `SQLiteException` and the bundled driver's equivalent in one place. **Done with 2.4**,
+      as `SupermarketRepository` needs it. The bundled driver gives SQLite's result code only in the message.
    6. API key on desktop from the same `local.properties` / environment variable, into a generated constant.
 3. **Desktop composition root.** Manual wiring in `samples/pricetrack/desktop`: database, repositories, dispatchers.
    Hilt stays on Android (spike finding 3).
@@ -231,8 +245,8 @@ library itself a multiplatform showcase.
 | Compose version policy | M0, PR 0.3 | **Decided:** the BOM leads; Compose Multiplatform stays on the same androidx minor version |
 | Lint on shared code | M0, PR 0.2 | **Decided:** Android Lint on both targets, through the `com.android.lint` plugin. The architecture rules have since moved to Detekt, so they no longer depend on Android tooling ([buildkt/monorepo#193](https://github.com/buildkt/monorepo/issues/193)). |
 | First merge of the base branch into `main` | End of M0 | Merge (recommended: no feature changed yet) or keep everything on the base branch |
-| Desktop database | M1, step 1 | Room multiplatform (matches `AGENTS.md`); SQLDelight only if the spike fails |
-| Desktop token storage | M1, step 2.3 | OS credential store (Windows Credential Manager, macOS Keychain, Secret Service), or an encrypted file |
+| Desktop database | M1, step 1 | **Decided:** Room multiplatform, with the bundled SQLite driver on desktop |
+| Desktop token storage | M1, step 2.3 | **Decided:** an encrypted file, with its key in the OS credential store (Windows Credential Manager, macOS Keychain, Secret Service) through `java-keyring` |
 | Injection framework | M5, step 3 | Hilt plus a provider, Metro, or Koin |
 | Code signing | M6 | Unsigned releases, or signing certificates and macOS notarization |
 | Web | After M6 | A separate plan: `BigDecimal`, `javax.inject`, OkHttp and browser storage stop working, and Detekt can't resolve types in web-only source sets, so most architecture rules skip them |

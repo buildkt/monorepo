@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habittrack_habit_list_screen_title">Habits</string>
+
+    <string name="habittrack_habit_list_move_up_action_label">Move up</string>
+    <string name="habittrack_habit_list_move_down_action_label">Move down</string>
+    <!-- A habit: "Archive Water" -->
+    <string name="habittrack_habit_list_archive_button_content_description">Archive %1$s</string>
+
+    <string name="habittrack_habit_list_archived_section_title">Archived</string>
+    <string name="habittrack_habit_list_archived_section_description">Hidden from Today and Progress. Their history is kept.</string>
+    <string name="habittrack_habit_list_restore_button_label">Restore</string>
+    <!-- A habit: "Restore Water" -->
+    <string name="habittrack_habit_list_restore_button_content_description">Restore %1$s</string>
+
+    <!-- A habit: "Archived Water" -->
+    <string name="habittrack_habit_list_archived_message">Archived %1$s</string>
+    <!-- A habit: "Finish or discard the timer of Meditation first" -->
+    <string name="habittrack_habit_list_timer_active_message">Finish or discard the timer of %1$s first</string>
+
+    <string name="habittrack_habit_list_empty_state_title">No habits yet</string>
+    <string name="habittrack_habit_list_empty_state_description">Add one on Today to manage it here.</string>
+
+    <string name="habittrack_habit_list_error_state_title">Your habits couldn\'t be loaded</string>
+    <string name="habittrack_habit_list_disk_full_error_message">Your phone\'s storage is full. Free up some space and try again.</string>
+    <string name="habittrack_habit_list_unknown_error_message">Something went wrong. Try again.</string>
+</resources>

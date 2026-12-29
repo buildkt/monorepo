@@ -5,14 +5,17 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -72,7 +75,7 @@ class AppSmokeTest {
     fun `another amount can be typed`() {
         waitForText("0 min of 10 min")
 
-        composeRule.onNodeWithContentDescription("Add another amount to Meditation").performClick()
+        composeRule.onNodeWithContentDescription("Add another amount to Meditation").performScrollTo().performClick()
         waitForText("Add to Meditation")
         composeRule.onNode(hasSetTextAction()).performTextInput("12")
         composeRule.onNodeWithText("Save").performClick()
@@ -152,6 +155,52 @@ class AppSmokeTest {
         composeRule.onNodeWithContentDescription("Back").performClick()
         waitForText("0 ml of 2 L")
     }
+
+    @Test
+    fun `habits reordered and archived in Habits change on the other tabs too`() {
+        waitForText("0 ml of 2 L")
+        composeRule.onNodeWithContentDescription("Add 250 ml to Water").performClick()
+        waitForText("Added 250 ml to Water")
+        openTab("Habits")
+        waitForContentDescription("Archive Water")
+
+        // Meditation, the second one, dropped above Water
+        composeRule.onNodeWithTag("drag-Meditation", useUnmergedTree = true).performTouchInput {
+            down(center)
+            repeat(times = 10) { moveBy(Offset(x = 0f, y = -height / 5f)) }
+            up()
+        }
+        composeRule.waitUntil(timeoutMillis = 10_000) { top("Archive Meditation") < top("Archive Water") }
+
+        composeRule.onNodeWithContentDescription("Archive Water").performClick()
+        waitForContentDescription("Restore Water")
+
+        openTab("Progress")
+        waitForText("This week")
+        waitForText("Meditation")
+        composeRule.onAllNodesWithText("Water").assertCountEquals(0)
+
+        // Back leads to Today from the other tabs, and the bar follows
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        waitForText("0 min of 10 min")
+        composeRule.onNode(tab("Today")).assertIsSelected()
+        composeRule.onAllNodesWithText("Water", substring = true).assertCountEquals(0) // Nor the message from before
+
+        // Screens above the tabs have no bar
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+        waitForText("Same as phone")
+        composeRule.onAllNodes(tab("Habits")).assertCountEquals(0)
+    }
+
+    private fun tab(label: String) = hasText(label) and isSelectable()
+
+    private fun openTab(label: String) = composeRule.onNode(tab(label)).performClick()
+
+    private fun waitForContentDescription(text: String) =
+        composeRule.waitUntilExactlyOneExists(hasContentDescription(text), timeoutMillis = 10_000)
+
+    private fun top(contentDescription: String): Float =
+        composeRule.onNodeWithContentDescription(contentDescription).fetchSemanticsNode().positionInRoot.y
 
     /** Dark icons are for light backgrounds. */
     private fun hasDarkSystemBarIcons(): Boolean = composeRule.runOnIdle {
