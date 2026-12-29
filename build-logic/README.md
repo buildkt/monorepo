@@ -97,6 +97,9 @@ The design system and its `showcase:shared` use `convention.kmp.compose.library`
   of its own: Gradle would expand `lint` to `lintAnalyzeAndroidHostTest` and pass without checking the main sources.
 - Both targets run on a JVM, so `commonMain` may still use JVM-only libraries (`javax.inject`, the plain Kotlin
   modules). That ends when a web or iOS target is added.
+- `convention.desktop.application` generates a `BuildConfig` from the constants a module gives `generateBuildConfig`, as
+  AGP does for Android. Read their values with `localSetting(property, environmentVariable)`, which any build script can
+  use.
 
 - `./gradlew :module:test` runs both targets' tests: `testAndroidHostTest` (with the screenshot tests) and
   `desktopTest`. The convention registers it, because CI runs `test` in every module and the multiplatform plugin only

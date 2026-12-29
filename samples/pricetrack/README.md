@@ -18,14 +18,14 @@ Start the server on your machine (no Docker needed; it uses an embedded PostgreS
 ./gradlew :samples:pricetrack:server:runDev
 ```
 
-The app talks to `http://10.0.2.2:8080/`, which is that server as the Android emulator sees it. To use another
-server, set its URL (ending with `/`) in the git-ignored `local.properties` at the repository root:
+The Android app talks to `http://10.0.2.2:8080/`, which is that server as the emulator sees it, and the desktop app will
+use `http://localhost:8080/`. To use another server for both, set its URL (ending with `/`) in the git-ignored `local.properties` at the repository root:
 
 ```properties
 pricetrack.api.baseUrl=https://api.example.com/
 ```
 
-`composition/build.gradle.kts` turns it into `BuildConfig.API_BASE_URL`; CI can set the `PRICETRACK_API_BASE_URL`
+`composition/build.gradle.kts` and `desktop/build.gradle.kts` turn it into `BuildConfig.API_BASE_URL`; CI can set the `PRICETRACK_API_BASE_URL`
 environment variable instead. The app holds no secret: requests carry only the signed-in user's token. Debug builds
 may use plain HTTP to `10.0.2.2` and `localhost` (`app/src/debug/res/xml/`); release builds only HTTPS. Without a
 server the app still builds and works offline, and syncs once it can reach one.
@@ -46,7 +46,8 @@ its page has an "Open the debug app" link.
 
 Screens read only from Room. Each edit is saved there with its time and state, and `SyncManager` (in `data`) sends
 them in batches and pulls what changed since the last cursor. It runs through WorkManager when there's a network, and
-when the user refreshes the product list. The desktop app has no WorkManager; `DesktopSyncScheduler` is its loop. If two devices change the same row, the last edit wins.
+when the user refreshes the product list. The desktop app has no WorkManager; `DesktopSyncScheduler` is its loop. If
+two devices change the same row, the last edit wins.
 
 `HttpClient.useSessionTokens` refreshes the access token when needed. The session, and with it the local data, only
 goes away when the server refuses that or the user signs out.
