@@ -60,6 +60,7 @@ class AccountMenuSideEffectsTest {
 
 private class FakeAuthRepository(
     override val session: Flow<Session?> = flowOf(null),
+    override val isSessionExpired: Flow<Boolean> = flowOf(false),
     override val isBiometricEnabled: Flow<Boolean> = flowOf(false),
 ) : AuthRepository {
     var logoutCalled = false

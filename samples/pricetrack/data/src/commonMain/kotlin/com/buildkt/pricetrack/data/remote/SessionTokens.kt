@@ -19,8 +19,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Signs this client's requests with the session's access token, and refreshes the token when it has expired or the
- * server rejects it. The session only ends when the server refuses to refresh it: ending it deletes the user's local
- * data, including edits that haven't synced, so being offline or an expired access token must not.
+ * server rejects it. The session only ends when the server refuses to refresh it, not when the device is offline or
+ * the access token expires: ending it interrupts the user, who has to sign in again.
  */
 fun HttpClient.useSessionTokens(sessionStore: SessionStore) {
     val authRemoteDataSource = KtorAuthRemoteDataSource(this)
@@ -71,7 +71,7 @@ private class SessionTokens(
                 refreshed
             } catch (e: ClientRequestException) {
                 if (e.response.status != HttpStatusCode.Unauthorized) throw e
-                if (isCurrent(session)) sessionStore.clearSession()
+                if (isCurrent(session)) sessionStore.expireSession()
                 null
             }
         }

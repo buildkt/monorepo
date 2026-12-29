@@ -17,6 +17,8 @@ data class LoginUiState(
     val error: AppError? = null,
     val isBiometricAvailable: Boolean = false,
     val isGoogleAvailable: Boolean = false,
+    /** The server ended the last session: say why the user is here. */
+    val isSessionExpired: Boolean = false,
     val isVerificationResent: Boolean = false,
     val isLoading: Boolean = false,
 ) {

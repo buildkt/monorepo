@@ -122,8 +122,9 @@ Prove the hardest part, the data layer, on the smallest feature set: supermarket
    3. `SessionManager` on multiplatform DataStore. Tokens on desktop go to the OS credential store, not a plain file
       (decision gate). **Done:** the credential store holds a random key, and the tokens are encrypted with it in the
       DataStore file, as Windows limits an entry to 2,560 bytes. Tried on Windows only; macOS and Linux still need a run.
-      Step 3 must handle `TokensUnavailableException` (the key can't be read): ask to sign in, but don't treat it as
-      signed out, which deletes the local database. `AuthRepositoryImpl` also clears it before saving a new session.
+      Step 3 must handle `TokensUnavailableException` (the key can't be read): ask to sign in, but don't end the
+      session. The next sign-in keeps the local data for the same user, whom `SessionManager` knows without the key, and
+      deletes it for another. Step 3 must also give `PendingImages` a folder of its own.
    4. Sync: a `SyncScheduler` interface. WorkManager `SyncWorker` on Android; on desktop a coroutine loop on
       `@ApplicationScope`, triggered at start, on an interval and when the network comes back. `SyncManager` and
       `ConflictResolver` move unchanged. **Done:** a JVM can't tell when the network comes back, so

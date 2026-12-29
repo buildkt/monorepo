@@ -10,5 +10,6 @@ interface SessionStore {
 
     suspend fun saveSession(session: Session)
 
-    suspend fun clearSession()
+    /** The server ended the session: nobody is signed in any more. */
+    suspend fun expireSession()
 }

@@ -10,10 +10,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.condition.EnabledOnOs
 import org.junit.jupiter.api.condition.OS
@@ -64,6 +66,23 @@ class DesktopSessionManagerTest {
         restart(FakeKeyStore(available = false)) {
             assertFailsWith<TokensUnavailableException> { saveSession(signedIn) }
             assertNull(getSession())
+        }
+    }
+
+    @Test
+    fun `whose data is here is known without the key, also once the server ended the session`() = runBlocking {
+        restart(FakeKeyStore()) { saveSession(signedIn) }
+
+        restart(FakeKeyStore(available = false)) {
+            assertEquals("user-1", getLocalDataUserId())
+            expireSession()
+            assertNull(getSession())
+            assertTrue(isSessionExpired.first())
+            assertEquals("user-1", getLocalDataUserId())
+        }
+        restart(FakeKeyStore()) {
+            saveSession(signedIn)
+            assertFalse(isSessionExpired.first())
         }
     }
 

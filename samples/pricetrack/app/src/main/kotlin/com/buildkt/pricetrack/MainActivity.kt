@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.buildkt.mvi.android.CollectNavigationEvents
 import com.buildkt.pricetrack.composition.presentation.content.MainEntryPoint
@@ -58,10 +59,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            CollectNavigationEvents(
-                viewModel = viewModel,
-                navController = navController
-            )
+            // Navigating needs the graph, which MainPane creates once the session is known. Until then events wait
+            val currentEntry by navController.currentBackStackEntryAsState()
+            if (currentEntry != null) {
+                CollectNavigationEvents(
+                    viewModel = viewModel,
+                    navController = navController
+                )
+            }
             MainPane(
                 navController = navController,
                 state = state,

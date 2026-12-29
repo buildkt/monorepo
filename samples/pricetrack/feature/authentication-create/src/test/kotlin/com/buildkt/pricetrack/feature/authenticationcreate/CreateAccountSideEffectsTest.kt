@@ -138,6 +138,7 @@ class CreateAccountSideEffectsTest {
 
 private class FakeAuthRepository(private val signUpError: Exception? = null) : AuthRepository {
     override val session: Flow<Session?> = flowOf(null)
+    override val isSessionExpired: Flow<Boolean> = flowOf(false)
     override val isBiometricEnabled: Flow<Boolean> = flowOf(false)
 
     var signUpEmail: String? = null

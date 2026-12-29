@@ -3,6 +3,7 @@ package com.buildkt.pricetrack.data.local
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 
 @Dao
@@ -78,6 +79,24 @@ interface ProductDao {
     /** Never REPLACE: that deletes the old row first, and with a product or supermarket its prices. */
     @Upsert
     suspend fun upsert(product: ProductEntity)
+
+    /** Replaces the row with what [change] makes of it, with no other write in between. */
+    @Transaction
+    suspend fun edit(id: String, change: (ProductEntity?) -> ProductEntity) = upsert(change(getByIdRaw(id)))
+
+    @Query("SELECT * FROM products WHERE pendingImage IS NOT NULL AND isDeleted = 0")
+    suspend fun getWithPendingImage(): List<ProductEntity>
+
+    /** Every [ProductEntity.pendingImage] in use, those of deleted products included. */
+    @Query("SELECT pendingImage FROM products WHERE pendingImage IS NOT NULL")
+    suspend fun getPendingImages(): List<String>
+
+    /** The upload of [pendingImage] is settled. Does nothing if another image was picked since. */
+    @Query(
+        "UPDATE products SET imagePath = :imagePath, pendingImage = NULL " +
+            "WHERE id = :id AND pendingImage = :pendingImage"
+    )
+    suspend fun setUploadedImage(id: String, pendingImage: String, imagePath: String?)
 
     @Query(
         "UPDATE products SET isDeleted = 1, pendingSyncState = 'PENDING_DELETE', updatedAtMillis = MAX(:nowMillis, updatedAtMillis + 1) WHERE id = :id"

@@ -2,6 +2,7 @@ package com.buildkt.pricetrack.composition.dependencies
 
 import android.content.Context
 import androidx.room.Room
+import com.buildkt.pricetrack.data.local.PendingImages
 import com.buildkt.pricetrack.data.local.PriceDao
 import com.buildkt.pricetrack.data.local.PriceTrackDatabase
 import com.buildkt.pricetrack.data.local.PriceTrackMigrations
@@ -14,6 +15,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.io.File
 import javax.inject.Singleton
 
 @Module
@@ -34,6 +36,11 @@ internal object LocalModule {
     @Provides
     @Singleton
     fun provideSessionManager(@ApplicationContext context: Context): SessionManager = openSessionManager(context)
+
+    @Provides
+    @Singleton
+    fun providePendingImages(@ApplicationContext context: Context): PendingImages =
+        PendingImages(File(context.filesDir, "pending-images"))
 
     @Provides
     @Singleton

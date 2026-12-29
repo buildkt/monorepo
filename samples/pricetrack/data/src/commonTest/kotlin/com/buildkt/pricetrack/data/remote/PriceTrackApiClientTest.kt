@@ -20,6 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
@@ -101,6 +102,7 @@ class PriceTrackApiClientTest {
         assertFailsWith<ClientRequestException> { client.get("api/v1/products") }
 
         assertNull(sessionStore.current)
+        assertTrue(sessionStore.isExpired, "so the login screen can say why")
     }
 
     @Test
@@ -163,6 +165,7 @@ class PriceTrackApiClientTest {
 }
 
 internal class FakeSessionStore(var current: Session?) : SessionStore {
+    var isExpired = false
 
     override suspend fun getSession(): Session? = current
 
@@ -170,7 +173,8 @@ internal class FakeSessionStore(var current: Session?) : SessionStore {
         current = session
     }
 
-    override suspend fun clearSession() {
+    override suspend fun expireSession() {
         current = null
+        isExpired = true
     }
 }

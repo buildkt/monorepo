@@ -24,6 +24,7 @@ interface ProductRepository {
         contentType: String? = null
     ): Product
 
+    /** Saves [product]. Its image stays as it is, unless [imageBytes] brings a new one. */
     suspend fun update(
         product: Product,
         imageBytes: ByteArray? = null,

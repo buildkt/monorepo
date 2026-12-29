@@ -19,7 +19,7 @@ object UnencryptedTokens : TokenCipher {
 }
 
 /**
- * Somebody is signed in, but their tokens can't be read. It isn't the same as being signed out: that deletes the user's
- * local data, including edits that haven't synced, and this may pass, for example once a locked keychain is opened.
+ * Somebody is signed in, but their tokens can't be read. It isn't the same as being signed out: this may
+ * pass, for example once a locked keychain is opened. So don't end the session, or delete the user's local data.
  */
 class TokensUnavailableException(message: String, cause: Throwable? = null) : Exception(message, cause)

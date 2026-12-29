@@ -10,6 +10,9 @@ sealed interface LoginIntent {
 
     data object CheckBiometricAvailability : LoginIntent
 
+    /** Finds out whether the user is here because the server ended their session. */
+    data object CheckSessionExpired : LoginIntent
+
     /** Signs in, or creates the account, with Google. */
     data object GoogleLogin : LoginIntent
 
@@ -43,6 +46,8 @@ sealed interface LoginIntent {
 
         data class Failure(val error: AppError) : ResendVerificationResult
     }
+
+    data object SessionExpired : LoginIntent
 
     data object TogglePasswordVisibility : LoginIntent
 }

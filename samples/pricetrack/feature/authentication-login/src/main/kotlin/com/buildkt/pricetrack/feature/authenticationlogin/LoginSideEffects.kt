@@ -36,6 +36,8 @@ class LoginSideEffects @Inject constructor(
 
     override val checkBiometricAvailability get() = checkBiometricAvailability(biometricManager, authRepository)
 
+    override val checkSessionExpired get() = checkSessionExpired(authRepository)
+
     override val biometricLogin get() = biometricLogin(credentialManager, authRepository, activityProvider)
 
     override val googleLogin get() = googleLogin(googleSignIn, authRepository)
@@ -143,6 +145,10 @@ private fun checkBiometricAvailability(
         isHardwareAvailable && isEnabled -> BiometricLogin
         else -> BiometricLoginNoAvailable
     }
+}
+
+private fun checkSessionExpired(repository: AuthRepository) = sideEffect<LoginUiState, LoginIntent> { _, _ ->
+    if (repository.isSessionExpired.first()) LoginIntent.SessionExpired else null
 }
 
 private val ValidateEmail = sideEffect<LoginUiState, LoginIntent.EmailChanged, LoginIntent> { _, intent ->

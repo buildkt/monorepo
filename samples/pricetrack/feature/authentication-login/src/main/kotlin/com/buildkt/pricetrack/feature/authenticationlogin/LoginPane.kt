@@ -55,6 +55,7 @@ fun LoginPane(
 ) {
     LaunchedEffect(Unit) {
         onIntent(LoginIntent.CheckBiometricAvailability)
+        onIntent(LoginIntent.CheckSessionExpired)
     }
 
     ScreenScaffold(
@@ -74,10 +75,15 @@ fun LoginPane(
                 )
 
                 Text(
-                    text = stringResource(id = R.string.authentication_login_welcome_body),
+                    text = stringResource(
+                        id = when {
+                            state.isSessionExpired -> R.string.authentication_login_session_expired_message
+                            else -> R.string.authentication_login_welcome_body
+                        }
+                    ),
                     style = TextStyle.Body,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = 4,
                 )
 
                 Spacer(modifier = Modifier.height(MaterialTheme.spacers.medium))
@@ -311,6 +317,17 @@ private fun LoginPanePreview_error() {
                     message = "Invalid login credentials"
                 )
             ),
+            onIntent = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LoginPanePreview_sessionExpired() {
+    ExtendedMaterialTheme {
+        LoginPane(
+            state = LoginUiState(isSessionExpired = true),
             onIntent = {}
         )
     }

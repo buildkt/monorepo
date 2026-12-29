@@ -1,6 +1,7 @@
 package com.buildkt.pricetrack.data.local
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -24,6 +25,10 @@ open class SessionManager(private val dataStore: DataStore<Preferences>, private
 
     private val userEmailKey = stringPreferencesKey("user_email")
 
+    private val lastUserIdKey = stringPreferencesKey("last_user_id")
+
+    private val isSessionExpiredKey = booleanPreferencesKey("is_session_expired")
+
     private val refreshTokenKey = stringPreferencesKey("refresh_token")
 
     private val isBiometricEnabledKey = booleanPreferencesKey("is_biometric_enabled")
@@ -32,6 +37,13 @@ open class SessionManager(private val dataStore: DataStore<Preferences>, private
         get() = dataStore
             .data
             .map { prefs -> prefs[isBiometricEnabledKey] ?: false }
+            .distinctUntilChanged()
+
+    /** The server ended the last session; the user didn't sign out. Until the next sign-in. */
+    open val isSessionExpired: Flow<Boolean>
+        get() = dataStore
+            .data
+            .map { prefs -> prefs[isSessionExpiredKey] ?: false }
             .distinctUntilChanged()
 
     /** The session, or `null` if nobody is signed in. Fails with [TokensUnavailableException] if it can't tell. */
@@ -63,23 +75,42 @@ open class SessionManager(private val dataStore: DataStore<Preferences>, private
             prefs[accessTokenKey] = accessToken
             prefs[refreshTokenKey] = refreshToken
             prefs[userIdKey] = session.userId
+            prefs.remove(isSessionExpiredKey)
 
             session.expiresAt?.let { prefs[expiresAtKey] = it }
             session.email?.let { prefs[userEmailKey] = it }
         }
     }
 
-    override suspend fun clearSession() {
+    /** Signs out. The user's local data stays, for them only: see [getLocalDataUserId]. */
+    suspend fun clearSession() {
+        dataStore.edit { prefs -> prefs.removeSession() }
+    }
+
+    /** The server ended the session: like [clearSession], and [isSessionExpired] says so. */
+    override suspend fun expireSession() {
         dataStore.edit { prefs ->
-            prefs.remove(accessTokenKey)
-            prefs.remove(refreshTokenKey)
-            prefs.remove(userIdKey)
-            prefs.remove(expiresAtKey)
-            prefs.remove(userEmailKey)
+            prefs.removeSession()
+            prefs[isSessionExpiredKey] = true
         }
     }
 
+    private fun MutablePreferences.removeSession() {
+        this[userIdKey]?.let { this[lastUserIdKey] = it }
+        remove(accessTokenKey)
+        remove(refreshTokenKey)
+        remove(userIdKey)
+        remove(expiresAtKey)
+        remove(userEmailKey)
+    }
+
     override suspend fun getSession() = session.first()
+
+    /** Whose data is in the local database: the signed-in user's or, signed out, the last one's. */
+    suspend fun getLocalDataUserId(): String? {
+        val prefs = dataStore.data.first()
+        return prefs[userIdKey] ?: prefs[lastUserIdKey]
+    }
 
     suspend fun setBiometricEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
