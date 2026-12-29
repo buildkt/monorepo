@@ -273,7 +273,7 @@ The project uses custom Gradle convention plugins for consistent configuration:
 | `convention.android.library` | Plain Android library |
 | `convention.kotlin.library` | Pure Kotlin/JVM module (e.g. `domain`) |
 | `convention.kmp.compose.library` | Compose Multiplatform library (Android + desktop), e.g. the design system |
-| `convention.kmp.data` | Data layer shared by Android and desktop: Room in `commonMain` |
+| `convention.kmp.data` | Data layer shared by Android and desktop: Room and Ktor in `commonMain` |
 | `convention.kmp.feature` | Feature module shared by Android and desktop: screen in `commonMain`, MVI codegen on Android |
 | `convention.desktop.application` | Desktop (JVM) app: entry point and composition root |
 

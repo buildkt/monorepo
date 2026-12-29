@@ -21,7 +21,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 /**
  * Multiplatform data layer (`samples/<app>/data`), the counterpart of [AndroidDataPlugin] for apps with a desktop app.
  *
- * - `commonMain`: the Room database, its DAOs, entities and migrations. Room's compiler runs for each target.
+ * - `commonMain`: the Room database, its DAOs, entities and migrations, and the Ktor client with its data sources.
+ *   Room's compiler runs for each target.
  * - `androidMain`: what still needs Android, such as WorkManager and Credential Manager. Room uses the phone's SQLite.
  * - `desktopMain`: Room uses the SQLite bundled with the app, as a JVM has none of its own.
  *
@@ -67,7 +68,16 @@ class KmpDataPlugin : Plugin<Project> {
                 implementation(libs.library("kotlinx.coroutines.core"))
                 implementation(libs.library("room.runtime"))
                 implementation(libs.library("room.paging"))
+                implementation(libs.library("androidx.datastore.preferences"))
                 implementation(libs.library("androidx.paging.common"))
+                implementation(libs.library("javax.inject"))
+                implementation(libs.library("kotlinx.serialization.json"))
+                implementation(libs.library("ktor.client.core"))
+                implementation(libs.library("ktor.client.content.negotiation"))
+                implementation(libs.library("ktor.client.logging"))
+                // Both targets run on a JVM, so they share the engine
+                implementation(libs.library("ktor.client.okhttp"))
+                implementation(libs.library("ktor.serialization.kotlinx.json"))
             }
             sourceSets.getByName("androidMain").dependencies {
                 implementation(libs.bundle("android.data"))
@@ -75,6 +85,9 @@ class KmpDataPlugin : Plugin<Project> {
             }
             sourceSets.getByName("${DESKTOP_TARGET}Main").dependencies {
                 implementation(libs.library("androidx.sqlite.bundled"))
+            }
+            sourceSets.getByName("commonTest").dependencies {
+                implementation(libs.library("ktor.client.mock"))
             }
             sourceSets.getByName("androidHostTest").dependencies {
                 // The Android host test doesn't inherit commonMain's plain-JVM project dependencies (desktopTest does)
@@ -93,7 +106,8 @@ class KmpDataPlugin : Plugin<Project> {
 
         // Room's generated code uses Room's internal API. On Android, lint skips generated code by itself. commonMain is
         // still checked there; the only code that loses this check is desktopMain
-        extensions.configure<Lint> { disable += "RestrictedApi" }
+        // TrulyRandom is about Android 4.3 and older
+        extensions.configure<Lint> { disable += setOf("RestrictedApi", "TrulyRandom") }
 
         dependencies {
             // The version the apps run with. The data libraries ask for an older one, whose lint checks no longer load
